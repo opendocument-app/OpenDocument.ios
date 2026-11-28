@@ -246,7 +246,8 @@ class EditWorkflowTests: XCTestCase {
         openDocument(where: "document.querySelectorAll('td').length > 0")
 
         XCTAssertTrue(controller.document?.isEditable ?? false)
-        XCTAssertTrue(barContains(controller.editButton))
+        // the pencil comes with the page's load, a moment after its first cells
+        waitUntil { self.barContains(self.controller.editButton) }
 
         controller.toggleEdit(controller.editButton)
         waitForTools()
@@ -338,6 +339,25 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(barContains(controller.undoButton))
         XCTAssertTrue(barContains(controller.redoButton))
         XCTAssertTrue(barContains(controller.saveButton))
+    }
+
+    /// A slide's text boxes are outlined while editing, and an empty one asks
+    /// for text in the reader's language.
+    func testASlideOutlinesItsTextBoxesAndPromptsInTheReadersLanguage() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+        waitForTools()
+
+        let prompt = NSLocalizedString("edit_frame_prompt", comment: "")
+        XCTAssertNotEqual(prompt, "edit_frame_prompt")
+        waitForPage(where: "document.querySelectorAll('.odr-text-frame').length > 0")
+        waitForPage(
+            where: "getComputedStyle(document.body).getPropertyValue('--odr-frame-prompt').trim() === JSON.stringify(\(String(reflecting: prompt)))"
+        )
     }
 
     // MARK: - formulas

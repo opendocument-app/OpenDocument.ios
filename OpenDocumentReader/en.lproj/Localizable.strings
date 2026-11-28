@@ -131,6 +131,8 @@
 "edit_delete_columns" = "Delete column";
 "edit_undo" = "Undo";
 "edit_redo" = "Redo";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Tap to add text";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Mark up this PDF";

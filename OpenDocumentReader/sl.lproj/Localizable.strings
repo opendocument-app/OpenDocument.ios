@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Izbriši stolpec";
 "edit_undo" = "Razveljavi";
 "edit_redo" = "Ponovi";
+"edit_frame_prompt" = "Tapnite za dodajanje besedila";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Označi ta PDF";

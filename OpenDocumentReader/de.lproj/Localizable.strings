@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Spalte löschen";
 "edit_undo" = "Rückgängig";
 "edit_redo" = "Wiederholen";
+"edit_frame_prompt" = "Tippen, um Text hinzuzufügen";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Dieses PDF markieren";

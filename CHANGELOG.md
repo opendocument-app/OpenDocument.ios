@@ -23,6 +23,8 @@ Rules:
   paragraph styles, alignment, indents and spacing.
 - A spreadsheet's grid goes on past its content, and editing reaches the empty
   cells there.
+- While editing a slide, its text boxes show their outline, and an empty one
+  says "Tap to add text".
 
 ### Fixed
 
@@ -38,7 +40,7 @@ Rules:
 
 ### Changed
 
-- The engine is odrcore 7.9.0, up from 7.8.0.
+- The engine is odrcore 7.10.0, up from 7.8.0.
 
 ## [1.52]
 

@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Sütunu sil";
 "edit_undo" = "Geri al";
 "edit_redo" = "Yinele";
+"edit_frame_prompt" = "Metin eklemek için dokunun";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Bu PDF’i işaretle";

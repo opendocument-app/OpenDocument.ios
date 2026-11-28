@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Slet kolonne";
 "edit_undo" = "Fortryd";
 "edit_redo" = "Gentag";
+"edit_frame_prompt" = "Tryk for at tilføje tekst";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Markér denne PDF";
