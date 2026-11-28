@@ -355,9 +355,11 @@ class EditWorkflowTests: XCTestCase {
         let prompt = NSLocalizedString("edit_frame_prompt", comment: "")
         XCTAssertNotEqual(prompt, "edit_frame_prompt")
         waitForPage(where: "document.querySelectorAll('.odr-text-frame').length > 0")
-        waitForPage(
-            where: "getComputedStyle(document.body).getPropertyValue('--odr-frame-prompt').trim() === JSON.stringify(\(String(reflecting: prompt)))"
-        )
+        let property = "getComputedStyle(document.body).getPropertyValue('--odr-frame-prompt').trim()"
+        waitForPage(where: "\(property) !== ''")
+        // the page holds the text as a quoted css string
+        let shown = evaluate("JSON.parse(\(property))") as? String
+        XCTAssertEqual(shown, prompt)
     }
 
     // MARK: - formulas

@@ -826,7 +826,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // an empty text box on a slide says what it is for in the reader's
         // language, not the page's English one
         webview.callAsyncJavaScript(
-            "if (typeof odr.editing.setFramePrompt === 'function') { odr.editing.setFramePrompt(prompt); }",
+            """
+            if (typeof odr === 'object' && odr.editing && typeof odr.editing.setFramePrompt === 'function') {
+                odr.editing.setFramePrompt(prompt);
+            }
+            """,
             arguments: ["prompt": NSLocalizedString("edit_frame_prompt", comment: "")], in: nil, in: .page
         ) { result in
             if case .failure(let error) = result {
