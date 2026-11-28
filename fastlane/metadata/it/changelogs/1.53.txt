@@ -1,0 +1,5 @@
+- I file mostrano le proprie icone nell'esplora file e i file OpenDocument non sembrano più archivi ZIP
+- I file Word, Excel e PowerPoint sono più fedeli all'originale, e i vecchi documenti Word mantengono impaginazione e formattazione dei paragrafi
+- I fogli di calcolo proseguono oltre il contenuto, così puoi compilare anche le celle vuote che seguono
+- Quando modifichi una diapositiva, le caselle di testo hanno un contorno, e quelle vuote mostrano "Tocca per aggiungere testo"
+- Scegliere un suggerimento della tastiera non cancella più la parola che stai scrivendo, e stampare un PDF non aggiunge più pagine bianche

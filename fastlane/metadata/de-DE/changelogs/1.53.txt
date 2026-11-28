@@ -1,0 +1,5 @@
+- Dateien zeigen im Dateimanager ihre eigenen Symbole, und ODF-Dateien sehen nicht mehr wie ZIP-Archive aus
+- Word-, Excel- und PowerPoint-Dateien kommen dem Original näher, und ältere Word-Dokumente behalten ihr Seitenlayout und ihre Absatzformatierung
+- Tabellen enden nicht mehr mit ihrem Inhalt, sodass Sie auch die leeren Zellen dahinter ausfüllen können
+- Beim Bearbeiten einer Folie sind ihre Textfelder umrandet, und ein leeres zeigt „Tippen, um Text hinzuzufügen“
+- Ein gewählter Tastaturvorschlag löscht nicht mehr das Wort, das Sie gerade tippen, und beim Drucken von PDFs kommen keine leeren Seiten mehr hinzu
