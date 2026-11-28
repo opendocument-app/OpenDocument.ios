@@ -1,0 +1,5 @@
+- Dosyalar dosya gezgininde kendi simgeleriyle görünüyor, OpenDocument dosyaları artık zip arşivi gibi görünmüyor
+- Word, Excel ve PowerPoint dosyaları aslına daha yakın görünüyor, eski Word belgeleri sayfa düzenini ve paragraf biçimlendirmesini koruyor
+- Elektronik tablolar içeriğin bittiği yerde bitmiyor, böylece devamındaki boş hücreleri de doldurabilirsiniz
+- Bir slaytı düzenlerken metin kutuları çerçeveli görünüyor, boş olanlarda "Metin eklemek için dokunun" yazıyor
+- Klavye önerisi seçmek artık yazdığınız kelimeyi silmiyor, PDF yazdırmak da artık boş sayfa eklemiyor

@@ -1,0 +1,5 @@
+- Les fichiers affichent leurs propres icônes dans l'explorateur de fichiers et les fichiers OpenDocument ne ressemblent plus à des archives ZIP
+- Les fichiers Word, Excel et PowerPoint sont plus fidèles à l'original et les anciens documents Word conservent leur mise en page et la mise en forme de leurs paragraphes
+- Les feuilles de calcul se prolongent au-delà de leur contenu pour que vous puissiez remplir les cellules vides
+- Lorsque vous modifiez une diapositive, ses zones de texte sont encadrées et une zone vide affiche « Touchez pour ajouter du texte »
+- Choisir une suggestion du clavier n'efface plus le mot en cours de saisie et l'impression d'un PDF n'ajoute plus de pages blanches

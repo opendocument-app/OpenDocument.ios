@@ -1,0 +1,5 @@
+- Files show their own icons in the file browser, and OpenDocument files no longer look like zip archives
+- Word, Excel and PowerPoint files look closer to the original, and older Word documents keep their page layout and paragraph formatting
+- Spreadsheets go on past their content, so you can fill in the empty cells there
+- When you edit a slide, its text boxes are outlined, and an empty one says "Tap to add text"
+- Picking a keyboard suggestion no longer deletes the word you are typing, and printing a PDF no longer adds blank pages

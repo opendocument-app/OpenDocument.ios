@@ -1,0 +1,5 @@
+- Pliki mają w eksploratorze plików własne ikony, a pliki OpenDocument nie wyglądają już jak archiwa ZIP
+- Pliki Word, Excel i PowerPoint bardziej przypominają oryginał, a starsze dokumenty Word zachowują układ stron i formatowanie akapitów
+- Arkusze nie kończą się już na ostatnich danych, więc możesz wypełniać dalsze puste komórki
+- Gdy edytujesz slajd, jego pola tekstowe są obramowane, a na pustym widnieje „Stuknij, aby dodać tekst”
+- Wybranie podpowiedzi z klawiatury nie usuwa już wpisywanego słowa, a przy drukowaniu pliku PDF nie pojawiają się już puste strony

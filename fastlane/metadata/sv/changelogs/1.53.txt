@@ -1,0 +1,5 @@
+- Filer visar sina egna ikoner i filhanteraren, och OpenDocument-filer ser inte längre ut som zip-arkiv
+- Word-, Excel- och PowerPoint-filer ser mer ut som originalet, och äldre Word-dokument behåller sin sidlayout och styckeformatering
+- Kalkylblad fortsätter bortom innehållet, så att du kan fylla i de tomma cellerna där
+- När du redigerar en presentationsbild får textrutorna en ram, och en tom ruta visar var du kan lägga till text
+- Ordet du skriver raderas inte längre när du väljer ett förslag från tangentbordet, och PDF-utskrifter får inte längre tomma sidor

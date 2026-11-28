@@ -1,0 +1,5 @@
+- Los archivos muestran su propio icono en el explorador de archivos, y los archivos OpenDocument ya no parecen archivos ZIP
+- Los archivos de Word, Excel y PowerPoint se parecen más al original, y los documentos antiguos de Word conservan el diseño de página y el formato de párrafo
+- Las hojas de cálculo continúan más allá de su contenido, para que pueda rellenar las celdas vacías
+- Al editar una diapositiva, sus cuadros de texto aparecen con un contorno, y los vacíos muestran «Toca para añadir texto»
+- Elegir una sugerencia del teclado ya no borra la palabra que está escribiendo, e imprimir un PDF ya no añade páginas en blanco
