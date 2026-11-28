@@ -27,13 +27,13 @@ permissions:
   contents: read
 
 env:
-  xcode_version: "26.5"
+  xcode_version: "27.2"
   dry_run: ${{ inputs.dry_run }}
 
 jobs:
   build:
     if: ${{ inputs.screenshots_from_run == '' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       # a dry run signs too, so it needs the same secrets
       - name: check secrets
@@ -188,7 +188,7 @@ jobs:
   # Capture screenshots alongside the build, one runner per device to limit memory use.
   screenshots:
     if: ${{ inputs.screenshots_from_run == '' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     # long by nature, but the default is six hours for a wedged simulator to sit in
     timeout-minutes: 180
     strategy:
@@ -310,7 +310,7 @@ jobs:
   upload:
     needs: build
     if: ${{ !inputs.dry_run && inputs.screenshots_from_run == '' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:

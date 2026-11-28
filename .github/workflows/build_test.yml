@@ -25,11 +25,11 @@ permissions:
 env:
   # the runner image only ships the iOS platform bundle for its default Xcode;
   # older ones fail in ibtool with "iOS 26.0 Platform Not Installed"
-  xcode_version: "26.5"
+  xcode_version: "27.2"
 
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -62,7 +62,7 @@ jobs:
 
   # Build both device targets to check Release code and each SDK configuration.
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:

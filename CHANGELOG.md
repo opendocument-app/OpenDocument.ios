@@ -13,6 +13,13 @@ Rules:
   `Unreleased`.
 - Add the date and the compare link once the version tag exists.
 
+## Unreleased
+
+### Changed
+
+- The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect
+  requires from April 2027.
+
 ## [1.53]
 
 ### Added
