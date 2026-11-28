@@ -131,6 +131,7 @@
 "edit_delete_columns" = "删除列";
 "edit_undo" = "撤销";
 "edit_redo" = "重做";
+"edit_frame_prompt" = "轻点以添加文本";
 
 /* The marks a PDF takes */
 "mark_pdf" = "标注此 PDF";

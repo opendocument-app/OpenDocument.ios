@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Scrios an colún";
 "edit_undo" = "Cealaigh";
 "edit_redo" = "Athdhéan";
+"edit_frame_prompt" = "Tapáil chun téacs a chur leis";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Marcáil an PDF seo";

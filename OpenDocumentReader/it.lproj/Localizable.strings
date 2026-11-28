@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Elimina colonna";
 "edit_undo" = "Annulla";
 "edit_redo" = "Ripeti";
+"edit_frame_prompt" = "Tocca per aggiungere testo";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Annota questo PDF";

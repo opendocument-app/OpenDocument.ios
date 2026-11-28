@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Удалить столбец";
 "edit_undo" = "Отменить";
 "edit_redo" = "Повторить";
+"edit_frame_prompt" = "Коснитесь, чтобы добавить текст";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Разметить этот PDF";

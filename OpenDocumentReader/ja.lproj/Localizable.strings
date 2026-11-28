@@ -131,6 +131,7 @@
 "edit_delete_columns" = "列を削除";
 "edit_undo" = "元に戻す";
 "edit_redo" = "やり直す";
+"edit_frame_prompt" = "タップしてテキストを追加";
 
 /* The marks a PDF takes */
 "mark_pdf" = "このPDFにマークを付ける";

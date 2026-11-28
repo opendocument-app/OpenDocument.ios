@@ -131,6 +131,7 @@
 "edit_delete_columns" = "Usuń kolumnę";
 "edit_undo" = "Cofnij";
 "edit_redo" = "Ponów";
+"edit_frame_prompt" = "Stuknij, aby dodać tekst";
 
 /* The marks a PDF takes */
 "mark_pdf" = "Oznacz ten PDF";

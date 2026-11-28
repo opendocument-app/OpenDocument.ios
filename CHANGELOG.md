@@ -13,6 +13,35 @@ Rules:
   `Unreleased`.
 - Add the date and the compare link once the version tag exists.
 
+## Unreleased
+
+### Added
+
+- Text, spreadsheet, presentation and PDF files show their own icons in the
+  file browser, and OpenDocument files no longer show as zip archives.
+- Legacy Word (.doc) documents show their page size and margins, and their
+  paragraph styles, alignment, indents and spacing.
+- A spreadsheet's grid goes on past its content, and editing reaches the empty
+  cells there.
+- While editing a slide, its text boxes show their outline, and an empty one
+  says "Tap to add text".
+
+### Fixed
+
+- Picking a keyboard suggestion while editing puts the word in instead of
+  deleting the one being typed.
+- Printing a PDF no longer adds a blank sheet after each page.
+- Deleting a spreadsheet column shrinks the sheet by the column's width.
+- Word tables with a fixed layout keep their column widths, and Word text uses
+  the document's theme fonts.
+- Excel cell borders show their weight and pattern.
+- PowerPoint placeholders take their position, size and font from their slide
+  layout.
+
+### Changed
+
+- The engine is odrcore 7.10.0, up from 7.8.0.
+
 ## [1.52]
 
 ### Added
@@ -440,7 +469,11 @@ submitted.
 - An incorrect password is now reported as such instead of a generic failure.
 - Page handling and decryption fixes when opening protected documents.
 
-[Unreleased]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.48...HEAD
+[Unreleased]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.52...HEAD
+[1.52]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.51...v1.52
+[1.51]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.50...v1.51
+[1.50]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.49...v1.50
+[1.49]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.48...v1.49
 [1.48]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.47...v1.48
 [1.47]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.46...v1.47
 [1.46]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.45...v1.46
