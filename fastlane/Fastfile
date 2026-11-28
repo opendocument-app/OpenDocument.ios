@@ -78,7 +78,7 @@ SCREENSHOT_BUILD_DIR = File.expand_path("../build/screenshots").freeze
 
 # Choose the newest installed iPhone and iPad models from these candidates.
 SCREENSHOT_DEVICES = {
-  "iphone" => ["iPhone 17 Pro Max", "iPhone 16 Pro Max", "iPhone 15 Pro Max"],
+  "iphone" => ["iPhone 18 Pro Max", "iPhone 17 Pro Max", "iPhone 16 Pro Max", "iPhone 15 Pro Max"],
   "ipad" => ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"],
 }.freeze
 

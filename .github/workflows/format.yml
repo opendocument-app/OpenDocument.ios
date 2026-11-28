@@ -19,11 +19,11 @@ permissions:
 
 env:
   # pins swift-format, which is whatever the selected toolchain ships
-  xcode_version: "26.5"
+  xcode_version: "27.2"
 
 jobs:
   swift-format:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - name: checkout
         uses: actions/checkout@v7
