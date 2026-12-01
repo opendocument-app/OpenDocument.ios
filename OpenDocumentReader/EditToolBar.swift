@@ -1,7 +1,8 @@
 import UIKit
 
 /// Formatting and PDF tools. Tap to apply; long-press for colors.
-/// Locked tools offer Pro, while highlighting stays available.
+/// Locked tools offer Pro, while highlighting stays available. The free app marks the Pro tools
+/// with a dot, during the Pro trial too.
 final class EditToolBar: UIView {
 
     /// One button of the strip.
@@ -289,6 +290,8 @@ final class EditToolBar: UIView {
     /// beside it.
     private static let proAlpha: CGFloat = 0.45
 
+    private static let dotSize: CGFloat = 6
+
     /// The tools shown; nil shows none and hides the strip.
     var layout: Layout? {
         didSet {
@@ -304,8 +307,20 @@ final class EditToolBar: UIView {
         }
     }
 
+    /// The Pro trial's days left, while the Pro tools work but are still marked; nil otherwise.
+    var trialDays: Int? {
+        didSet {
+            if trialDays != oldValue {
+                rebuild()
+            }
+        }
+    }
+
     var onTap: ((Tool) -> Void)?
     var onChoice: ((Tool, Choice) -> Void)?
+
+    /// The Pro capsule in front of a marked strip was tapped.
+    var onBadgeTap: (() -> Void)?
 
     private let scrollView = UIScrollView()
     private let stack = UIStackView()
@@ -389,6 +404,11 @@ final class EditToolBar: UIView {
         !advancedEditing && !tool.isFree
     }
 
+    /// Whether the Pro tools carry the dot and the capsule leads: locked, or in the trial.
+    private var isMarked: Bool {
+        !advancedEditing || trialDays != nil
+    }
+
     private func rebuild() {
         for view in stack.arrangedSubviews {
             stack.removeArrangedSubview(view)
@@ -412,7 +432,7 @@ final class EditToolBar: UIView {
         let leading = makeEdgeSpacer()
         stack.addArrangedSubview(leading)
 
-        if !advancedEditing {
+        if isMarked {
             stack.addArrangedSubview(makeBadge())
         }
 
@@ -429,10 +449,10 @@ final class EditToolBar: UIView {
         scrollView.contentOffset = .zero
     }
 
-    /// Says the dimmed tools beside it are Pro's.
+    /// Says the dotted tools beside it are Pro's, and during the trial counts its days.
     private func makeBadge() -> UIView {
         let label = UILabel()
-        label.text = NSLocalizedString("tool_pro_badge", comment: "")
+        label.text = trialDays.map(Trial.badge(days:)) ?? NSLocalizedString("tool_pro_badge", comment: "")
         label.font = UIFont.preferredFont(forTextStyle: .caption1).withWeight(.semibold)
         label.textColor = .white
         label.backgroundColor = tintColor
@@ -440,13 +460,46 @@ final class EditToolBar: UIView {
         label.layer.cornerRadius = 14
         label.clipsToBounds = true
         label.accessibilityIdentifier = "edit-tool-pro"
+        if let trialDays {
+            label.accessibilityLabel = Trial.counter(days: trialDays)
+        }
+
+        // like the dimmed tools, it leads to the purchase sheet
+        label.isUserInteractionEnabled = true
+        label.accessibilityTraits = .button
+        label.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(badgeTapped)))
 
         NSLayoutConstraint.activate([
             label.heightAnchor.constraint(equalToConstant: 28),
-            label.widthAnchor.constraint(greaterThanOrEqualToConstant: 40),
+            // the count takes room around it, as "Pro" has in its capsule
+            label.widthAnchor.constraint(
+                greaterThanOrEqualToConstant: trialDays == nil ? 40 : label.intrinsicContentSize.width + 20),
         ])
 
         return label
+    }
+
+    @objc private func badgeTapped() {
+        onBadgeTap?()
+    }
+
+    /// The mark on a Pro tool, in the capsule's colour. It never changes meaning: dimmed says
+    /// locked.
+    private func addDot(to button: UIButton) {
+        let dot = UIView()
+        dot.isUserInteractionEnabled = false
+        dot.backgroundColor = tintColor
+        dot.layer.cornerRadius = Self.dotSize / 2
+        dot.accessibilityIdentifier = "edit-tool-pro-dot"
+        dot.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(dot)
+
+        NSLayoutConstraint.activate([
+            dot.widthAnchor.constraint(equalToConstant: Self.dotSize),
+            dot.heightAnchor.constraint(equalToConstant: Self.dotSize),
+            dot.topAnchor.constraint(equalTo: button.topAnchor, constant: 2),
+            dot.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -6),
+        ])
     }
 
     /// The icon, and under it the slot: the colour the tool applies, or what
@@ -500,6 +553,13 @@ final class EditToolBar: UIView {
             addCaption(to: button, in: slot)
         } else if tool == .align {
             alignIcon = icon
+        }
+
+        // the dot says the tool is Pro's, and has to be spoken too
+        if isMarked, !tool.isFree {
+            addDot(to: button)
+            button.accessibilityLabel = String(
+                format: NSLocalizedString("tool_pro_description", value: "%@, Pro", comment: ""), tool.label)
         }
 
         // a tool that only offers Pro is dimmed, so the free one is the one
@@ -799,6 +859,16 @@ final class EditToolBar: UIView {
     /// For the tests: whether the row carries the Pro badge.
     var showsProBadge: Bool {
         stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "edit-tool-pro" }
+    }
+
+    /// For the tests: what the Pro capsule says, if the row carries it.
+    var proBadgeText: String? {
+        (stack.arrangedSubviews.first { $0.accessibilityIdentifier == "edit-tool-pro" } as? UILabel)?.text
+    }
+
+    /// For the tests: whether `tool` carries the Pro dot.
+    func hasProDot(_ tool: Tool) -> Bool {
+        buttons[tool]?.subviews.contains { $0.accessibilityIdentifier == "edit-tool-pro-dot" } ?? false
     }
 
     /// For the tests: whether the row shows `tool`.

@@ -13,7 +13,19 @@ enum AdPrivacy {
         ConsentManager.manager.privacyOptionsRequired
     }
 
-    static func presentOptions(from viewController: UIViewController, completion: @escaping () -> Void) {
+    /// A consent decision on the device, read without asking Google: the Pro trial asks nothing.
+    static var hasStoredDecision: Bool {
+        ConsentManager.manager.hasStoredDecision
+    }
+
+    /// Reports whether the form showed.
+    static func presentOptions(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
         ConsentManager.manager.presentPrivacyOptions(from: viewController, completion: completion)
+    }
+
+    /// The consent form if no answer is on file, then the iOS tracking prompt as before a banner.
+    /// For a user who picked ads with no document open.
+    static func gatherConsent(from viewController: UIViewController, completion: @escaping () -> Void) {
+        ConsentManager.manager.gatherConsentAndTracking(from: viewController) { _ in completion() }
     }
 }

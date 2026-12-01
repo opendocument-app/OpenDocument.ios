@@ -21,6 +21,11 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(passUnlocked(_:)), name: Pass.didUnlock, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(trialChanged), name: Trial.didChange, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(willEnterForeground), name: UIApplication.willEnterForegroundNotification,
+            object: nil)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -38,6 +43,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         updateBarButtons()
         refreshPrivacyButton()
+
+        showTrialScreenIfDue()
     }
 
     /// Stage each screenshot once, even if the browser reappears.
@@ -95,6 +102,16 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 image: UIImage(systemName: "heart"), style: .plain, target: self,
                 action: #selector(showSupport(_:)))
             support.accessibilityLabel = NSLocalizedString("menu_support", comment: "")
+
+            // during the trial it counts the days left; before iOS 26 only VoiceOver does
+            if let days = Trial.shared.daysLeft {
+                support.accessibilityLabel = Trial.counter(days: days)
+
+                if #available(iOS 26.0, *) {
+                    support.badge = .count(days)
+                }
+            }
+
             items.append(support)
         }
 
@@ -137,7 +154,99 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-        viewController.dismiss(animated: true)
+        // "Pay once" on the end screen leaves it unanswered, so it comes back
+        viewController.dismiss(animated: true) { [weak self] in
+            self?.showTrialScreenIfDue()
+        }
+    }
+
+    // MARK: - Pro trial
+
+    /// From the moment a document is asked for until its reader is up or has failed. The trial's
+    /// screens wait for the reader instead.
+    static var isOpeningDocument = false
+
+    /// The App Store answered, the trial was read again, or a purchase ended.
+    @objc private func trialChanged() {
+        // the pass answers both screens, over the browser or over a document
+        let top =
+            (presentedViewController as? DocumentViewController)?.presentedViewController ?? presentedViewController
+        if let sheet = top as? PassViewController, sheet.isTrialScreen, Pass.shared.isActive {
+            sheet.dismiss(animated: true)
+        }
+
+        updateBarButtons()
+
+        showTrialScreenIfDue()
+    }
+
+    /// The trial ends here rather than under an open document, and the counter moves on.
+    @objc private func willEnterForeground() {
+        if !(presentedViewController is DocumentViewController) {
+            Trial.shared.refresh(notifying: false)
+        }
+
+        // after a document handed over by another app has had its turn to start opening
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.updateBarButtons()
+            self?.showTrialScreenIfDue()
+        }
+    }
+
+    /// The trial's start screen once, and its end screen until one of its answers is picked. Over
+    /// the browser, or over a document once it has rendered and while it is not edited.
+    func showTrialScreenIfDue() {
+        guard Features.withAds, ScreenshotMode.screen == nil, !Self.isOpeningDocument, view.window != nil,
+            UIApplication.shared.applicationState != .background
+        else { return }
+
+        let host: UIViewController
+        if let reader = presentedViewController as? DocumentViewController {
+            guard reader.isReadyForTrialScreen else { return }
+
+            host = reader
+        } else if presentedViewController == nil {
+            host = self
+        } else {
+            return
+        }
+
+        let trial = Trial.shared
+        if trial.isIntroDue {
+            PassViewController.presentTrialStart(from: host)
+        } else if trial.isEndDue {
+            PassViewController.presentTrialEnd(
+                from: host, offersAds: trial.endOffersAds,
+                onGetPro: { [weak self, weak host] in
+                    if let reader = host as? DocumentViewController {
+                        reader.openProOnAppStore()
+                    } else {
+                        self?.openProOnAppStore()
+                    }
+                },
+                onChooseAds: { [weak self, weak host] in
+                    self?.chooseAds(on: host)
+                },
+                onClose: {
+                    Trial.shared.settle()
+                })
+        }
+    }
+
+    /// "Support us with ads": the consent form if no answer is on file, the tracking prompt, and
+    /// the banner in its slot - at once in an open document, else with the next one.
+    private func chooseAds(on host: UIViewController?) {
+        Trial.shared.settle()
+
+        if let reader = host as? DocumentViewController {
+            reader.startAds()
+
+            return
+        }
+
+        AdPrivacy.gatherConsent(from: self) { [weak self] in
+            self?.refreshPrivacyButton()
+        }
     }
 
     /// The button goes. The reader says thank you if one is open; otherwise the browser does.
@@ -168,6 +277,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     private func refreshPrivacyButton() {
         guard Features.withAds else { return }
 
+        // the trial asks Google for nothing: a decision on file keeps its way back, read locally
+        if Trial.shared.holdsAds {
+            showsPrivacyButton = AdPrivacy.hasStoredDecision
+            updateBarButtons()
+
+            return
+        }
+
         AdPrivacy.refresh {
             self.showsPrivacyButton = true
             self.updateBarButtons()
@@ -179,14 +296,15 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             title: NSLocalizedString("privacy", value: "Privacy", comment: ""), message: nil,
             preferredStyle: .actionSheet)
 
-        // absent where UMP has no message configured, and so nothing to show
-        if AdPrivacy.optionsAvailable {
+        // absent where UMP has no message configured, and so nothing to show. The trial has not
+        // asked, and the button is there only for a decision on file
+        if AdPrivacy.optionsAvailable || Trial.shared.holdsAds {
             sheet.addAction(
                 UIAlertAction(
                     title: NSLocalizedString("privacy_ad_choices", value: "Ad privacy choices", comment: ""),
                     style: .default
                 ) { _ in
-                    AdPrivacy.presentOptions(from: self) {}
+                    self.showAdPrivacyChoices()
                 })
         }
 
@@ -203,6 +321,45 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         sheet.popoverPresentationController?.barButtonItem = sender
 
         present(sheet, animated: true)
+    }
+
+    /// The consent form's choices. During the trial Google is asked first, the tap being the reason.
+    private func showAdPrivacyChoices() {
+        let present = {
+            AdPrivacy.presentOptions(from: self) { shown in
+                if !shown {
+                    self.showAdPrivacyUnavailable()
+                }
+            }
+        }
+
+        guard Trial.shared.holdsAds else {
+            present()
+
+            return
+        }
+
+        AdPrivacy.refresh {
+            if AdPrivacy.optionsAvailable {
+                present()
+            } else {
+                self.showAdPrivacyUnavailable()
+            }
+        }
+    }
+
+    /// Says so, rather than a tap that does nothing: offline, or no form to show.
+    private func showAdPrivacyUnavailable() {
+        let alert = UIAlertController(
+            title: nil,
+            message: NSLocalizedString(
+                "privacy_options_unavailable",
+                value: "Ad privacy choices are not available right now. Try again later.",
+                comment: ""),
+            preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default))
+
+        present(alert, animated: true)
     }
 
     /// ATT cannot be asked twice, so the only way back is the Settings app.
@@ -249,6 +406,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     func showGenericError() {
+        Self.isOpeningDocument = false
+
         let alert = UIAlertController(
             title: "",
             message: NSLocalizedString("toast_error_generic", comment: ""),
@@ -275,6 +434,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     func presentDocument(at documentURL: URL) {
         CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
 
+        // a new document starts with the trial as it stands now
+        Self.isOpeningDocument = true
+        Trial.shared.refresh(notifying: false)
+
         let storyBoard = UIStoryboard(name: "Main", bundle: nil)
 
         presentedViewController?.dismiss(animated: false, completion: nil)
@@ -285,6 +448,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 .instantiateViewController(withIdentifier: "TextDocumentViewController") as? DocumentViewController
         else {
             CrashManager.shared.log("TextDocumentViewController missing from Main.storyboard")
+            Self.isOpeningDocument = false
 
             return
         }
@@ -318,7 +482,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 return
             }
 
-            self.present(documentViewController, animated: true, completion: nil)
+            self.present(documentViewController, animated: true) {
+                Self.isOpeningDocument = false
+            }
         }
     }
 }

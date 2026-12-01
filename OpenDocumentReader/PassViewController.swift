@@ -2,8 +2,9 @@ import StoreKit
 import UIKit
 
 /// Offers the yearly pass, with the Pro app beside it for a single payment. Lite only. From the
-/// gate, `featureMessage` says what the user just tried; nil from every other way in.
-final class PassViewController: UIViewController {
+/// gate, `featureMessage` says what the user just tried; nil from every other way in. The Pro
+/// trial's start and end screens are built the same way.
+final class PassViewController: UIViewController, UIAdaptivePresentationControllerDelegate {
 
     /// What the user just tried, from the gate. Also the name analytics reports it under.
     struct Feature {
@@ -11,22 +12,58 @@ final class PassViewController: UIViewController {
         let message: String
     }
 
-    private let feature: Feature?
+    /// What the sheet is for.
+    enum Mode {
+        /// The pass, from the gate with what the user tried, or from "Support the app".
+        case offer(Feature?)
+        /// The Pro trial has started. Shown once; a swipe closes it too.
+        case trialStart
+        /// The Pro trial is over. No "Not now": it stays until one of its answers is picked.
+        /// Without `offersAds`, "Close" takes the ads button's place.
+        case trialEnd(offersAds: Bool)
+    }
+
+    private let mode: Mode
+
+    private var feature: Feature? {
+        if case .offer(let feature) = mode {
+            return feature
+        }
+
+        return nil
+    }
 
     /// After the sheet is gone: open the Pro app on the App Store.
     var onGetPro: (() -> Void)?
 
+    /// After the end screen is gone: the user picked ads, or closed it.
+    var onChooseAds: (() -> Void)?
+    var onClose: (() -> Void)?
+
     private let subscribeButton = UIButton(type: .system)
     private let restoreButton = UIButton(type: .system)
 
-    init(feature: Feature?) {
-        self.feature = feature
+    init(mode: Mode) {
+        self.mode = mode
 
         super.init(nibName: nil, bundle: nil)
 
         modalPresentationStyle = .pageSheet
-        sheetPresentationController?.detents = [.medium(), .large()]
         sheetPresentationController?.prefersGrabberVisible = true
+
+        switch mode {
+        case .offer:
+            sheetPresentationController?.detents = [.medium(), .large()]
+        case .trialStart:
+            sheetPresentationController?.detents = [.medium()]
+            // a swipe counts as seen, like "Got it"
+            presentationController?.delegate = self
+        case .trialEnd:
+            sheetPresentationController?.detents = [.large()]
+            sheetPresentationController?.prefersGrabberVisible = false
+            // neither a swipe nor a tap outside closes it
+            isModalInPresentation = true
+        }
     }
 
     required init?(coder: NSCoder) {
@@ -41,10 +78,38 @@ final class PassViewController: UIViewController {
             AnalyticsManager.shared.report("pass_shown")
         }
 
-        let sheet = PassViewController(feature: feature)
+        let sheet = PassViewController(mode: .offer(feature))
         sheet.onGetPro = onGetPro
 
         host.present(sheet, animated: true)
+    }
+
+    /// The Pro trial's start screen over `host`.
+    static func presentTrialStart(from host: UIViewController) {
+        host.present(PassViewController(mode: .trialStart), animated: true)
+    }
+
+    /// The Pro trial's end screen over `host`.
+    static func presentTrialEnd(
+        from host: UIViewController, offersAds: Bool, onGetPro: @escaping () -> Void,
+        onChooseAds: @escaping () -> Void, onClose: @escaping () -> Void
+    ) {
+        Trial.shared.reportEndShown()
+
+        let sheet = PassViewController(mode: .trialEnd(offersAds: offersAds))
+        sheet.onGetPro = onGetPro
+        sheet.onChooseAds = onChooseAds
+        sheet.onClose = onClose
+
+        host.present(sheet, animated: true)
+    }
+
+    /// Whether this is one of the trial's screens, which go if the user turns out to hold Pro.
+    var isTrialScreen: Bool {
+        switch mode {
+        case .trialStart, .trialEnd: return true
+        case .offer: return false
+        }
     }
 
     override func viewDidLoad() {
@@ -52,61 +117,23 @@ final class PassViewController: UIViewController {
 
         view.backgroundColor = .systemBackground
 
-        let titleLabel = label(
-            NSLocalizedString(feature == nil ? "pass_title" : "pro_feature_title", comment: ""),
-            font: .preferredFont(forTextStyle: .title2).bold, color: .label)
-        titleLabel.accessibilityTraits = .header
-
-        var subscribe = UIButton.Configuration.filled()
-        subscribe.title = NSLocalizedString("pass_buy_no_price", comment: "")
-        subscribe.buttonSize = .large
-        subscribeButton.configuration = subscribe
-        subscribeButton.addTarget(self, action: #selector(subscribeTapped), for: .touchUpInside)
-
-        var pro = UIButton.Configuration.bordered()
-        pro.title = NSLocalizedString("pass_get_pro", comment: "")
-        pro.buttonSize = .large
-        let proButton = UIButton(configuration: pro)
-        proButton.addTarget(self, action: #selector(getProTapped), for: .touchUpInside)
-
-        var notNow = UIButton.Configuration.plain()
-        notNow.title = NSLocalizedString("not_now", comment: "")
-        let notNowButton = UIButton(configuration: notNow)
-        notNowButton.addTarget(self, action: #selector(notNowTapped), for: .touchUpInside)
-
-        // the App Store asks for these next to a subscription
-        restoreButton.configuration = smallLink(NSLocalizedString("pass_restore", comment: ""))
-        restoreButton.addTarget(self, action: #selector(restoreTapped), for: .touchUpInside)
-        let termsButton = UIButton(configuration: smallLink(NSLocalizedString("pass_terms_of_use", comment: "")))
-        termsButton.addTarget(self, action: #selector(termsTapped), for: .touchUpInside)
-        let privacyButton = UIButton(configuration: smallLink(NSLocalizedString("pass_privacy_policy", comment: "")))
-        privacyButton.addTarget(self, action: #selector(privacyTapped), for: .touchUpInside)
-
-        let links = UIStackView(arrangedSubviews: [restoreButton, termsButton, privacyButton])
-        links.axis = .horizontal
-        links.distribution = .equalCentering
-
-        var rows: [UIView] = [titleLabel]
-        if let feature {
-            rows.append(label(feature.message, font: .preferredFont(forTextStyle: .body), color: .label))
+        var rows: [UIView]
+        switch mode {
+        case .offer:
+            rows = offerRows()
+        case .trialStart:
+            rows = trialStartRows()
+        case .trialEnd(let offersAds):
+            rows = trialEndRows(offersAds: offersAds)
         }
-        rows += [
-            label(
-                NSLocalizedString("pass_why", comment: ""), font: .preferredFont(forTextStyle: .body),
-                color: .secondaryLabel),
-            subscribeButton,
-            label(
-                NSLocalizedString("pass_terms", comment: ""), font: .preferredFont(forTextStyle: .footnote),
-                color: .secondaryLabel, centered: true),
-            proButton,
-            notNowButton,
-            links,
-        ]
 
         let stack = UIStackView(arrangedSubviews: rows)
         stack.axis = .vertical
         stack.spacing = 12
         stack.setCustomSpacing(4, after: subscribeButton)
+        if let adsButton {
+            stack.setCustomSpacing(4, after: adsButton)
+        }
         stack.translatesAutoresizingMaskIntoConstraints = false
 
         let scroll = UIScrollView()
@@ -126,6 +153,10 @@ final class PassViewController: UIViewController {
             stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -24),
         ])
 
+        if case .trialStart = mode {
+            return
+        }
+
         // the button is up from the start, and shows the price once the App Store gives one
         Task { [weak self] in
             guard let product = await Pass.shared.loadProduct(), let self else { return }
@@ -133,6 +164,165 @@ final class PassViewController: UIViewController {
             self.subscribeButton.configuration?.title = String(
                 format: NSLocalizedString("pass_buy", comment: ""), product.displayPrice)
         }
+    }
+
+    private var adsButton: UIButton?
+
+    private func header(_ text: String) -> UILabel {
+        let titleLabel = label(text, font: .preferredFont(forTextStyle: .title2).bold, color: .label)
+        titleLabel.accessibilityTraits = .header
+
+        return titleLabel
+    }
+
+    private func body(_ text: String, color: UIColor = .label) -> UILabel {
+        label(text, font: .preferredFont(forTextStyle: .body), color: color)
+    }
+
+    private static var privacyLine: String {
+        NSLocalizedString(
+            "trial_privacy", value: "We don't collect your data. Your documents never leave your device.", comment: "")
+    }
+
+    /// The pass. During the trial the title is the counter, and a line says what subscribing keeps.
+    private func offerRows() -> [UIView] {
+        let trialDays = Trial.shared.daysLeft
+
+        let heading: String
+        if feature != nil {
+            heading = NSLocalizedString("pro_feature_title", comment: "")
+        } else if let trialDays {
+            heading = Trial.counter(days: trialDays)
+        } else {
+            heading = NSLocalizedString("pass_title", comment: "")
+        }
+
+        var rows: [UIView] = [header(heading)]
+        if let feature {
+            rows.append(body(feature.message))
+        }
+        if trialDays != nil {
+            rows.append(
+                body(
+                    NSLocalizedString(
+                        "trial_pass_line", value: "Subscribe now and Pro stays on after the trial.", comment: "")))
+        }
+
+        var notNow = UIButton.Configuration.plain()
+        notNow.title = NSLocalizedString("not_now", comment: "")
+        let notNowButton = UIButton(configuration: notNow)
+        notNowButton.addTarget(self, action: #selector(notNowTapped), for: .touchUpInside)
+
+        rows.append(body(NSLocalizedString("pass_why", comment: ""), color: .secondaryLabel))
+        rows += buyRows()
+        rows += [notNowButton, linkRow()]
+
+        return rows
+    }
+
+    /// What the trial gives, and that the app stays free after it.
+    private func trialStartRows() -> [UIView] {
+        var gotIt = UIButton.Configuration.filled()
+        gotIt.title = NSLocalizedString("trial_got_it", value: "Got it", comment: "")
+        gotIt.buttonSize = .large
+        let gotItButton = UIButton(configuration: gotIt)
+        gotItButton.addTarget(self, action: #selector(gotItTapped), for: .touchUpInside)
+
+        return [
+            header(NSLocalizedString("trial_start_title", value: "7 days of Pro, free", comment: "")),
+            body(
+                NSLocalizedString(
+                    "trial_start_body", value: "All editing tools and no ads for 7 days. No payment, no sign-up.",
+                    comment: "")),
+            body(
+                NSLocalizedString(
+                    "trial_start_after",
+                    value: "After that the app stays free. Ads or a purchase pay for its development.", comment: "")),
+            body(Self.privacyLine, color: .secondaryLabel),
+            gotItButton,
+        ]
+    }
+
+    /// The purchase sheet with "Support us with ads" in place of "Not now".
+    private func trialEndRows(offersAds: Bool) -> [UIView] {
+        var rows: [UIView] = [
+            header(NSLocalizedString("trial_end_title", value: "Your Pro trial is over", comment: "")),
+            body(
+                NSLocalizedString(
+                    "trial_end_body", value: "The app stays free. Ads or a purchase pay for its development.",
+                    comment: "")),
+            body(Self.privacyLine, color: .secondaryLabel),
+        ]
+        rows += buyRows()
+
+        if offersAds {
+            var ads = UIButton.Configuration.bordered()
+            ads.title = NSLocalizedString("trial_choose_ads", value: "Support us with ads", comment: "")
+            ads.buttonSize = .large
+            let button = UIButton(configuration: ads)
+            button.addTarget(self, action: #selector(chooseAdsTapped), for: .touchUpInside)
+            adsButton = button
+
+            rows += [
+                button,
+                label(
+                    NSLocalizedString(
+                        "trial_ads_note",
+                        value:
+                            "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.",
+                        comment: ""),
+                    font: .preferredFont(forTextStyle: .footnote), color: .secondaryLabel, centered: true),
+            ]
+        } else {
+            var close = UIButton.Configuration.plain()
+            close.title = NSLocalizedString("trial_end_close", value: "Close", comment: "")
+            let closeButton = UIButton(configuration: close)
+            closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+            rows.append(closeButton)
+        }
+
+        rows.append(linkRow())
+
+        return rows
+    }
+
+    /// Subscribe with its terms, and the Pro app for a single payment.
+    private func buyRows() -> [UIView] {
+        var subscribe = UIButton.Configuration.filled()
+        subscribe.title = NSLocalizedString("pass_buy_no_price", comment: "")
+        subscribe.buttonSize = .large
+        subscribeButton.configuration = subscribe
+        subscribeButton.addTarget(self, action: #selector(subscribeTapped), for: .touchUpInside)
+
+        var pro = UIButton.Configuration.bordered()
+        pro.title = NSLocalizedString("pass_get_pro", comment: "")
+        pro.buttonSize = .large
+        let proButton = UIButton(configuration: pro)
+        proButton.addTarget(self, action: #selector(getProTapped), for: .touchUpInside)
+
+        return [
+            subscribeButton,
+            label(
+                NSLocalizedString("pass_terms", comment: ""), font: .preferredFont(forTextStyle: .footnote),
+                color: .secondaryLabel, centered: true),
+            proButton,
+        ]
+    }
+
+    /// The App Store asks for these next to a subscription.
+    private func linkRow() -> UIView {
+        restoreButton.configuration = smallLink(NSLocalizedString("pass_restore", comment: ""))
+        restoreButton.addTarget(self, action: #selector(restoreTapped), for: .touchUpInside)
+        let termsButton = UIButton(configuration: smallLink(NSLocalizedString("pass_terms_of_use", comment: "")))
+        termsButton.addTarget(self, action: #selector(termsTapped), for: .touchUpInside)
+        let privacyButton = UIButton(configuration: smallLink(NSLocalizedString("pass_privacy_policy", comment: "")))
+        privacyButton.addTarget(self, action: #selector(privacyTapped), for: .touchUpInside)
+
+        let links = UIStackView(arrangedSubviews: [restoreButton, termsButton, privacyButton])
+        links.axis = .horizontal
+        links.distribution = .equalCentering
+
+        return links
     }
 
     private func label(_ text: String, font: UIFont, color: UIColor, centered: Bool = false) -> UILabel {
@@ -209,6 +399,34 @@ final class PassViewController: UIViewController {
 
     @objc private func notNowTapped() {
         dismiss(animated: true)
+    }
+
+    @objc private func gotItTapped() {
+        Trial.shared.setIntroShown()
+
+        dismiss(animated: true)
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        Trial.shared.setIntroShown()
+    }
+
+    @objc private func chooseAdsTapped() {
+        AnalyticsManager.shared.report("trial_chose_ads")
+
+        let onChooseAds = self.onChooseAds
+        dismiss(animated: true) {
+            onChooseAds?()
+        }
+    }
+
+    @objc private func closeTapped() {
+        AnalyticsManager.shared.report("trial_end_closed")
+
+        let onClose = self.onClose
+        dismiss(animated: true) {
+            onClose?()
+        }
     }
 
     @objc private func restoreTapped() {

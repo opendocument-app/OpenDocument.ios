@@ -5,6 +5,7 @@ Abstract:
 Gathers advertising consent through Google's User Messaging Platform.
 */
 
+import AppTrackingTransparency
 import UIKit
 import UserMessagingPlatform
 
@@ -34,6 +35,27 @@ final class ConsentManager {
         }
     }
 
+    /// The consent form where one is required, then the iOS tracking prompt where the answer allows
+    /// the advertising identifier. Reports canRequestAds on main.
+    func gatherConsentAndTracking(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
+        gatherConsent(from: viewController) { canRequestAds in
+            // no answer on file - the form failed, or a first launch offline. Not refusal: "do not
+            // consent" is an answer and leaves this true. Without the identifier, limited ads,
+            // which Google selects server-side, leave nothing for ATT to govern
+            guard canRequestAds, self.adsMayUseAdvertisingIdentifier else {
+                completion(canRequestAds)
+                return
+            }
+
+            // ATT is no substitute for consent under the EU rules, so it follows the form
+            ATTrackingManager.requestTrackingAuthorization { _ in
+                DispatchQueue.main.async {
+                    completion(true)
+                }
+            }
+        }
+    }
+
     /// Refresh the session consent cache without presenting a form. Completes on main.
     func refresh(completion: @escaping () -> Void) {
         requestUpdate { _ in
@@ -59,15 +81,24 @@ final class ConsentManager {
         ConsentInformation.shared.privacyOptionsRequirementStatus == .required
     }
 
-    /// Present privacy choices on user request. Completes on main.
-    func presentPrivacyOptions(from viewController: UIViewController, completion: @escaping () -> Void) {
+    /// Whether the consent form left a decision on this device, where the GDPR applies. Read
+    /// locally, without asking Google.
+    var hasStoredDecision: Bool {
+        let defaults = UserDefaults.standard
+
+        return defaults.integer(forKey: "IABTCF_gdprApplies") == 1
+            && !(defaults.string(forKey: "IABTCF_TCString") ?? "").isEmpty
+    }
+
+    /// Present privacy choices on user request. Reports on main whether the form showed.
+    func presentPrivacyOptions(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
         ConsentForm.presentPrivacyOptionsForm(from: viewController) { formError in
             if let formError = formError {
                 CrashManager.shared.log("privacy options form failed: \(formError.localizedDescription)")
             }
 
             DispatchQueue.main.async {
-                completion()
+                completion(formError == nil)
             }
         }
     }

@@ -10,7 +10,13 @@ enum AdPrivacy {
 
     static var optionsAvailable: Bool { false }
 
-    static func presentOptions(from viewController: UIViewController, completion: @escaping () -> Void) {
+    static var hasStoredDecision: Bool { false }
+
+    static func presentOptions(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
+        completion(false)
+    }
+
+    static func gatherConsent(from viewController: UIViewController, completion: @escaping () -> Void) {
         completion()
     }
 }

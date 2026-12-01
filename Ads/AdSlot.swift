@@ -1,4 +1,3 @@
-import AppTrackingTransparency
 import GoogleMobileAds
 import UIKit
 
@@ -27,6 +26,12 @@ final class AdSlot: NSObject, BannerViewDelegate {
 
     private var retryDelay = AdSlot.firstRetryDelay
 
+    /// Asks for the first banner once the house ad's turn is over.
+    private var houseTurnEnd: DispatchWorkItem?
+
+    /// How long the house ad holds the slot: one refresh of the unit.
+    private static let houseTurn: TimeInterval = 60
+
     /// 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a burst
     /// of failed requests itself.
     private static let firstRetryDelay: TimeInterval = 10
@@ -34,11 +39,13 @@ final class AdSlot: NSObject, BannerViewDelegate {
 
     deinit {
         retry?.cancel()
+        houseTurnEnd?.cancel()
     }
 
     /// Puts the banner in `slot` and gathers consent. Once per controller: the form is modal, so a
-    /// second call on reappearance would bring it back.
-    func start(in slot: UIView, from viewController: UIViewController) {
+    /// second call on reappearance would bring it back. On a `houseTurn` the house ad takes the
+    /// first banner's place, and the first request waits until the turn ends.
+    func start(in slot: UIView, from viewController: UIViewController, houseTurn: Bool) {
         host = viewController
 
         attach(to: slot)
@@ -47,27 +54,30 @@ final class AdSlot: NSObject, BannerViewDelegate {
         bannerView.adUnitID = "ca-app-pub-8161473686436957/8123543897"
         bannerView.rootViewController = viewController
 
-        ConsentManager.manager.gatherConsent(from: viewController) { [weak self] canRequestAds in
+        if houseTurn {
+            reportNoAd()
+        }
+
+        ConsentManager.manager.gatherConsentAndTracking(from: viewController) { [weak self] canRequestAds in
+            guard let self else { return }
+
             guard canRequestAds else {
-                // no answer on file - the form failed, or a first launch offline. Not refusal:
-                // "do not consent" is an answer and leaves this true.
-                self?.reportNoAd()
-                return
-            }
-
-            guard ConsentManager.manager.adsMayUseAdvertisingIdentifier else {
-                // limited ads, which Google selects server-side and which carry no identifier -
-                // so nothing for ATT to govern
-                self?.load()
-                return
-            }
-
-            // ATT is no substitute for consent under the EU rules, so it follows the form
-            ATTrackingManager.requestTrackingAuthorization { [weak self] _ in
-                DispatchQueue.main.async {
-                    self?.load()
+                if !houseTurn {
+                    self.reportNoAd()
                 }
+                return
             }
+
+            guard houseTurn else {
+                self.load()
+                return
+            }
+
+            let work = DispatchWorkItem { [weak self] in
+                self?.load()
+            }
+            self.houseTurnEnd = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + AdSlot.houseTurn, execute: work)
         }
     }
 
@@ -143,6 +153,8 @@ final class AdSlot: NSObject, BannerViewDelegate {
     }
 
     func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+        // a banner that fills ends the house ad's turn early
+        houseTurnEnd?.cancel()
         retry?.cancel()
         retryDelay = AdSlot.firstRetryDelay
         hasAd = true

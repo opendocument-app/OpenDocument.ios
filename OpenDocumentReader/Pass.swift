@@ -14,6 +14,9 @@ final class Pass {
     /// after a purchase from the sheet, and false when the App Store gives back an earlier one.
     static let didUnlock = Notification.Name("PassDidUnlock")
 
+    /// Posted on the main thread each time the App Store has answered on the entitlements.
+    static let didRefresh = Notification.Name("PassDidRefresh")
+
     /// What the App Store last said, kept so that a launch without the network keeps the pass.
     private static let activeKey = "passActive"
 
@@ -78,6 +81,10 @@ final class Pass {
 
     @MainActor
     func purchase() async -> PurchaseOutcome {
+        // the trial's end screen waits until the App Store has answered on this purchase
+        Trial.shared.purchaseInFlight = true
+        defer { Trial.shared.purchaseInFlight = false }
+
         guard let product = await loadProduct() else { return .unavailable }
 
         do {
@@ -138,5 +145,7 @@ final class Pass {
         if active, !wasActive {
             NotificationCenter.default.post(name: Pass.didUnlock, object: self, userInfo: ["purchased": purchased])
         }
+
+        NotificationCenter.default.post(name: Pass.didRefresh, object: self)
     }
 }
