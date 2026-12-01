@@ -29,9 +29,6 @@ final class AdSlot: NSObject, BannerViewDelegate {
     /// Asks for the first banner once the house ad's turn is over.
     private var houseTurnEnd: DispatchWorkItem?
 
-    /// How long the house ad holds the slot: one refresh of the unit.
-    private static let houseTurn: TimeInterval = 60
-
     /// 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a burst
     /// of failed requests itself.
     private static let firstRetryDelay: TimeInterval = 10
@@ -56,29 +53,24 @@ final class AdSlot: NSObject, BannerViewDelegate {
         ConsentManager.manager.gatherConsentAndTracking(from: viewController) { [weak self] canRequestAds in
             guard let self else { return }
 
-            guard canRequestAds else {
+            guard HouseAdTurn.counts(bannerAllowed: canRequestAds) else {
                 self.reportNoAd()
                 return
             }
 
-            // the house ad takes the first banner of every fifth document a banner is asked for
-            let defaults = UserDefaults.standard
-            let opened = defaults.integer(forKey: Constants.key_house_ad_documents) + 1
-            defaults.set(opened, forKey: Constants.key_house_ad_documents)
-
-            guard opened % Constants.houseAdEvery == 0 else {
+            guard HouseAdTurn().documentOpened() else {
                 self.load()
                 return
             }
 
-            // its turn lasts one refresh of the unit; then a banner shows once one fills
+            // its turn lasts one banner; then a banner shows once one fills
             self.reportNoAd()
 
             let work = DispatchWorkItem { [weak self] in
                 self?.load()
             }
             self.houseTurnEnd = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + AdSlot.houseTurn, execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + HouseAdTurn.length, execute: work)
         }
     }
 

@@ -49,20 +49,12 @@ final class Trial {
     /// Whether the end screen was counted in this launch.
     private var endReported = false
 
-    /// From the tap on subscribe until the App Store answers on it. The end screen waits meanwhile,
-    /// so a purchase in progress does not bring it back.
-    var purchaseInFlight = false {
-        didSet {
-            if oldValue, !purchaseInFlight {
-                changed()
-            }
-        }
-    }
-
     private enum Key {
         static let startedAt = "trialStartedAt"
         static let settled = "trialSettled"
         static let introShown = "trialIntroShown"
+        static let ended = "trialEnded"
+        static let pendingSince = "trialPassPendingSince"
     }
 
     init(
@@ -111,8 +103,11 @@ final class Trial {
 
         read()
 
-        if previous.billingAnswered {
+        if previous.hasBillingAnswer {
             update(notifying: false) { $0.billingAnswered(holdsPro: self.holdsPass()) }
+        }
+        if previous.purchaseInFlight {
+            update(notifying: false) { $0.purchaseStarted() }
         }
 
         if notifying {
@@ -124,7 +119,9 @@ final class Trial {
         let stored = ProTrial.Stored(
             startedAt: defaults.object(forKey: Key.startedAt) == nil ? nil : defaults.double(forKey: Key.startedAt),
             settled: defaults.bool(forKey: Key.settled),
-            introShown: defaults.bool(forKey: Key.introShown))
+            introShown: defaults.bool(forKey: Key.introShown), ended: defaults.bool(forKey: Key.ended),
+            pendingSince: defaults.object(forKey: Key.pendingSince) == nil
+                ? nil : defaults.double(forKey: Key.pendingSince))
 
         // the pass is the one purchase Lite sells: it never sold an ad removal of its own
         let next = trial.atLaunch(stored, sellsPass: offered, holdsPro: holdsPass())
@@ -145,6 +142,12 @@ final class Trial {
         }
         defaults.set(stored.settled, forKey: Key.settled)
         defaults.set(stored.introShown, forKey: Key.introShown)
+        defaults.set(stored.ended, forKey: Key.ended)
+        if let pendingSince = stored.pendingSince {
+            defaults.set(pendingSince, forKey: Key.pendingSince)
+        } else {
+            defaults.removeObject(forKey: Key.pendingSince)
+        }
     }
 
     private func update(notifying: Bool = true, _ change: (ProTrial.State) -> ProTrial.State) {
@@ -197,7 +200,33 @@ final class Trial {
     }
 
     /// Whether the end screen is due: the trial is over and the user has not chosen yet.
-    var isEndDue: Bool { state?.endDue == true && !holdsPass() && !purchaseInFlight }
+    var isEndDue: Bool { state?.endDue == true && !holdsPass() }
+
+    /// Whether one of the trial's screens is due or about to be: nothing else should ask then.
+    var isScreenPending: Bool {
+        guard let state, !holdsPass() else { return false }
+
+        return (state.phase == .running && !state.stored.introShown) || state.endDue
+    }
+
+    /// From the tap on subscribe until the App Store answers on it. The end screen waits meanwhile,
+    /// so a purchase in progress does not bring it back.
+    var purchaseInFlight: Bool { state?.purchaseInFlight ?? false }
+
+    func purchaseStarted() {
+        update(notifying: false) { $0.purchaseStarted() }
+    }
+
+    /// Cancelled or failed: the end screen may come back.
+    func purchaseEnded() {
+        update { $0.purchaseEnded() }
+    }
+
+    /// Waiting for approval, as Ask to Buy does: the end screen stays away until the pass arrives,
+    /// or for a day.
+    func purchasePending() {
+        update { self.trial.purchasePending($0) }
+    }
 
     /// Counts the end screen once per launch.
     func reportEndShown() {

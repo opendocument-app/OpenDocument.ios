@@ -1,3 +1,5 @@
 You need a ODF document to fully test this app. For example, you could download a ODT file here: https://api.libreoffice.org/examples/cpp/DocumentLoader/test.odt
 
 After downloading the file, you can open it in this app.
+
+The free app (OpenDocument Reader Lite) starts with a 7-day trial of all features with no ads. No payment or account is needed for it. After the trial, the user picks the yearly subscription, the Pro app, or "Support us with ads". The consent form and the tracking permission request appear only after that choice.

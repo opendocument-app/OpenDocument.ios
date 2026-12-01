@@ -73,8 +73,10 @@ final class Pass {
 
     enum PurchaseOutcome {
         case unlocked
-        /// The user cancelled, or the purchase waits for approval, for example by a parent.
+        /// The user cancelled.
         case notNow
+        /// The purchase waits for approval, for example by a parent with Ask to Buy.
+        case pending
         /// No product: the App Store is not reachable, or the user is not signed in.
         case unavailable
     }
@@ -94,8 +96,10 @@ final class Pass {
                 CrashManager.shared.log(error)
 
                 return .notNow
-            case .userCancelled, .pending:
+            case .userCancelled:
                 return .notNow
+            case .pending:
+                return .pending
             @unknown default:
                 return .notNow
             }

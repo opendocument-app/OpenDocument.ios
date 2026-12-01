@@ -3,8 +3,9 @@ import UIKit
 /// The way back to the consent choice, which GDPR Art. 7(3) and the TCF require.
 enum AdPrivacy {
 
-    /// Brings consent up to date so ``optionsAvailable`` can answer. Completes on the main queue.
-    static func refresh(completion: @escaping () -> Void) {
+    /// Brings consent up to date so ``optionsAvailable`` can answer. Reports on the main queue
+    /// whether Google answered.
+    static func refresh(completion: @escaping (Bool) -> Void) {
         ConsentManager.manager.refresh(completion: completion)
     }
 
@@ -22,5 +23,15 @@ enum AdPrivacy {
     /// For a user who picked ads with no document open.
     static func gatherConsent(from viewController: UIViewController, completion: @escaping () -> Void) {
         ConsentManager.manager.gatherConsentAndTracking(from: viewController) { _ in completion() }
+    }
+
+    /// Whether a consent request, a form or the tracking prompt is underway: a form may be up.
+    static var isBusy: Bool {
+        ConsentManager.manager.isBusy
+    }
+
+    /// Runs `block` once nothing is underway.
+    static func whenIdle(_ block: @escaping () -> Void) {
+        ConsentManager.manager.whenIdle(block)
     }
 }

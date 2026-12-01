@@ -233,6 +233,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(passUnlocked(_:)), name: Pass.didUnlock, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(trialChanged), name: Trial.didChange, object: nil)
+    }
+
+    /// The capsule counts the days, or goes with the pass, during an edit too.
+    @objc private func trialChanged() {
+        editToolBar.trialDays = Trial.shared.daysLeft
     }
 
     private func setUpHouseAd() {
@@ -1843,10 +1850,17 @@ extension UIViewController {
             alert.addAction(
                 UIAlertAction(
                     title: NSLocalizedString("action_contact", comment: ""), style: .default,
-                    handler: { _ in Self.contactSupport() }))
+                    handler: { [weak self] _ in
+                        Self.contactSupport()
+                        (self as? DocumentBrowserViewController)?.showTrialScreenIfDue()
+                    }))
         }
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .cancel))
+        // the trial's screens waited for the message
+        alert.addAction(
+            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .cancel) { [weak self] _ in
+                (self as? DocumentBrowserViewController)?.showTrialScreenIfDue()
+            })
 
         present(alert, animated: true)
 

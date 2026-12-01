@@ -17,11 +17,15 @@ struct ProTrial {
         case ended
     }
 
-    /// What the device keeps. `startedAt` is nil before the trial has started.
+    /// What the device keeps. `startedAt` is nil before the trial has started. `ended` holds once
+    /// the trial was seen over, so a clock set back cannot give it more days. `pendingSince` is
+    /// when a purchase of the pass started waiting for approval, as Ask to Buy does.
     struct Stored: Equatable {
         var startedAt: TimeInterval?
         var settled: Bool
         var introShown: Bool
+        var ended = false
+        var pendingSince: TimeInterval?
 
         static let nothing = Stored(startedAt: nil, settled: false, introShown: false)
     }
@@ -32,9 +36,12 @@ struct ProTrial {
         var phase: Phase
         var holdsPro: Bool
         /// Whether the App Store has answered, or was waited for long enough.
-        var billingAnswered: Bool
+        var hasBillingAnswer: Bool
         /// Whether this launch started the trial.
         var startedNow: Bool
+        /// From the tap on subscribe until the App Store answers on it, and while the pass waits for
+        /// approval: the end screen waits, so it does not come back to someone who paid.
+        var purchaseInFlight = false
 
         /// No banner and no call to Google.
         var adsHeld: Bool { phase != .none }
@@ -42,18 +49,21 @@ struct ProTrial {
         var unlocked: Bool { holdsPro || phase == .running }
 
         /// Not before the App Store answered: a reinstall by a buyer would see it for nothing.
-        var introDue: Bool { phase == .running && !holdsPro && !stored.introShown && billingAnswered }
+        var introDue: Bool { phase == .running && !holdsPro && !stored.introShown && hasBillingAnswer }
 
-        var endDue: Bool { phase == .ended && !holdsPro }
+        var endDue: Bool { phase == .ended && !holdsPro && !purchaseInFlight }
 
-        /// Pro answers the end screen too; the phase stays for the session.
+        /// Pro answers the end screen too; the phase stays for the session. The pass settles a
+        /// pending purchase.
         func billingAnswered(holdsPro: Bool) -> State {
             var next = self
             if holdsPro {
                 next.stored.settled = true
+                next.stored.pendingSince = nil
+                next.purchaseInFlight = false
             }
             next.holdsPro = holdsPro
-            next.billingAnswered = true
+            next.hasBillingAnswer = true
 
             return next
         }
@@ -61,7 +71,22 @@ struct ProTrial {
         /// The App Store did not answer in time. Only the intro waits for it.
         func billingTimedOut() -> State {
             var next = self
-            next.billingAnswered = true
+            next.hasBillingAnswer = true
+
+            return next
+        }
+
+        func purchaseStarted() -> State {
+            var next = self
+            next.purchaseInFlight = true
+
+            return next
+        }
+
+        /// Cancelled or failed. A pending purchase keeps waiting.
+        func purchaseEnded() -> State {
+            var next = self
+            next.purchaseInFlight = next.stored.pendingSince != nil
 
             return next
         }
@@ -73,7 +98,7 @@ struct ProTrial {
             return next
         }
 
-        /// The end screen is answered: ads, or close.
+        /// The end screen is answered with ads.
         func settled() -> State {
             var next = self
             next.stored.settled = true
@@ -86,6 +111,10 @@ struct ProTrial {
     static let days = 7
     static let day: TimeInterval = 24 * 60 * 60
     static let length: TimeInterval = TimeInterval(days) * day
+
+    /// How long a purchase waiting for approval keeps the end screen away. Ask to Buy requests
+    /// expire after a day, and a declined one is never reported.
+    static let pendingLength: TimeInterval = day
 
     /// Seconds since 1970, now.
     let clock: () -> TimeInterval
@@ -100,19 +129,21 @@ struct ProTrial {
         sellsPass && !holdsPro
     }
 
-    /// Starts the trial at the first eligible launch. A clock set back before the start moves the
-    /// start to now, so the trial cannot run longer than seven days from the correction.
+    /// Starts the trial at the first eligible launch. A clock set back before the start of a
+    /// running trial moves the start to now, so it cannot run longer than seven days from the
+    /// correction. An ended trial stays ended.
     func atLaunch(_ stored: Stored, sellsPass: Bool, holdsPro: Bool) -> State {
         let now = clock()
 
         var next = stored
         if holdsPro {
             next.settled = true
+            next.pendingSince = nil
         }
         var startedNow = false
 
         if let startedAt = next.startedAt {
-            if now < startedAt {
+            if now < startedAt, !next.ended {
                 next.startedAt = now
             }
         } else if !next.settled, Self.isEligible(sellsPass: sellsPass, holdsPro: holdsPro) {
@@ -120,9 +151,28 @@ struct ProTrial {
             startedNow = true
         }
 
+        let phase = phase(of: next, at: now)
+        if phase == .ended {
+            next.ended = true
+        }
+
+        // an approval that never came lets the end screen back
+        if let pendingSince = next.pendingSince, !(pendingSince...pendingSince + Self.pendingLength).contains(now) {
+            next.pendingSince = nil
+        }
+
         return State(
-            stored: next, phase: phase(of: next, at: now), holdsPro: holdsPro, billingAnswered: false,
-            startedNow: startedNow)
+            stored: next, phase: phase, holdsPro: holdsPro, hasBillingAnswer: false, startedNow: startedNow,
+            purchaseInFlight: next.pendingSince != nil)
+    }
+
+    /// The purchase waits for approval: the end screen stays away until it completes, or a day.
+    func purchasePending(_ state: State) -> State {
+        var next = state
+        next.stored.pendingSince = clock()
+        next.purchaseInFlight = true
+
+        return next
     }
 
     /// The days left, rounded up: 7 at the start and 1 during the last day, and after it.
@@ -134,6 +184,10 @@ struct ProTrial {
 
     private func phase(of stored: Stored, at now: TimeInterval) -> Phase {
         guard let startedAt = stored.startedAt, !stored.settled else { return .none }
+
+        if stored.ended {
+            return .ended
+        }
 
         return now - startedAt < Self.length ? .running : .ended
     }

@@ -39,7 +39,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        StoreReviewHelper.checkAndAskForReview()
+        // not over the trial's screens, nor in place of them
+        if !Trial.shared.isScreenPending {
+            StoreReviewHelper.checkAndAskForReview()
+        }
 
         updateBarButtons()
         refreshPrivacyButton()
@@ -178,10 +181,6 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     /// Whether ads were held when the trial was last heard of.
     private var heldAds = Trial.shared.holdsAds
 
-    /// The consent form and the tracking prompt after "Support us with ads" with no document
-    /// open. Their consent update stands for the privacy button's until they are done.
-    private var gatheringConsent = false
-
     /// The App Store answered, the trial was read again, or a purchase ended.
     @objc private func trialChanged() {
         // the pass answers both screens, over the browser or over a document
@@ -191,8 +190,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             sheet.dismiss(animated: true)
         }
 
-        // ads are on now, and with them the consent update the trial held back
-        if heldAds, !Trial.shared.holdsAds, !gatheringConsent {
+        // ads are on now, and with them the consent update the trial held back. It waits for the
+        // consent form the choice brings, if one is up
+        if heldAds, !Trial.shared.holdsAds {
             refreshPrivacyButton()
         }
         heldAds = Trial.shared.holdsAds
@@ -223,6 +223,15 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             UIApplication.shared.applicationState != .background
         else { return }
 
+        // a consent form or the tracking prompt may be up
+        guard !AdPrivacy.isBusy else {
+            AdPrivacy.whenIdle { [weak self] in
+                self?.showTrialScreenIfDue()
+            }
+
+            return
+        }
+
         let host: UIViewController
         if let reader = presentedViewController as? DocumentViewController {
             guard reader.isReadyForTrialScreen else { return }
@@ -238,39 +247,24 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         if trial.isIntroDue {
             PassViewController.presentTrialStart(from: host)
         } else if trial.isEndDue {
-            PassViewController.presentTrialEnd(
-                from: host,
-                onGetPro: { [weak self, weak host] in
-                    if let reader = host as? DocumentViewController {
-                        reader.openProOnAppStore()
-                    } else {
-                        self?.openProOnAppStore()
-                    }
-                },
-                onChooseAds: { [weak self, weak host] in
-                    self?.chooseAds(on: host)
-                })
+            PassViewController.presentTrialEnd(from: host) { [weak self, weak host] in
+                self?.chooseAds(on: host)
+            }
         }
     }
 
     /// "Support us with ads": the consent form if no answer is on file, the tracking prompt, and
     /// the banner in its slot - at once in an open document, else with the next one.
     private func chooseAds(on host: UIViewController?) {
-        let reader = host as? DocumentViewController
-        gatheringConsent = reader == nil
-
         Trial.shared.settle()
 
-        if let reader {
+        if let reader = host as? DocumentViewController {
             reader.startAds()
 
             return
         }
 
-        AdPrivacy.gatherConsent(from: self) { [weak self] in
-            self?.gatheringConsent = false
-            self?.refreshPrivacyButton()
-        }
+        AdPrivacy.gatherConsent(from: self) {}
     }
 
     /// The button goes. The reader says thank you if one is open; otherwise the browser does.
@@ -309,7 +303,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        AdPrivacy.refresh {
+        AdPrivacy.refresh { _ in
             self.showsPrivacyButton = true
             self.updateBarButtons()
         }
@@ -339,7 +333,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 self.showTrackingPermissionHint()
             })
 
-        sheet.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
+        sheet.addAction(
+            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in
+                self.showTrialScreenIfDue()
+            })
 
         // an action sheet without this crashes on iPad, where it is a popover
         sheet.popoverPresentationController?.barButtonItem = sender
@@ -351,8 +348,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     private func showAdPrivacyChoices() {
         let present = {
             AdPrivacy.presentOptions(from: self) { shown in
-                if !shown {
-                    self.showAdPrivacyUnavailable()
+                if shown {
+                    self.showTrialScreenIfDue()
+                } else {
+                    self.showAdPrivacyUnavailable(answered: true)
                 }
             }
         }
@@ -363,25 +362,31 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        AdPrivacy.refresh {
+        AdPrivacy.refresh { answered in
             if AdPrivacy.optionsAvailable {
                 present()
             } else {
-                self.showAdPrivacyUnavailable()
+                self.showAdPrivacyUnavailable(answered: answered)
             }
         }
     }
 
-    /// Says so, rather than a tap that does nothing: offline, or no form to show.
-    private func showAdPrivacyUnavailable() {
-        let alert = UIAlertController(
-            title: nil,
-            message: NSLocalizedString(
+    /// Says so, rather than a tap that does nothing. Where Google `answered`, there is no form to
+    /// show here; otherwise it could not be asked.
+    private func showAdPrivacyUnavailable(answered: Bool) {
+        let message =
+            answered
+            ? NSLocalizedString(
+                "privacy_options_none", value: "There are no ad privacy choices to make where you are.", comment: "")
+            : NSLocalizedString(
                 "privacy_options_unavailable",
-                value: "Ad privacy choices are not available right now. Try again later.",
-                comment: ""),
-            preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default))
+                value: "Ad privacy choices are not available right now. Try again later.", comment: "")
+
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(
+            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default) { _ in
+                self.showTrialScreenIfDue()
+            })
 
         present(alert, animated: true)
     }
@@ -407,7 +412,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 UIApplication.shared.open(url)
             })
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
+        alert.addAction(
+            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in
+                self.showTrialScreenIfDue()
+            })
 
         present(alert, animated: true)
     }
@@ -442,7 +450,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             UIAlertAction(
                 title: NSLocalizedString("ok", comment: ""),
                 style: .cancel,
-                handler: nil))
+                handler: { [weak self] _ in
+                    self?.showTrialScreenIfDue()
+                }))
 
         present(alert, animated: true, completion: nil)
     }
@@ -457,6 +467,16 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     func presentDocument(at documentURL: URL) {
+        // a consent form or the tracking prompt is up: it is answered first, not dismissed
+        guard !AdPrivacy.isBusy else {
+            Self.documentRequested = true
+            AdPrivacy.whenIdle { [weak self] in
+                self?.presentDocument(at: documentURL)
+            }
+
+            return
+        }
+
         CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
 
         // a new document starts with the trial as it stands now

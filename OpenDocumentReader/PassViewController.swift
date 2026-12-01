@@ -4,7 +4,9 @@ import UIKit
 /// Offers the yearly pass, with the Pro app beside it for a single payment. Lite only. From the
 /// gate, `featureMessage` says what the user just tried; nil from every other way in. The Pro
 /// trial's start and end screens are built the same way.
-final class PassViewController: UIViewController, UIAdaptivePresentationControllerDelegate {
+final class PassViewController: UIViewController, UIAdaptivePresentationControllerDelegate,
+    SKStoreProductViewControllerDelegate
+{
 
     /// What the user just tried, from the gate. Also the name analytics reports it under.
     struct Feature {
@@ -88,13 +90,10 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     }
 
     /// The Pro trial's end screen over `host`.
-    static func presentTrialEnd(
-        from host: UIViewController, onGetPro: @escaping () -> Void, onChooseAds: @escaping () -> Void
-    ) {
+    static func presentTrialEnd(from host: UIViewController, onChooseAds: @escaping () -> Void) {
         Trial.shared.reportEndShown()
 
         let sheet = PassViewController(mode: .trialEnd)
-        sheet.onGetPro = onGetPro
         sheet.onChooseAds = onChooseAds
 
         host.present(sheet, animated: true)
@@ -177,7 +176,7 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
 
     private static var privacyLine: String {
         NSLocalizedString(
-            "trial_privacy", value: "We don't collect your data. Your documents never leave your device.", comment: "")
+            "trial_privacy", value: "The app does not track you. Your documents never leave your device.", comment: "")
     }
 
     /// The pass. During the trial the title is the counter, and a line says what subscribing keeps.
@@ -201,7 +200,8 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
             rows.append(
                 body(
                     NSLocalizedString(
-                        "trial_pass_line", value: "Subscribe now and Pro stays on after the trial.", comment: "")))
+                        "trial_pass_line", value: "Subscribe now to keep Pro after the trial. Your year starts today.",
+                        comment: "")))
         }
 
         var notNow = UIButton.Configuration.plain()
@@ -351,12 +351,16 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         subscribeButton.isEnabled = false
 
         // the trial's end screen waits until the App Store has answered on this purchase
-        Trial.shared.purchaseInFlight = true
+        Trial.shared.purchaseStarted()
 
         Task { [weak self] in
             let outcome = await Pass.shared.purchase()
 
-            Trial.shared.purchaseInFlight = false
+            if outcome == .pending {
+                Trial.shared.purchasePending()
+            } else {
+                Trial.shared.purchaseEnded()
+            }
 
             guard let self else { return }
 
@@ -372,6 +376,11 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
                 }
             case .notNow:
                 break
+            case .pending:
+                // the end screen waits for the approval, and the app is usable meanwhile
+                if case .trialEnd = self.mode {
+                    self.dismiss(animated: true)
+                }
             case .unavailable:
                 self.say(NSLocalizedString("pass_unavailable", comment: ""))
             }
@@ -381,10 +390,44 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     @objc private func getProTapped() {
         reportGateTapped()
 
+        // the end screen stays under the Pro app's page: it is not answered by a look at it
+        if case .trialEnd = mode {
+            showProApp()
+
+            return
+        }
+
         let onGetPro = self.onGetPro
         dismiss(animated: true) {
             onGetPro?()
         }
+    }
+
+    /// The Pro app's page over the end screen, up at once so nothing else can be tapped while it
+    /// loads. If it does not load, it goes and the end screen is there.
+    private func showProApp() {
+        AnalyticsManager.shared.report(AnalyticsConstants.eventAddToCart)
+
+        let store = SKStoreProductViewController()
+        store.delegate = self
+        present(store, animated: true)
+
+        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: Constants.proAppStoreId]) {
+            loaded, error in
+            if let error {
+                CrashManager.shared.log(error)
+            }
+
+            guard !loaded else { return }
+
+            DispatchQueue.main.async {
+                store.dismiss(animated: true)
+            }
+        }
+    }
+
+    func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
+        viewController.dismiss(animated: true)
     }
 
     @objc private func notNowTapped() {

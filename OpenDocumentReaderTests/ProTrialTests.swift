@@ -165,6 +165,67 @@ final class ProTrialTests: XCTestCase {
         XCTAssertEqual(trial.daysLeft(startedAt: Self.start), 1)
     }
 
+    func testAClockSetBackAfterTheEndGivesNoMoreDays() {
+        let stored = launch().stored
+
+        now = Self.start + ProTrial.length
+        let ended = launch(stored)
+        XCTAssertTrue(ended.stored.ended)
+
+        now = Self.start - 3 * ProTrial.day
+        let later = launch(ended.stored)
+        XCTAssertEqual(later.stored.startedAt, Self.start)
+        XCTAssertEqual(later.phase, .ended)
+        XCTAssertTrue(later.endDue)
+    }
+
+    func testTheEndScreenWaitsWhileAPurchaseIsInFlight() {
+        let stored = launch().stored
+
+        now = Self.start + ProTrial.length
+        let ended = launch(stored).billingTimedOut()
+        XCTAssertTrue(ended.endDue)
+
+        let buying = ended.purchaseStarted()
+        XCTAssertFalse(buying.endDue)
+        XCTAssertTrue(buying.adsHeld)
+
+        // cancelled or failed
+        XCTAssertTrue(buying.purchaseEnded().endDue)
+
+        // the pass arrived
+        let bought = buying.billingAnswered(holdsPro: true)
+        XCTAssertFalse(bought.endDue)
+        XCTAssertTrue(bought.stored.settled)
+    }
+
+    func testAPendingPassKeepsTheEndScreenAwayForADay() {
+        let stored = launch().stored
+
+        now = Self.start + ProTrial.length
+        let pending = trial.purchasePending(launch(stored).purchaseStarted()).purchaseEnded()
+        XCTAssertFalse(pending.endDue)
+        XCTAssertTrue(pending.adsHeld)
+        XCTAssertEqual(pending.stored.pendingSince, now)
+
+        // the next launch still waits
+        now += ProTrial.day / 2
+        let next = launch(pending.stored)
+        XCTAssertFalse(next.endDue)
+
+        // the approval came
+        let approved = next.billingAnswered(holdsPro: true)
+        XCTAssertFalse(approved.endDue)
+        XCTAssertTrue(approved.stored.settled)
+        XCTAssertNil(approved.stored.pendingSince)
+
+        // or it never did
+        now += ProTrial.day
+        let lapsed = launch(next.stored)
+        XCTAssertTrue(lapsed.endDue)
+        XCTAssertNil(lapsed.stored.pendingSince)
+    }
+
     func testOnlyFreeUsersOfAnEditionWithThePassAreEligible() {
         XCTAssertTrue(ProTrial.isEligible(sellsPass: true, holdsPro: false))
         XCTAssertFalse(ProTrial.isEligible(sellsPass: true, holdsPro: true))

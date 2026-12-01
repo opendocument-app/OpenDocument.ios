@@ -4,8 +4,8 @@ import UIKit
 /// here so the shared code compiles.
 enum AdPrivacy {
 
-    static func refresh(completion: @escaping () -> Void) {
-        completion()
+    static func refresh(completion: @escaping (Bool) -> Void) {
+        completion(false)
     }
 
     static var optionsAvailable: Bool { false }
@@ -16,5 +16,11 @@ enum AdPrivacy {
 
     static func gatherConsent(from viewController: UIViewController, completion: @escaping () -> Void) {
         completion()
+    }
+
+    static var isBusy: Bool { false }
+
+    static func whenIdle(_ block: @escaping () -> Void) {
+        block()
     }
 }

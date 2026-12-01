@@ -122,14 +122,67 @@ final class TrialTests: XCTestCase {
         now += ProTrial.length
         trial.refresh()
 
-        trial.purchaseInFlight = true
+        trial.purchaseStarted()
+        XCTAssertFalse(trial.isEndDue)
+
+        // the end screen goes for a moment, and comes back
+        now += 60
+        trial.refresh()
         XCTAssertFalse(trial.isEndDue)
 
         expectation(forNotification: Trial.didChange, object: trial)
-        trial.purchaseInFlight = false
+        trial.purchaseEnded()
         waitForExpectations(timeout: 1)
 
         XCTAssertTrue(trial.isEndDue)
+    }
+
+    func testAPendingPassIsKeptForTheNextLaunch() {
+        let trial = makeTrial()
+        trial.start()
+        now += ProTrial.length
+        trial.refresh()
+
+        trial.purchaseStarted()
+        trial.purchasePending()
+        XCTAssertFalse(trial.isEndDue)
+
+        now += 60
+        let next = makeTrial()
+        next.start()
+        XCTAssertFalse(next.isEndDue)
+
+        now += ProTrial.day
+        let later = makeTrial()
+        later.start()
+        XCTAssertTrue(later.isEndDue)
+    }
+
+    func testTheEndIsStoredSoASetBackClockKeepsIt() {
+        let trial = makeTrial()
+        trial.start()
+        now += ProTrial.length
+        trial.refresh()
+        XCTAssertTrue(defaults.bool(forKey: "trialEnded"))
+
+        now = Self.start - ProTrial.day
+        let next = makeTrial()
+        next.start()
+        XCTAssertTrue(next.isEndDue)
+        XCTAssertNil(next.daysLeft)
+    }
+
+    func testAScreenIsPendingUntilTheIntroIsSeen() {
+        let trial = makeTrial()
+        trial.start()
+        XCTAssertTrue(trial.isScreenPending)
+
+        trial.setIntroShown()
+        XCTAssertFalse(trial.isScreenPending)
+
+        now += ProTrial.length
+        trial.refresh()
+        XCTAssertTrue(trial.isScreenPending)
     }
 
     func testChoosingAdsPersists() {
