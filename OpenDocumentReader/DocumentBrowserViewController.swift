@@ -178,6 +178,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     /// Whether ads were held when the trial was last heard of.
     private var heldAds = Trial.shared.holdsAds
 
+    /// The consent form and the tracking prompt after "Support us with ads" with no document
+    /// open. Their consent update stands for the privacy button's until they are done.
+    private var gatheringConsent = false
+
     /// The App Store answered, the trial was read again, or a purchase ended.
     @objc private func trialChanged() {
         // the pass answers both screens, over the browser or over a document
@@ -188,7 +192,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         }
 
         // ads are on now, and with them the consent update the trial held back
-        if heldAds, !Trial.shared.holdsAds {
+        if heldAds, !Trial.shared.holdsAds, !gatheringConsent {
             refreshPrivacyButton()
         }
         heldAds = Trial.shared.holdsAds
@@ -252,15 +256,21 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     /// "Support us with ads": the consent form if no answer is on file, the tracking prompt, and
     /// the banner in its slot - at once in an open document, else with the next one.
     private func chooseAds(on host: UIViewController?) {
+        let reader = host as? DocumentViewController
+        gatheringConsent = reader == nil
+
         Trial.shared.settle()
 
-        if let reader = host as? DocumentViewController {
+        if let reader {
             reader.startAds()
 
             return
         }
 
-        AdPrivacy.gatherConsent(from: self) {}
+        AdPrivacy.gatherConsent(from: self) { [weak self] in
+            self?.gatheringConsent = false
+            self?.refreshPrivacyButton()
+        }
     }
 
     /// The button goes. The reader says thank you if one is open; otherwise the browser does.
