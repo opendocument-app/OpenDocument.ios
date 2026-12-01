@@ -158,6 +158,40 @@ final class TrialTests: XCTestCase {
         XCTAssertTrue(later.isEndDue)
     }
 
+    func testRefreshExpiresAPendingApprovalWithoutRestarting() {
+        let trial = makeTrial()
+        trial.start()
+        now += ProTrial.length
+        trial.refresh()
+        trial.purchasePending()
+
+        now += 60
+        trial.refresh()
+        XCTAssertFalse(trial.isEndDue)
+
+        now += ProTrial.pendingLength
+        trial.refresh()
+        XCTAssertTrue(trial.isEndDue)
+        XCTAssertFalse(trial.purchaseInFlight)
+        XCTAssertNil(defaults.object(forKey: "trialPassPendingSince"))
+
+        // A later refresh must not restore the expired wait.
+        trial.refresh()
+        XCTAssertTrue(trial.isEndDue)
+    }
+
+    func testRefreshClearsAPurchaseWhenThePassArrives() {
+        let trial = makeTrial()
+        trial.start()
+        trial.purchaseStarted()
+
+        holdsPass = true
+        trial.refresh()
+
+        XCTAssertFalse(trial.purchaseInFlight)
+        XCTAssertFalse(trial.isScreenPending)
+    }
+
     func testTheEndIsStoredSoASetBackClockKeepsIt() {
         let trial = makeTrial()
         trial.start()

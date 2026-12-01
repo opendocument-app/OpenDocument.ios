@@ -28,6 +28,37 @@ final class AdSlot: NSObject, BannerViewDelegate {
 
     /// Asks for the first banner once the house ad's turn is over.
     private var houseTurnEnd: DispatchWorkItem?
+    private var houseTurn = HouseAdTurn()
+
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(pauseHouseTurn), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(resumeHouseTurn), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    @objc private func pauseHouseTurn() {
+        houseTurnEnd?.cancel()
+        houseTurn.pause()
+    }
+
+    @objc private func resumeHouseTurn() {
+        if let remaining = houseTurn.resume() {
+            scheduleHouseTurnEnd(after: remaining)
+        }
+    }
+
+    private func scheduleHouseTurnEnd(after delay: TimeInterval) {
+        houseTurnEnd?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.houseTurn.end()
+            self.load()
+        }
+        houseTurnEnd = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
 
     /// 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a burst
     /// of failed requests itself.
@@ -37,6 +68,7 @@ final class AdSlot: NSObject, BannerViewDelegate {
     deinit {
         retry?.cancel()
         houseTurnEnd?.cancel()
+        NotificationCenter.default.removeObserver(self)
     }
 
     /// Puts the banner in `slot` and gathers consent. Once per controller: the form is modal, so a
@@ -58,7 +90,7 @@ final class AdSlot: NSObject, BannerViewDelegate {
                 return
             }
 
-            guard HouseAdTurn().documentOpened() else {
+            guard self.houseTurn.documentOpened() else {
                 self.load()
                 return
             }
@@ -66,11 +98,11 @@ final class AdSlot: NSObject, BannerViewDelegate {
             // its turn lasts one banner; then a banner shows once one fills
             self.reportNoAd()
 
-            let work = DispatchWorkItem { [weak self] in
-                self?.load()
+            if UIApplication.shared.applicationState != .active {
+                self.houseTurn.pause()
+            } else {
+                self.scheduleHouseTurnEnd(after: HouseAdTurn.length)
             }
-            self.houseTurnEnd = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + HouseAdTurn.length, execute: work)
         }
     }
 
@@ -95,7 +127,7 @@ final class AdSlot: NSObject, BannerViewDelegate {
     }
 
     private func load() {
-        guard let view = host?.view else { return }
+        guard Features.showsAds, let view = host?.view else { return }
 
         let width = view.frame.inset(by: view.safeAreaInsets).size.width
 

@@ -13,9 +13,35 @@ struct HouseAdTurn {
     private static let key = "houseAdDocuments"
 
     private let defaults: UserDefaults
+    private let clock: () -> TimeInterval
+    private var endsAt: TimeInterval?
+    private var pausedLeft: TimeInterval?
 
-    init(defaults: UserDefaults = .standard) {
+    init(
+        defaults: UserDefaults = .standard,
+        clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+    ) {
         self.defaults = defaults
+        self.clock = clock
+    }
+
+    mutating func pause() {
+        guard let endsAt else { return }
+        pausedLeft = max(0, endsAt - clock())
+        self.endsAt = nil
+    }
+
+    /// Remaining foreground time; nil when no house banner is scheduled.
+    mutating func resume() -> TimeInterval? {
+        guard let pausedLeft else { return nil }
+        self.pausedLeft = nil
+        endsAt = clock() + pausedLeft
+        return pausedLeft
+    }
+
+    mutating func end() {
+        endsAt = nil
+        pausedLeft = nil
     }
 
     /// A document counts where consent lets a banner be asked for.
@@ -24,10 +50,13 @@ struct HouseAdTurn {
     }
 
     /// Counts a document; true when it starts with the house ad's turn.
-    func documentOpened() -> Bool {
+    mutating func documentOpened() -> Bool {
         let opened = defaults.integer(forKey: Self.key) + 1
         defaults.set(opened, forKey: Self.key)
 
-        return opened % Self.every == 0
+        guard opened % Self.every == 0 else { return false }
+        endsAt = clock() + Self.length
+        pausedLeft = nil
+        return true
     }
 }

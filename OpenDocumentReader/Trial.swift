@@ -106,7 +106,9 @@ final class Trial {
         if previous.hasBillingAnswer {
             update(notifying: false) { $0.billingAnswered(holdsPro: self.holdsPass()) }
         }
-        if previous.purchaseInFlight {
+        // Preserve only an open purchase sheet. A pending approval was rechecked by read(),
+        // and may have expired or been granted since the previous state.
+        if previous.purchaseInFlight, previous.stored.pendingSince == nil, !holdsPass() {
             update(notifying: false) { $0.purchaseStarted() }
         }
 

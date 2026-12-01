@@ -21,21 +21,45 @@ final class HouseAdTurnTests: XCTestCase {
     }
 
     func testEveryFifthDocumentStartsATurn() {
-        let turn = HouseAdTurn(defaults: defaults)
+        var turn = HouseAdTurn(defaults: defaults)
 
         let starts = (1...15).filter { _ in turn.documentOpened() }.count
         XCTAssertEqual(starts, 3)
 
-        let pattern = (1...5).map { _ in HouseAdTurn(defaults: defaults).documentOpened() }
+        let pattern = (1...5).map { _ in
+            var next = HouseAdTurn(defaults: defaults)
+            return next.documentOpened()
+        }
         XCTAssertEqual(pattern, [false, false, false, false, true])
     }
 
     func testTheCountOutlivesTheLaunch() {
         for _ in 1...4 {
-            _ = HouseAdTurn(defaults: defaults).documentOpened()
+            var turn = HouseAdTurn(defaults: defaults)
+            _ = turn.documentOpened()
         }
 
-        XCTAssertTrue(HouseAdTurn(defaults: defaults).documentOpened())
+        var next = HouseAdTurn(defaults: defaults)
+        XCTAssertTrue(next.documentOpened())
+    }
+
+    func testBackgroundTimeDoesNotUseTheHouseBanner() {
+        var now: TimeInterval = 100
+        var turn = HouseAdTurn(defaults: defaults, clock: { now })
+        for _ in 1...5 { _ = turn.documentOpened() }
+
+        now += 20
+        turn.pause()
+        now += 600
+        XCTAssertEqual(turn.resume(), 40)
+        XCTAssertNil(turn.resume())
+
+        now += 10
+        turn.pause()
+        XCTAssertEqual(turn.resume(), 30)
+        turn.end()
+        turn.pause()
+        XCTAssertNil(turn.resume())
     }
 
     func testOnlyDocumentsWithABannerAllowedCount() {
