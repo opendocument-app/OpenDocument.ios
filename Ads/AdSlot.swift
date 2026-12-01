@@ -43,9 +43,8 @@ final class AdSlot: NSObject, BannerViewDelegate {
     }
 
     /// Puts the banner in `slot` and gathers consent. Once per controller: the form is modal, so a
-    /// second call on reappearance would bring it back. On a `houseTurn` the house ad takes the
-    /// first banner's place, and the first request waits until the turn ends.
-    func start(in slot: UIView, from viewController: UIViewController, houseTurn: Bool) {
+    /// second call on reappearance would bring it back.
+    func start(in slot: UIView, from viewController: UIViewController) {
         host = viewController
 
         attach(to: slot)
@@ -54,24 +53,26 @@ final class AdSlot: NSObject, BannerViewDelegate {
         bannerView.adUnitID = "ca-app-pub-8161473686436957/8123543897"
         bannerView.rootViewController = viewController
 
-        if houseTurn {
-            reportNoAd()
-        }
-
         ConsentManager.manager.gatherConsentAndTracking(from: viewController) { [weak self] canRequestAds in
             guard let self else { return }
 
             guard canRequestAds else {
-                if !houseTurn {
-                    self.reportNoAd()
-                }
+                self.reportNoAd()
                 return
             }
 
-            guard houseTurn else {
+            // the house ad takes the first banner of every fifth document a banner is asked for
+            let defaults = UserDefaults.standard
+            let opened = defaults.integer(forKey: Constants.key_house_ad_documents) + 1
+            defaults.set(opened, forKey: Constants.key_house_ad_documents)
+
+            guard opened % Constants.houseAdEvery == 0 else {
                 self.load()
                 return
             }
+
+            // its turn lasts one refresh of the unit; then a banner shows once one fills
+            self.reportNoAd()
 
             let work = DispatchWorkItem { [weak self] in
                 self?.load()
@@ -153,8 +154,6 @@ final class AdSlot: NSObject, BannerViewDelegate {
     }
 
     func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-        // a banner that fills ends the house ad's turn early
-        houseTurnEnd?.cancel()
         retry?.cancel()
         retryDelay = AdSlot.firstRetryDelay
         hasAd = true

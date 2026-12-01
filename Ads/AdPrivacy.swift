@@ -13,11 +13,6 @@ enum AdPrivacy {
         ConsentManager.manager.privacyOptionsRequired
     }
 
-    /// A consent decision on the device, read without asking Google: the Pro trial asks nothing.
-    static var hasStoredDecision: Bool {
-        ConsentManager.manager.hasStoredDecision
-    }
-
     /// Reports whether the form showed.
     static func presentOptions(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
         ConsentManager.manager.presentPrivacyOptions(from: viewController, completion: completion)

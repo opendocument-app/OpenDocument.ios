@@ -440,6 +440,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // the consent form is modal, so it has to wait for the window hierarchy - viewWillAppear
         // is too early
         startAds()
+
+        // a document that rendered while the reader came up
+        trialScreenMayBeDue()
     }
 
     /// The banner, and the consent form in front of it where no answer is on file. Once per
@@ -453,12 +456,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         bannerSlot.isHidden = false
         bannerSlotHeight.constant = bannerSlotShownHeight
 
-        // the house ad takes the first banner of every fifth document
-        let defaults = UserDefaults.standard
-        let opened = defaults.integer(forKey: Constants.key_house_ad_documents) + 1
-        defaults.set(opened, forKey: Constants.key_house_ad_documents)
-
-        adSlot.start(in: bannerSlot, from: self, houseTurn: opened % Constants.houseAdEvery == 0)
+        adSlot.start(in: bannerSlot, from: self)
     }
 
     /// Whether a trial screen may go over the document: it has rendered, is not edited, and nothing
@@ -569,9 +567,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 CrashManager.shared.log(error)
             }
 
-            guard loaded else { return }
-
             DispatchQueue.main.async {
+                guard loaded else {
+                    // the end screen was answered with nothing, so it comes back
+                    self.trialScreenMayBeDue()
+
+                    return
+                }
+
                 self.present(store, animated: true)
             }
         }
@@ -1400,7 +1403,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         document?.close()
         document = nil
 
-        self.dismiss(animated: true, completion: finish)
+        let browser = presentingViewController as? DocumentBrowserViewController
+        self.dismiss(animated: true) {
+            finish?()
+
+            // what waited for the document to close; the trial may end here too
+            Trial.shared.refresh()
+            browser?.showTrialScreenIfDue()
+        }
     }
 
     @IBAction func showMenu(_ sender: Any) {

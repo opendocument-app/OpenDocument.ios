@@ -31,7 +31,6 @@ struct ProTrial {
         var stored: Stored
         var phase: Phase
         var holdsPro: Bool
-        var adFree: Bool
         /// Whether the App Store has answered, or was waited for long enough.
         var billingAnswered: Bool
         /// Whether this launch started the trial.
@@ -47,17 +46,13 @@ struct ProTrial {
 
         var endDue: Bool { phase == .ended && !holdsPro }
 
-        /// An ad-free purchase has no ads to choose, and closes the end screen instead.
-        var endShowsAdsButton: Bool { !adFree }
-
         /// Pro answers the end screen too; the phase stays for the session.
-        func billingAnswered(holdsPro: Bool, adFree: Bool) -> State {
+        func billingAnswered(holdsPro: Bool) -> State {
             var next = self
             if holdsPro {
                 next.stored.settled = true
             }
             next.holdsPro = holdsPro
-            next.adFree = adFree
             next.billingAnswered = true
 
             return next
@@ -107,7 +102,7 @@ struct ProTrial {
 
     /// Starts the trial at the first eligible launch. A clock set back before the start moves the
     /// start to now, so the trial cannot run longer than seven days from the correction.
-    func atLaunch(_ stored: Stored, sellsPass: Bool, holdsPro: Bool, adFree: Bool) -> State {
+    func atLaunch(_ stored: Stored, sellsPass: Bool, holdsPro: Bool) -> State {
         let now = clock()
 
         var next = stored
@@ -126,7 +121,7 @@ struct ProTrial {
         }
 
         return State(
-            stored: next, phase: phase(of: next, at: now), holdsPro: holdsPro, adFree: adFree, billingAnswered: false,
+            stored: next, phase: phase(of: next, at: now), holdsPro: holdsPro, billingAnswered: false,
             startedNow: startedNow)
     }
 

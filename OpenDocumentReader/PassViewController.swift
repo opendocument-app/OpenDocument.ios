@@ -19,8 +19,7 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         /// The Pro trial has started. Shown once; a swipe closes it too.
         case trialStart
         /// The Pro trial is over. No "Not now": it stays until one of its answers is picked.
-        /// Without `offersAds`, "Close" takes the ads button's place.
-        case trialEnd(offersAds: Bool)
+        case trialEnd
     }
 
     private let mode: Mode
@@ -36,9 +35,8 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     /// After the sheet is gone: open the Pro app on the App Store.
     var onGetPro: (() -> Void)?
 
-    /// After the end screen is gone: the user picked ads, or closed it.
+    /// After the end screen is gone: the user picked ads.
     var onChooseAds: (() -> Void)?
-    var onClose: (() -> Void)?
 
     private let subscribeButton = UIButton(type: .system)
     private let restoreButton = UIButton(type: .system)
@@ -91,15 +89,13 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
 
     /// The Pro trial's end screen over `host`.
     static func presentTrialEnd(
-        from host: UIViewController, offersAds: Bool, onGetPro: @escaping () -> Void,
-        onChooseAds: @escaping () -> Void, onClose: @escaping () -> Void
+        from host: UIViewController, onGetPro: @escaping () -> Void, onChooseAds: @escaping () -> Void
     ) {
         Trial.shared.reportEndShown()
 
-        let sheet = PassViewController(mode: .trialEnd(offersAds: offersAds))
+        let sheet = PassViewController(mode: .trialEnd)
         sheet.onGetPro = onGetPro
         sheet.onChooseAds = onChooseAds
-        sheet.onClose = onClose
 
         host.present(sheet, animated: true)
     }
@@ -123,8 +119,8 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
             rows = offerRows()
         case .trialStart:
             rows = trialStartRows()
-        case .trialEnd(let offersAds):
-            rows = trialEndRows(offersAds: offersAds)
+        case .trialEnd:
+            rows = trialEndRows()
         }
 
         let stack = UIStackView(arrangedSubviews: rows)
@@ -244,46 +240,32 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     }
 
     /// The purchase sheet with "Support us with ads" in place of "Not now".
-    private func trialEndRows(offersAds: Bool) -> [UIView] {
-        var rows: [UIView] = [
+    private func trialEndRows() -> [UIView] {
+        var ads = UIButton.Configuration.bordered()
+        ads.title = NSLocalizedString("trial_choose_ads", value: "Support us with ads", comment: "")
+        ads.buttonSize = .large
+        let button = UIButton(configuration: ads)
+        button.addTarget(self, action: #selector(chooseAdsTapped), for: .touchUpInside)
+        adsButton = button
+
+        return [
             header(NSLocalizedString("trial_end_title", value: "Your Pro trial is over", comment: "")),
             body(
                 NSLocalizedString(
                     "trial_end_body", value: "The app stays free. Ads or a purchase pay for its development.",
                     comment: "")),
             body(Self.privacyLine, color: .secondaryLabel),
+        ] + buyRows() + [
+            button,
+            label(
+                NSLocalizedString(
+                    "trial_ads_note",
+                    value:
+                        "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.",
+                    comment: ""),
+                font: .preferredFont(forTextStyle: .footnote), color: .secondaryLabel, centered: true),
+            linkRow(),
         ]
-        rows += buyRows()
-
-        if offersAds {
-            var ads = UIButton.Configuration.bordered()
-            ads.title = NSLocalizedString("trial_choose_ads", value: "Support us with ads", comment: "")
-            ads.buttonSize = .large
-            let button = UIButton(configuration: ads)
-            button.addTarget(self, action: #selector(chooseAdsTapped), for: .touchUpInside)
-            adsButton = button
-
-            rows += [
-                button,
-                label(
-                    NSLocalizedString(
-                        "trial_ads_note",
-                        value:
-                            "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.",
-                        comment: ""),
-                    font: .preferredFont(forTextStyle: .footnote), color: .secondaryLabel, centered: true),
-            ]
-        } else {
-            var close = UIButton.Configuration.plain()
-            close.title = NSLocalizedString("trial_end_close", value: "Close", comment: "")
-            let closeButton = UIButton(configuration: close)
-            closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
-            rows.append(closeButton)
-        }
-
-        rows.append(linkRow())
-
-        return rows
     }
 
     /// Subscribe with its terms, and the Pro app for a single payment.
@@ -368,8 +350,13 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         subscribeButton.configuration?.showsActivityIndicator = true
         subscribeButton.isEnabled = false
 
+        // the trial's end screen waits until the App Store has answered on this purchase
+        Trial.shared.purchaseInFlight = true
+
         Task { [weak self] in
             let outcome = await Pass.shared.purchase()
+
+            Trial.shared.purchaseInFlight = false
 
             guard let self else { return }
 
@@ -378,8 +365,11 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
 
             switch outcome {
             case .unlocked:
-                // the screen below says thank you, see Pass.didUnlock
-                self.dismiss(animated: true)
+                // the screen below says thank you, see Pass.didUnlock. A trial screen may be gone
+                // already: the pass answers it
+                if self.presentingViewController != nil, !self.isBeingDismissed {
+                    self.dismiss(animated: true)
+                }
             case .notNow:
                 break
             case .unavailable:
@@ -417,15 +407,6 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         let onChooseAds = self.onChooseAds
         dismiss(animated: true) {
             onChooseAds?()
-        }
-    }
-
-    @objc private func closeTapped() {
-        AnalyticsManager.shared.report("trial_end_closed")
-
-        let onClose = self.onClose
-        dismiss(animated: true) {
-            onClose?()
         }
     }
 

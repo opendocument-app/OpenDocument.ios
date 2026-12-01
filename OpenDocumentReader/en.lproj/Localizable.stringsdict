@@ -18,5 +18,39 @@
 			<string>%d formula cells show results your edit made out of date. The saved file keeps the formulas, and a spreadsheet app computes them again.</string>
 		</dict>
 	</dict>
+	<!-- the reader menu's "Support the app" row during the Pro trial, the purchase sheet's title then, and what VoiceOver says for the heart -->
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro trial: %d day left</string>
+			<key>other</key>
+			<string>Pro trial: %d days left</string>
+		</dict>
+	</dict>
+	<!-- the Pro capsule of the edit strip during the trial; "Pro" (tool_pro_badge) after it -->
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d day</string>
+			<key>other</key>
+			<string>Pro · %d days</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

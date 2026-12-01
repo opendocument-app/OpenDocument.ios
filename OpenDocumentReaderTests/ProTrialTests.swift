@@ -11,9 +11,9 @@ final class ProTrialTests: XCTestCase {
     private lazy var trial = ProTrial { [unowned self] in self.now }
 
     private func launch(
-        _ stored: ProTrial.Stored = .nothing, holdsPro: Bool = false, adFree: Bool? = nil, sellsPass: Bool = true
+        _ stored: ProTrial.Stored = .nothing, holdsPro: Bool = false, sellsPass: Bool = true
     ) -> ProTrial.State {
-        trial.atLaunch(stored, sellsPass: sellsPass, holdsPro: holdsPro, adFree: adFree ?? holdsPro)
+        trial.atLaunch(stored, sellsPass: sellsPass, holdsPro: holdsPro)
     }
 
     func testTheFirstFreeLaunchStartsIt() {
@@ -64,13 +64,13 @@ final class ProTrialTests: XCTestCase {
         let state = launch()
 
         XCTAssertFalse(state.introDue)
-        XCTAssertTrue(state.billingAnswered(holdsPro: false, adFree: false).introDue)
+        XCTAssertTrue(state.billingAnswered(holdsPro: false).introDue)
         XCTAssertTrue(state.billingTimedOut().introDue)
         XCTAssertFalse(state.billingTimedOut().introShown().introDue)
     }
 
     func testAReinstallByABuyerSettlesBeforeTheIntro() {
-        let state = launch().billingAnswered(holdsPro: true, adFree: true)
+        let state = launch().billingAnswered(holdsPro: true)
 
         XCTAssertFalse(state.introDue)
         XCTAssertTrue(state.stored.settled)
@@ -93,7 +93,6 @@ final class ProTrialTests: XCTestCase {
         XCTAssertTrue(ended.adsHeld)
         XCTAssertFalse(ended.unlocked)
         XCTAssertTrue(ended.endDue)
-        XCTAssertTrue(ended.endShowsAdsButton)
     }
 
     func testTheEndStaysUntilAnswered() {
@@ -121,30 +120,8 @@ final class ProTrialTests: XCTestCase {
         XCTAssertFalse(next.endDue)
     }
 
-    func testAnAdFreeUserGetsTheTrialAndAClose() {
-        let first = launch(adFree: true)
-        XCTAssertEqual(first.phase, .running)
-        XCTAssertTrue(first.unlocked)
-
-        now = Self.start + ProTrial.length
-        let ended = launch(first.stored, adFree: true)
-        XCTAssertTrue(ended.endDue)
-        XCTAssertFalse(ended.endShowsAdsButton)
-        XCTAssertFalse(ended.unlocked)
-    }
-
-    func testAnAdFreeAnswerThatComesLateTakesTheAdsButtonAway() {
-        let stored = launch().stored
-
-        now = Self.start + ProTrial.length
-        let ended = launch(stored).billingAnswered(holdsPro: false, adFree: true)
-
-        XCTAssertTrue(ended.endDue)
-        XCTAssertFalse(ended.endShowsAdsButton)
-    }
-
     func testThePassDuringTheTrialSettlesIt() {
-        let running = launch().billingAnswered(holdsPro: true, adFree: true)
+        let running = launch().billingAnswered(holdsPro: true)
 
         XCTAssertTrue(running.stored.settled)
         XCTAssertTrue(running.unlocked)

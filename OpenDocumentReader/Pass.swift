@@ -81,10 +81,6 @@ final class Pass {
 
     @MainActor
     func purchase() async -> PurchaseOutcome {
-        // the trial's end screen waits until the App Store has answered on this purchase
-        Trial.shared.purchaseInFlight = true
-        defer { Trial.shared.purchaseInFlight = false }
-
         guard let product = await loadProduct() else { return .unavailable }
 
         do {

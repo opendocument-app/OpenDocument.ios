@@ -7,7 +7,7 @@ final class AdSlot {
     var onNoAd: (() -> Void)?
     var onAd: (() -> Void)?
 
-    func start(in slot: UIView, from viewController: UIViewController, houseTurn: Bool) {}
+    func start(in slot: UIView, from viewController: UIViewController) {}
 
     func resize() {}
 }

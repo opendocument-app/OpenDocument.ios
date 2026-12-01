@@ -6,7 +6,7 @@ enum Constants {
     /// Which of the house ad's rotations comes next.
     static let key_house_ad_index = "houseAdIndex"
 
-    /// Documents opened with the banner on, for the house ad's turn.
+    /// Documents opened with a banner request allowed, for the house ad's turn.
     static let key_house_ad_documents = "houseAdDocuments"
 
     /// The house ad takes the first banner of every fifth document.

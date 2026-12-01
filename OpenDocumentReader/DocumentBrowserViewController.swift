@@ -103,13 +103,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 action: #selector(showSupport(_:)))
             support.accessibilityLabel = NSLocalizedString("menu_support", comment: "")
 
-            // during the trial it counts the days left; before iOS 26 only VoiceOver does
+            // during the trial VoiceOver counts the days left. The browser's bar draws no badge,
+            // so the reader's menu and the edit strip show the count
             if let days = Trial.shared.daysLeft {
                 support.accessibilityLabel = Trial.counter(days: days)
-
-                if #available(iOS 26.0, *) {
-                    support.badge = .count(days)
-                }
             }
 
             items.append(support)
@@ -145,9 +142,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 CrashManager.shared.log(error)
             }
 
-            guard loaded else { return }
-
             DispatchQueue.main.async {
+                guard loaded else {
+                    // the end screen was answered with nothing, so it comes back
+                    self.showTrialScreenIfDue()
+
+                    return
+                }
+
                 self.present(store, animated: true)
             }
         }
@@ -162,9 +164,19 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     // MARK: - Pro trial
 
-    /// From the moment a document is asked for until its reader is up or has failed. The trial's
-    /// screens wait for the reader instead.
-    static var isOpeningDocument = false
+    /// Another app handed over a document, which has not reached ``presentDocument(at:)`` yet.
+    static var documentRequested = false
+
+    /// The reader on its way up: from ``presentDocument(at:)`` until it is presented, or failed.
+    private var openingReader: DocumentViewController?
+
+    /// The trial's screens wait for the reader instead.
+    private var isOpeningDocument: Bool {
+        Self.documentRequested || openingReader != nil
+    }
+
+    /// Whether ads were held when the trial was last heard of.
+    private var heldAds = Trial.shared.holdsAds
 
     /// The App Store answered, the trial was read again, or a purchase ended.
     @objc private func trialChanged() {
@@ -175,28 +187,35 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             sheet.dismiss(animated: true)
         }
 
+        // ads are on now, and with them the consent update the trial held back
+        if heldAds, !Trial.shared.holdsAds {
+            refreshPrivacyButton()
+        }
+        heldAds = Trial.shared.holdsAds
+
         updateBarButtons()
 
         showTrialScreenIfDue()
     }
 
-    /// The trial ends here rather than under an open document, and the counter moves on.
+    /// The trial ends here rather than under an open document.
     @objc private func willEnterForeground() {
         if !(presentedViewController is DocumentViewController) {
             Trial.shared.refresh(notifying: false)
         }
+    }
 
-        // after a document handed over by another app has had its turn to start opening
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            self?.updateBarButtons()
-            self?.showTrialScreenIfDue()
-        }
+    /// Once a document handed over by another app has started opening, which the trial's screens
+    /// then wait for. The counter moves on too.
+    func sceneDidBecomeActive() {
+        updateBarButtons()
+        showTrialScreenIfDue()
     }
 
     /// The trial's start screen once, and its end screen until one of its answers is picked. Over
     /// the browser, or over a document once it has rendered and while it is not edited.
     func showTrialScreenIfDue() {
-        guard Features.withAds, ScreenshotMode.screen == nil, !Self.isOpeningDocument, view.window != nil,
+        guard Features.withAds, ScreenshotMode.screen == nil, !isOpeningDocument, view.window != nil,
             UIApplication.shared.applicationState != .background
         else { return }
 
@@ -216,7 +235,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             PassViewController.presentTrialStart(from: host)
         } else if trial.isEndDue {
             PassViewController.presentTrialEnd(
-                from: host, offersAds: trial.endOffersAds,
+                from: host,
                 onGetPro: { [weak self, weak host] in
                     if let reader = host as? DocumentViewController {
                         reader.openProOnAppStore()
@@ -226,9 +245,6 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 },
                 onChooseAds: { [weak self, weak host] in
                     self?.chooseAds(on: host)
-                },
-                onClose: {
-                    Trial.shared.settle()
                 })
         }
     }
@@ -244,9 +260,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        AdPrivacy.gatherConsent(from: self) { [weak self] in
-            self?.refreshPrivacyButton()
-        }
+        AdPrivacy.gatherConsent(from: self) {}
     }
 
     /// The button goes. The reader says thank you if one is open; otherwise the browser does.
@@ -277,9 +291,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     private func refreshPrivacyButton() {
         guard Features.withAds else { return }
 
-        // the trial asks Google for nothing: a decision on file keeps its way back, read locally
+        // the trial asks Google for nothing until the button is tapped
         if Trial.shared.holdsAds {
-            showsPrivacyButton = AdPrivacy.hasStoredDecision
+            showsPrivacyButton = true
             updateBarButtons()
 
             return
@@ -297,7 +311,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             preferredStyle: .actionSheet)
 
         // absent where UMP has no message configured, and so nothing to show. The trial has not
-        // asked, and the button is there only for a decision on file
+        // asked yet, so it asks on the tap
         if AdPrivacy.optionsAvailable || Trial.shared.holdsAds {
             sheet.addAction(
                 UIAlertAction(
@@ -406,7 +420,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     func showGenericError() {
-        Self.isOpeningDocument = false
+        Self.documentRequested = false
+        openingReader = nil
 
         let alert = UIAlertController(
             title: "",
@@ -435,7 +450,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
 
         // a new document starts with the trial as it stands now
-        Self.isOpeningDocument = true
+        Self.documentRequested = false
         Trial.shared.refresh(notifying: false)
 
         let storyBoard = UIStoryboard(name: "Main", bundle: nil)
@@ -448,7 +463,6 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 .instantiateViewController(withIdentifier: "TextDocumentViewController") as? DocumentViewController
         else {
             CrashManager.shared.log("TextDocumentViewController missing from Main.storyboard")
-            Self.isOpeningDocument = false
 
             return
         }
@@ -464,6 +478,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         transitionController.loadingProgress = doc.loadProgress
 
         documentViewController.document = doc
+        openingReader = documentViewController
 
         AnalyticsManager.shared.report(
             AnalyticsConstants.eventViewItem,
@@ -482,8 +497,16 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 return
             }
 
-            self.present(documentViewController, animated: true) {
-                Self.isOpeningDocument = false
+            // a document that rendered during the transition gets the trial's screens now
+            self.present(documentViewController, animated: true) { [weak self] in
+                self?.openingReader = nil
+                self?.showTrialScreenIfDue()
+            }
+
+            // refused, with something else up: no reader to wait for
+            if documentViewController.presentingViewController == nil {
+                CrashManager.shared.log("the reader could not be presented")
+                self.openingReader = nil
             }
         }
     }

@@ -81,15 +81,6 @@ final class ConsentManager {
         ConsentInformation.shared.privacyOptionsRequirementStatus == .required
     }
 
-    /// Whether the consent form left a decision on this device, where the GDPR applies. Read
-    /// locally, without asking Google.
-    var hasStoredDecision: Bool {
-        let defaults = UserDefaults.standard
-
-        return defaults.integer(forKey: "IABTCF_gdprApplies") == 1
-            && !(defaults.string(forKey: "IABTCF_TCString") ?? "").isEmpty
-    }
-
     /// Present privacy choices on user request. Reports on main whether the form showed.
     func presentPrivacyOptions(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
         ConsentForm.presentPrivacyOptionsForm(from: viewController) { formError in

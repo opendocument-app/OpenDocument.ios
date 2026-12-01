@@ -1,20 +1,28 @@
 import Foundation
 
 /// The free app's Pro trial in this session: what ``ProTrial`` decides, kept on the device, and
-/// the App Store's answer. Lite only. The phase is read at launch, and again when the app comes
-/// back with no document open.
+/// the App Store's answer. Lite only. The phase is read at launch, when the app comes back with no
+/// document open, and when a document opens or closes.
 final class Trial {
 
     static let shared = Trial()
 
     /// Posted on the main thread when a trial screen may have become due or gone: the App Store
-    /// answered or took long, a purchase ended, or the phase was read again.
+    /// answered or took long, a purchase ended, the end screen was answered, or the phase was read
+    /// again.
     static let didChange = Notification.Name("TrialDidChange")
 
-    /// How long the intro waits for the App Store's answer on the pass.
-    private static let billingTimeout: TimeInterval = 3
+    private let trial: ProTrial
+    private let defaults: UserDefaults
 
-    private let trial = ProTrial()
+    /// Whether this build runs the trial: Lite, outside a screenshot run.
+    private let offered: Bool
+
+    /// Whether the yearly pass is active, as last reported.
+    private let holdsPass: () -> Bool
+
+    /// How long the intro waits for the App Store's answer on the pass.
+    private let billingTimeout: TimeInterval
 
     private let lock = NSLock()
     private var current: ProTrial.State?
@@ -57,11 +65,29 @@ final class Trial {
         static let introShown = "trialIntroShown"
     }
 
-    private init() {}
+    init(
+        defaults: UserDefaults = .standard, clock: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
+        offered: Bool = Features.withAds && ScreenshotMode.screen == nil,
+        holdsPass: @escaping () -> Bool = { Pass.shared.isActive }, billingTimeout: TimeInterval = 3
+    ) {
+        self.defaults = defaults
+        self.trial = ProTrial(clock: clock)
+        self.offered = offered
+        self.holdsPass = holdsPass
+        self.billingTimeout = billingTimeout
+    }
+
+    deinit {
+        timeout?.cancel()
+
+        if let passObserver {
+            NotificationCenter.default.removeObserver(passObserver)
+        }
+    }
 
     /// At launch, before anything reads `Features`, and before ``Pass/start()`` answers.
     func start() {
-        guard Features.withAds, ScreenshotMode.screen == nil, state == nil else { return }
+        guard offered, state == nil else { return }
 
         read()
 
@@ -76,7 +102,7 @@ final class Trial {
             self?.update { $0.billingTimedOut() }
         }
         timeout = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.billingTimeout, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + billingTimeout, execute: work)
     }
 
     /// Reads the phase again. Only where no document is open: the trial never ends under one.
@@ -86,9 +112,7 @@ final class Trial {
         read()
 
         if previous.billingAnswered {
-            update(notifying: false) {
-                $0.billingAnswered(holdsPro: Pass.shared.isActive, adFree: Pass.shared.isActive)
-            }
+            update(notifying: false) { $0.billingAnswered(holdsPro: self.holdsPass()) }
         }
 
         if notifying {
@@ -97,15 +121,13 @@ final class Trial {
     }
 
     private func read() {
-        let defaults = UserDefaults.standard
         let stored = ProTrial.Stored(
             startedAt: defaults.object(forKey: Key.startedAt) == nil ? nil : defaults.double(forKey: Key.startedAt),
             settled: defaults.bool(forKey: Key.settled),
             introShown: defaults.bool(forKey: Key.introShown))
 
-        // the pass is the one purchase Lite sells, and it takes the ads away too
-        let holdsPro = Pass.shared.isActive
-        let next = trial.atLaunch(stored, sellsPass: Features.withAds, holdsPro: holdsPro, adFree: holdsPro)
+        // the pass is the one purchase Lite sells: it never sold an ad removal of its own
+        let next = trial.atLaunch(stored, sellsPass: offered, holdsPro: holdsPass())
 
         save(next.stored)
         state = next
@@ -116,8 +138,6 @@ final class Trial {
     }
 
     private func save(_ stored: ProTrial.Stored) {
-        let defaults = UserDefaults.standard
-
         if let startedAt = stored.startedAt {
             defaults.set(startedAt, forKey: Key.startedAt)
         } else {
@@ -147,8 +167,8 @@ final class Trial {
     private func billingAnswered() {
         timeout?.cancel()
 
-        let active = Pass.shared.isActive
-        update { $0.billingAnswered(holdsPro: active, adFree: active) }
+        let active = holdsPass()
+        update { $0.billingAnswered(holdsPro: active) }
     }
 
     // MARK: - what the app asks
@@ -161,26 +181,23 @@ final class Trial {
 
     /// The days left while the trial runs, rounded up; nil otherwise or with the pass.
     var daysLeft: Int? {
-        guard let state, state.phase == .running, !Pass.shared.isActive,
-            let startedAt = state.stored.startedAt
-        else { return nil }
+        guard let state, state.phase == .running, !holdsPass(), let startedAt = state.stored.startedAt else {
+            return nil
+        }
 
         return trial.daysLeft(startedAt: startedAt)
     }
 
     /// Whether the start screen is due: the trial runs, the App Store answered, and it was never
     /// closed.
-    var isIntroDue: Bool { state?.introDue == true && !Pass.shared.isActive }
+    var isIntroDue: Bool { state?.introDue == true && !holdsPass() }
 
     func setIntroShown() {
         update { $0.introShown() }
     }
 
     /// Whether the end screen is due: the trial is over and the user has not chosen yet.
-    var isEndDue: Bool { state?.endDue == true && !Pass.shared.isActive && !purchaseInFlight }
-
-    /// Whether the end screen offers ads: not to an ad-free purchase, which closes it instead.
-    var endOffersAds: Bool { state?.endShowsAdsButton ?? true }
+    var isEndDue: Bool { state?.endDue == true && !holdsPass() && !purchaseInFlight }
 
     /// Counts the end screen once per launch.
     func reportEndShown() {
@@ -190,7 +207,7 @@ final class Trial {
         AnalyticsManager.shared.report("trial_end_shown")
     }
 
-    /// The end screen is answered, and the app is what the entitlement says from now on.
+    /// The end screen is answered with ads, and the app is what the entitlement says from now on.
     func settle() {
         update { $0.settled() }
     }
@@ -199,21 +216,25 @@ final class Trial {
 
     /// "Pro trial: 5 days left", in the reader's menu, on the purchase sheet and for VoiceOver.
     static func counter(days: Int) -> String {
-        let format =
-            days == 1
-            ? NSLocalizedString("trial_counter_one", value: "Pro trial: %d day left", comment: "")
-            : NSLocalizedString("trial_counter_other", value: "Pro trial: %d days left", comment: "")
-
-        return String(format: format, days)
+        plural("trial_counter", fallback: "Pro trial: %d days left", days)
     }
 
     /// "Pro · 5 days", the edit strip's capsule.
     static func badge(days: Int) -> String {
-        let format =
-            days == 1
-            ? NSLocalizedString("tool_pro_badge_trial_one", value: "Pro · %d day", comment: "")
-            : NSLocalizedString("tool_pro_badge_trial_other", value: "Pro · %d days", comment: "")
+        plural("tool_pro_badge_trial", fallback: "Pro · %d days", days)
+    }
 
-        return String(format: format, days)
+    /// Plural rules from Localizable.stringsdict, English where the reader's language has none yet:
+    /// a missing key would show as the key itself.
+    private static func plural(_ key: String, fallback: String, _ count: Int) -> String {
+        let missing = "\u{0}"
+        var format = NSLocalizedString(key, value: missing, comment: "")
+
+        if format == missing {
+            let english = Bundle.main.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:))
+            format = english?.localizedString(forKey: key, value: fallback, table: nil) ?? fallback
+        }
+
+        return String.localizedStringWithFormat(format, count)
     }
 }
