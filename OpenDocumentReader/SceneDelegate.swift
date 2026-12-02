@@ -11,6 +11,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let url = connectionOptions.urlContexts.first?.url else { return }
 
+        // the Pro trial's screens wait for the document
+        DocumentBrowserViewController.documentRequested = true
+
         // the storyboard's root view controller is not wired up yet at this point
         DispatchQueue.main.async {
             self.open(url)
@@ -20,7 +23,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
 
+        DocumentBrowserViewController.documentRequested = true
+
         open(url)
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        (window?.rootViewController as? DocumentBrowserViewController)?.sceneDidBecomeActive()
     }
 
     /// Documents handed to us by other apps land in Documents/Inbox, which the
@@ -28,12 +37,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func open(_ inputURL: URL) {
         guard let documentBrowserViewController = window?.rootViewController as? DocumentBrowserViewController else {
             CrashManager.shared.log("root view controller is not a DocumentBrowserViewController")
+            DocumentBrowserViewController.documentRequested = false
 
             return
         }
 
         guard let documentsUrl = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
             CrashManager.shared.log("no documents directory")
+            DocumentBrowserViewController.documentRequested = false
 
             return
         }

@@ -15,6 +15,10 @@ Rules:
 
 ## Unreleased
 
+### Added
+
+- The free app starts with 7 days of Pro: every editing tool and no ads.
+
 ### Changed
 
 - The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect

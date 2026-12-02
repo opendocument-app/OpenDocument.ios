@@ -15,6 +15,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         StoreReviewHelper.incrementAppOpenedCount()
 
+        // Lite only: the Pro trial's phase for this launch, read before any document
+        Trial.shared.start()
+
         // Lite only: asks the App Store whether the yearly pass is active
         Pass.shared.start()
 

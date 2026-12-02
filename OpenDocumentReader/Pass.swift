@@ -14,6 +14,9 @@ final class Pass {
     /// after a purchase from the sheet, and false when the App Store gives back an earlier one.
     static let didUnlock = Notification.Name("PassDidUnlock")
 
+    /// Posted on the main thread each time the App Store has answered on the entitlements.
+    static let didRefresh = Notification.Name("PassDidRefresh")
+
     /// What the App Store last said, kept so that a launch without the network keeps the pass.
     private static let activeKey = "passActive"
 
@@ -70,8 +73,10 @@ final class Pass {
 
     enum PurchaseOutcome {
         case unlocked
-        /// The user cancelled, or the purchase waits for approval, for example by a parent.
+        /// The user cancelled.
         case notNow
+        /// The purchase waits for approval, for example by a parent with Ask to Buy.
+        case pending
         /// No product: the App Store is not reachable, or the user is not signed in.
         case unavailable
     }
@@ -91,8 +96,10 @@ final class Pass {
                 CrashManager.shared.log(error)
 
                 return .notNow
-            case .userCancelled, .pending:
+            case .userCancelled:
                 return .notNow
+            case .pending:
+                return .pending
             @unknown default:
                 return .notNow
             }
@@ -138,5 +145,7 @@ final class Pass {
         if active, !wasActive {
             NotificationCenter.default.post(name: Pass.didUnlock, object: self, userInfo: ["purchased": purchased])
         }
+
+        NotificationCenter.default.post(name: Pass.didRefresh, object: self)
     }
 }

@@ -5,19 +5,104 @@ Abstract:
 Gathers advertising consent through Google's User Messaging Platform.
 */
 
+import AppTrackingTransparency
 import UIKit
 import UserMessagingPlatform
 
-/// Gathers Lite ad consent through UMP using AdMob region settings.
+/// Gathers Lite ad consent through UMP using AdMob region settings. One consent request or form at a
+/// time: the others wait their turn.
 final class ConsentManager {
 
     static let manager = ConsentManager()
 
+    /// One step with Google: it calls its argument once it is done.
+    private typealias Step = (@escaping () -> Void) -> Void
+
+    private var steps: [Step] = []
+    private var running = false
+    private var idleWaiters: [() -> Void] = []
+
     private init() {}
+
+    /// Whether a consent request, a form or the tracking prompt is underway or waiting.
+    var isBusy: Bool { running || !steps.isEmpty }
+
+    /// Runs `block` on main once nothing is underway: at once if nothing is.
+    func whenIdle(_ block: @escaping () -> Void) {
+        guard isBusy else {
+            block()
+            return
+        }
+
+        idleWaiters.append(block)
+    }
+
+    private func enqueue(_ step: @escaping Step) {
+        steps.append(step)
+        runNext()
+    }
+
+    private func runNext() {
+        guard !running else { return }
+
+        guard !steps.isEmpty else {
+            let waiters = idleWaiters
+            idleWaiters = []
+            waiters.forEach { $0() }
+            return
+        }
+
+        running = true
+        let step = steps.removeFirst()
+        step {
+            DispatchQueue.main.async {
+                self.running = false
+                self.runNext()
+            }
+        }
+    }
+
+    /// The consent form where one is required, then the iOS tracking prompt where the answer allows
+    /// the advertising identifier. Reports canRequestAds on main.
+    func gatherConsentAndTracking(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
+        enqueue { done in
+            self.gatherConsent(from: viewController) { canRequestAds in
+                // no answer on file - the form failed, or a first launch offline. Not refusal: "do
+                // not consent" is an answer and leaves this true. Without the identifier, limited
+                // ads, which Google selects server-side, leave nothing for ATT to govern
+                guard canRequestAds, self.adsMayUseAdvertisingIdentifier else {
+                    completion(canRequestAds)
+                    done()
+                    return
+                }
+
+                // ATT is no substitute for consent under the EU rules, so it follows the form
+                ATTrackingManager.requestTrackingAuthorization { _ in
+                    DispatchQueue.main.async {
+                        completion(true)
+                        done()
+                    }
+                }
+            }
+        }
+    }
+
+    /// Refresh the session consent cache without presenting a form. Reports on main whether Google
+    /// answered.
+    func refresh(completion: @escaping (Bool) -> Void) {
+        enqueue { done in
+            self.requestUpdate { updated in
+                DispatchQueue.main.async {
+                    completion(updated)
+                    done()
+                }
+            }
+        }
+    }
 
     /// Refresh consent and present a form when required.
     /// Reports canRequestAds on main; cached consent survives refresh failures.
-    func gatherConsent(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
+    private func gatherConsent(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
         requestUpdate { updated in
             guard updated else {
                 self.finish(completion)
@@ -30,15 +115,6 @@ final class ConsentManager {
                 }
 
                 self.finish(completion)
-            }
-        }
-    }
-
-    /// Refresh the session consent cache without presenting a form. Completes on main.
-    func refresh(completion: @escaping () -> Void) {
-        requestUpdate { _ in
-            DispatchQueue.main.async {
-                completion()
             }
         }
     }
@@ -59,15 +135,18 @@ final class ConsentManager {
         ConsentInformation.shared.privacyOptionsRequirementStatus == .required
     }
 
-    /// Present privacy choices on user request. Completes on main.
-    func presentPrivacyOptions(from viewController: UIViewController, completion: @escaping () -> Void) {
-        ConsentForm.presentPrivacyOptionsForm(from: viewController) { formError in
-            if let formError = formError {
-                CrashManager.shared.log("privacy options form failed: \(formError.localizedDescription)")
-            }
+    /// Present privacy choices on user request. Reports on main whether the form showed.
+    func presentPrivacyOptions(from viewController: UIViewController, completion: @escaping (Bool) -> Void) {
+        enqueue { done in
+            ConsentForm.presentPrivacyOptionsForm(from: viewController) { formError in
+                if let formError = formError {
+                    CrashManager.shared.log("privacy options form failed: \(formError.localizedDescription)")
+                }
 
-            DispatchQueue.main.async {
-                completion()
+                DispatchQueue.main.async {
+                    completion(formError == nil)
+                    done()
+                }
             }
         }
     }

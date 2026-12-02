@@ -19,6 +19,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
     private var hasStartedAds = false
+    /// The slot's height from the storyboard, which ``hideBannerSlot()`` zeroes.
+    private var bannerSlotShownHeight: CGFloat = 0
+    /// Whether the document has been put on screen, which the Pro trial's screens wait for.
+    private var hasRenderedDocument = false
     /// The navigation that is putting a document on screen, as opposed to the
     /// "loading" or the error page. Nothing but a screenshot asks.
     private var documentNavigation: WKNavigation?
@@ -224,10 +228,18 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // nothing is editable or searchable until a page says so
         updateToolBar()
 
+        bannerSlotShownHeight = bannerSlotHeight.constant
         setUpHouseAd()
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(passUnlocked(_:)), name: Pass.didUnlock, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(trialChanged), name: Trial.didChange, object: nil)
+    }
+
+    /// The capsule counts the days, or goes with the pass, during an edit too.
+    @objc private func trialChanged() {
+        editToolBar.trialDays = Trial.shared.daysLeft
     }
 
     private func setUpHouseAd() {
@@ -356,7 +368,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // Signal screenshot readiness only after the document navigation finishes.
         if let documentNavigation, navigation === documentNavigation {
+            hasRenderedDocument = true
+
             stageScreenshot()
+
+            // a document opened from another app gets the trial's screens once it is up
+            trialScreenMayBeDue()
         }
     }
 
@@ -428,13 +445,36 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
 
         // the consent form is modal, so it has to wait for the window hierarchy - viewWillAppear
-        // is too early. This runs again on every reappearance, hence the flag.
+        // is too early
+        startAds()
+
+        // a document that rendered while the reader came up
+        trialScreenMayBeDue()
+    }
+
+    /// The banner, and the consent form in front of it where no answer is on file. Once per
+    /// reader: this runs again on every reappearance, and after "Support us with ads".
+    func startAds() {
         guard Features.showsAds, !hasStartedAds else {
             return
         }
         hasStartedAds = true
 
+        bannerSlot.isHidden = false
+        bannerSlotHeight.constant = bannerSlotShownHeight
+
         adSlot.start(in: bannerSlot, from: self)
+    }
+
+    /// Whether a trial screen may go over the document: it has rendered, is not edited, and nothing
+    /// else is over it.
+    var isReadyForTrialScreen: Bool {
+        hasRenderedDocument && !isEditingDocument && document?.edit != true && presentedViewController == nil
+            && !isBeingPresented && !isBeingDismissed && viewIfLoaded?.window != nil
+    }
+
+    private func trialScreenMayBeDue() {
+        (presentingViewController as? DocumentBrowserViewController)?.showTrialScreenIfDue()
     }
 
     /// The banner's size follows the orientation; the consent behind it does not.
@@ -520,7 +560,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         AnalyticsManager.shared.report("house_ad_shown")
     }
 
-    private func openProOnAppStore() {
+    func openProOnAppStore() {
         // OpenDocument.droid's name for the same intent
         AnalyticsManager.shared.report(AnalyticsConstants.eventAddToCart)
 
@@ -534,16 +574,24 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 CrashManager.shared.log(error)
             }
 
-            guard loaded else { return }
-
             DispatchQueue.main.async {
+                guard loaded else {
+                    // the end screen was answered with nothing, so it comes back
+                    self.trialScreenMayBeDue()
+
+                    return
+                }
+
                 self.present(store, animated: true)
             }
         }
     }
 
     func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-        viewController.dismiss(animated: true)
+        // "Pay once" on the end screen leaves it unanswered, so it comes back
+        viewController.dismiss(animated: true) { [weak self] in
+            self?.trialScreenMayBeDue()
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -715,7 +763,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func setUpEditToolBar() {
         editToolBar.layout = nil
         editToolBar.advancedEditing = Features.advancedEditing
+        editToolBar.trialDays = Trial.shared.daysLeft
         editToolBar.onTap = { [weak self] tool in self?.editToolTapped(tool) }
+        editToolBar.onBadgeTap = { [weak self] in self?.proBadgeTapped() }
         editToolBar.onChoice = { [weak self] tool, choice in self?.editToolChose(tool, choice) }
 
         barStack.insertArrangedSubview(editToolBar, at: 1)
@@ -802,6 +852,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// plain text file takes no formatting, so it gets no strip. A csv states
     /// that its cells take no style, so it gets only the row and column tools.
     private func beginEditSession() {
+        // the count as it is now, before the layout builds the strip
+        editToolBar.trialDays = Trial.shared.daysLeft
         hasOfferedProForThisEdit = false
         hasUnsavedEdits = false
         staleCells = 0
@@ -911,6 +963,22 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             pressMarker(tool, recolor: false)
         default:
             break
+        }
+    }
+
+    /// The capsule in front of the Pro tools: during the trial the counter, which leads to the pass;
+    /// after it the gate, as a dimmed tool does.
+    private func proBadgeTapped() {
+        if Trial.shared.daysLeft != nil {
+            offerPass(nil)
+
+            return
+        }
+
+        if Features.advancedEditing {
+            showUnlockedEditing()
+        } else {
+            offerPro(canMark ? .pdf : isSheetLayout ? .sheet : .formatting)
         }
     }
 
@@ -1342,7 +1410,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         document?.close()
         document = nil
 
-        self.dismiss(animated: true, completion: finish)
+        let browser = presentingViewController as? DocumentBrowserViewController
+        self.dismiss(animated: true) {
+            finish?()
+
+            // what waited for the document to close; the trial may end here too
+            Trial.shared.refresh()
+            browser?.showTrialScreenIfDue()
+        }
     }
 
     @IBAction func showMenu(_ sender: Any) {
@@ -1377,11 +1452,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 handler: { (_) in
                     self.showWebsite()
                 }))
-        // last, as on Android: Lite's pass. Pro has paid already
+        // last, as on Android: Lite's pass. Pro has paid already. During the trial it counts the
+        // days left
         if Pass.shared.offersSupport {
             alert.addAction(
                 UIAlertAction(
-                    title: NSLocalizedString("menu_support", comment: ""), style: .default,
+                    title: Trial.shared.daysLeft.map(Trial.counter(days:))
+                        ?? NSLocalizedString("menu_support", comment: ""), style: .default,
                     handler: { (_) in
                         AnalyticsManager.shared.report("menu_support")
 
@@ -1537,6 +1614,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if editToolBar.advancedEditing != Features.advancedEditing {
                 editToolBar.advancedEditing = Features.advancedEditing
             }
+            editToolBar.trialDays = Trial.shared.daysLeft
 
             documentNavigation = nil
             loadMessage("<h1>\(NSLocalizedString("loading", comment: ""))</h1>")
@@ -1713,6 +1791,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         )
         view.endEditing(true)
         isEditingDocument = false
+
+        // what waited for the edit to end
+        DispatchQueue.main.async { [weak self] in
+            self?.trialScreenMayBeDue()
+        }
     }
 
     func documentPagesChanged(_ doc: Document) {
@@ -1767,10 +1850,17 @@ extension UIViewController {
             alert.addAction(
                 UIAlertAction(
                     title: NSLocalizedString("action_contact", comment: ""), style: .default,
-                    handler: { _ in Self.contactSupport() }))
+                    handler: { [weak self] _ in
+                        Self.contactSupport()
+                        (self as? DocumentBrowserViewController)?.showTrialScreenIfDue()
+                    }))
         }
 
-        alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .cancel))
+        // the trial's screens waited for the message
+        alert.addAction(
+            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .cancel) { [weak self] _ in
+                (self as? DocumentBrowserViewController)?.showTrialScreenIfDue()
+            })
 
         present(alert, animated: true)
 

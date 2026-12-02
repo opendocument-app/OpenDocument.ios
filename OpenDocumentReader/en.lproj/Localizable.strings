@@ -201,3 +201,27 @@
 "pass_nothing_to_restore" = "No active subscription was found.";
 "pass_terms_of_use" = "Terms of Use";
 "pass_privacy_policy" = "Privacy Policy";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 days of Pro, free";
+"trial_start_body" = "All editing tools and no ads for 7 days. No payment, no sign-up.";
+"trial_start_after" = "After that the app stays free. Ads or a purchase pay for its development.";
+"trial_privacy" = "The app does not track you. Your documents never leave your device.";
+"trial_got_it" = "Got it";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Subscribe now to keep Pro after the trial. Your year starts today.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Your Pro trial is over";
+"trial_end_body" = "The app stays free. Ads or a purchase pay for its development.";
+"trial_choose_ads" = "Support us with ads";
+"trial_ads_note" = "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.";
+
+/* Ad privacy choices tapped offline, or where Google has no form to show */
+"privacy_options_unavailable" = "Ad privacy choices are not available right now. Try again later.";
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "There are no ad privacy choices to make where you are.";

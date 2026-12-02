@@ -587,6 +587,49 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(tools.isDimmed(.bold))
     }
 
+    /// After the trial a locked strip carries the dot on each Pro tool, besides the dimming.
+    func testALockedStripDotsTheProTools() throws {
+        let tools = EditToolBar()
+        tools.advancedEditing = false
+        tools.layout = .text
+
+        XCTAssertEqual(tools.proBadgeText, NSLocalizedString("tool_pro_badge", comment: ""))
+        XCTAssertTrue(tools.hasProDot(.bold))
+        XCTAssertTrue(tools.hasProDot(.align))
+        XCTAssertFalse(tools.hasProDot(.highlight))
+    }
+
+    /// During the Pro trial every tool works, the Pro ones carry the dot, and the capsule counts the
+    /// days. The order stays as it is locked.
+    func testATrialStripMarksTheProToolsAndCountsTheDays() throws {
+        let tools = EditToolBar()
+        tools.trialDays = 5
+        tools.layout = .text
+
+        XCTAssertEqual(tools.proBadgeText, Trial.badge(days: 5))
+        XCTAssertTrue(tools.hasProDot(.bold))
+        XCTAssertFalse(tools.isDimmed(.bold))
+        XCTAssertFalse(tools.hasProDot(.highlight))
+        XCTAssertNotNil(tools.menu(of: .fontSize))
+
+        tools.trialDays = 1
+        XCTAssertEqual(tools.proBadgeText, Trial.badge(days: 1))
+        XCTAssertNotEqual(Trial.badge(days: 1), Trial.badge(days: 2))
+
+        tools.layout = .pdf
+        XCTAssertTrue(tools.hasProDot(.markDraw))
+        XCTAssertFalse(tools.hasProDot(.markHighlight))
+    }
+
+    /// With the pass, or in Pro, the strip has no capsule and no dots.
+    func testAnUnlockedStripHasNoDots() throws {
+        let tools = EditToolBar()
+        tools.layout = .text
+
+        XCTAssertNil(tools.proBadgeText)
+        XCTAssertFalse(tools.hasProDot(.bold))
+    }
+
     // MARK: - a pdf
 
     /// The pencil is the same on a pdf; the label separates them.
