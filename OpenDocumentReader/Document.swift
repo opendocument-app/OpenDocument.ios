@@ -92,6 +92,10 @@ class Document: UIDocument {
     public var pageSize: CGSize?
     /// See `CoreWrapper.isPrintablePdf`.
     public var isPrintablePdf = false
+    /// See `CoreWrapper.hasText`.
+    public var hasText = false
+    /// See `CoreWrapper.locale`.
+    public var locale: String?
 
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
         parse()
@@ -109,6 +113,8 @@ class Document: UIDocument {
         isPlainText = false
         pageSize = nil
         isPrintablePdf = false
+        hasText = false
+        locale = nil
         result = nil
         pageURLs = nil
         pageNames = nil
@@ -142,6 +148,8 @@ class Document: UIDocument {
         isPlainText = coreWrapper.isPlainText
         pageSize = coreWrapper.pageSize == .zero ? nil : coreWrapper.pageSize
         isPrintablePdf = coreWrapper.isPrintablePdf
+        hasText = coreWrapper.hasText
+        locale = coreWrapper.locale
 
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
 

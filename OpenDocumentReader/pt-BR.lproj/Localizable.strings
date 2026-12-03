@@ -133,6 +133,13 @@
 "edit_redo" = "Refazer";
 "edit_frame_prompt" = "Toque para adicionar texto";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Ler em voz alta";
+"read_aloud_play" = "Reproduzir";
+"read_aloud_pause" = "Pausar";
+"read_aloud_next" = "Próximo";
+"read_aloud_previous" = "Anterior";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Marcar este PDF";
 "mark_highlight" = "Destacar";

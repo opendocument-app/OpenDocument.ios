@@ -133,6 +133,13 @@
 "edit_redo" = "Повторить";
 "edit_frame_prompt" = "Коснитесь, чтобы добавить текст";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Читать вслух";
+"read_aloud_play" = "Воспроизвести";
+"read_aloud_pause" = "Пауза";
+"read_aloud_next" = "Следующий";
+"read_aloud_previous" = "Предыдущий";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Разметить этот PDF";
 "mark_highlight" = "Выделить";

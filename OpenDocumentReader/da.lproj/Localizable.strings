@@ -133,6 +133,13 @@
 "edit_redo" = "Gentag";
 "edit_frame_prompt" = "Tryk for at tilføje tekst";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Læs op";
+"read_aloud_play" = "Afspil";
+"read_aloud_pause" = "Pause";
+"read_aloud_next" = "Næste";
+"read_aloud_previous" = "Forrige";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Markér denne PDF";
 "mark_highlight" = "Fremhæv";

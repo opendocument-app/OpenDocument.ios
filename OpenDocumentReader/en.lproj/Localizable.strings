@@ -134,6 +134,13 @@
 /* What an empty text box on a slide shows while editing */
 "edit_frame_prompt" = "Tap to add text";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Read aloud";
+"read_aloud_play" = "Play";
+"read_aloud_pause" = "Pause";
+"read_aloud_next" = "Next";
+"read_aloud_previous" = "Previous";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Mark up this PDF";
 "mark_highlight" = "Highlight";

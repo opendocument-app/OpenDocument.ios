@@ -12,6 +12,9 @@ class EditWorkflowTests: XCTestCase {
 
     private static let editedText = "Edited by the test"
 
+    /// The text as the pages show it; the runs with an id are the hidden source.
+    private static let shownRun = ".odr-pagination-body x-s"
+
     override func setUpWithError() throws {
         documentURL = try copyFixture(ofType: "odt")
         try present(documentURL)
@@ -111,6 +114,59 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(evaluate("document.querySelectorAll('[data-odr-chunk-src]').length") as? Int, 0)
         let printed = try XCTUnwrap(PDFDocument(data: printedPdf()))
         XCTAssertTrue(printed.string?.contains("Last page") ?? false)
+    }
+
+    /// The print takes the text once, not the pages and their source.
+    func testPrintingATextDocumentPrintsItsTextOnce() throws {
+        openDocument(where: "document.querySelectorAll('\(Self.shownRun)').length > 0")
+        let paragraphs = try XCTUnwrap(evaluate("odr.pagination.getState().totalBlocks") as? Int)
+
+        let printed = try XCTUnwrap(PDFDocument(data: printedPdf()))
+
+        // the sample says the same in every paragraph
+        XCTAssertEqual(printed.findString("This is a simple", withOptions: []).count, paragraphs)
+    }
+
+    // MARK: - reading aloud
+
+    func testReadingAloudGoesThroughTheDocumentAndEnds() throws {
+        openDocument()
+        waitUntil { self.controller.canReadAloud }
+
+        controller.readAloud.start(locale: nil)
+        waitForPage(where: "odr.readAloud.current() !== null")
+        XCTAssertFalse(controller.readAloud.bar.isHidden)
+
+        controller.readAloud.playButton.sendActions(for: .touchUpInside)
+        XCTAssertFalse(controller.readAloud.isPlaying)
+
+        let next = try XCTUnwrap(controller.readAloud.bar.arrangedSubviews[2] as? UIButton)
+        waitUntil {
+            guard !self.controller.readAloud.bar.isHidden else { return true }
+            next.sendActions(for: .touchUpInside)
+
+            return false
+        }
+        XCTAssertFalse(controller.readAloud.isPlaying)
+    }
+
+    func testThePagesAreForReading() {
+        openDocument(where: "odr.pagination.getState().active")
+
+        controller.editDocument()
+
+        waitForPage(where: "!odr.pagination.getState().active")
+    }
+
+    func testEditingEndsTheReading() throws {
+        openDocument()
+        waitUntil { self.controller.canReadAloud }
+        controller.readAloud.start(locale: nil)
+
+        controller.editDocument()
+
+        XCTAssertTrue(controller.readAloud.bar.isHidden)
+        XCTAssertFalse(controller.canReadAloud)
     }
 
     func testCoveringTheReaderKeepsTheDocumentAndEdits() throws {
@@ -229,7 +285,7 @@ class EditWorkflowTests: XCTestCase {
         waitForEditablePage()
 
         controller.toggleEdit(controller.editButton)
-        waitForPage(where: "document.querySelectorAll('[contenteditable]').length === 0")
+        waitForPage(where: "document.querySelectorAll('[contenteditable=\"true\"]').length === 0")
 
         XCTAssertFalse(document.edit)
         XCTAssertFalse(controller.editButton.isSelected)
@@ -725,7 +781,7 @@ class EditWorkflowTests: XCTestCase {
 
         waitForPage(
             where:
-                "document.querySelectorAll('[contenteditable]').length > 0 && document.body.textContent.indexOf('\(Self.editedText)') >= 0"
+                "document.querySelectorAll('[contenteditable=\"true\"]').length > 0 && document.body.textContent.indexOf('\(Self.editedText)') >= 0"
         )
         waitForTools()
 
@@ -896,7 +952,7 @@ class EditWorkflowTests: XCTestCase {
     }
 
     private func waitForEditablePage() {
-        waitForPage(where: "document.querySelectorAll('[contenteditable]').length > 0")
+        waitForPage(where: "document.querySelectorAll('[contenteditable=\"true\"]').length > 0")
     }
 
     private func waitForPage(
