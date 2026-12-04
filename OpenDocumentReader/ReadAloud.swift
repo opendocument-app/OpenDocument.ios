@@ -8,6 +8,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     /// One block of the page, by the name the page gave it.
     private final class Utterance: AVSpeechUtterance {
         var id = ""
+        var language: String?
     }
 
     /// The buttons, hidden while nothing is read.
@@ -16,6 +17,8 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
     private weak var webview: WKWebView?
     private let synthesizer = AVSpeechSynthesizer()
+    /// Where the voice is told what to do: finding one can take a minute on a new phone.
+    private let speech = DispatchQueue(label: "read-aloud", qos: .userInitiated)
 
     /// What the page sent while paused.
     private var waiting: [Utterance] = []
@@ -96,8 +99,8 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         silence()
         call("stop()")
 
-        // lets other audio go on; may block, so not on the main thread
-        DispatchQueue.global().async {
+        // lets other audio go on
+        speech.async {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
@@ -118,19 +121,26 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         let utterance = Utterance(string: text)
         utterance.id = id
-        utterance.voice = (detail["lang"] as? String).flatMap(AVSpeechSynthesisVoice.init(language:))
+        utterance.language = detail["lang"] as? String
 
         if isPlaying {
-            synthesizer.speak(utterance)
+            speak(utterance)
         } else {
             waiting.append(utterance)
         }
     }
 
+    private func speak(_ utterance: Utterance) {
+        speech.async { [synthesizer] in
+            utterance.voice = utterance.language.flatMap(AVSpeechSynthesisVoice.init(language:))
+            synthesizer.speak(utterance)
+        }
+    }
+
     private func play() {
         isPlaying = true
-        synthesizer.continueSpeaking()
-        waiting.forEach(synthesizer.speak)
+        speech.async { [synthesizer] in _ = synthesizer.continueSpeaking() }
+        waiting.forEach(speak)
         waiting = []
     }
 
@@ -138,7 +148,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         guard isPlaying else { return }
 
         isPlaying = false
-        synthesizer.pauseSpeaking(at: .immediate)
+        speech.async { [synthesizer] in _ = synthesizer.pauseSpeaking(at: .immediate) }
     }
 
     private func skip(_ script: String) {
@@ -149,7 +159,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
     private func silence() {
         waiting = []
-        synthesizer.stopSpeaking(at: .immediate)
+        speech.async { [synthesizer] in _ = synthesizer.stopSpeaking(at: .immediate) }
     }
 
     @objc private func interrupted(_ notification: Notification) {
