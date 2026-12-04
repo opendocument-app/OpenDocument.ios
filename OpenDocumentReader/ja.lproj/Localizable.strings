@@ -133,6 +133,13 @@
 "edit_redo" = "やり直す";
 "edit_frame_prompt" = "タップしてテキストを追加";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "読み上げる";
+"read_aloud_play" = "再生";
+"read_aloud_pause" = "一時停止";
+"read_aloud_next" = "次へ";
+"read_aloud_previous" = "前へ";
+
 /* The marks a PDF takes */
 "mark_pdf" = "このPDFにマークを付ける";
 "mark_highlight" = "ハイライト";

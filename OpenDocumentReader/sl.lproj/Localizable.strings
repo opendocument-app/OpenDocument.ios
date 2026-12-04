@@ -133,6 +133,13 @@
 "edit_redo" = "Ponovi";
 "edit_frame_prompt" = "Tapnite za dodajanje besedila";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Beri na glas";
+"read_aloud_play" = "Predvajaj";
+"read_aloud_pause" = "Premor";
+"read_aloud_next" = "Naprej";
+"read_aloud_previous" = "Nazaj";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Označi ta PDF";
 "mark_highlight" = "Poudari";

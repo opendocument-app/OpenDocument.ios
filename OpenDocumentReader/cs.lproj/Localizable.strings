@@ -133,6 +133,13 @@
 "edit_redo" = "Znovu";
 "edit_frame_prompt" = "Klepnutím přidáte text";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Předčítat";
+"read_aloud_play" = "Přehrát";
+"read_aloud_pause" = "Pozastavit";
+"read_aloud_next" = "Další";
+"read_aloud_previous" = "Předchozí";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Označit tento PDF";
 "mark_highlight" = "Zvýraznit";

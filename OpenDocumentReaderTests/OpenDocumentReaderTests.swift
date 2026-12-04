@@ -329,8 +329,8 @@ class OpenDocumentReaderTests: XCTestCase {
         return try XCTUnwrap(Int(digits))
     }
 
-    private func setText(_ id: Int, _ text: String) -> String {
-        #"{"version": 2, "ops": [{"op": "setText", "id": \#(id), "text": "\#(text)"}]}"#
+    private func insertText(_ id: Int, _ text: String) -> String {
+        #"{"version": 3, "ops": [{"op": "insertText", "id": \#(id), "offset": 0, "text": "\#(text)"}]}"#
     }
 
     func testSaveWritesEditedDocument() throws {
@@ -343,7 +343,7 @@ class OpenDocumentReaderTests: XCTestCase {
             .appendingPathComponent("test-edited.odt")
         try? FileManager.default.removeItem(at: editedURL)
 
-        try wrapper.save(setText(try firstRunId(of: wrapper), "Edited by the test"), into: editedURL.path)
+        try wrapper.save(insertText(try firstRunId(of: wrapper), "Edited by the test"), into: editedURL.path)
 
         XCTAssertTrue(FileManager.default.fileExists(atPath: editedURL.path))
     }
@@ -355,7 +355,7 @@ class OpenDocumentReaderTests: XCTestCase {
         try wrapper.translate(
             documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
 
-        try wrapper.save(setText(try firstRunId(of: wrapper), "Saved over itself."), into: documentURL.path)
+        try wrapper.save(insertText(try firstRunId(of: wrapper), "Saved over itself."), into: documentURL.path)
 
         // the whole document has to survive, not only the part the edit rewrote
         let reopened = CoreWrapper()
@@ -377,7 +377,7 @@ class OpenDocumentReaderTests: XCTestCase {
             .appendingPathComponent("test-unedited.odt")
         try? FileManager.default.removeItem(at: editedURL)
 
-        try wrapper.save(#"{"version": 2, "ops": []}"#, into: editedURL.path)
+        try wrapper.save(#"{"version": 3, "ops": []}"#, into: editedURL.path)
 
         XCTAssertTrue(FileManager.default.fileExists(atPath: editedURL.path))
     }
@@ -473,7 +473,9 @@ class OpenDocumentReaderTests: XCTestCase {
         try wrapper.translate(notes.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
         XCTAssertTrue(wrapper.isPlainText)
 
-        try wrapper.save(#"{"version": 2, "ops": [{"op": "setContent", "text": "Gamma"}]}"#, into: notes.path)
+        try wrapper.save(
+            #"{"version": 3, "ops": [{"op": "setContent", "from": "Alpha\nBeta\n", "text": "Gamma"}]}"#,
+            into: notes.path)
 
         XCTAssertEqual(try String(contentsOf: notes, encoding: .utf8), "Gamma")
     }

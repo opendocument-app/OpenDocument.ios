@@ -133,6 +133,13 @@
 "edit_redo" = "重做";
 "edit_frame_prompt" = "轻点以添加文本";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "朗读";
+"read_aloud_play" = "播放";
+"read_aloud_pause" = "暂停";
+"read_aloud_next" = "下一个";
+"read_aloud_previous" = "上一个";
+
 /* The marks a PDF takes */
 "mark_pdf" = "标注此 PDF";
 "mark_highlight" = "高亮";

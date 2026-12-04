@@ -133,6 +133,13 @@
 "edit_redo" = "Refés";
 "edit_frame_prompt" = "Toca per afegir text";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Llegeix en veu alta";
+"read_aloud_play" = "Reprodueix";
+"read_aloud_pause" = "Pausa";
+"read_aloud_next" = "Següent";
+"read_aloud_previous" = "Anterior";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Marca aquest PDF";
 "mark_highlight" = "Ressalta";

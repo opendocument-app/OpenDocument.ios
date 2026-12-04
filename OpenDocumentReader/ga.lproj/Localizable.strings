@@ -133,6 +133,13 @@
 "edit_redo" = "Athdhéan";
 "edit_frame_prompt" = "Tapáil chun téacs a chur leis";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Léigh os ard";
+"read_aloud_play" = "Seinn";
+"read_aloud_pause" = "Sos";
+"read_aloud_next" = "Ar aghaidh";
+"read_aloud_previous" = "Roimhe seo";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Marcáil an PDF seo";
 "mark_highlight" = "Aibhsigh";

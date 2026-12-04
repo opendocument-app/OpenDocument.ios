@@ -133,6 +133,13 @@
 "edit_redo" = "Yinele";
 "edit_frame_prompt" = "Metin eklemek için dokunun";
 
+/* Reading a document aloud */
+"menu_read_aloud" = "Sesli oku";
+"read_aloud_play" = "Oynat";
+"read_aloud_pause" = "Duraklat";
+"read_aloud_next" = "Sonraki";
+"read_aloud_previous" = "Önceki";
+
 /* The marks a PDF takes */
 "mark_pdf" = "Bu PDF’i işaretle";
 "mark_highlight" = "Vurgula";

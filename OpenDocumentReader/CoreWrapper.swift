@@ -90,6 +90,10 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var pageSize: CGSize = .zero
     /// Whether the file is a pdf the print system can read as it is.
     @objc private(set) var isPrintablePdf = false
+    /// Whether the file has text to read aloud, which an image has not.
+    @objc private(set) var hasText = false
+    /// The language the document states, as a BCP 47 tag.
+    @objc private(set) var locale: String?
 
     private var document: OdrCoreObjC.Document?
     private var textFile: TextFile?
@@ -126,6 +130,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         isArchive = false
         pageSize = .zero
         isPrintablePdf = false
+        hasText = false
+        locale = nil
 
         let fileTypes = (try? DecodedFile.listFileTypes(path: inputPath)) ?? []
         guard !fileTypes.isEmpty else {
@@ -158,11 +164,13 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // how far an edit may reach: inside one paragraph, or across the
         // document with formatting
         config.editingScope = scope
+        config.editingFramePrompt = NSLocalizedString("edit_frame_prompt", comment: "")
         // resource paths are resolved relative to an output directory, and in
         // server mode there is none — odrcore rejects the combination
         config.relativeResourcePaths = false
-        // Keep page margins and enable paged layout.
+        // a text document shows as separate pages
         config.textDocumentMargin = true
+        config.textDocumentPagination = true
         // Follow system appearance; PDFs remain light.
         config.colorScheme = .system
         // served with the pages rather than inlined as base64
@@ -196,6 +204,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         var openedTextFile: TextFile?
         var openedPdfFile: PdfFile?
         var openedPageSize: CGSize?
+        var openedLocale: String?
         let service: HtmlService
 
         if let document = try Self.document(of: file) {
@@ -204,6 +213,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             // back would otherwise offer Edit and fail at the save
             openedDocument = document.isEditable && document.isSavable ? document : nil
             openedPageSize = Self.pageSize(of: document)
+            openedLocale = document.locale
             config.editable = editable && openedDocument != nil
             service = try HtmlTranslator.translate(document: document, config: config)
         } else {
@@ -241,6 +251,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         self.pdfFile = openedPdfFile
         pageSize = openedPageSize ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
+        hasText = file.capabilities.translateText
+        locale = openedLocale
 
         isArchive = file.isArchiveFile
         pageNames = views.map(\.name)
@@ -299,9 +311,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         let temporary = stagedFile(in: staging, for: output)
 
         if let document {
-            if Self.holdsOperations(payload) {
-                try document.edit(operations: payload)
-            }
+            try document.edit(operations: payload)
             try document.save(to: temporary.path)
         } else if let textFile {
             try textFile.edit(operations: payload)
@@ -313,19 +323,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         }
 
         try moveIntoPlace(from: temporary, to: output)
-    }
-
-    /// Whether the envelope carries any operation: an empty one is a save of
-    /// the file as it is.
-    private static func holdsOperations(_ payload: String) -> Bool {
-        guard let data = payload.data(using: .utf8),
-            let envelope = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let ops = envelope["ops"] as? [Any]
-        else {
-            return true
-        }
-
-        return !ops.isEmpty
     }
 
     /// A directory on `output`'s own volume, because `replaceItemAt` cannot swap across one.

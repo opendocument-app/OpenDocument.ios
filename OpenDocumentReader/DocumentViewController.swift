@@ -126,6 +126,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The strip of tools under the bar while a document is edited.
     let editToolBar = EditToolBar()
 
+    private(set) lazy var readAloud = ReadAloud(webview: webview)
+
     /// The colour each marker on a pdf takes, until the reader picks another.
     private var markColors: [EditToolBar.Tool: UIColor] = [:]
 
@@ -212,6 +214,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         setUpSearchCount()
 
         setUpEditToolBar()
+        barStack.insertArrangedSubview(readAloud.bar, at: 2)
         setUpPageMessages()
 
         setVCconstraints()
@@ -351,6 +354,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // WebKitErrorFrameLoadInterruptedByPolicyChange, which has no constant
         return error.domain == "WebKitErrorDomain" && error.code == 102
+    }
+
+    /// The page that was read is gone.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        readAloud.stop()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -598,6 +606,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         super.viewDidDisappear(animated)
 
         if isBeingDismissed || isMovingFromParent {
+            readAloud.stop()
             document?.close()
             document = nil
         }
@@ -814,6 +823,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 detail["count"] as? Int ?? 0, current: detail["current"] as? Int ?? -1,
                 complete: detail["complete"] as? Bool ?? true)
 
+        case "readAloud":
+            readAloud.receive(detail)
+
         case "editRefused":
             editRefused(reason: detail["reason"] as? String ?? "", inSheet: detail["sheet"] != nil)
 
@@ -875,26 +887,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         let isPlainText = document?.isPlainText == true
 
-        // an empty text box on a slide says what it is for in the reader's
-        // language, not the page's English one
-        webview.callAsyncJavaScript(
-            """
-            if (typeof odr === 'object' && odr.editing && typeof odr.editing.setFramePrompt === 'function') {
-                odr.editing.setFramePrompt(prompt);
-            }
-            """,
-            arguments: ["prompt": NSLocalizedString("edit_frame_prompt", comment: "")], in: nil, in: .page
-        ) { result in
-            if case .failure(let error) = result {
-                CrashManager.shared.log(error)
-            }
-        }
-
+        // typing fast in separate pages scrolls away from the caret (core 7.11.0);
+        // they come back with the next render: switching back loses the place
         let script = """
+            if (odr.pagination) { odr.pagination.setOptions({ enabled: false }); }
             odr.editing.enable();
-            if (typeof odr.sheet === 'object' && typeof odr.editing.loadFormulas === 'function') {
-                odr.editing.loadFormulas();
-            }
             typeof odr.sheet !== 'object' ? 'text'
                 : document.body.getAttribute('data-odr-sheet-styles') === 'false' ? 'values' : 'sheet'
             """
@@ -1440,6 +1437,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 handler: { (_) in
                     self.toggleFullscreen()
                 }))
+        if canReadAloud {
+            alert.addAction(
+                UIAlertAction(
+                    title: NSLocalizedString("menu_read_aloud", comment: ""), style: .default,
+                    handler: { (_) in
+                        AnalyticsManager.shared.report("menu_tts")
+
+                        self.readAloud.start(locale: self.document?.locale)
+                    }))
+        }
         alert.addAction(
             UIAlertAction(
                 title: NSLocalizedString("menu_cloud_print", comment: ""), style: .default,
@@ -1469,6 +1476,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         alert.popoverPresentationController?.barButtonItem = menuButton
         self.present(alert, animated: true, completion: nil)
+    }
+
+    /// Not during an edit, nor for a page the system draws.
+    var canReadAloud: Bool {
+        guard let document, document.hasText, !isEditingDocument else { return false }
+
+        return webview.url.map(isDocumentPage) ?? false
     }
 
     /// Reads the document off disk again, which drops the edit, and leaves edit
@@ -1546,14 +1560,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// Loads every part of the page that loads as the reader comes near, and
-    /// calls `then` once none is loading any more.
+    /// calls `then` once they are in, or one failed.
     func loadAllChunks(then: @escaping () -> Void) {
         let script = """
             if (typeof odr === 'object' && odr.chunks) {
-                document.querySelectorAll('.odr-chunk[data-odr-chunk-src]').forEach(odr.chunks.show);
-                while (document.querySelector('[data-odr-chunk-loading]') !== null) {
-                    await new Promise(resolve => setTimeout(resolve, 50));
-                }
+                await odr.chunks.loadAll();
             }
             """
 
@@ -1781,6 +1792,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     func documentEditingStarted(_ doc: Document) {
+        readAloud.stop()
         isEditingDocument = true
         beginEditSession()
     }
