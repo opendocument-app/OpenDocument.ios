@@ -366,6 +366,34 @@ class OpenDocumentReaderTests: XCTestCase {
         XCTAssertTrue(reopened.isEditable)
     }
 
+    /// The page hands an edit over once, so the next save has to write it.
+    func testAFailedWriteKeepsTheEditForTheNextSave() throws {
+        let wrapper = CoreWrapper()
+        try wrapper.translate(
+            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+
+        let locked = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("locked-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(
+            at: locked, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o555])
+        var applied = false
+        XCTAssertThrowsError(
+            try wrapper.save(
+                insertText(try firstRunId(of: wrapper), "Kept for later"),
+                into: locked.appendingPathComponent("test.odt").path
+            ) { applied = true })
+        XCTAssertTrue(applied)
+        XCTAssertTrue(wrapper.hasUnwrittenEdits)
+
+        try wrapper.save(#"{"version": 3, "ops": []}"#, into: documentURL.path)
+        XCTAssertFalse(wrapper.hasUnwrittenEdits)
+
+        let reopened = CoreWrapper()
+        try reopened.translate(
+            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let html = try String(contentsOf: try XCTUnwrap(reopened.pageURLs.first), encoding: .utf8)
+        XCTAssertEqual(html.components(separatedBy: "Kept for later").count, 2)
+    }
+
     /// Nothing typed is a save of the file as it is.
     func testSaveWithNoOperationsWritesTheDocument() throws {
         let wrapper = CoreWrapper()

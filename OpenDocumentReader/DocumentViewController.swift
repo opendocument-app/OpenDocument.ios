@@ -153,7 +153,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// time the number grows.
     private var staleCells = 0
 
-    /// Set by a save, so the page that loads next is put back into the mode.
+    /// Puts the page that loads next back into the mode.
     private var resumesEditAfterLoad = false
     var canSearch = false {
         didSet {
@@ -365,7 +365,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         updateEditButton()
         updateSearchButton()
 
-        // a save renders the file again, and the edit goes on in the new page
+        // the edit goes on in a page rendered again
         if let documentNavigation, navigation === documentNavigation, resumesEditAfterLoad {
             resumesEditAfterLoad = false
 
@@ -628,10 +628,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     if success { self.switchPage(to: index, reloading: true) }
                 }
             },
-            discard: { self.switchPage(to: index) })
+            // a failed save left its edits in the open document
+            discard: { self.switchPage(to: index, reloading: doc.hasUnwrittenEdits) })
     }
 
-    /// After a save, `reloading` renders the saved file again.
+    /// `reloading` renders the file again.
     private func switchPage(to index: Int, reloading: Bool = false) {
         guard let doc = document else { return }
 
@@ -699,11 +700,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
+        let rendersAgain = rendersAfterSave
         confirmLeavingEdits(
             save: {
                 self.saveContent { success in
                     guard success else { return }
-                    self.document?.endEdit(renderingAgain: true)
+                    self.document?.endEdit(renderingAgain: rendersAgain)
                 }
             },
             discard: { self.discardChanges() })
@@ -752,12 +754,21 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc func redoTapped(_ sender: UIBarButtonItem) {
         AnalyticsManager.shared.report("menu_edit_redo")
 
-        run("odr.editing.redo()")
+        run(canMark ? "odr.annotation.redo()" : "odr.editing.redo()")
+    }
+
+    /// Whether the page differs from the file once it is saved: a pdf's marks
+    /// go into the file, formulas are computed, and a pass bought during the
+    /// edit unlocks its tools.
+    private var rendersAfterSave: Bool {
+        canMark || staleCells > 0 || renderWhenEditEnds
     }
 
     func saveAndStay(completion: ((Bool) -> Void)? = nil) {
+        // asked before the save, which resets the page's count of old formulas
+        let rendersAgain = rendersAfterSave
         saveContent { success in
-            if success {
+            if success, rendersAgain {
                 self.resumesEditAfterLoad = true
                 self.document?.reload()
             }
@@ -800,7 +811,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         switch type {
         case "editChange":
-            hasUnsavedEdits = detail["dirty"] as? Bool ?? false
+            hasUnsavedEdits = detail["dirty"] as? Bool ?? false || document?.hasUnwrittenEdits == true
             undoButton.isEnabled = detail["canUndo"] as? Bool ?? false
             redoButton.isEnabled = detail["canRedo"] as? Bool ?? false
 
@@ -808,6 +819,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             let count = detail["count"] as? Int ?? 0
             hasUnsavedEdits = count > 0
             undoButton.isEnabled = count > 0
+            redoButton.isEnabled = detail["canRedo"] as? Bool ?? false
 
         case "cellsStale":
             let count = (detail["cells"] as? [Any])?.count ?? 0
@@ -887,13 +899,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         let isPlainText = document?.isPlainText == true
 
-        // typing fast in separate pages scrolls away from the caret (core 7.11.0);
-        // they come back with the next render: switching back loses the place
         let script = """
-            if (odr.pagination) { odr.pagination.setOptions({ enabled: false }); }
             odr.editing.enable();
             typeof odr.sheet !== 'object' ? 'text'
-                : document.body.getAttribute('data-odr-sheet-styles') === 'false' ? 'values' : 'sheet'
+                : odr.editing.supports('format') ? 'sheet' : 'values'
             """
 
         webview.evaluateJavaScript(script) { [weak self] kind, _ in
@@ -1231,7 +1240,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Kept clear either side of the name, so it never sits against a button.
     private static let toolBarTitleGap: CGFloat = 16
 
-    /// Show edit actions while editing; hide search and title. PDFs have no redo.
+    /// Show edit actions while editing; hide search and title.
     private func updateToolBar() {
         documentTitleLabel.isHidden = isEditingDocument
         view.setNeedsLayout()
@@ -1240,11 +1249,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if item === editButton || item === editButtonSpacer {
                 return canEdit
             }
-            if item === redoButton || item === redoButtonSpacer {
-                return canEdit && isEditingDocument && !canMark
-            }
-            if item === undoButton || item === undoButtonSpacer || item === saveButton
-                || item === saveButtonSpacer
+            if [undoButton, undoButtonSpacer, redoButton, redoButtonSpacer, saveButton, saveButtonSpacer]
+                .contains(item)
             {
                 return canEdit && isEditingDocument
             }
@@ -1444,7 +1450,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     handler: { (_) in
                         AnalyticsManager.shared.report("menu_tts")
 
-                        self.readAloud.start(locale: self.document?.locale)
+                        self.readAloud.start()
                     }))
         }
         alert.addAction(

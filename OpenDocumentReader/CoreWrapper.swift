@@ -92,10 +92,13 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var isPrintablePdf = false
     /// Whether the file has text to read aloud, which an image has not.
     @objc private(set) var hasText = false
-    /// The language the document states, as a BCP 47 tag.
-    @objc private(set) var locale: String?
+    /// Whether the open document has edits that a failed save did not write.
+    @objc private(set) var hasUnwrittenEdits = false
 
     private var document: OdrCoreObjC.Document?
+    /// Takes the edits of `document`. It knows what earlier saves created, so
+    /// the page can stay after a save.
+    private var editSession: HtmlEditSession?
     private var textFile: TextFile?
     private var pdfFile: PdfFile?
     private let lock = NSRecursiveLock()
@@ -125,13 +128,14 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pageNames = []
         pageURLs = []
         document = nil
+        editSession = nil
         textFile = nil
         pdfFile = nil
         isArchive = false
         pageSize = .zero
         isPrintablePdf = false
         hasText = false
-        locale = nil
+        hasUnwrittenEdits = false
 
         let fileTypes = (try? DecodedFile.listFileTypes(path: inputPath)) ?? []
         guard !fileTypes.isEmpty else {
@@ -204,7 +208,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         var openedTextFile: TextFile?
         var openedPdfFile: PdfFile?
         var openedPageSize: CGSize?
-        var openedLocale: String?
         let service: HtmlService
 
         if let document = try Self.document(of: file) {
@@ -213,7 +216,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             // back would otherwise offer Edit and fail at the save
             openedDocument = document.isEditable && document.isSavable ? document : nil
             openedPageSize = Self.pageSize(of: document)
-            openedLocale = document.locale
             config.editable = editable && openedDocument != nil
             service = try HtmlTranslator.translate(document: document, config: config)
         } else {
@@ -244,15 +246,17 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             throw coreWrapperError(.unknown, "could not serve the translated document")
         }
 
+        let openedSession = openedDocument == nil ? nil : try service.editSession()
+
         // only once nothing can throw any more: a save must not be handed a
         // file whose pages were never served
         self.document = openedDocument
+        self.editSession = openedSession
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
         pageSize = openedPageSize ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
-        locale = openedLocale
 
         isArchive = file.isArchiveFile
         pageNames = views.map(\.name)
@@ -296,8 +300,9 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     }
 
     /// Writes the file with `payload` applied - the page's operations, or its
-    /// marks for a pdf.
-    @objc func save(_ payload: String, into outputPath: String) throws {
+    /// marks for a pdf. `applied` runs once the open document has the
+    /// operations: the page must not hand them over again, even if the write fails.
+    @objc func save(_ payload: String, into outputPath: String, applied: () -> Void = {}) throws {
         lock.lock()
         defer { lock.unlock() }
 
@@ -310,11 +315,15 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
 
         let temporary = stagedFile(in: staging, for: output)
 
-        if let document {
-            try document.edit(operations: payload)
+        if let document, let editSession {
+            _ = try editSession.apply(payload)
+            hasUnwrittenEdits = true
+            applied()
             try document.save(to: temporary.path)
         } else if let textFile {
             try textFile.edit(operations: payload)
+            hasUnwrittenEdits = true
+            applied()
             try textFile.save(to: temporary.path)
         } else if let pdfFile {
             try pdfFile.annotate(payload).write(to: temporary)
@@ -323,6 +332,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         }
 
         try moveIntoPlace(from: temporary, to: output)
+        hasUnwrittenEdits = false
     }
 
     /// A directory on `output`'s own volume, because `replaceItemAt` cannot swap across one.
