@@ -878,6 +878,8 @@ class EditWorkflowTests: XCTestCase {
         wait(for: [opened], timeout: 60)
 
         waitForPage(where: condition)
+        // the buttons come with the page's load, a moment after its first text
+        waitUntil { self.controller.hasRenderedDocument }
     }
 
     private func openSheetForEditing() throws {
