@@ -28,7 +28,7 @@ Rules:
 - The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect
   requires from April 2027.
 - Saving keeps your place in the document.
-- The engine is odrcore 7.12.1, up from 7.10.0.
+- The engine is odrcore 7.12.2, up from 7.10.0.
 
 ## [1.53]
 
