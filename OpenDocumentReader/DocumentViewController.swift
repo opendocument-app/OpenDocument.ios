@@ -22,7 +22,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The slot's height from the storyboard, which ``hideBannerSlot()`` zeroes.
     private var bannerSlotShownHeight: CGFloat = 0
     /// Whether the document has been put on screen, which the Pro trial's screens wait for.
-    private var hasRenderedDocument = false
+    private(set) var hasRenderedDocument = false
     /// The navigation that is putting a document on screen, as opposed to the
     /// "loading" or the error page. Nothing but a screenshot asks.
     private var documentNavigation: WKNavigation?
