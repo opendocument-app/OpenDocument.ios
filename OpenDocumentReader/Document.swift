@@ -67,8 +67,8 @@ class Document: UIDocument {
         rendersAgainOnLeave = true
     }
 
-    /// Renders the file again and keeps the mode: what a save stays in. With
-    /// `page`, it opens that page, and the old render does not load it first.
+    /// Renders the file again and keeps the mode. With `page`, it opens that
+    /// page, and the old render does not load it first.
     func reload(page: Int? = nil) {
         if let page {
             pageURLs = nil
@@ -94,8 +94,8 @@ class Document: UIDocument {
     public var isPrintablePdf = false
     /// See `CoreWrapper.hasText`.
     public var hasText = false
-    /// See `CoreWrapper.locale`.
-    public var locale: String?
+    /// See `CoreWrapper.hasUnwrittenEdits`.
+    var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
 
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
         parse()
@@ -114,7 +114,6 @@ class Document: UIDocument {
         pageSize = nil
         isPrintablePdf = false
         hasText = false
-        locale = nil
         result = nil
         pageURLs = nil
         pageNames = nil
@@ -149,7 +148,6 @@ class Document: UIDocument {
         pageSize = coreWrapper.pageSize == .zero ? nil : coreWrapper.pageSize
         isPrintablePdf = coreWrapper.isPrintablePdf
         hasText = coreWrapper.hasText
-        locale = coreWrapper.locale
 
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
 
@@ -208,7 +206,9 @@ class Document: UIDocument {
         // the document handle CoreWrapper holds is only valid together with the
         // web view that produced the edits, so the save stays on the main thread
         try onMainThread {
-            try coreWrapper.save(payload, into: url.path)
+            try coreWrapper.save(payload, into: url.path) {
+                webview?.evaluateJavaScript("odr.editing.committed()")
+            }
         }
     }
 

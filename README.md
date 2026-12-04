@@ -79,12 +79,13 @@ Security blocks plain HTTP.
   and cell formatting, and the row and column tools of a sheet. Plain text
   files show no strip. A CSV file shows only the row and column tools.
 - A tap uses a tool. A long press opens its colours. Do not add chevrons.
-- Redo is hidden over a PDF. The magnifier is hidden during an edit.
+- The magnifier is hidden during an edit.
 - A PDF tool is armed by the page (`odr.annotation.press`), and the app never
   disarms it.
 - A save reads `odr.editing.getOperations()` or
   `odr.annotation.getAnnotations()`. odrcore writes the file next to the open
-  one and then moves it into place.
+  one and then moves it into place. The page stays. Only a PDF, or a sheet with
+  formulas to compute, is rendered again.
 - The page talks to the app through one `WKScriptMessageHandler`.
 
 ## Search

@@ -21,6 +21,13 @@ class EditWorkflowTests: XCTestCase {
     }
 
     override func tearDown() {
+        // an open document loads again when the next test changes its file
+        if !document.documentState.contains(.closed) {
+            let closed = expectation(description: "closed")
+            document.close { _ in closed.fulfill() }
+            wait(for: [closed], timeout: 30)
+        }
+
         window?.isHidden = true
         window = nil
         controller = nil
@@ -133,7 +140,7 @@ class EditWorkflowTests: XCTestCase {
         openDocument()
         waitUntil { self.controller.canReadAloud }
 
-        controller.readAloud.start(locale: nil)
+        controller.readAloud.start()
         waitForPage(where: "odr.readAloud.current() !== null")
         XCTAssertFalse(controller.readAloud.bar.isHidden)
 
@@ -150,18 +157,10 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(controller.readAloud.isPlaying)
     }
 
-    func testThePagesAreForReading() {
-        openDocument(where: "odr.pagination.getState().active")
-
-        controller.editDocument()
-
-        waitForPage(where: "!odr.pagination.getState().active")
-    }
-
     func testEditingEndsTheReading() throws {
         openDocument()
         waitUntil { self.controller.canReadAloud }
-        controller.readAloud.start(locale: nil)
+        controller.readAloud.start()
 
         controller.editDocument()
 
@@ -321,12 +320,13 @@ class EditWorkflowTests: XCTestCase {
 
         controller.toggleEdit(controller.editButton)
         waitForEditablePage()
+        waitForPage(where: "document.querySelector('\(Self.shownRun)') !== null")
 
         let tapped =
             evaluate(
                 """
                 (function () {
-                    var run = document.querySelector('x-s[data-odr-id]');
+                    var run = document.querySelector('\(Self.shownRun)');
                     // not getBoundingClientRect: the view applies a zoom to fit,
                     // which webkit leaves out of it but elementFromPoint expects
                     var box = odr.getViewportRect(run);
@@ -708,9 +708,8 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertEqual(controller.editToolBar.layout, .pdf)
         XCTAssertTrue(controller.editToolBar.shows(.markHighlight))
-        // a mark is taken back one at a time and never put back
         XCTAssertTrue(barContains(controller.undoButton))
-        XCTAssertFalse(barContains(controller.redoButton))
+        XCTAssertTrue(barContains(controller.redoButton))
 
         // each marker has a colour of its own
         XCTAssertEqual(controller.editToolBar.color(of: .markHighlight)?.hexString, "#ffe633")
@@ -728,10 +727,17 @@ class EditWorkflowTests: XCTestCase {
                     selection.addRange(range);
                     odr.annotation.setTool('highlight');
                     odr.annotation.mark();
+                    odr.annotation.setTool(null);
                     return odr.annotation.list().length;
                 })()
                 """) as? Int ?? 0
         XCTAssertGreaterThan(marks, 0)
+
+        waitUntil { self.controller.undoButton.isEnabled }
+        controller.undoTapped(controller.undoButton)
+        waitUntil { self.controller.redoButton.isEnabled }
+        controller.redoTapped(controller.redoButton)
+        waitForPage(where: "odr.annotation.list().length === \(marks)")
 
         let saved = expectation(description: "saved")
         controller.saveContent { success in
@@ -764,31 +770,93 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(try reopenedText().contains(Self.editedText))
     }
 
-    /// A save writes the edit and stays in it, in the page rendered again.
-    func testSavingStaysInEditMode() throws {
+    /// The second save edits a paragraph that the first one created.
+    func testSavingStaysInThePage() throws {
         openDocument()
 
         controller.toggleEdit(controller.editButton)
         waitForEditablePage()
+        _ = evaluate("window.samePage = true")
         typeIntoTheFirstRun()
+        input("insertParagraph")
+        input("insertText", "First save ")
+        saveAndStay()
+        waitUntil { !self.controller.saveButton.isEnabled }
 
-        let saved = expectation(description: "saved")
-        controller.saveAndStay { success in
-            XCTAssertTrue(success)
-            saved.fulfill()
-        }
-        wait(for: [saved], timeout: 60)
+        input("insertText", "Second save ")
+        waitUntil { self.controller.saveButton.isEnabled }
+        saveAndStay()
+        waitUntil { !self.controller.saveButton.isEnabled }
 
-        waitForPage(
-            where:
-                "document.querySelectorAll('[contenteditable=\"true\"]').length > 0 && document.body.textContent.indexOf('\(Self.editedText)') >= 0"
-        )
-        waitForTools()
+        XCTAssertEqual(evaluate("window.samePage") as? Bool, true)
+        let text = try reopenedText()
+        XCTAssertEqual(text.components(separatedBy: "First save").count, 2)
+        XCTAssertEqual(text.components(separatedBy: "Second save").count, 2)
 
         XCTAssertTrue(document.edit)
         XCTAssertTrue(controller.editButton.isSelected)
         XCTAssertTrue(barContains(controller.saveButton))
         XCTAssertTrue(try reopenedText().contains(Self.editedText))
+    }
+
+    func testASheetSavesTwice() throws {
+        try openSheetForEditing()
+        _ = evaluate("window.samePage = true")
+
+        type("First save", intoColumn: 0, row: 1)
+        waitUntil { self.controller.saveButton.isEnabled }
+        _ = evaluate("odr.editing.insertRows('above')")
+        saveAndStay()
+        waitUntil { !self.controller.saveButton.isEnabled }
+
+        XCTAssertEqual(evaluate("window.samePage") as? Bool, true)
+
+        // the sheet is shown as saved after a look at another one
+        for page in [1, 0] {
+            controller.pageTabBar.selectedIndex = page
+            controller.pageSelected(sender: controller.pageTabBar)
+            waitUntil { self.controller.isEditSessionReady }
+        }
+        waitForPage(where: "document.body.textContent.indexOf('First save') >= 0")
+
+        type("Second save", intoColumn: 0, row: 0)
+        waitUntil { self.controller.saveButton.isEnabled }
+        saveAndStay()
+
+        let text = try reopenedText()
+        XCTAssertTrue(text.contains("First save"))
+        XCTAssertTrue(text.contains("Second save"))
+    }
+
+    func testPlainTextSavesTwiceInThePage() throws {
+        documentURL = documentURL.deletingLastPathComponent().appendingPathComponent("two-saves.txt")
+        try "Alpha\r\nBeta\r\n".write(to: documentURL, atomically: true, encoding: .utf8)
+        try present(documentURL)
+        openDocument(where: "document.querySelector('.odr-text-body') !== null")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        _ = evaluate("window.samePage = true")
+
+        for text in ["First save ", "Second save "] {
+            _ = evaluate(
+                """
+                (function () {
+                    var walker = document.createTreeWalker(document.querySelector('.odr-text-body'), NodeFilter.SHOW_TEXT);
+                    while (walker.nextNode() && walker.currentNode.data.indexOf('Beta') < 0) {}
+                    window.getSelection().collapse(walker.currentNode, 0);
+                })()
+                """)
+            input("insertText", text)
+            waitUntil { self.controller.saveButton.isEnabled }
+            saveAndStay()
+            waitUntil { !self.controller.saveButton.isEnabled }
+        }
+
+        XCTAssertEqual(evaluate("window.samePage") as? Bool, true)
+        let saved = try String(contentsOf: documentURL, encoding: .utf8)
+        XCTAssertTrue(saved.contains("First save "), saved)
+        XCTAssertTrue(saved.contains("Second save "), saved)
+        XCTAssertEqual(saved.components(separatedBy: "Beta").count, 2, saved)
     }
 
     /// A marker tapped with text selected marks it once and leaves no tool
@@ -972,40 +1040,71 @@ class EditWorkflowTests: XCTestCase {
     }
 
     private func selectTheFirstRun() {
-        _ = evaluate(
-            """
-            (function () {
-                var run = document.querySelector('x-s[data-odr-id]');
-                var range = document.createRange();
-                range.selectNodeContents(run);
-                var selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(range);
-            })()
-            """)
+        // the pages have no text for a moment while they are laid out again
+        waitForPage(
+            where:
+                """
+                (function () {
+                    var run = document.querySelector('\(Self.shownRun)');
+                    var range = document.createRange();
+                    range.selectNodeContents(run);
+                    var selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    return true;
+                })()
+                """)
+    }
+
+    private func saveAndStay() {
+        let saved = expectation(description: "saved")
+        controller.saveAndStay { success in
+            XCTAssertTrue(success)
+            saved.fulfill()
+        }
+        wait(for: [saved], timeout: 60)
+    }
+
+    /// An input at the caret, as the keyboard makes it.
+    private func input(_ type: String, _ data: String = "") {
+        // the pages have no text for a moment while they are laid out again
+        waitForPage(
+            where:
+                """
+                (function () {
+                    var node = window.getSelection().anchorNode;
+                    (node.nodeType === 1 ? node : node.parentElement).dispatchEvent(new InputEvent('beforeinput', {
+                        inputType: '\(type)', data: '\(data)', bubbles: true, cancelable: true
+                    }));
+                    return true;
+                })()
+                """)
     }
 
     /// What typing amounts to: the caret in a run, and a `beforeinput` the
     /// editor takes and applies itself - the same way odrcore's own tests type.
     private func typeIntoTheFirstRun() {
-        _ = evaluate(
-            """
-            (function () {
-                var run = document.querySelector('x-s[data-odr-id]');
-                var range = document.createRange();
-                range.setStart(run.firstChild, 0);
-                range.collapse(true);
-                var selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(range);
-                run.dispatchEvent(new InputEvent('beforeinput', {
-                    inputType: 'insertText',
-                    data: '\(Self.editedText) ',
-                    bubbles: true,
-                    cancelable: true
-                }));
-            })()
-            """)
+        // the pages have no text for a moment while they are laid out again
+        waitForPage(
+            where:
+                """
+                (function () {
+                    var run = document.querySelector('\(Self.shownRun)');
+                    var range = document.createRange();
+                    range.setStart(run.firstChild, 0);
+                    range.collapse(true);
+                    var selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    run.dispatchEvent(new InputEvent('beforeinput', {
+                        inputType: 'insertText',
+                        data: '\(Self.editedText) ',
+                        bubbles: true,
+                        cancelable: true
+                    }));
+                    return true;
+                })()
+                """)
 
         // the log is reported on the next turn
         _ = XCTWaiter.wait(for: [expectation(description: "the editor to log it")], timeout: 0.5)

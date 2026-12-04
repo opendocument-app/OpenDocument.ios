@@ -20,13 +20,15 @@ Rules:
 - The free app starts with 7 days of Pro: every editing tool and no ads.
 - Documents can be read aloud, from the menu. Reading starts where you are,
   highlights the words as they are spoken and scrolls along.
-- Text documents show as separate pages while reading.
+- Text documents show as separate pages.
+- PDF marks have a redo button.
 
 ### Changed
 
 - The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect
   requires from April 2027.
-- The engine is odrcore 7.11.0, up from 7.10.0.
+- Saving keeps your place in the document.
+- The engine is odrcore 7.12.0, up from 7.10.0.
 
 ## [1.53]
 

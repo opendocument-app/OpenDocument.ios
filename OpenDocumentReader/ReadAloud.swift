@@ -17,8 +17,6 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     private weak var webview: WKWebView?
     private let synthesizer = AVSpeechSynthesizer()
 
-    /// The document's language, for a page that names none.
-    private var locale: String?
     /// What the page sent while paused.
     private var waiting: [Utterance] = []
 
@@ -76,9 +74,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     /// Reads from the selection, or else from what is in view, to the end.
-    func start(locale: String?) {
-        self.locale = locale
-
+    func start() {
         // heard with the phone on silent; speaking activates the session
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
 
@@ -122,7 +118,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         let utterance = Utterance(string: text)
         utterance.id = id
-        utterance.voice = (detail["lang"] as? String ?? locale).flatMap(AVSpeechSynthesisVoice.init(language:))
+        utterance.voice = (detail["lang"] as? String).flatMap(AVSpeechSynthesisVoice.init(language:))
 
         if isPlaying {
             synthesizer.speak(utterance)
