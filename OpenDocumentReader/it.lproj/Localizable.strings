@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Schermo intero";
 "menu_page_borders" = "Mostra i bordi della pagina";
 "menu_documents_light" = "Mantieni chiari i documenti";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Novità";
+"whats_new_next" = "Avanti";
+"whats_new_done" = "Fine";
+"whats_new_page" = "Pagina %1$d di %2$d";
+"whats_new_tools_title" = "Strumenti di modifica che stanno nello schermo";
+"whats_new_tools_body" = "Grassetto, corsivo e sottolineato non escono più dallo schermo scorrendo. Aa apre barrato, dimensione del testo e allineamento.";
+"whats_new_new_title" = "Nuovi documenti";
+"whats_new_new_body" = "Inizia un documento di testo, un foglio di calcolo o una presentazione con Crea documento nel browser dei file.";
+"whats_new_read_body" = "Il menu legge ad alta voce un documento dal punto in cui ti trovi ed evidenzia ogni parola mentre viene pronunciata.";

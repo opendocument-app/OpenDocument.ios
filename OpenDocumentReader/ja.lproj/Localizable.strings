@@ -232,3 +232,14 @@
 "menu_fullscreen" = "全画面表示";
 "menu_page_borders" = "ページの枠を表示";
 "menu_documents_light" = "ドキュメントを明るいままにする";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "新機能";
+"whats_new_next" = "次へ";
+"whats_new_done" = "完了";
+"whats_new_page" = "%2$d ページ中 %1$d ページ目";
+"whats_new_tools_title" = "画面に収まる編集ツール";
+"whats_new_tools_body" = "太字、斜体、下線がスクロールで隠れなくなりました。Aa から取り消し線、文字サイズ、配置を使えます。";
+"whats_new_new_title" = "ドキュメントの新規作成";
+"whats_new_new_body" = "ファイルブラウザの「書類を作成」から、テキストドキュメント、スプレッドシート、プレゼンテーションを新しく作成できます。";
+"whats_new_read_body" = "メニューから、今読んでいる位置以降のドキュメントを読み上げられます。読み上げ中の単語はハイライト表示されます。";

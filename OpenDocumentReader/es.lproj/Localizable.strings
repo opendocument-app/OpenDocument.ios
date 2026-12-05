@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Pantalla completa";
 "menu_page_borders" = "Mostrar bordes de página";
 "menu_documents_light" = "Mantener documentos claros";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Novedades";
+"whats_new_next" = "Siguiente";
+"whats_new_done" = "Listo";
+"whats_new_page" = "Página %1$d de %2$d";
+"whats_new_tools_title" = "Herramientas de edición que caben en la pantalla";
+"whats_new_tools_body" = "La negrita, la cursiva y el subrayado ya no se desplazan fuera de la vista. Aa abre el tachado, el tamaño del texto y la alineación.";
+"whats_new_new_title" = "Documentos nuevos";
+"whats_new_new_body" = "Cree un documento de texto, una hoja de cálculo o una presentación con Crear documento en el explorador de archivos.";
+"whats_new_read_body" = "El menú lee un documento en voz alta desde donde se encuentre y marca cada palabra a medida que se pronuncia.";

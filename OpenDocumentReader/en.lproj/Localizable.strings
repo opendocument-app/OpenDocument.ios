@@ -255,3 +255,14 @@
 "menu_fullscreen" = "Fullscreen mode";
 "menu_page_borders" = "Show page borders";
 "menu_documents_light" = "Keep documents light";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "What's new";
+"whats_new_next" = "Next";
+"whats_new_done" = "Done";
+"whats_new_page" = "Page %1$d of %2$d";
+"whats_new_tools_title" = "Edit tools that fit the screen";
+"whats_new_tools_body" = "Bold, italic and underline no longer scroll away. Aa opens strikethrough, text size and alignment.";
+"whats_new_new_title" = "New documents";
+"whats_new_new_body" = "Start a text document, a spreadsheet or a presentation with Create Document in the file browser.";
+"whats_new_read_body" = "The menu reads a document aloud from where you are, and marks each word as it is spoken.";
