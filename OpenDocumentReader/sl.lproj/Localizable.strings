@@ -226,3 +226,12 @@
 "color_standard" = "%@";
 "color_dark" = "%@, temna";
 "color_darkest" = "%@, zelo temna";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Nov dokument";
+"new_text_document" = "Besedilni dokument";
+"new_spreadsheet" = "Preglednica";
+"new_presentation" = "Predstavitev";
+"new_office_format" = "%1$@, %2$@";
+"new_failed" = "Dokumenta ni bilo mogoče ustvariti.";
+"pro_offer_new_document" = "Novi dokumenti so funkcija Pro. Odpiranje in branje ostaneta brezplačna.";

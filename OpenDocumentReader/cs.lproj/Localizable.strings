@@ -226,3 +226,12 @@
 "color_standard" = "%@";
 "color_dark" = "%@, tmavá";
 "color_darkest" = "%@, velmi tmavá";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Nový dokument";
+"new_text_document" = "Textový dokument";
+"new_spreadsheet" = "Tabulka";
+"new_presentation" = "Prezentace";
+"new_office_format" = "%1$@, %2$@";
+"new_failed" = "Dokument se nepodařilo vytvořit.";
+"pro_offer_new_document" = "Vytváření nových dokumentů je funkce Pro. Otevírání a čtení zůstávají zdarma.";

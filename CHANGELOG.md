@@ -22,6 +22,9 @@ Rules:
   highlights the words as they are spoken and scrolls along.
 - Text documents show as separate pages.
 - PDF marks have a redo button.
+- New documents: Create Document in the file browser makes a text document, a
+  spreadsheet or a presentation, in OpenDocument or Office format, and opens it
+  for editing. A Pro feature, in the trial too.
 
 ### Changed
 

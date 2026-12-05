@@ -226,3 +226,12 @@
 "color_standard" = "%@";
 "color_dark" = "%@, mørk";
 "color_darkest" = "%@, meget mørk";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Nyt dokument";
+"new_text_document" = "Tekstdokument";
+"new_spreadsheet" = "Regneark";
+"new_presentation" = "Præsentation";
+"new_office_format" = "%1$@, %2$@";
+"new_failed" = "Dokumentet kunne ikke oprettes.";
+"pro_offer_new_document" = "Nye dokumenter er en Pro-funktion. Det er fortsat gratis at åbne og læse dokumenter.";

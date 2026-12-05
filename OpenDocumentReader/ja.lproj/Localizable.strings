@@ -226,3 +226,12 @@
 "color_standard" = "%@";
 "color_dark" = "濃い%@";
 "color_darkest" = "ごく濃い%@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "新規ドキュメント";
+"new_text_document" = "テキスト文書";
+"new_spreadsheet" = "スプレッドシート";
+"new_presentation" = "プレゼンテーション";
+"new_office_format" = "%1$@、%2$@";
+"new_failed" = "ドキュメントを作成できませんでした。";
+"pro_offer_new_document" = "新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。";
