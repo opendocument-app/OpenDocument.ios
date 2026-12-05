@@ -406,6 +406,15 @@ final class EditToolBar: UIView {
         if layout != nil, fitsWide != isWide {
             rebuild()
         }
+
+        // a sheet's seven tools and the Pro capsule fit a phone without the gaps between them
+        let gaps = CGFloat(max(stack.arrangedSubviews.filter { !$0.isHidden }.count - 1, 0))
+        let natural = stack.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+        let spaced = natural + gaps * (Self.spacing - stack.spacing)
+        let spacing = spaced <= bounds.width - 16 ? Self.spacing : 0
+        if stack.spacing != spacing {
+            stack.spacing = spacing
+        }
     }
 
     /// Whether the strip holds every group in one row, with room for the Pro capsule.
@@ -929,9 +938,13 @@ final class EditToolBar: UIView {
         }
 
         // the size shows under the size button, which is a plain number where it opens the list
-        sizeCaption?.text = selectionSize.map(Self.points)
-        if let button = buttons[.tool(.fontSize)], !isPro(.fontSize) {
-            button.menu = sizeMenu()
+        sizeCaption?.text = selectionSize
+        if let button = buttons[.tool(.fontSize)] {
+            // read out with its unit
+            button.accessibilityValue = selectionSize.map(Self.points)
+            if !isPro(.fontSize) {
+                button.menu = sizeMenu()
+            }
         }
     }
 
@@ -976,7 +989,7 @@ final class EditToolBar: UIView {
 
     /// For the tests: what the size tool says.
     var fontSizeTitle: String? {
-        selectionSize.map(Self.points)
+        selectionSize
     }
 
     /// For the tests: whether the row carries the Pro badge.

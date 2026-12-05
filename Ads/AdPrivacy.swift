@@ -30,6 +30,11 @@ enum AdPrivacy {
         ConsentManager.manager.isBusy
     }
 
+    /// Whether the consent form or the tracking prompt was in front of the user at this launch.
+    static var askedThisLaunch: Bool {
+        ConsentManager.manager.askedThisLaunch
+    }
+
     /// Runs `block` once nothing is underway.
     static func whenIdle(_ block: @escaping () -> Void) {
         ConsentManager.manager.whenIdle(block)
