@@ -26,9 +26,6 @@
 "menu_discard_changes" = "変更を破棄";
 
 /*  */
-"action_edit_help" = "ヘルプ！？";
-
-/*  */
 "cancel" = "キャンセル";
 
 /*  */
@@ -170,8 +167,6 @@
 
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
-
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
 
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
