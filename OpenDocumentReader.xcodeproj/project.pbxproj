@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		523A371528CCF28100876C77 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 523A371428CCF28100876C77 /* StoreKit.framework */; };
 		6352DEAA9AA412F2651EA242 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C062E8AE67195663063C5A6 /* Foundation.framework */; };
-		77C39C231D838D1DF5F9B518 /* OpenDocumentThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1A01BD4343A0B0A46465EE9 /* OpenDocumentThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9793BD6074EAB9346AC09A09 /* ThumbnailProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64805DABEF9A64F5F248A997 /* ThumbnailProvider.swift */; };
 		A11E0000000000000000000F /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000C /* GoogleMobileAds */; };
 		A11E00000000000000000010 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000D /* GoogleUserMessagingPlatform */; };
@@ -24,7 +23,6 @@
 		A11E0000000000000000001F /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2200000000000000C2 /* CoreFoundation.framework */; };
 		A11E00000000000000000020 /* CFNetwork.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2300000000000000C3 /* CFNetwork.framework */; };
 		A11E00000000000000000021 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1EB6C492C1A510D003EC5A0 /* Foundation.framework */; };
-		AF0148578A2318CCF973F0E0 /* OpenDocumentThumbnail Lite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6607079E9AD98025FD99573C /* OpenDocumentThumbnail Lite.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1A78CF72C1A53DB00CD43E4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1EB6C492C1A510D003EC5A0 /* Foundation.framework */; };
 		E26C39392250DC6E009C484A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E26C39382250DC6E009C484A /* WebKit.framework */; };
 		E2A17B2000000000000000C0 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2200000000000000C2 /* CoreFoundation.framework */; };
@@ -49,46 +47,7 @@
 			remoteGlobalIDString = E2F7ED4E220B54D600D63515;
 			remoteInfo = OpenDocumentReader;
 		};
-		E66F86A72E3423BD1ED09759 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = E2F7ED47220B54D600D63515 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 603CA41F76FC0F927C3FE6B9;
-			remoteInfo = "OpenDocumentThumbnail Lite";
-		};
-		FAB07EAC3F03BF5B39E334E3 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = E2F7ED47220B54D600D63515 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 60C72F4969F59CD82484356A;
-			remoteInfo = OpenDocumentThumbnail;
-		};
 /* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		D2FB10F1F48986A1A557E177 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				77C39C231D838D1DF5F9B518 /* OpenDocumentThumbnail.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		F0362CA01D6E1A61E3DD1EB9 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				AF0148578A2318CCF973F0E0 /* OpenDocumentThumbnail Lite.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		08A6F2D5BBA314A97F9489F7 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -342,12 +301,10 @@
 				A11E00000000000000000002 /* Sources */,
 				A11E00000000000000000003 /* Frameworks */,
 				A11E00000000000000000004 /* Resources */,
-				F0362CA01D6E1A61E3DD1EB9 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				8B4BA948D6DD8359052FCE8A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A11E0000000000000000000B /* OpenDocumentReader */,
@@ -412,12 +369,10 @@
 				E2F7ED4B220B54D600D63515 /* Sources */,
 				E2F7ED4C220B54D600D63515 /* Frameworks */,
 				E2F7ED4D220B54D600D63515 /* Resources */,
-				D2FB10F1F48986A1A557E177 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				D76DA832289ED92B5066521C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A11E0000000000000000000B /* OpenDocumentReader */,
@@ -598,22 +553,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		8B4BA948D6DD8359052FCE8A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = "OpenDocumentThumbnail Lite";
-			target = 603CA41F76FC0F927C3FE6B9 /* OpenDocumentThumbnail Lite */;
-			targetProxy = E66F86A72E3423BD1ED09759 /* PBXContainerItemProxy */;
-		};
 		A11E00000000000000000036 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = E2F7ED4E220B54D600D63515 /* OpenDocumentReader */;
 			targetProxy = A11E00000000000000000037 /* PBXContainerItemProxy */;
-		};
-		D76DA832289ED92B5066521C /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = OpenDocumentThumbnail;
-			target = 60C72F4969F59CD82484356A /* OpenDocumentThumbnail */;
-			targetProxy = FAB07EAC3F03BF5B39E334E3 /* PBXContainerItemProxy */;
 		};
 		E22B25322557F0E2001D0C52 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

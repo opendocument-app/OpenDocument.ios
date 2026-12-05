@@ -5,6 +5,14 @@ import XCTest
 /// imports their types, and gets the picture the file carries.
 class ThumbnailExtensionTests: XCTestCase {
 
+    /// The extension is kept but not yet built into the app, which needs App IDs of its own first.
+    override func setUpWithError() throws {
+        let embedded = Bundle.main.builtInPlugInsURL.map {
+            FileManager.default.fileExists(atPath: $0.appendingPathComponent("OpenDocumentThumbnail.appex").path)
+        }
+        try XCTSkipUnless(embedded == true, "the thumbnail extension is not embedded in the app")
+    }
+
     private func representation(of fixture: String) async throws -> QLThumbnailRepresentation {
         let source = try XCTUnwrap(Bundle(for: Self.self).url(forResource: fixture, withExtension: nil))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "-" + fixture)
