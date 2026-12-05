@@ -1,11 +1,14 @@
 import UIKit
 
-/// Formatting and PDF tools. Tap to apply; long-press for colors.
+/// Formatting and PDF tools, in one order on every platform: the two colours, bold, italic and
+/// underline, then the rest. A phone puts the rest behind Aa, and a sheet's rows and columns
+/// behind Table; a group swaps the strip for its tools, and ‹ swaps back. A strip wide enough
+/// shows every group in one row. Tap to apply; long-press a colour tool for the palette.
 /// Locked tools offer Pro, while highlighting stays available. The free app marks the Pro tools
 /// with a dot, during the Pro trial too.
 final class EditToolBar: UIView {
 
-    /// One button of the strip.
+    /// One tool of the strip.
     enum Tool: CaseIterable {
         case bold, italic, underline, strikethrough
         case textColor, highlight, fill, fontSize, align
@@ -82,13 +85,7 @@ final class EditToolBar: UIView {
             self == .highlight || self == .fill || self == .markHighlight
         }
 
-        /// Whether a tap opens the tool's choices. None of these has any state
-        /// to turn off.
-        var opensOnTap: Bool {
-            self == .textColor || self == .fontSize || self == .align || !structures.isEmpty
-        }
-
-        /// What the tool's menu inserts or deletes; empty for a tool that
+        /// What the tool's buttons insert or delete; empty for a tool that
         /// changes no rows or columns.
         var structures: [Structure] {
             switch self {
@@ -98,31 +95,26 @@ final class EditToolBar: UIView {
             }
         }
 
-        /// Whether the tool paints behind the text, and so offers to paint
-        /// nothing.
-        var offersNone: Bool {
-            self == .highlight || self == .fill
+        /// What painting nothing is called, for a tool that paints behind the text.
+        var noneLabel: String? {
+            switch self {
+            case .highlight: return NSLocalizedString("color_none", comment: "")
+            case .fill: return NSLocalizedString("color_no_fill", comment: "")
+            default: return nil
+            }
         }
 
-        /// Whether a bar under the icon shows the colour the tool applies.
+        /// Whether a bar under the icon shows the colour a tap applies, and a
+        /// long press opens the palette.
         var showsColor: Bool {
             defaultColor != nil
-        }
-
-        /// The colours the tool's menu offers.
-        var swatches: [Swatch] {
-            switch self {
-            case .textColor: return EditToolBar.textColors
-            case .highlight, .fill: return EditToolBar.highlightColors
-            default: return EditToolBar.markColors
-            }
         }
 
         /// The colour the tool starts with.
         var defaultColor: String? {
             switch self {
-            case .textColor: return EditToolBar.textColors[0].hex
-            case .highlight, .fill: return EditToolBar.highlightColors[0].hex
+            case .textColor: return "#191c1e"
+            case .highlight, .fill: return "#fff59d"
             case .markHighlight: return "#ffe633"
             case .markUnderline, .markStrikeOut, .markSquiggly: return "#e53935"
             case .markDraw: return "#1e88e5"
@@ -143,13 +135,15 @@ final class EditToolBar: UIView {
         /// a pdf, which takes marks
         case pdf
 
+        /// Every tool the layout offers, in the strip's order.
         var tools: [Tool] {
             switch self {
             case .text:
-                return [.bold, .italic, .underline, .strikethrough, .textColor, .highlight, .fontSize, .align]
+                return [.highlight, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align]
             case .sheet:
                 return [
-                    .bold, .italic, .underline, .strikethrough, .textColor, .fill, .fontSize, .align, .rows, .columns,
+                    .fill, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align, .rows,
+                    .columns,
                 ]
             case .values:
                 return [.rows, .columns]
@@ -158,9 +152,24 @@ final class EditToolBar: UIView {
             }
         }
 
-        /// What the alignment tool offers: a cell cannot be justified.
+        /// What the alignment buttons offer: a cell cannot be justified.
         var alignments: [Alignment] {
             self == .sheet ? [.left, .center, .right] : Alignment.allCases
+        }
+    }
+
+    /// Tools the phone puts behind one button.
+    enum Group {
+        /// Aa: strikethrough, text size and alignment
+        case text
+        /// rows and columns
+        case table
+
+        var label: String {
+            switch self {
+            case .text: return NSLocalizedString("tool_group_text", comment: "")
+            case .table: return NSLocalizedString("tool_group_table", comment: "")
+            }
         }
     }
 
@@ -207,10 +216,10 @@ final class EditToolBar: UIView {
 
         var symbol: String {
             switch self {
-            case .insertRowsAbove: return "arrow.up"
-            case .insertRowsBelow: return "arrow.down"
-            case .insertColumnsLeft: return "arrow.left"
-            case .insertColumnsRight: return "arrow.right"
+            case .insertRowsAbove: return "arrow.up.to.line"
+            case .insertRowsBelow: return "arrow.down.to.line"
+            case .insertColumnsLeft: return "arrow.left.to.line"
+            case .insertColumnsRight: return "arrow.right.to.line"
             case .deleteRows, .deleteColumns: return "trash"
             }
         }
@@ -226,16 +235,20 @@ final class EditToolBar: UIView {
             }
         }
 
-        var isDelete: Bool {
-            self == .deleteRows || self == .deleteColumns
+        /// The tool the edit belongs to.
+        var tool: Tool {
+            switch self {
+            case .insertRowsAbove, .insertRowsBelow, .deleteRows: return .rows
+            default: return .columns
+            }
         }
     }
 
-    /// A pick from one of the menus.
+    /// A pick the strip passes on.
     enum Choice {
         /// `#rrggbb`, or nil for no highlight
         case color(String?)
-        /// the system picker, for a colour the menu does not list
+        /// the system picker, for a colour the palette does not list
         case customColor
         /// in points
         case size(Int)
@@ -243,33 +256,18 @@ final class EditToolBar: UIView {
         case structure(Structure)
     }
 
-    /// A colour the menus offer.
-    struct Swatch {
-        let name: String
-        let hex: String
+    /// One button of the strip.
+    private enum Item: Hashable {
+        case tool(Tool)
+        case align(Alignment)
+        case structure(Structure)
+        case group(Group)
+        case back
+        /// the wide strip's text size stepper, either side of the size
+        case smaller, larger
+        /// a thin line between groups, in the wide strip
+        case divider
     }
-
-    // the same colours as the website and OpenDocument.droid
-    static let textColors = [
-        Swatch(name: "color_black", hex: "#191c1e"),
-        Swatch(name: "color_red", hex: "#e53935"),
-        Swatch(name: "color_blue", hex: "#1e88e5"),
-        Swatch(name: "color_green", hex: "#43a047"),
-    ]
-
-    static let highlightColors = [
-        Swatch(name: "color_yellow", hex: "#fff59d"),
-        Swatch(name: "color_green", hex: "#c5e1a5"),
-        Swatch(name: "color_pink", hex: "#f8bbd0"),
-        Swatch(name: "color_blue", hex: "#b3e5fc"),
-    ]
-
-    static let markColors = [
-        Swatch(name: "color_yellow", hex: "#ffe633"),
-        Swatch(name: "color_red", hex: "#e53935"),
-        Swatch(name: "color_blue", hex: "#1e88e5"),
-        Swatch(name: "color_green", hex: "#43a047"),
-    ]
 
     static let fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48]
 
@@ -281,6 +279,7 @@ final class EditToolBar: UIView {
     private static let toolHeight: CGFloat = 36
     private static let iconSize: CGFloat = 22
     private static let slotHeight: CGFloat = 10
+    private static let spacing: CGFloat = 4
 
     /// What the colour bar keeps clear of the icon: `underline` draws a line
     /// of its own along its foot.
@@ -295,6 +294,7 @@ final class EditToolBar: UIView {
     /// The tools shown; nil shows none and hides the strip.
     var layout: Layout? {
         didSet {
+            group = nil
             rebuild()
         }
     }
@@ -319,27 +319,37 @@ final class EditToolBar: UIView {
     var onTap: ((Tool) -> Void)?
     var onChoice: ((Tool, Choice) -> Void)?
 
+    /// A long press on a colour tool: the palette opens from that button.
+    var onPalette: ((Tool, UIView) -> Void)?
+
     /// The Pro capsule in front of a marked strip was tapped.
     var onBadgeTap: (() -> Void)?
 
+    /// The group whose tools the phone's strip shows; nil for the quick tools.
+    private(set) var group: Group?
+
+    /// Whether every group is opened out in one row.
+    private(set) var isWide = false
+
     private let scrollView = UIScrollView()
     private let stack = UIStackView()
-    private var buttons: [Tool: UIButton] = [:]
+    private var buttons: [Item: UIButton] = [:]
     private var bars: [Tool: UIView] = [:]
+    private var colors: [Tool: UIColor] = [:]
 
-    /// The caption under the size tool's icon.
+    /// The caption of the size tool, under its icon.
     private var sizeCaption: UILabel?
 
     /// The size the selection is in, in points, or nil where the runs
     /// disagree.
     private var selectionSize: String?
 
-    /// The icon of the alignment tool, which shows the selection's alignment.
-    private var alignIcon: UIImageView?
-
     /// The alignment of the selection, or nil where the paragraphs or the
     /// cells disagree.
     private var selectionAlignment: Alignment?
+
+    /// What the selection shows on, so a rebuilt strip shows it too.
+    private var pressed: Set<Tool> = []
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -362,7 +372,7 @@ final class EditToolBar: UIView {
         addSubview(scrollView)
 
         stack.axis = .horizontal
-        stack.spacing = 4
+        stack.spacing = Self.spacing
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(stack)
@@ -387,6 +397,58 @@ final class EditToolBar: UIView {
             stack.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor),
             fills,
         ])
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        // a rotation or a split view can bring the whole row into reach, or take it away
+        if layout != nil, fitsWide != isWide {
+            rebuild()
+        }
+    }
+
+    /// Whether the strip holds every group in one row, with room for the Pro capsule.
+    private var fitsWide: Bool {
+        guard let layout else { return false }
+
+        let items = items(for: layout, wide: true)
+        let dividers = items.filter { $0 == .divider }.count
+        let width =
+            CGFloat(items.count - dividers) * (Self.toolWidth + Self.spacing)
+            + CGFloat(dividers) * (1 + Self.spacing) + (isMarked ? 100 : 0) + 16
+
+        return bounds.width >= width
+    }
+
+    /// The buttons for `layout`: everything in one row where `wide`, else the quick tools and a
+    /// button per group, or the open group's tools.
+    private func items(for layout: Layout, wide: Bool) -> [Item] {
+        let alignments = layout.alignments.map(Item.align)
+        let structures = Structure.allCases.map(Item.structure)
+
+        switch layout {
+        case .pdf:
+            return layout.tools.map(Item.tool)
+        case .values:
+            return structures
+        case .text, .sheet:
+            let sheet = layout == .sheet
+            let quick: [Item] = [
+                .tool(sheet ? .fill : .highlight), .tool(.textColor), .tool(.bold), .tool(.italic), .tool(.underline),
+            ]
+
+            if wide {
+                return quick + [.tool(.strikethrough), .divider, .smaller, .tool(.fontSize), .larger, .divider]
+                    + alignments + (sheet ? [.divider] + structures : [])
+            }
+
+            switch group {
+            case nil: return quick + [.group(.text)] + (sheet ? [.group(.table)] : [])
+            case .text: return [.back, .tool(.strikethrough), .tool(.fontSize)] + alignments
+            case .table: return [.back] + structures
+            }
+        }
     }
 
     /// One end of the row: two of equal width, which centres what is between.
@@ -417,9 +479,6 @@ final class EditToolBar: UIView {
         buttons = [:]
         bars = [:]
         sizeCaption = nil
-        selectionSize = nil
-        alignIcon = nil
-        selectionAlignment = nil
 
         guard let layout else {
             isHidden = true
@@ -428,6 +487,10 @@ final class EditToolBar: UIView {
         }
 
         isHidden = false
+        isWide = fitsWide
+        if isWide {
+            group = nil
+        }
 
         let leading = makeEdgeSpacer()
         stack.addArrangedSubview(leading)
@@ -436,9 +499,14 @@ final class EditToolBar: UIView {
             stack.addArrangedSubview(makeBadge())
         }
 
-        for tool in layout.tools {
-            let button = makeButton(for: tool)
-            buttons[tool] = button
+        for item in items(for: layout, wide: isWide) {
+            if item == .divider {
+                stack.addArrangedSubview(makeDivider())
+                continue
+            }
+
+            let button = makeButton(for: item)
+            buttons[item] = button
             stack.addArrangedSubview(button)
         }
 
@@ -446,7 +514,16 @@ final class EditToolBar: UIView {
         stack.addArrangedSubview(trailing)
         trailing.widthAnchor.constraint(equalTo: leading.widthAnchor).isActive = true
 
+        showSelection()
         scrollView.contentOffset = .zero
+    }
+
+    /// Swaps the strip for `group`'s tools, or back to the quick tools for nil.
+    func open(_ group: Group?) {
+        self.group = group
+        rebuild()
+        UIAccessibility.post(
+            notification: .layoutChanged, argument: stack.arrangedSubviews.first { $0 is UIButton })
     }
 
     /// Says the dotted tools beside it are Pro's, and during the trial counts its days.
@@ -483,6 +560,18 @@ final class EditToolBar: UIView {
         onBadgeTap?()
     }
 
+    private func makeDivider() -> UIView {
+        let line = UIView()
+        line.backgroundColor = .separator
+        line.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            line.widthAnchor.constraint(equalToConstant: 1),
+            line.heightAnchor.constraint(equalToConstant: 24),
+        ])
+
+        return line
+    }
+
     /// The mark on a Pro tool, in the capsule's colour. It never changes meaning: dimmed says
     /// locked.
     private func addDot(to button: UIButton) {
@@ -502,22 +591,87 @@ final class EditToolBar: UIView {
         ])
     }
 
+    /// The tool an item works with: what it is dimmed and dotted for, and what a locked tap
+    /// offers Pro for. Nil for an item that only moves about the strip.
+    private func tool(of item: Item) -> Tool? {
+        switch item {
+        case .tool(let tool): return tool
+        case .align: return .align
+        case .structure(let structure): return structure.tool
+        case .smaller, .larger: return .fontSize
+        case .group, .back, .divider: return nil
+        }
+    }
+
+    private func label(of item: Item) -> String {
+        switch item {
+        case .tool(let tool): return tool.label
+        case .align(let alignment): return alignment.label
+        case .structure(let structure): return structure.label
+        case .group(let group): return group.label
+        case .back: return NSLocalizedString("tool_group_back", comment: "")
+        case .smaller: return NSLocalizedString("tool_size_smaller", comment: "")
+        case .larger: return NSLocalizedString("tool_size_larger", comment: "")
+        case .divider: return ""
+        }
+    }
+
+    private func image(of item: Item) -> UIImage? {
+        switch item {
+        case .tool(let tool): return tool.image
+        case .align(let alignment): return UIImage(systemName: alignment.symbol)
+        case .structure(let structure): return UIImage(systemName: structure.symbol)
+        case .group(.table): return UIImage(systemName: "tablecells")
+        case .back: return UIImage(systemName: "chevron.backward")
+        case .smaller: return UIImage(systemName: "minus")
+        case .larger: return UIImage(systemName: "plus")
+        case .group(.text), .divider: return nil
+        }
+    }
+
+    private func identifier(of item: Item) -> String {
+        switch item {
+        case .tool(let tool): return tool.symbol
+        case .align(let alignment): return alignment.symbol
+        case .structure(let structure): return "\(structure)"
+        case .group(.text): return "group-text"
+        case .group(.table): return "group-table"
+        case .back: return "back"
+        case .smaller: return "smaller"
+        case .larger: return "larger"
+        case .divider: return "divider"
+        }
+    }
+
     /// The icon, and under it the slot: the colour the tool applies, or what
     /// it reads on the selection.
-    private func makeButton(for tool: Tool) -> UIButton {
+    private func makeButton(for item: Item) -> UIButton {
         var configuration = UIButton.Configuration.plain()
         configuration.cornerStyle = .capsule
         configuration.contentInsets = .zero
 
         let button = UIButton(configuration: configuration)
-        button.accessibilityLabel = tool.label
-        button.accessibilityIdentifier = "edit-tool-\(tool.symbol)"
+        button.accessibilityLabel = label(of: item)
+        button.accessibilityIdentifier = "edit-tool-\(identifier(of: item))"
 
-        let icon = UIImageView(image: tool.image)
-        icon.contentMode = .scaleAspectFit
-        icon.tintColor = button.tintColor
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        button.addSubview(icon)
+        let glyph: UIView
+        if item == .group(.text) {
+            // Aa is letters, as on every platform
+            let letters = UILabel()
+            letters.text = "Aa"
+            letters.font = .systemFont(ofSize: 17, weight: .medium)
+            letters.textAlignment = .center
+            letters.textColor = button.tintColor
+            glyph = letters
+        } else {
+            let icon = UIImageView(image: image(of: item))
+            icon.contentMode = .scaleAspectFit
+            icon.tintColor = button.tintColor
+            glyph = icon
+        }
+        glyph.isUserInteractionEnabled = false
+        glyph.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(glyph)
 
         let slot = UILayoutGuide()
         button.addLayoutGuide(slot)
@@ -526,113 +680,144 @@ final class EditToolBar: UIView {
             button.widthAnchor.constraint(equalToConstant: Self.toolWidth),
             button.heightAnchor.constraint(equalToConstant: Self.toolHeight),
 
-            icon.widthAnchor.constraint(equalToConstant: Self.iconSize),
-            icon.heightAnchor.constraint(equalToConstant: Self.iconSize),
-            icon.centerXAnchor.constraint(equalTo: button.centerXAnchor),
-            icon.topAnchor.constraint(
+            glyph.widthAnchor.constraint(equalToConstant: Self.iconSize + (item == .group(.text) ? 8 : 0)),
+            glyph.heightAnchor.constraint(equalToConstant: Self.iconSize),
+            glyph.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            glyph.topAnchor.constraint(
                 equalTo: button.topAnchor, constant: (Self.toolHeight - Self.iconSize - Self.slotHeight) / 2),
 
-            slot.topAnchor.constraint(equalTo: icon.bottomAnchor),
+            slot.topAnchor.constraint(equalTo: glyph.bottomAnchor),
             slot.heightAnchor.constraint(equalToConstant: Self.slotHeight),
             slot.leadingAnchor.constraint(equalTo: button.leadingAnchor),
             slot.trailingAnchor.constraint(equalTo: button.trailingAnchor),
         ])
 
         // filled while pressed, which is what says the tool is on
-        button.configurationUpdateHandler = { [weak icon] button in
+        button.configurationUpdateHandler = { [weak glyph] button in
             var configuration = button.configuration
             configuration?.background.backgroundColor = button.isSelected ? button.tintColor : .clear
             button.configuration = configuration
 
-            icon?.tintColor = button.isSelected ? .white : button.tintColor
+            let color = button.isSelected ? UIColor.white : button.tintColor
+            (glyph as? UIImageView)?.tintColor = color
+            (glyph as? UILabel)?.textColor = color
         }
 
-        if tool.showsColor {
+        switch item {
+        case .tool(let tool) where tool.showsColor:
             addBar(to: button, in: slot, for: tool)
-        } else if tool == .fontSize {
+        case .tool(.fontSize):
             addCaption(to: button, in: slot)
-        } else if tool == .align {
-            alignIcon = icon
+        case .group:
+            addGroupMark(to: button)
+        default:
+            break
         }
 
-        // the dot says the tool is Pro's, and has to be spoken too
-        if isMarked, !tool.isFree {
-            addDot(to: button)
-            button.accessibilityLabel = String(
-                format: NSLocalizedString("tool_pro_description", value: "%@, Pro", comment: ""), tool.label)
+        if let tool = tool(of: item) {
+            // the dot says the tool is Pro's, and has to be spoken too
+            if isMarked, !tool.isFree {
+                addDot(to: button)
+                button.accessibilityLabel = String(
+                    format: NSLocalizedString("tool_pro_description", value: "%@, Pro", comment: ""),
+                    label(of: item))
+            }
+
+            // a tool that only offers Pro is dimmed, so the free one is the one that stands out.
+            // a group still opens: it shows what Pro holds
+            button.alpha = isPro(tool) ? Self.proAlpha : 1
         }
 
-        // a tool that only offers Pro is dimmed, so the free one is the one
-        // that stands out
-        button.alpha = isPro(tool) ? Self.proAlpha : 1
-
-        addActions(to: button, for: tool)
+        addActions(to: button, for: item)
 
         return button
     }
 
-    /// A tap does the tool's one job; a long press opens the colours it
-    /// applies. A dimmed tool only offers Pro.
-    private func addActions(to button: UIButton, for tool: Tool) {
-        guard !isPro(tool) else {
-            button.addAction(
-                UIAction { [weak self] _ in
-                    self?.onTap?(tool)
-                }, for: .touchUpInside)
+    /// The small corner that says a button opens more tools.
+    private func addGroupMark(to button: UIButton) {
+        let mark = UIImageView(image: UIImage(systemName: "arrowtriangle.right.fill"))
+        mark.tintColor = .secondaryLabel
+        mark.isUserInteractionEnabled = false
+        mark.transform = CGAffineTransform(rotationAngle: .pi / 4)
+        mark.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(mark)
+
+        NSLayoutConstraint.activate([
+            mark.widthAnchor.constraint(equalToConstant: 6),
+            mark.heightAnchor.constraint(equalToConstant: 6),
+            mark.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -6),
+            mark.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -8),
+        ])
+    }
+
+    /// A tap does the item's one job; a long press on a colour tool opens the palette. A dimmed
+    /// tool only offers Pro.
+    private func addActions(to button: UIButton, for item: Item) {
+        if let tool = tool(of: item), isPro(tool) {
+            button.addAction(UIAction { [weak self] _ in self?.onTap?(tool) }, for: .touchUpInside)
 
             return
         }
 
-        if tool.opensOnTap {
-            button.menu = makeMenu(for: tool)
+        let action: () -> Void
+        switch item {
+        case .tool(.fontSize):
+            button.menu = sizeMenu()
             button.showsMenuAsPrimaryAction = true
 
             return
+        case .tool(let tool):
+            action = { [weak self] in self?.onTap?(tool) }
+        case .align(let alignment):
+            action = { [weak self] in self?.onChoice?(.align, .align(alignment)) }
+        case .structure(let structure):
+            action = { [weak self] in self?.onChoice?(structure.tool, .structure(structure)) }
+        case .group(let group):
+            action = { [weak self] in self?.open(group) }
+        case .back:
+            action = { [weak self] in self?.open(nil) }
+        case .smaller:
+            action = { [weak self] in self?.step(up: false) }
+        case .larger:
+            action = { [weak self] in self?.step(up: true) }
+        case .divider:
+            return
         }
+        button.addAction(UIAction { _ in action() }, for: .touchUpInside)
 
-        button.addAction(
-            UIAction { [weak self] _ in
-                self?.onTap?(tool)
-            }, for: .touchUpInside)
+        guard case .tool(let tool) = item, tool.showsColor else { return }
 
-        // a toggle applies no colour, so its long press opens nothing
-        guard tool.showsColor else { return }
+        button.addGestureRecognizer(
+            UILongPressGestureRecognizer(target: self, action: #selector(colorToolHeld(_:))))
 
-        button.menu = makeMenu(for: tool)
-        // VoiceOver has no long press, so the colours are offered as actions
-        button.accessibilityCustomActions = colorActions(for: tool)
-    }
-
-    /// What the long press opens, as one action per colour.
-    private func colorActions(for tool: Tool) -> [UIAccessibilityCustomAction] {
-        let of = String(format: NSLocalizedString("edit_color_of", comment: ""), tool.label)
-
-        var actions = tool.swatches.map { swatch in
-            UIAccessibilityCustomAction(name: "\(of) \(NSLocalizedString(swatch.name, comment: ""))") {
-                [weak self] _ in
-                self?.onChoice?(tool, .color(swatch.hex))
+        // VoiceOver has no long press, so the palette is offered as an action
+        button.accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: NSLocalizedString("color_palette", comment: "")) {
+                [weak self, weak button] _ in
+                guard let button else { return false }
+                self?.onPalette?(tool, button)
 
                 return true
             }
+        ]
+    }
+
+    @objc private func colorToolHeld(_ press: UILongPressGestureRecognizer) {
+        guard press.state == .began, let button = press.view,
+            case .tool(let tool) = buttons.first(where: { $0.value === button })?.key
+        else { return }
+
+        onPalette?(tool, button)
+    }
+
+    /// One size up or down the list from the selection's, from 12 where the runs disagree.
+    private func step(up: Bool) {
+        let current = selectionSize.flatMap(Double.init) ?? 12
+        let next = up ? Self.fontSizes.first { Double($0) > current } : Self.fontSizes.last { Double($0) < current }
+
+        if let next {
+            onChoice?(.fontSize, .size(next))
         }
-
-        if tool.offersNone {
-            actions.append(
-                UIAccessibilityCustomAction(name: NSLocalizedString("color_none", comment: "")) { [weak self] _ in
-                    self?.onChoice?(tool, .color(nil))
-
-                    return true
-                })
-        }
-
-        actions.append(
-            UIAccessibilityCustomAction(name: NSLocalizedString("color_custom", comment: "")) { [weak self] _ in
-                self?.onChoice?(tool, .customColor)
-
-                return true
-            })
-
-        return actions
     }
 
     /// The colour the next tap applies, shown in the slot.
@@ -642,7 +827,7 @@ final class EditToolBar: UIView {
         bar.layer.cornerRadius = 1
         bar.layer.borderWidth = 0.5
         bar.layer.borderColor = UIColor.separator.cgColor
-        bar.backgroundColor = UIColor(hex: tool.defaultColor ?? "#000000")
+        bar.backgroundColor = color(of: tool)
         bar.translatesAutoresizingMaskIntoConstraints = false
         button.addSubview(bar)
 
@@ -675,45 +860,7 @@ final class EditToolBar: UIView {
         sizeCaption = caption
     }
 
-    private func makeMenu(for tool: Tool) -> UIMenu {
-        switch tool {
-        case .fontSize: return sizeMenu()
-        case .align: return alignMenu()
-        case .rows, .columns: return structureMenu(for: tool)
-        default: return colorMenu(for: tool, swatches: tool.swatches, offersNone: tool.offersNone)
-        }
-    }
-
-    /// The alignments the layout takes, with the one the selection has marked.
-    private func alignMenu() -> UIMenu {
-        UIMenu(
-            title: Tool.align.label,
-            children: (layout?.alignments ?? []).map { alignment in
-                let action = UIAction(title: alignment.label, image: UIImage(systemName: alignment.symbol)) {
-                    [weak self] _ in
-                    self?.onChoice?(.align, .align(alignment))
-                }
-                action.state = alignment == selectionAlignment ? .on : .off
-
-                return action
-            })
-    }
-
-    /// Insert before, insert after, and delete what the selection spans.
-    private func structureMenu(for tool: Tool) -> UIMenu {
-        UIMenu(
-            title: tool.label,
-            children: tool.structures.map { structure in
-                UIAction(
-                    title: structure.label, image: UIImage(systemName: structure.symbol),
-                    attributes: structure.isDelete ? .destructive : []
-                ) { [weak self] _ in
-                    self?.onChoice?(tool, .structure(structure))
-                }
-            })
-    }
-
-    /// The fourteen sizes, with the one the text is in marked.
+    /// The fourteen sizes, as plain numbers, with the one the text is in marked.
     private func sizeMenu() -> UIMenu {
         UIMenu(
             title: Tool.fontSize.label,
@@ -722,37 +869,15 @@ final class EditToolBar: UIView {
                     self?.onChoice?(.fontSize, .size(size))
                 }
                 action.state = "\(size)" == selectionSize ? .on : .off
+                // read out with its unit
+                action.accessibilityLabel = Self.points("\(size)")
 
                 return action
             })
     }
 
-    private func colorMenu(for tool: Tool, swatches: [Swatch], offersNone: Bool) -> UIMenu {
-        var children: [UIMenuElement] = swatches.map { swatch in
-            UIAction(
-                title: NSLocalizedString(swatch.name, comment: ""),
-                image: Self.swatchImage(UIColor(hex: swatch.hex))
-            ) { [weak self] _ in
-                self?.onChoice?(tool, .color(swatch.hex))
-            }
-        }
-
-        if offersNone {
-            children.append(
-                UIAction(
-                    title: NSLocalizedString("color_none", comment: ""), image: UIImage(systemName: "circle.slash")
-                ) { [weak self] _ in
-                    self?.onChoice?(tool, .color(nil))
-                })
-        }
-
-        children.append(
-            UIAction(title: NSLocalizedString("color_custom", comment: ""), image: UIImage(systemName: "paintpalette"))
-            { [weak self] _ in
-                self?.onChoice?(tool, .customColor)
-            })
-
-        return UIMenu(title: tool.label, children: children)
+    private static func points(_ size: String) -> String {
+        String(format: NSLocalizedString("edit_font_size_points", comment: ""), size)
     }
 
     /// Custom wavy-underline icon; SF Symbols has no equivalent.
@@ -793,67 +918,65 @@ final class EditToolBar: UIView {
         }.withRenderingMode(.alwaysTemplate)
     }()
 
-    /// A filled circle, so the menu shows the colour it names.
-    private static func swatchImage(_ color: UIColor) -> UIImage {
-        let size = CGSize(width: 20, height: 20)
+    /// Puts what the selection shows on the buttons the strip has now.
+    private func showSelection() {
+        for (item, button) in buttons {
+            switch item {
+            case .tool(let tool): button.isSelected = pressed.contains(tool) && !isPro(tool)
+            case .align(let alignment): button.isSelected = alignment == selectionAlignment && !isPro(.align)
+            default: break
+            }
+        }
 
-        return UIGraphicsImageRenderer(size: size).image { context in
-            color.setFill()
-            context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
-        }.withRenderingMode(.alwaysOriginal)
+        // the size shows under the size button, which is a plain number where it opens the list
+        sizeCaption?.text = selectionSize.map(Self.points)
+        if let button = buttons[.tool(.fontSize)], !isPro(.fontSize) {
+            button.menu = sizeMenu()
+        }
     }
 
     /// Whether `tool` is drawn as on: a style the selection shows, or the
     /// armed marker on a pdf. A dimmed tool never is.
-    func setPressed(_ tool: Tool, _ pressed: Bool) {
-        buttons[tool]?.isSelected = pressed && !isPro(tool)
+    func setPressed(_ tool: Tool, _ isOn: Bool) {
+        if isOn {
+            pressed.insert(tool)
+        } else {
+            pressed.remove(tool)
+        }
+        buttons[.tool(tool)]?.isSelected = isOn && !isPro(tool)
     }
 
-    /// Paints the bar under `tool` in the colour it now applies.
+    /// Paints the bar under `tool` in the colour a tap now applies.
     func setColor(_ tool: Tool, _ color: UIColor) {
+        colors[tool] = color
         bars[tool]?.backgroundColor = color
     }
 
     /// Captions the size tool with "12 pt", or nothing where the runs disagree.
     func setFontSize(_ points: String?) {
         selectionSize = points
-
-        sizeCaption?.text = points.map {
-            String(format: NSLocalizedString("edit_font_size_points", comment: ""), $0)
-        }
-
-        // the mark moves with the selection, and a menu is built once
-        if let button = buttons[.fontSize], !isPro(.fontSize) {
-            button.menu = sizeMenu()
-        }
+        showSelection()
     }
 
-    /// Shows the selection's alignment on the tool, or the left one where the
-    /// paragraphs or the cells disagree.
+    /// Marks the selection's alignment, or none where the paragraphs or the cells disagree.
     func setAlignment(_ alignment: Alignment?) {
         selectionAlignment = alignment
-
-        alignIcon?.image = UIImage(systemName: (alignment ?? .left).symbol)
-
-        // the mark moves with the selection, and a menu is built once
-        if let button = buttons[.align], !isPro(.align) {
-            button.menu = alignMenu()
-        }
+        showSelection()
     }
 
-    /// For the tests: the alignment the tool shows as the selection's.
+    /// The colour a tap on `tool` applies, which its bar shows.
+    func color(of tool: Tool) -> UIColor {
+        colors[tool] ?? UIColor(hex: tool.defaultColor ?? "#000000")
+    }
+
+    /// For the tests: the alignment the strip shows as the selection's.
     var alignment: Alignment? {
         selectionAlignment
     }
 
-    /// For the tests: the colour the bar under `tool` shows.
-    func color(of tool: Tool) -> UIColor? {
-        bars[tool]?.backgroundColor
-    }
-
     /// For the tests: what the size tool says.
     var fontSizeTitle: String? {
-        sizeCaption?.text
+        selectionSize.map(Self.points)
     }
 
     /// For the tests: whether the row carries the Pro badge.
@@ -866,28 +989,43 @@ final class EditToolBar: UIView {
         (stack.arrangedSubviews.first { $0.accessibilityIdentifier == "edit-tool-pro" } as? UILabel)?.text
     }
 
+    /// The buttons the row shows for `tool`, an alignment or a row edit included.
+    private func buttons(of tool: Tool) -> [UIButton] {
+        buttons.filter { self.tool(of: $0.key) == tool }.map(\.value)
+    }
+
     /// For the tests: whether `tool` carries the Pro dot.
     func hasProDot(_ tool: Tool) -> Bool {
-        buttons[tool]?.subviews.contains { $0.accessibilityIdentifier == "edit-tool-pro-dot" } ?? false
+        buttons(of: tool).contains { $0.subviews.contains { $0.accessibilityIdentifier == "edit-tool-pro-dot" } }
     }
 
     /// For the tests: whether the row shows `tool`.
     func shows(_ tool: Tool) -> Bool {
-        buttons[tool] != nil
+        !buttons(of: tool).isEmpty
     }
 
-    /// For the tests: what a long press on `tool` opens, if anything.
-    func menu(of tool: Tool) -> UIMenu? {
-        buttons[tool]?.menu
+    /// For the tests: whether the row shows the button that opens `group`.
+    func shows(_ group: Group) -> Bool {
+        buttons[.group(group)] != nil
+    }
+
+    /// For the tests: how many alignments the row offers.
+    var alignmentCount: Int {
+        buttons(of: .align).count
+    }
+
+    /// For the tests: whether a long press on `tool` opens the palette.
+    func opensPalette(_ tool: Tool) -> Bool {
+        buttons[.tool(tool)]?.gestureRecognizers?.contains { $0 is UILongPressGestureRecognizer } ?? false
     }
 
     /// For the tests: whether `tool` is dimmed, which says it is Pro's.
     func isDimmed(_ tool: Tool) -> Bool {
-        (buttons[tool]?.alpha ?? 1) < 1
+        buttons(of: tool).contains { $0.alpha < 1 }
     }
 
     func isPressed(_ tool: Tool) -> Bool {
-        buttons[tool]?.isSelected ?? false
+        buttons[.tool(tool)]?.isSelected ?? false
     }
 }
 

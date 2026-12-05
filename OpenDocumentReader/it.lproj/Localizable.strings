@@ -184,7 +184,6 @@
 "tool_pro_badge" = "Pro";
 
 /* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Colore di %@";
 
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
@@ -207,3 +206,25 @@
 "pass_nothing_to_restore" = "Nessun abbonamento attivo trovato.";
 "pass_terms_of_use" = "Condizioni d'uso";
 "pass_privacy_policy" = "Informativa sulla privacy";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Altri strumenti di testo";
+"tool_group_table" = "Tabella";
+"tool_group_back" = "Torna a tutti gli strumenti";
+"tool_size_smaller" = "Testo più piccolo";
+"tool_size_larger" = "Testo più grande";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Colori";
+"color_recent" = "Colori recenti";
+"color_document" = "Colori in questa pagina";
+"color_no_fill" = "Nessun riempimento";
+"color_white" = "Bianco";
+"color_gray" = "Grigio";
+"color_orange" = "Arancione";
+"color_purple" = "Viola";
+"color_lightest" = "%@ molto chiaro";
+"color_light" = "%@ chiaro";
+"color_standard" = "%@";
+"color_dark" = "%@ scuro";
+"color_darkest" = "%@ molto scuro";
