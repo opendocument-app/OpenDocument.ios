@@ -1458,10 +1458,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     image: UIImage(systemName: "square.and.arrow.up")
                 ) { [weak self] _ in self?.shareDocument() },
                 UIAction(
-                    title: NSLocalizedString("menu_cloud_print", comment: ""), image: UIImage(systemName: "printer")
-                ) {
-                    [weak self] _ in self?.printDocument()
-                },
+                    title: NSLocalizedString("menu_cloud_print", comment: ""),
+                    image: UIImage(systemName: "printer")
+                ) { [weak self] _ in self?.printDocument() },
             ])
         // side by side, as on Android's sheet
         if #available(iOS 16.0, *) {
