@@ -51,9 +51,11 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     /// One screen by itself per launch: a consent form, else a trial screen, else What's new, else
-    /// the review request.
+    /// the review request. Each over the browser: the consent update can end with a document open.
     private func showWhatsNewOrAskForReview() {
-        if !showWhatsNewIfDue(), !Trial.shared.isScreenPending, !AdPrivacy.askedThisLaunch {
+        if !showWhatsNewIfDue(), !Trial.shared.isScreenPending, !AdPrivacy.askedThisLaunch,
+            presentedViewController == nil, !isOpeningDocument
+        {
             StoreReviewHelper.checkAndAskForReview()
         }
     }
@@ -89,9 +91,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         guard !isOpeningDocument, presentedViewController == nil, !AdPrivacy.askedThisLaunch,
             !Trial.shared.isScreenPending
-        else {
-            return false
-        }
+        else { return false }
 
         Self.whatsNewShown = WhatsNewViewController.presentIfDue(from: self)
 

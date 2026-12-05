@@ -190,7 +190,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         stop()
     }
 
-    @objc private func pause() {
+    private func pause() {
         guard isPlaying else { return }
 
         isPlaying = false
