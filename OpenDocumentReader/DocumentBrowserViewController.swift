@@ -45,8 +45,13 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         showTrialScreenIfDue()
 
-        // one screen by itself per launch: a trial screen, else What's new, else the review request
-        if !showWhatsNewIfDue(), !Trial.shared.isScreenPending {
+        showWhatsNewOrAskForReview()
+    }
+
+    /// One screen by itself per launch: a consent form, else a trial screen, else What's new, else
+    /// the review request.
+    private func showWhatsNewOrAskForReview() {
+        if !showWhatsNewIfDue(), !Trial.shared.isScreenPending, !AdPrivacy.askedThisLaunch {
             StoreReviewHelper.checkAndAskForReview()
         }
     }
@@ -55,17 +60,36 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     /// whether it did: then nothing else asks for the rest of the launch.
     private static var whatsNewWaiting = true
     private static var whatsNewShown = false
+    private var whatsNewWaitsForConsent = false
 
     /// What's new over the browser, at the first sight of it in a launch from the icon. A
     /// document, a consent form or a trial screen goes first, and the pages wait for the next
     /// launch.
     private func showWhatsNewIfDue() -> Bool {
         guard Self.whatsNewWaiting, ScreenshotMode.screen == nil else { return Self.whatsNewShown }
+
+        // the consent update runs at every launch with ads: after it, unless a form or the tracking
+        // prompt came up, which is this launch's screen
+        guard !AdPrivacy.isBusy else {
+            if !whatsNewWaitsForConsent {
+                whatsNewWaitsForConsent = true
+                AdPrivacy.whenIdle { [weak self] in
+                    guard let self else { return }
+                    self.whatsNewWaitsForConsent = false
+                    self.showWhatsNewOrAskForReview()
+                }
+            }
+
+            // nor does the review request ask meanwhile
+            return true
+        }
         Self.whatsNewWaiting = false
 
-        guard !isOpeningDocument, presentedViewController == nil, !AdPrivacy.isBusy,
+        guard !isOpeningDocument, presentedViewController == nil, !AdPrivacy.askedThisLaunch,
             !Trial.shared.isScreenPending
-        else { return false }
+        else {
+            return false
+        }
 
         Self.whatsNewShown = WhatsNewViewController.presentIfDue(from: self)
 

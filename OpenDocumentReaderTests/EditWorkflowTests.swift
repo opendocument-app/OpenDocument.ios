@@ -552,7 +552,7 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#191c1e")
         XCTAssertEqual(controller.editToolBar.color(of: .highlight).hexString, "#c5e1a5")
-        XCTAssertEqual(controller.editToolBar.fontSizeTitle, "12 pt")
+        XCTAssertEqual(controller.editToolBar.fontSizeTitle, "12")
     }
 
     /// A colour from the palette colours the selection and becomes the one a tap applies.

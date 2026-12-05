@@ -77,6 +77,9 @@ final class ConsentManager {
                 }
 
                 // ATT is no substitute for consent under the EU rules, so it follows the form
+                if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                    self.askedThisLaunch = true
+                }
                 ATTrackingManager.requestTrackingAuthorization { _ in
                     DispatchQueue.main.async {
                         completion(true)
@@ -109,6 +112,10 @@ final class ConsentManager {
                 return
             }
 
+            if ConsentInformation.shared.consentStatus == .required {
+                self.askedThisLaunch = true
+            }
+
             ConsentForm.loadAndPresentIfRequired(from: viewController) { formError in
                 if let formError = formError {
                     CrashManager.shared.log("consent form failed: \(formError.localizedDescription)")
@@ -118,6 +125,9 @@ final class ConsentManager {
             }
         }
     }
+
+    /// Whether the consent form or the tracking prompt was put in front of the user at this launch.
+    private(set) var askedThisLaunch = false
 
     /// Whether TCF purpose 1 (device storage) allows the advertising identifier.
     /// True when no TCF consent is stored.
