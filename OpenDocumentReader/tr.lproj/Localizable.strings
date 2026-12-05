@@ -228,3 +228,12 @@
 "color_standard" = "%@";
 "color_dark" = "Koyu %@";
 "color_darkest" = "Çok koyu %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Yeni belge";
+"new_text_document" = "Metin belgesi";
+"new_spreadsheet" = "Hesap tablosu";
+"new_presentation" = "Sunu";
+"new_office_format" = "%1$@, %2$@";
+"new_failed" = "Belge oluşturulamadı.";
+"pro_offer_new_document" = "Yeni belge oluşturma bir Pro özelliğidir. Açma ve okuma ücretsiz kalır.";
