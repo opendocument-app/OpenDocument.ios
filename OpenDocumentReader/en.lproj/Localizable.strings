@@ -184,7 +184,6 @@
 /* The badge in front of the dimmed tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
