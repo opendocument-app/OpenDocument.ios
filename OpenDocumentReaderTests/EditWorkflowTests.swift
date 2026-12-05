@@ -369,8 +369,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(controller.editToolBar.layout, .text)
         XCTAssertTrue(controller.editToolBar.shows(.bold))
         XCTAssertTrue(controller.editToolBar.shows(.highlight))
-        XCTAssertTrue(controller.editToolBar.shows(.fontSize))
-        XCTAssertTrue(controller.editToolBar.shows(.align))
+        XCTAssertTrue(controller.editToolBar.shows(.textColor))
+        XCTAssertTrue(controller.editToolBar.shows(EditToolBar.Group.text))
         XCTAssertFalse(controller.editToolBar.shows(.fill))
 
         controller.discardChanges()
@@ -388,9 +388,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(controller.editToolBar.isHidden)
         XCTAssertTrue(controller.editToolBar.shows(.bold))
         XCTAssertTrue(controller.editToolBar.shows(.fill))
-        XCTAssertTrue(controller.editToolBar.shows(.align))
-        XCTAssertTrue(controller.editToolBar.shows(.rows))
-        XCTAssertTrue(controller.editToolBar.shows(.columns))
+        XCTAssertTrue(controller.editToolBar.shows(EditToolBar.Group.text))
+        XCTAssertTrue(controller.editToolBar.shows(EditToolBar.Group.table))
         XCTAssertFalse(controller.editToolBar.shows(.highlight))
         XCTAssertTrue(barContains(controller.undoButton))
         XCTAssertTrue(barContains(controller.redoButton))
@@ -495,7 +494,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(controller.editToolBar.isPressed(.italic))
     }
 
-    /// The colour bars, the size and the highlight follow the selection.
+    /// The highlight's bar and the size follow the selection; the text colour's bar keeps the
+    /// colour a tap applies.
     func testTheSelectionColorsAndSizeReachTheTools() throws {
         openDocument()
 
@@ -508,9 +508,29 @@ class EditWorkflowTests: XCTestCase {
         _ = evaluate("odr.onSelectionChange({ color: '#e53935', highlight: '#c5e1a5', size: '12pt' })")
         waitUntil { self.controller.editToolBar.isPressed(.highlight) }
 
-        XCTAssertEqual(controller.editToolBar.color(of: .textColor)?.hexString, "#e53935")
-        XCTAssertEqual(controller.editToolBar.color(of: .highlight)?.hexString, "#c5e1a5")
+        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#191c1e")
+        XCTAssertEqual(controller.editToolBar.color(of: .highlight).hexString, "#c5e1a5")
         XCTAssertEqual(controller.editToolBar.fontSizeTitle, "12 pt")
+    }
+
+    /// A colour from the palette colours the selection and becomes the one a tap applies.
+    func testTheTextColorToolAppliesThePickedColor() throws {
+        openDocument()
+
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+        waitForTools()
+        selectTheFirstRun()
+
+        controller.editToolBar.onChoice?(.textColor, .color("#1e88e5"))
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
+        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
+
+        _ = evaluate("odr.onSelectionChange({ color: '#e53935' })")
+        selectTheFirstRun()
+        controller.editToolBar.onTap?(.textColor)
+        waitUntil { self.controller.saveButton.isEnabled }
+        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
     }
 
     /// The alignment tool shows the alignment the selection has.
@@ -565,8 +585,8 @@ class EditWorkflowTests: XCTestCase {
 
     // MARK: - the gate
 
-    /// Lite dims what only offers Pro and leaves the highlighter working.
-    /// Driven on the strip itself, since the test bundle is Pro's.
+    /// Lite dims what only offers Pro and leaves the highlighter working. A group still opens,
+    /// to show what Pro holds. Driven on the strip itself, since the test bundle is Pro's.
     func testALockedStripKeepsTheHighlighterAndDimsTheRest() throws {
         let tools = EditToolBar()
         tools.advancedEditing = false
@@ -575,17 +595,21 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertTrue(tools.showsProBadge)
         XCTAssertTrue(tools.isDimmed(.bold))
-        XCTAssertTrue(tools.isDimmed(.fontSize))
         XCTAssertFalse(tools.isDimmed(.highlight))
+
+        tools.open(.text)
+        XCTAssertEqual(tools.group, .text)
+        XCTAssertTrue(tools.isDimmed(.fontSize))
         XCTAssertTrue(tools.isDimmed(.align))
 
         tools.layout = .sheet
 
+        XCTAssertNil(tools.group)
         XCTAssertTrue(tools.isDimmed(.bold))
-        XCTAssertTrue(tools.isDimmed(.align))
+        XCTAssertFalse(tools.isDimmed(.fill))
+        tools.open(.table)
         XCTAssertTrue(tools.isDimmed(.rows))
         XCTAssertTrue(tools.isDimmed(.columns))
-        XCTAssertFalse(tools.isDimmed(.fill))
 
         tools.layout = .pdf
 
@@ -595,43 +619,95 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(tools.isDimmed(.markHighlight))
     }
 
-    /// A toggle applies no colour, so its long press opens nothing.
-    func testOnlyTheToolsThatCarryAColourOpenOne() throws {
+    /// The phone's strip: two colours, bold, italic, underline, and a button per group. A group
+    /// swaps the strip for its tools and ‹ swaps back.
+    func testAPhoneStripPutsTheRestBehindGroups() throws {
         let tools = EditToolBar()
         tools.layout = .text
 
-        XCTAssertNil(tools.menu(of: .bold))
-        XCTAssertNil(tools.menu(of: .italic))
-        XCTAssertNil(tools.menu(of: .underline))
-        XCTAssertNil(tools.menu(of: .strikethrough))
+        for tool in [EditToolBar.Tool.highlight, .textColor, .bold, .italic, .underline] {
+            XCTAssertTrue(tools.shows(tool), "\(tool) is a quick tool")
+        }
+        XCTAssertTrue(tools.shows(EditToolBar.Group.text))
+        XCTAssertFalse(tools.shows(EditToolBar.Group.table))
+        XCTAssertFalse(tools.shows(.strikethrough))
+        XCTAssertFalse(tools.shows(.align))
 
-        XCTAssertNotNil(tools.menu(of: .highlight))
-        XCTAssertNotNil(tools.menu(of: .textColor))
-        XCTAssertNotNil(tools.menu(of: .fontSize))
-        XCTAssertNotNil(tools.menu(of: .align))
+        tools.open(.text)
+        XCTAssertTrue(tools.shows(.strikethrough))
+        XCTAssertTrue(tools.shows(.fontSize))
+        XCTAssertEqual(tools.alignmentCount, 4)
+        XCTAssertFalse(tools.shows(.bold))
+
+        tools.open(nil)
+        XCTAssertTrue(tools.shows(.bold))
 
         tools.layout = .sheet
+        XCTAssertTrue(tools.shows(EditToolBar.Group.table))
+        tools.open(.text)
+        // a cell cannot be justified
+        XCTAssertEqual(tools.alignmentCount, 3)
+        tools.open(.table)
+        XCTAssertTrue(tools.shows(.rows))
+        XCTAssertTrue(tools.shows(.columns))
 
-        XCTAssertNotNil(tools.menu(of: .fill))
-        XCTAssertEqual(tools.menu(of: .rows)?.children.count, 3)
-        XCTAssertEqual(tools.menu(of: .columns)?.children.count, 3)
+        tools.layout = .values
+        XCTAssertTrue(tools.shows(.rows))
+        XCTAssertFalse(tools.shows(EditToolBar.Group.table))
+    }
+
+    /// Where it fits, every group opens out in one row.
+    func testAWideStripShowsEveryToolInOneRow() throws {
+        let tools = EditToolBar(frame: CGRect(x: 0, y: 0, width: 1024, height: EditToolBar.height))
+        tools.layout = .sheet
+        tools.layoutIfNeeded()
+
+        XCTAssertTrue(tools.isWide)
+        XCTAssertFalse(tools.shows(EditToolBar.Group.text))
+        XCTAssertTrue(tools.shows(.strikethrough))
+        XCTAssertEqual(tools.alignmentCount, 3)
+        XCTAssertTrue(tools.shows(.rows))
+
+        tools.frame.size.width = 390
+        tools.layoutIfNeeded()
+
+        XCTAssertFalse(tools.isWide)
+        XCTAssertTrue(tools.shows(EditToolBar.Group.text))
+    }
+
+    /// Only the tools that carry a colour open the palette.
+    func testOnlyTheToolsThatCarryAColourOpenThePalette() throws {
+        let tools = EditToolBar()
+        tools.layout = .text
+
+        XCTAssertFalse(tools.opensPalette(.bold))
+        XCTAssertFalse(tools.opensPalette(.underline))
+        XCTAssertTrue(tools.opensPalette(.highlight))
+        XCTAssertTrue(tools.opensPalette(.textColor))
+
+        tools.layout = .sheet
+        XCTAssertTrue(tools.opensPalette(.fill))
 
         tools.layout = .pdf
-
         for mark in EditToolBar.Layout.pdf.tools {
-            XCTAssertNotNil(tools.menu(of: mark), "\(mark) carries a colour")
+            XCTAssertTrue(tools.opensPalette(mark), "\(mark) carries a colour")
         }
     }
 
-    /// A cell cannot be justified, so the sheet's menu leaves it out.
-    func testTheAlignmentMenuFollowsTheLayout() throws {
-        let tools = EditToolBar()
+    /// The palette lists forty named colours, and remembers the ones picked, newest first.
+    func testThePaletteNamesItsColorsAndRemembersThePicks() throws {
+        XCTAssertEqual(ColorPalette.palette.count, 40)
+        XCTAssertEqual(Set(ColorPalette.palette.map(\.hex)).count, 40)
+        XCTAssertFalse(ColorPalette.palette.contains { $0.name.isEmpty || $0.name.contains("%") })
 
-        tools.layout = .text
-        XCTAssertEqual(tools.menu(of: .align)?.children.count, 4)
+        let saved = ColorPalette.recent()
+        defer { UserDefaults.standard.set(saved, forKey: "edit_recent_colors") }
+        UserDefaults.standard.removeObject(forKey: "edit_recent_colors")
 
-        tools.layout = .sheet
-        XCTAssertEqual(tools.menu(of: .align)?.children.count, 3)
+        ColorPalette.remember("#E53935")
+        ColorPalette.remember("#1e88e5")
+        ColorPalette.remember("#e53935")
+        XCTAssertEqual(ColorPalette.recent(), ["#e53935", "#1e88e5"])
     }
 
     /// Pro dims nothing and wears no badge.
@@ -651,8 +727,9 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertEqual(tools.proBadgeText, NSLocalizedString("tool_pro_badge", comment: ""))
         XCTAssertTrue(tools.hasProDot(.bold))
-        XCTAssertTrue(tools.hasProDot(.align))
         XCTAssertFalse(tools.hasProDot(.highlight))
+        tools.open(.text)
+        XCTAssertTrue(tools.hasProDot(.align))
     }
 
     /// During the Pro trial every tool works, the Pro ones carry the dot, and the capsule counts the
@@ -666,7 +743,9 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(tools.hasProDot(.bold))
         XCTAssertFalse(tools.isDimmed(.bold))
         XCTAssertFalse(tools.hasProDot(.highlight))
-        XCTAssertNotNil(tools.menu(of: .fontSize))
+        tools.open(.text)
+        XCTAssertTrue(tools.hasProDot(.fontSize))
+        XCTAssertFalse(tools.isDimmed(.fontSize))
 
         tools.trialDays = 1
         XCTAssertEqual(tools.proBadgeText, Trial.badge(days: 1))
@@ -712,8 +791,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(barContains(controller.redoButton))
 
         // each marker has a colour of its own
-        XCTAssertEqual(controller.editToolBar.color(of: .markHighlight)?.hexString, "#ffe633")
-        XCTAssertEqual(controller.editToolBar.color(of: .markDraw)?.hexString, "#1e88e5")
+        XCTAssertEqual(controller.editToolBar.color(of: .markHighlight).hexString, "#ffe633")
+        XCTAssertEqual(controller.editToolBar.color(of: .markDraw).hexString, "#1e88e5")
 
         let marks =
             evaluate(

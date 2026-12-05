@@ -184,7 +184,6 @@
 "tool_pro_badge" = "Pro";
 
 /* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Barva: %@";
 
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
@@ -207,3 +206,25 @@
 "pass_nothing_to_restore" = "Nebylo nalezeno žádné aktivní předplatné.";
 "pass_terms_of_use" = "Podmínky použití";
 "pass_privacy_policy" = "Zásady ochrany osobních údajů";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Další nástroje pro text";
+"tool_group_table" = "Tabulka";
+"tool_group_back" = "Zpět na všechny nástroje";
+"tool_size_smaller" = "Menší text";
+"tool_size_larger" = "Větší text";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Barvy";
+"color_recent" = "Nedávné barvy";
+"color_document" = "Barvy na této stránce";
+"color_no_fill" = "Bez výplně";
+"color_white" = "Bílá";
+"color_gray" = "Šedá";
+"color_orange" = "Oranžová";
+"color_purple" = "Fialová";
+"color_lightest" = "%@, velmi světlá";
+"color_light" = "%@, světlá";
+"color_standard" = "%@";
+"color_dark" = "%@, tmavá";
+"color_darkest" = "%@, velmi tmavá";

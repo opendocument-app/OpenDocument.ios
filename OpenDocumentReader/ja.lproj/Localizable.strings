@@ -184,7 +184,6 @@
 "tool_pro_badge" = "Pro";
 
 /* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "%@の色";
 
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
@@ -207,3 +206,25 @@
 "pass_nothing_to_restore" = "有効なサブスクリプションが見つかりませんでした。";
 "pass_terms_of_use" = "利用規約";
 "pass_privacy_policy" = "プライバシーポリシー";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "その他のテキストツール";
+"tool_group_table" = "表";
+"tool_group_back" = "すべてのツールに戻る";
+"tool_size_smaller" = "文字を小さく";
+"tool_size_larger" = "文字を大きく";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "色";
+"color_recent" = "最近使用した色";
+"color_document" = "このページの色";
+"color_no_fill" = "塗りつぶしなし";
+"color_white" = "白";
+"color_gray" = "グレー";
+"color_orange" = "オレンジ";
+"color_purple" = "紫";
+"color_lightest" = "ごく薄い%@";
+"color_light" = "薄い%@";
+"color_standard" = "%@";
+"color_dark" = "濃い%@";
+"color_darkest" = "ごく濃い%@";

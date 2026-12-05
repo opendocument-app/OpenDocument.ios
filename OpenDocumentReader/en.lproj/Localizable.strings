@@ -184,8 +184,6 @@
 /* The badge in front of the dimmed tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* What a long press on a tool opens, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "%@ color";
 
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
@@ -232,3 +230,25 @@
 "privacy_options_unavailable" = "Ad privacy choices are not available right now. Try again later.";
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "There are no ad privacy choices to make where you are.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "More text tools";
+"tool_group_table" = "Table";
+"tool_group_back" = "Back to all tools";
+"tool_size_smaller" = "Smaller text";
+"tool_size_larger" = "Larger text";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Colors";
+"color_recent" = "Recent colors";
+"color_document" = "Colors on this page";
+"color_no_fill" = "No fill";
+"color_white" = "White";
+"color_gray" = "Gray";
+"color_orange" = "Orange";
+"color_purple" = "Purple";
+"color_lightest" = "Very light %@";
+"color_light" = "Light %@";
+"color_standard" = "%@";
+"color_dark" = "Dark %@";
+"color_darkest" = "Very dark %@";

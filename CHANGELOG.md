@@ -25,6 +25,11 @@ Rules:
 
 ### Changed
 
+- Bold, italic and underline stay in view on a phone. Aa holds strikethrough,
+  text size and alignment, and Table a spreadsheet's rows and columns. A wide
+  screen shows every tool in one row.
+- Every color tool opens one palette, with recent colors and the colors on the
+  page. The text color button applies the color picked last.
 - The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect
   requires from April 2027.
 - Saving keeps your place in the document.

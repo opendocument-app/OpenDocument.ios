@@ -128,18 +128,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private(set) lazy var readAloud = ReadAloud(webview: webview)
 
-    /// The colour each marker on a pdf takes, until the reader picks another.
-    private var markColors: [EditToolBar.Tool: UIColor] = [:]
-
-    /// The colour the highlight button turns on; the selection's own where it
-    /// has one. In a sheet the fill button takes its place, and this colour.
-    private var highlightColor = UIColor(hex: EditToolBar.highlightColors[0].hex)
-
     /// Whether the selection shows a highlight, or in a sheet a fill, as the
     /// page last said.
     private var selectionHasHighlight = false
 
-    /// Which menu the system colour picker was opened from.
+    /// Which tool the system colour picker was opened for.
     private var colorPickerTool: EditToolBar.Tool?
 
     /// Whether the Pro offer was shown during this edit, so it shows once.
@@ -787,6 +780,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         editToolBar.onTap = { [weak self] tool in self?.editToolTapped(tool) }
         editToolBar.onBadgeTap = { [weak self] in self?.proBadgeTapped() }
         editToolBar.onChoice = { [weak self] tool, choice in self?.editToolChose(tool, choice) }
+        editToolBar.onPalette = { [weak self] tool, source in self?.showPalette(for: tool, from: source) }
 
         barStack.insertArrangedSubview(editToolBar, at: 1)
     }
@@ -848,10 +842,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             editToolBar.setPressed(.underline, style["underline"] as? Bool ?? false)
             editToolBar.setPressed(.strikethrough, style["strikethrough"] as? Bool ?? false)
 
-            // the bars and the size follow the selection, as the website's do
-            if let color = style["color"] as? String {
-                editToolBar.setColor(.textColor, UIColor(hex: color))
-            }
+            // the highlight's bar and the size follow the selection; the text colour's bar
+            // keeps the colour a tap applies
             // a cell has a fill where text has a highlight, and a strip shows
             // one of the two tools
             let paint = style["highlight"] as? String ?? style["fill"] as? String
@@ -859,9 +851,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             editToolBar.setPressed(.highlight, selectionHasHighlight)
             editToolBar.setPressed(.fill, selectionHasHighlight)
             if let paint {
-                highlightColor = UIColor(hex: paint)
-                editToolBar.setColor(.highlight, highlightColor)
-                editToolBar.setColor(.fill, highlightColor)
+                setHighlightColor(UIColor(hex: paint))
             }
             editToolBar.setFontSize(
                 (style["size"] as? String).map { $0.hasSuffix("pt") ? String($0.dropLast(2)) : $0 })
@@ -888,9 +878,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         if document?.isAnnotatable == true {
             editToolBar.layout = .pdf
-            for tool in EditToolBar.Layout.pdf.tools where tool.showsColor {
-                editToolBar.setColor(tool, markColor(of: tool))
-            }
             showToast(controller: self, message: NSLocalizedString("mark_hint", comment: ""), seconds: 2)
             editSessionReady()
 
@@ -916,8 +903,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 case "values": self.editToolBar.layout = .values
                 default: self.editToolBar.layout = .text
                 }
-                self.editToolBar.setColor(.highlight, self.highlightColor)
-                self.editToolBar.setColor(.fill, self.highlightColor)
             }
             self.editSessionReady()
         }
@@ -960,10 +945,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         switch tool {
         case .bold, .italic, .underline, .strikethrough:
             run("odr.editing.toggle('\(tool.pageName ?? "")')")
+        case .textColor:
+            run("odr.editing.format({ color: '\(editToolBar.color(of: .textColor).hexString)' })")
         case .highlight, .fill:
             // off where the selection shows one, else on in the current colour
             run(
-                "odr.editing.format({ \(paintKey(of: tool)): \(selectionHasHighlight ? "null" : "'\(highlightColor.hexString)'") })"
+                "odr.editing.format({ \(paintKey(of: tool)): \(selectionHasHighlight ? "null" : "'\(editToolBar.color(of: tool).hexString)'") })"
             )
         case .markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw:
             pressMarker(tool, recolor: false)
@@ -994,8 +981,32 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         tool == .fill ? "fill" : "highlight"
     }
 
-    private func markColor(of tool: EditToolBar.Tool) -> UIColor {
-        markColors[tool] ?? UIColor(hex: tool.defaultColor ?? EditToolBar.markColors[0].hex)
+    /// The colour the highlight button turns on; the selection's own where it has one. In a sheet
+    /// the fill button takes its place, and this colour.
+    private func setHighlightColor(_ color: UIColor) {
+        editToolBar.setColor(.highlight, color)
+        editToolBar.setColor(.fill, color)
+    }
+
+    /// The palette from the colour tool that was held. The page's own colours join once it has
+    /// listed them.
+    private func showPalette(for tool: EditToolBar.Tool, from source: UIView) {
+        guard presentedViewController == nil else { return }
+
+        let palette = ColorPalette(title: tool.label, noneLabel: tool.noneLabel) { [weak self] choice in
+            self?.editToolChose(tool, choice)
+        }
+        palette.popoverPresentationController?.sourceView = source
+        palette.popoverPresentationController?.sourceRect = source.bounds
+        present(palette, animated: true)
+
+        webview.evaluateJavaScript("window.odr && odr.editing ? odr.editing.documentColors() : []") {
+            [weak palette] result, _ in
+            let hexes = (result as? [Any] ?? []).compactMap { $0 as? String }.filter {
+                $0.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil
+            }
+            palette?.showPageColors(hexes)
+        }
     }
 
     /// A tap on a marker, or a new colour for it (`recolor`).
@@ -1003,7 +1014,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         guard let name = tool.pageName else { return }
 
         let script =
-            "odr.annotation.\(recolor ? "recolor" : "press")('\(name)', { color: \(markColor(of: tool).deviceRGB), width: 2 })"
+            "odr.annotation.\(recolor ? "recolor" : "press")('\(name)', { color: \(editToolBar.color(of: tool).deviceRGB), width: 2 })"
 
         webview.evaluateJavaScript(script) { [weak self] armed, error in
             if let error {
@@ -1024,21 +1035,22 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         switch (tool, choice) {
         case (.fontSize, .size(let size)):
             run("odr.editing.format({ size: '\(size)pt' })")
-        case (.textColor, .color(let hex)):
-            run("odr.editing.format({ color: '\(hex ?? "")' })")
+        case (.textColor, .color(let hex?)):
+            editToolBar.setColor(.textColor, UIColor(hex: hex))
+            run("odr.editing.format({ color: '\(hex)' })")
         case (.align, .align(let alignment)):
             run("odr.editing.format({ align: '\(alignment.rawValue)' })")
         case (.highlight, .color(let hex)), (.fill, .color(let hex)):
             // a colour becomes the one the button turns on; none takes it off
             if let hex {
-                highlightColor = UIColor(hex: hex)
-                editToolBar.setColor(tool, highlightColor)
+                setHighlightColor(UIColor(hex: hex))
             }
             run("odr.editing.format({ \(paintKey(of: tool)): \(hex.map { "'\($0)'" } ?? "null") })")
         case (.markHighlight, .color(let hex)), (.markUnderline, .color(let hex)),
             (.markStrikeOut, .color(let hex)), (.markSquiggly, .color(let hex)), (.markDraw, .color(let hex)):
-            markColors[tool] = UIColor(hex: hex ?? tool.defaultColor ?? EditToolBar.markColors[0].hex)
-            editToolBar.setColor(tool, markColor(of: tool))
+            if let hex {
+                editToolBar.setColor(tool, UIColor(hex: hex))
+            }
             pressMarker(tool, recolor: true)
         case (_, .structure(let structure)):
             run(structure.script)
@@ -1048,11 +1060,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             let picker = UIColorPickerViewController()
             picker.delegate = self
             picker.supportsAlpha = false
-            switch tool {
-            case .highlight, .fill: picker.selectedColor = highlightColor
-            case .textColor: picker.selectedColor = .label
-            default: picker.selectedColor = markColor(of: tool)
-            }
+            picker.selectedColor = editToolBar.color(of: tool)
             present(picker, animated: true)
         default:
             break
@@ -1063,7 +1071,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         guard let tool = colorPickerTool else { return }
         colorPickerTool = nil
 
-        editToolChose(tool, .color(viewController.selectedColor.hexString))
+        let hex = viewController.selectedColor.hexString
+        ColorPalette.remember(hex)
+        editToolChose(tool, .color(hex))
     }
 
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in
