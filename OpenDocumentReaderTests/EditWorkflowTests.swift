@@ -494,6 +494,40 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(controller.editToolBar.isPressed(.italic))
     }
 
+    /// The reader's menu: the file, reading, then the look while reading. Discard joins during an
+    /// edit, and the look leaves.
+    func testTheMenuGroupsTheFileReadingAndTheLook() throws {
+        openDocument()
+
+        let titles = { (self.controller.menuSections() as? [UIMenu] ?? []).map { $0.children.map(\.title) } }
+        let reading = titles()
+        XCTAssertEqual(
+            reading.first,
+            [NSLocalizedString("menu_share", comment: ""), NSLocalizedString("menu_cloud_print", comment: "")])
+        XCTAssertTrue(reading.joined().contains(NSLocalizedString("menu_fullscreen", comment: "")))
+        XCTAssertTrue(reading.joined().contains(NSLocalizedString("menu_page_borders", comment: "")))
+        XCTAssertFalse(reading.joined().contains(NSLocalizedString("menu_discard_changes", comment: "")))
+
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+
+        let editing = titles().joined()
+        XCTAssertTrue(editing.contains(NSLocalizedString("menu_discard_changes", comment: "")))
+        XCTAssertFalse(editing.contains(NSLocalizedString("menu_page_borders", comment: "")))
+    }
+
+    /// Page borders off renders the open text document again, without the printed page around it.
+    func testPageBordersOffRendersTheDocumentWithoutPages() throws {
+        openDocument()
+        defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
+
+        XCTAssertEqual(evaluate("document.querySelectorAll('.odr-page-outer').length") as? Int, 1)
+
+        ReadingSettings.pageBorders = false
+        waitForPage(
+            where: "document.querySelectorAll('x-s').length > 0 && !document.querySelector('.odr-page-outer')")
+    }
+
     /// The highlight's bar and the size follow the selection; the text colour's bar keeps the
     /// colour a tap applies.
     func testTheSelectionColorsAndSizeReachTheTools() throws {

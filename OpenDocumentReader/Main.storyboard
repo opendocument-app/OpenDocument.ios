@@ -58,9 +58,6 @@
                                             <barButtonItem width="10" style="plain" systemItem="fixedSpace" id="Di6-gg-JT6"/>
                                             <barButtonItem image="ellipsis" catalog="system" id="Vsd-IL-ujz">
                                                 <inset key="imageInsets" minX="0.0" minY="8" maxX="0.0" maxY="0.0"/>
-                                                <connections>
-                                                    <action selector="showMenu:" destination="M2k-L8-Olo" id="ZQ1-Aa-9D0"/>
-                                                </connections>
                                             </barButtonItem>
                                         </items>
                                     </toolbar>

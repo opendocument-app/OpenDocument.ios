@@ -26,12 +26,6 @@
 "menu_discard_changes" = "Cuir na hathruithe ar ceal";
 
 /*  */
-"menu_fullscreen" = "Oscail an mód lánscáileáin";
-
-/*  */
-"menu_cloud_print" = "Priontáil an cháipéis";
-
-/*  */
 "action_edit_help" = "Cabhair!?";
 
 /*  */
@@ -45,12 +39,6 @@
 
 /*  */
 "toast_error_password_protected" = "Tá an cháipéis seo cosanta le focal faire";
-
-
-
-
-
-
 
 /*  */
 "back_to_documents" = "Ar ais go dtí na cáipéisí";
@@ -237,3 +225,10 @@
 "new_office_format" = "%1$@, %2$@";
 "new_failed" = "Níorbh fhéidir an cháipéis a chruthú.";
 "pro_offer_new_document" = "Is gné Pro é cáipéisí nua a chruthú. Tá oscailt agus léamh saor in aisce i gcónaí.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Comhroinn";
+"menu_cloud_print" = "Priontáil";
+"menu_fullscreen" = "Lánscáileán";
+"menu_page_borders" = "Taispeáin imlínte an leathanaigh";
+"menu_documents_light" = "Coinnigh cáipéisí geal";

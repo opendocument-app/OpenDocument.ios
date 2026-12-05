@@ -26,12 +26,6 @@
 "menu_discard_changes" = "変更を破棄";
 
 /*  */
-"menu_fullscreen" = "全画面表示にする";
-
-/*  */
-"menu_cloud_print" = "ドキュメントをプリント";
-
-/*  */
 "action_edit_help" = "ヘルプ！？";
 
 /*  */
@@ -45,12 +39,6 @@
 
 /*  */
 "toast_error_password_protected" = "このドキュメントはパスワードで保護されています";
-
-
-
-
-
-
 
 /*  */
 "back_to_documents" = "ドキュメントに戻る";
@@ -237,3 +225,10 @@
 "new_office_format" = "%1$@、%2$@";
 "new_failed" = "ドキュメントを作成できませんでした。";
 "pro_offer_new_document" = "新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "共有";
+"menu_cloud_print" = "印刷";
+"menu_fullscreen" = "全画面表示";
+"menu_page_borders" = "ページの枠を表示";
+"menu_documents_light" = "ドキュメントを明るいままにする";

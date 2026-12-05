@@ -234,6 +234,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             self, selector: #selector(passUnlocked(_:)), name: Pass.didUnlock, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(trialChanged), name: Trial.didChange, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(readingSettingsChanged), name: ReadingSettings.didChange, object: nil)
+
+        setUpMenu()
     }
 
     /// The capsule counts the days, or goes with the pass, during an edit too.
@@ -647,14 +651,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             doc.page = index
         }
         pageTabBar.selectedIndex = doc.page
-    }
-
-    func showWebsite() {
-        AnalyticsManager.shared.report("menu_help")
-
-        guard let url = URL(string: "https://opendocument.app") else { return }
-
-        UIApplication.shared.open(url)
     }
 
     func toggleFullscreen() {
@@ -1443,65 +1439,134 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    @IBAction func showMenu(_ sender: Any) {
-        let alert = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+    /// The reader's menu at its button, built as it opens: what to do with the file, reading, the
+    /// look of the page as checkmarks, then the edition's own row.
+    private func setUpMenu() {
+        menuButton.menu = UIMenu(children: [
+            UIDeferredMenuElement.uncached { [weak self] completion in
+                completion(self?.menuSections() ?? [])
+            }
+        ])
+    }
 
-        // neither editing nor saving is in here: both are the one button in the bar
-
-        if document?.edit ?? false {
-            alert.addAction(
-                UIAlertAction(
-                    title: NSLocalizedString("menu_discard_changes", comment: ""), style: .destructive,
-                    handler: { (_) in
-                        self.discardChanges()
-                    }))
+    func menuSections() -> [UIMenuElement] {
+        let file = UIMenu(
+            options: .displayInline,
+            children: [
+                UIAction(
+                    title: NSLocalizedString("menu_share", comment: ""),
+                    image: UIImage(systemName: "square.and.arrow.up")
+                ) { [weak self] _ in self?.shareDocument() },
+                UIAction(
+                    title: NSLocalizedString("menu_cloud_print", comment: ""), image: UIImage(systemName: "printer")
+                ) {
+                    [weak self] _ in self?.printDocument()
+                },
+            ])
+        // side by side, as on Android's sheet
+        if #available(iOS 16.0, *) {
+            file.preferredElementSize = .medium
         }
 
-        alert.addAction(
-            UIAlertAction(
-                title: NSLocalizedString("menu_fullscreen", comment: ""), style: .default,
-                handler: { (_) in
-                    self.toggleFullscreen()
-                }))
+        var reading: [UIMenuElement] = []
         if canReadAloud {
-            alert.addAction(
-                UIAlertAction(
-                    title: NSLocalizedString("menu_read_aloud", comment: ""), style: .default,
-                    handler: { (_) in
-                        AnalyticsManager.shared.report("menu_tts")
-
-                        self.readAloud.start()
-                    }))
+            reading.append(
+                UIAction(
+                    title: NSLocalizedString("menu_read_aloud", comment: ""),
+                    image: UIImage(systemName: "speaker.wave.2")
+                ) { [weak self] _ in
+                    AnalyticsManager.shared.report("menu_tts")
+                    self?.readAloud.start()
+                })
         }
-        alert.addAction(
-            UIAlertAction(
-                title: NSLocalizedString("menu_cloud_print", comment: ""), style: .default,
-                handler: { (_) in
-                    self.printDocument()
-                }))
-        alert.addAction(
-            UIAlertAction(
-                title: NSLocalizedString("action_edit_help", comment: ""), style: .default,
-                handler: { (_) in
-                    self.showWebsite()
-                }))
+        reading.append(
+            UIAction(
+                title: NSLocalizedString("menu_fullscreen", comment: ""),
+                image: UIImage(systemName: "arrow.up.left.and.arrow.down.right")
+            ) { [weak self] _ in self?.toggleFullscreen() })
+
+        // a new render drops an edit, so the look changes while reading
+        var look: [UIMenuElement] = []
+        if !isEditingDocument {
+            if document?.takesPageBorders == true {
+                look.append(
+                    lookToggle("menu_page_borders", isOn: ReadingSettings.pageBorders) {
+                        ReadingSettings.pageBorders.toggle()
+                    })
+            }
+            if traitCollection.userInterfaceStyle == .dark {
+                look.append(
+                    lookToggle("menu_documents_light", isOn: ReadingSettings.keepsDocumentsLight) {
+                        ReadingSettings.keepsDocumentsLight.toggle()
+                    })
+            }
+        }
+
+        var sections: [UIMenuElement] = [file]
+        for group in [reading, look] where !group.isEmpty {
+            sections.append(UIMenu(options: .displayInline, children: group))
+        }
+
+        // saving is the button in the bar; discarding is here
+        if isEditingDocument {
+            sections.append(
+                UIMenu(
+                    options: .displayInline,
+                    children: [
+                        UIAction(
+                            title: NSLocalizedString("menu_discard_changes", comment: ""),
+                            image: UIImage(systemName: "arrow.uturn.backward"), attributes: .destructive
+                        ) { [weak self] _ in self?.discardChanges() }
+                    ]))
+        }
+
         // last, as on Android: Lite's pass. Pro has paid already. During the trial it counts the
         // days left
         if Pass.shared.offersSupport {
-            alert.addAction(
-                UIAlertAction(
-                    title: Trial.shared.daysLeft.map(Trial.counter(days:))
-                        ?? NSLocalizedString("menu_support", comment: ""), style: .default,
-                    handler: { (_) in
-                        AnalyticsManager.shared.report("menu_support")
-
-                        self.offerPass(nil)
-                    }))
+            sections.append(
+                UIMenu(
+                    options: .displayInline,
+                    children: [
+                        UIAction(
+                            title: Trial.shared.daysLeft.map(Trial.counter(days:))
+                                ?? NSLocalizedString("menu_support", comment: ""),
+                            image: UIImage(systemName: "heart")
+                        ) { [weak self] _ in
+                            AnalyticsManager.shared.report("menu_support")
+                            self?.offerPass(nil)
+                        }
+                    ]))
         }
-        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel, handler: nil))
 
-        alert.popoverPresentationController?.barButtonItem = menuButton
-        self.present(alert, animated: true, completion: nil)
+        return sections
+    }
+
+    /// A checkmark row, without an icon: the mark is what it shows.
+    private func lookToggle(_ title: String, isOn: Bool, toggle: @escaping () -> Void) -> UIAction {
+        let action = UIAction(title: NSLocalizedString(title, comment: "")) { _ in
+            toggle()
+        }
+        action.state = isOn ? .on : .off
+
+        return action
+    }
+
+    /// The file as it is on disk, to another app or a contact.
+    func shareDocument() {
+        guard let url = document?.fileURL else { return }
+
+        AnalyticsManager.shared.report("menu_share")
+
+        let share = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        share.popoverPresentationController?.barButtonItem = menuButton
+        present(share, animated: true)
+    }
+
+    /// The menu or Settings changed how documents look: this one is rendered again, while read.
+    @objc private func readingSettingsChanged() {
+        guard let document, !isEditingDocument, document.result != nil else { return }
+
+        switchPage(to: document.page, reloading: true)
     }
 
     /// Not during an edit, nor for a page the system draws.

@@ -31,6 +31,9 @@ Rules:
 - Bold, italic and underline stay in view on a phone. Aa holds strikethrough,
   text size and alignment, and Table a spreadsheet's rows and columns. A wide
   screen shows every tool in one row.
+- The reader's menu is a system menu: Share and Print, then Read aloud and
+  Fullscreen mode, then Show page borders and, while the phone is dark, Keep
+  documents light. Help moves to Settings.
 - Every color tool opens one palette, with recent colors and the colors on the
   page. The text color button applies the color picked last.
 - The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect
