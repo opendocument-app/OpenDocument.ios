@@ -26,9 +26,6 @@
 "menu_discard_changes" = "Ignorer les modifications";
 
 /*  */
-"action_edit_help" = "Aide";
-
-/*  */
 "cancel" = "Annuler";
 
 /*  */
@@ -50,12 +47,6 @@
 "error" = "Erreur";
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
-
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Confidentialité";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Confidentialité publicitaire";
 
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Autorisation de suivi";
@@ -243,3 +234,15 @@
 "whats_new_new_title" = "Nouveaux documents";
 "whats_new_new_body" = "Créez un document texte, une feuille de calcul ou une présentation avec Créer un document dans le gestionnaire de fichiers.";
 "whats_new_read_body" = "Depuis le menu, faites lire un document à voix haute à partir de l'endroit où vous vous trouvez. Chaque mot est mis en évidence au fur et à mesure qu'il est prononcé.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Paramètres";
+"settings_documents" = "Documents";
+"settings_privacy" = "Confidentialité";
+"settings_about" = "À propos";
+"settings_help" = "Aide";
+"settings_version" = "Version %@";
+"landing_pagination_title" = "Afficher les bords de page";
+"landing_pagination_body" = "Conserver les marges latérales d'une page imprimée au lieu de remplir l'écran.";
+"menu_privacy_options" = "Paramètres de confidentialité des publicités";
+"privacy_options_unavailable" = "Les paramètres de confidentialité des publicités ne sont pas disponibles pour le moment. Réessayez plus tard.";

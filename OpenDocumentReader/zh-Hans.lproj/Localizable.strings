@@ -26,9 +26,6 @@
 "menu_discard_changes" = "放弃更改";
 
 /*  */
-"action_edit_help" = "帮助";
-
-/*  */
 "cancel" = "取消";
 
 /*  */
@@ -50,12 +47,6 @@
 "error" = "错误";
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
-
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "隐私";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "广告隐私选项";
 
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "跟踪权限";
@@ -243,3 +234,15 @@
 "whats_new_new_title" = "新建文档";
 "whats_new_new_body" = "在文件浏览器中使用“创建文稿”，即可新建文本文档、电子表格或演示文稿。";
 "whats_new_read_body" = "可通过菜单从当前位置开始朗读文档，并逐词标出正在朗读的内容。";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "设置";
+"settings_documents" = "文档";
+"settings_privacy" = "隐私";
+"settings_about" = "关于";
+"settings_help" = "帮助";
+"settings_version" = "版本 %@";
+"landing_pagination_title" = "显示页面边框";
+"landing_pagination_body" = "保留打印页面两侧的页边距，而不是铺满整个屏幕。";
+"menu_privacy_options" = "广告隐私设置";
+"privacy_options_unavailable" = "广告隐私设置暂时不可用。请稍后重试。";

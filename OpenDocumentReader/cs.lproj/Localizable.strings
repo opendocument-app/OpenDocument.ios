@@ -26,9 +26,6 @@
 "menu_discard_changes" = "Zahodit změny";
 
 /*  */
-"action_edit_help" = "Nápověda!?";
-
-/*  */
 "cancel" = "Zrušit";
 
 /*  */
@@ -50,12 +47,6 @@
 "error" = "Chyba";
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
-
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Soukromí";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Nastavení soukromí u reklam";
 
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Povolení sledování";
@@ -243,3 +234,15 @@
 "whats_new_new_title" = "Nové dokumenty";
 "whats_new_new_body" = "Vytvořte textový dokument, tabulku nebo prezentaci pomocí položky Vytvořit dokument v prohlížeči souborů.";
 "whats_new_read_body" = "Z nabídky si můžete nechat předčíst dokument od místa, kde právě jste. Každé vyslovené slovo se přitom zvýrazní.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Nastavení";
+"settings_documents" = "Dokumenty";
+"settings_privacy" = "Ochrana soukromí";
+"settings_about" = "O aplikaci";
+"settings_help" = "Nápověda";
+"settings_version" = "Verze %@";
+"landing_pagination_title" = "Zobrazit okraje stránky";
+"landing_pagination_body" = "Zachová boční okraje tištěné stránky, místo aby dokument vyplnil celou obrazovku.";
+"menu_privacy_options" = "Nastavení soukromí u reklam";
+"privacy_options_unavailable" = "Nastavení ochrany soukromí u reklam teď není k dispozici. Zkuste to později.";

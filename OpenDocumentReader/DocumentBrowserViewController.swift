@@ -41,7 +41,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         }
 
         updateBarButtons()
-        refreshPrivacyButton()
+        refreshConsent()
 
         showTrialScreenIfDue()
 
@@ -109,23 +109,24 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     // MARK: - Support
 
-    /// Shown once consent has been refreshed. It stays after the pass: withdrawal outlives the ads.
-    private var showsPrivacyButton = false
-
-    /// "Support the app" in Lite until the pass is active, where it is seen without a menu, and
-    /// the privacy options.
+    /// The gear, and "Support the app" in Lite until the pass is active, where it is seen without
+    /// a menu.
     private func updateBarButtons() {
-        var items: [UIBarButtonItem] = []
+        // a glyph, as the heart: iOS 26 folds a button with a title into the overflow menu
+        let settings = UIBarButtonItem(
+            image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(showSettings))
+        settings.accessibilityLabel = NSLocalizedString("landing_section_settings", comment: "")
+        var items = [settings]
 
         if Pass.shared.offersSupport {
             // a glyph: with a title, iOS 26 folds it into the overflow menu, where it is not seen
             let support = UIBarButtonItem(
                 image: UIImage(systemName: "heart"), style: .plain, target: self,
-                action: #selector(showSupport(_:)))
+                action: #selector(showSupport))
             support.accessibilityLabel = NSLocalizedString("menu_support", comment: "")
 
             // during the trial VoiceOver counts the days left. The browser's bar draws no badge,
-            // so the reader's menu and the edit strip show the count
+            // so the reader's menu, Settings and the edit strip show the count
             if let days = Trial.shared.daysLeft {
                 support.accessibilityLabel = Trial.counter(days: days)
             }
@@ -133,17 +134,20 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             items.append(support)
         }
 
-        if showsPrivacyButton {
-            items.append(
-                UIBarButtonItem(
-                    title: NSLocalizedString("privacy", value: "Privacy", comment: ""), style: .plain, target: self,
-                    action: #selector(showPrivacyOptions(_:))))
-        }
-
         additionalTrailingNavigationBarButtonItems = items
     }
 
-    @objc private func showSupport(_ sender: UIBarButtonItem) {
+    @objc private func showSettings() {
+        AnalyticsManager.shared.report("landing_settings")
+
+        let settings = SettingsViewController()
+        settings.onAdPrivacy = { [weak self] host in self?.showAdPrivacyChoices(from: host) }
+        settings.onTracking = { [weak self] host in self?.showTrackingPermissionHint(from: host) }
+        settings.onSupport = { [weak self] in self?.showSupport() }
+        present(settings.embedded(), animated: true)
+    }
+
+    @objc private func showSupport() {
         AnalyticsManager.shared.report("landing_support")
 
         PassViewController.present(from: self, feature: nil) { [weak self] in
@@ -211,7 +215,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         // ads are on now, and with them the consent update the trial held back. It waits for the
         // consent form the choice brings, if one is up
         if heldAds, !Trial.shared.holdsAds {
-            refreshPrivacyButton()
+            refreshConsent()
         }
         heldAds = Trial.shared.holdsAds
 
@@ -289,7 +293,12 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     @objc private func passUnlocked(_ notification: Notification) {
         updateBarButtons()
 
-        guard presentedViewController == nil || presentedViewController is PassViewController else { return }
+        // over Settings, the restore row's answer
+        let settings = (presentedViewController as? UINavigationController)?.viewControllers.first
+        guard
+            presentedViewController == nil || presentedViewController is PassViewController
+                || settings is SettingsViewController
+        else { return }
 
         let purchased = notification.userInfo?["purchased"] as? Bool ?? false
         AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
@@ -309,67 +318,21 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     // MARK: - Privacy
 
-    /// Refresh consent and expose privacy options in the browser toolbar.
-    private func refreshPrivacyButton() {
-        guard Features.withAds else { return }
+    /// Asks Google whether consent is due. During the trial nothing is asked until Settings' row is
+    /// tapped.
+    private func refreshConsent() {
+        guard Features.withAds, !Trial.shared.holdsAds else { return }
 
-        // the trial asks Google for nothing until the button is tapped
-        if Trial.shared.holdsAds {
-            showsPrivacyButton = true
-            updateBarButtons()
-
-            return
-        }
-
-        AdPrivacy.refresh { _ in
-            self.showsPrivacyButton = true
-            self.updateBarButtons()
-        }
+        AdPrivacy.refresh { _ in }
     }
 
-    @objc private func showPrivacyOptions(_ sender: UIBarButtonItem) {
-        let sheet = UIAlertController(
-            title: NSLocalizedString("privacy", value: "Privacy", comment: ""), message: nil,
-            preferredStyle: .actionSheet)
-
-        // absent where UMP has no message configured, and so nothing to show. The trial has not
-        // asked yet, so it asks on the tap
-        if AdPrivacy.optionsAvailable || Trial.shared.holdsAds {
-            sheet.addAction(
-                UIAlertAction(
-                    title: NSLocalizedString("privacy_ad_choices", value: "Ad privacy choices", comment: ""),
-                    style: .default
-                ) { _ in
-                    self.showAdPrivacyChoices()
-                })
-        }
-
-        sheet.addAction(
-            UIAlertAction(
-                title: NSLocalizedString("privacy_tracking", value: "Tracking permission", comment: ""), style: .default
-            ) { _ in
-                self.showTrackingPermissionHint()
-            })
-
-        sheet.addAction(
-            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in
-                self.showTrialScreenIfDue()
-            })
-
-        // an action sheet without this crashes on iPad, where it is a popover
-        sheet.popoverPresentationController?.barButtonItem = sender
-
-        present(sheet, animated: true)
-    }
-
-    /// The consent form's choices. During the trial Google is asked first, the tap being the reason.
-    private func showAdPrivacyChoices() {
+    /// The consent form's choices, from Settings. During the trial Google is asked first, the tap
+    /// being the reason.
+    private func showAdPrivacyChoices(from host: UIViewController) {
         let present = {
-            AdPrivacy.presentOptions(from: self) { shown in
-                if shown {
-                    self.showTrialScreenIfDue()
-                } else {
-                    self.showAdPrivacyUnavailable(answered: true)
+            AdPrivacy.presentOptions(from: host) { shown in
+                if !shown {
+                    self.showAdPrivacyUnavailable(answered: true, from: host)
                 }
             }
         }
@@ -384,33 +347,30 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             if AdPrivacy.optionsAvailable {
                 present()
             } else {
-                self.showAdPrivacyUnavailable(answered: answered)
+                self.showAdPrivacyUnavailable(answered: answered, from: host)
             }
         }
     }
 
     /// Says so, rather than a tap that does nothing. Where Google `answered`, there is no form to
     /// show here; otherwise it could not be asked.
-    private func showAdPrivacyUnavailable(answered: Bool) {
+    private func showAdPrivacyUnavailable(answered: Bool, from host: UIViewController) {
         let message =
             answered
             ? NSLocalizedString(
                 "privacy_options_none", value: "There are no ad privacy choices to make where you are.", comment: "")
             : NSLocalizedString(
                 "privacy_options_unavailable",
-                value: "Ad privacy choices are not available right now. Try again later.", comment: "")
+                value: "Ad privacy settings are not available right now. Try again later.", comment: "")
 
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default) { _ in
-                self.showTrialScreenIfDue()
-            })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default))
 
-        present(alert, animated: true)
+        host.present(alert, animated: true)
     }
 
     /// ATT cannot be asked twice, so the only way back is the Settings app.
-    private func showTrackingPermissionHint() {
+    private func showTrackingPermissionHint(from host: UIViewController) {
         let alert = UIAlertController(
             title: NSLocalizedString("privacy_tracking", value: "Tracking permission", comment: ""),
             message: NSLocalizedString(
@@ -435,7 +395,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 self.showTrialScreenIfDue()
             })
 
-        present(alert, animated: true)
+        host.present(alert, animated: true)
     }
 
     // MARK: - New
