@@ -227,3 +227,14 @@
 "menu_fullscreen" = "Tela cheia";
 "menu_page_borders" = "Mostrar bordas da página";
 "menu_documents_light" = "Manter documentos claros";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Novidades";
+"whats_new_next" = "Próximo";
+"whats_new_done" = "Concluído";
+"whats_new_page" = "Página %1$d de %2$d";
+"whats_new_tools_title" = "Ferramentas de edição que cabem na tela";
+"whats_new_tools_body" = "Negrito, itálico e sublinhado não somem mais ao rolar. Aa abre tachado, tamanho do texto e alinhamento.";
+"whats_new_new_title" = "Novos documentos";
+"whats_new_new_body" = "Comece um documento de texto, uma planilha ou uma apresentação com Criar Documento no navegador de arquivos.";
+"whats_new_read_body" = "O menu lê um documento em voz alta a partir de onde você está e destaca cada palavra enquanto ela é falada.";

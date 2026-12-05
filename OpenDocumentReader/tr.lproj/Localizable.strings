@@ -227,3 +227,14 @@
 "menu_fullscreen" = "Tam ekran modu";
 "menu_page_borders" = "Sayfa kenarlıklarını göster";
 "menu_documents_light" = "Belgeleri açık tut";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Yenilikler";
+"whats_new_next" = "İleri";
+"whats_new_done" = "Bitti";
+"whats_new_page" = "Sayfa %1$d / %2$d";
+"whats_new_tools_title" = "Ekrana sığan düzenleme araçları";
+"whats_new_tools_body" = "Kalın, italik ve altı çizili artık kaydırınca gözden kaybolmuyor. Aa; üstü çizili, metin boyutu ve hizalama araçlarını açar.";
+"whats_new_new_title" = "Yeni belgeler";
+"whats_new_new_body" = "Dosya tarayıcısındaki Belge Oluştur ile yeni bir metin belgesi, hesap tablosu veya sunum oluşturun.";
+"whats_new_read_body" = "Menü, belgeyi bulunduğunuz yerden itibaren sesli okur ve her kelimeyi okunurken işaretler.";

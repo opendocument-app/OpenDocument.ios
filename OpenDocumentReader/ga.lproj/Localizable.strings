@@ -227,3 +227,14 @@
 "menu_fullscreen" = "Lánscáileán";
 "menu_page_borders" = "Taispeáin imlínte an leathanaigh";
 "menu_documents_light" = "Coinnigh cáipéisí geal";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Cad atá nua";
+"whats_new_next" = "Ar aghaidh";
+"whats_new_done" = "Déanta";
+"whats_new_page" = "Leathanach %1$d as %2$d";
+"whats_new_tools_title" = "Uirlisí eagarthóireachta a oireann don scáileán";
+"whats_new_tools_body" = "Ní imíonn trom, iodálach ná líne faoi as radharc a thuilleadh nuair a scrollaíonn tú. Osclaíonn Aa líne tríd, méid an téacs agus ailíniú.";
+"whats_new_new_title" = "Cáipéisí nua";
+"whats_new_new_body" = "Tosaigh cáipéis théacs, scarbhileog nó cur i láthair le Cruthaigh Cáipéis sa bhrabhsálaí comhad.";
+"whats_new_read_body" = "Léann an roghchlár cáipéis os ard ón áit a bhfuil tú, agus marcálann sé gach focal de réir mar a deirtear é.";

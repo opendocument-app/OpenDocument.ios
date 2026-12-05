@@ -521,7 +521,8 @@ class EditWorkflowTests: XCTestCase {
         openDocument()
         defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
 
-        XCTAssertEqual(evaluate("document.querySelectorAll('.odr-page-outer').length") as? Int, 1)
+        // the pages are laid out a moment after the first text
+        waitForPage(where: "document.querySelectorAll('.odr-page-outer').length > 0")
 
         ReadingSettings.pageBorders = false
         waitForPage(

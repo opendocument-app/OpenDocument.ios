@@ -40,15 +40,32 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        // not over the trial's screens, nor in place of them
-        if !Trial.shared.isScreenPending {
-            StoreReviewHelper.checkAndAskForReview()
-        }
-
         updateBarButtons()
         refreshPrivacyButton()
 
         showTrialScreenIfDue()
+
+        // one screen by itself per launch: a trial screen, else What's new, else the review request
+        if !showWhatsNewIfDue(), !Trial.shared.isScreenPending {
+            StoreReviewHelper.checkAndAskForReview()
+        }
+    }
+
+    /// Whether What's new may still show at this launch, which it does only from the icon.
+    private static var whatsNewWaiting = true
+
+    /// What's new over the browser, at the first sight of it in a launch from the icon. A
+    /// document, a consent form or a trial screen goes first, and the pages wait for the next
+    /// launch.
+    private func showWhatsNewIfDue() -> Bool {
+        guard Self.whatsNewWaiting, ScreenshotMode.screen == nil else { return false }
+        Self.whatsNewWaiting = false
+
+        guard !isOpeningDocument, presentedViewController == nil, !AdPrivacy.isBusy,
+            !Trial.shared.isScreenPending
+        else { return false }
+
+        return WhatsNewViewController.presentIfDue(from: self)
     }
 
     /// Stage each screenshot once, even if the browser reappears.
