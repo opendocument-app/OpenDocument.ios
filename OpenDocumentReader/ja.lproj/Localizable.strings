@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "プライバシー";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "広告のプライバシー設定";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "トラッキングの許可";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "ドキュメントの新規作成";
 "whats_new_new_body" = "ファイルブラウザの「書類を作成」から、テキストドキュメント、スプレッドシート、プレゼンテーションを新しく作成できます。";
 "whats_new_read_body" = "メニューから、今読んでいる位置以降のドキュメントを読み上げられます。読み上げ中の単語はハイライト表示されます。";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "設定";
+"settings_documents" = "ドキュメント";
+"settings_privacy" = "プライバシー";
+"settings_about" = "このアプリについて";
+"settings_help" = "ヘルプ";
+"settings_version" = "バージョン %@";
+"landing_pagination_title" = "ページの枠を表示";
+"landing_pagination_body" = "画面いっぱいに広げず、印刷したページの左右の余白をそのまま残します。";
+"menu_privacy_options" = "広告のプライバシー設定";
+"privacy_options_unavailable" = "現在、広告のプライバシー設定を利用できません。しばらくしてからもう一度お試しください。";

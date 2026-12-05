@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Конфиденциальность";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Настройки рекламы";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Разрешение на отслеживание";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "Новые документы";
 "whats_new_new_body" = "Создайте текстовый документ, таблицу или презентацию командой «Создать документ» в списке файлов.";
 "whats_new_read_body" = "Через меню документ можно прослушать с текущего места, а каждое произносимое слово выделяется.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Настройки";
+"settings_documents" = "Документы";
+"settings_privacy" = "Конфиденциальность";
+"settings_about" = "О приложении";
+"settings_help" = "Справка";
+"settings_version" = "Версия %@";
+"landing_pagination_title" = "Показывать границы страниц";
+"landing_pagination_body" = "Оставлять боковые поля печатной страницы, а не заполнять весь экран.";
+"menu_privacy_options" = "Настройки конфиденциальности рекламы";
+"privacy_options_unavailable" = "Настройки конфиденциальности рекламы сейчас недоступны. Повторите попытку позже.";

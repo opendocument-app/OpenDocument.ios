@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Príobháideachas";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Roghanna príobháideachais fógraí";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Cead rianaithe";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "Cáipéisí nua";
 "whats_new_new_body" = "Tosaigh cáipéis théacs, scarbhileog nó cur i láthair le Cruthaigh Cáipéis sa bhrabhsálaí comhad.";
 "whats_new_read_body" = "Léann an roghchlár cáipéis os ard ón áit a bhfuil tú, agus marcálann sé gach focal de réir mar a deirtear é.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Socruithe";
+"settings_documents" = "Cáipéisí";
+"settings_privacy" = "Príobháideacht";
+"settings_about" = "Maidir leis an aip";
+"settings_help" = "Cabhair";
+"settings_version" = "Leagan %@";
+"landing_pagination_title" = "Taispeáin imlínte an leathanaigh";
+"landing_pagination_body" = "Coinnigh imill an leathanaigh chlóite in ionad an scáileán ar fad a líonadh.";
+"menu_privacy_options" = "Socruithe príobháideachta fógraí";
+"privacy_options_unavailable" = "Níl socruithe príobháideachta fógraí ar fáil faoi láthair. Bain triail eile as ar ball.";

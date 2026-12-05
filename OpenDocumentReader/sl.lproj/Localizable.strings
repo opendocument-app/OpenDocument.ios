@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Zasebnost";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Zasebnost pri oglasih";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Dovoljenje za sledenje";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "Novi dokumenti";
 "whats_new_new_body" = "Ustvarite besedilni dokument, preglednico ali predstavitev z možnostjo »Ustvari dokument« v brskalniku datotek.";
 "whats_new_read_body" = "Prek menija aplikacija prebere dokument na glas od mesta, kjer ste, in označi vsako besedo, ko jo izgovori.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Nastavitve";
+"settings_documents" = "Dokumenti";
+"settings_privacy" = "Zasebnost";
+"settings_about" = "O aplikaciji";
+"settings_help" = "Pomoč";
+"settings_version" = "Različica %@";
+"landing_pagination_title" = "Pokaži robove strani";
+"landing_pagination_body" = "Ohrani stranske robove natisnjene strani, namesto da vsebina zapolni zaslon.";
+"menu_privacy_options" = "Nastavitve zasebnosti oglasov";
+"privacy_options_unavailable" = "Nastavitve zasebnosti oglasov trenutno niso na voljo. Poskusite znova pozneje.";

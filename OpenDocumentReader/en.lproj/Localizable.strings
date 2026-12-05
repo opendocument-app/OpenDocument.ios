@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Privacy";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Ad privacy choices";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Tracking permission";
 
@@ -210,8 +204,6 @@
 "trial_choose_ads" = "Support us with ads";
 "trial_ads_note" = "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.";
 
-/* Ad privacy choices tapped offline, or where Google has no form to show */
-"privacy_options_unavailable" = "Ad privacy choices are not available right now. Try again later.";
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "There are no ad privacy choices to make where you are.";
 
@@ -263,3 +255,15 @@
 "whats_new_new_title" = "New documents";
 "whats_new_new_body" = "Start a text document, a spreadsheet or a presentation with Create Document in the file browser.";
 "whats_new_read_body" = "The menu reads a document aloud from where you are, and marks each word as it is spoken.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Settings";
+"settings_documents" = "Documents";
+"settings_privacy" = "Privacy";
+"settings_about" = "About";
+"settings_help" = "Help";
+"settings_version" = "Version %@";
+"landing_pagination_title" = "Show page borders";
+"landing_pagination_body" = "Keep the side margins of a printed page instead of filling the screen.";
+"menu_privacy_options" = "Ad privacy settings";
+"privacy_options_unavailable" = "Ad privacy settings are not available right now. Try again later.";

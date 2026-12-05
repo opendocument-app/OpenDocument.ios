@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Privadesa";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Opcions de privadesa dels anuncis";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Permís de seguiment";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "Documents nous";
 "whats_new_new_body" = "Comenceu un document de text, un full de càlcul o una presentació amb Crea un document al navegador de fitxers.";
 "whats_new_read_body" = "El menú llegeix un document en veu alta des d'on sou i marca cada paraula a mesura que es pronuncia.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Configuració";
+"settings_documents" = "Documents";
+"settings_privacy" = "Privadesa";
+"settings_about" = "Quant a";
+"settings_help" = "Ajuda";
+"settings_version" = "Versió %@";
+"landing_pagination_title" = "Mostra les vores de la pàgina";
+"landing_pagination_body" = "Conserva els marges laterals d'una pàgina impresa en lloc d'omplir la pantalla.";
+"menu_privacy_options" = "Configuració de privadesa dels anuncis";
+"privacy_options_unavailable" = "La configuració de privadesa dels anuncis no està disponible ara mateix. Torneu-ho a provar més tard.";

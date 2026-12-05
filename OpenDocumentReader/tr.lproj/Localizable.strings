@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Gizlilik";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Reklam gizliliği seçenekleri";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "İzleme izni";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "Yeni belgeler";
 "whats_new_new_body" = "Dosya tarayıcısındaki Belge Oluştur ile yeni bir metin belgesi, hesap tablosu veya sunum oluşturun.";
 "whats_new_read_body" = "Menü, belgeyi bulunduğunuz yerden itibaren sesli okur ve her kelimeyi okunurken işaretler.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Ayarlar";
+"settings_documents" = "Belgeler";
+"settings_privacy" = "Gizlilik";
+"settings_about" = "Hakkında";
+"settings_help" = "Yardım";
+"settings_version" = "Sürüm %@";
+"landing_pagination_title" = "Sayfa kenarlıklarını göster";
+"landing_pagination_body" = "Ekranı tamamen doldurmak yerine yazdırılmış bir sayfanın yan boşluklarını korur.";
+"menu_privacy_options" = "Reklam gizlilik ayarları";
+"privacy_options_unavailable" = "Reklam gizlilik ayarları şu anda kullanılamıyor. Daha sonra tekrar deneyin.";

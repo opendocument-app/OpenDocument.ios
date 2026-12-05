@@ -48,12 +48,6 @@
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
 
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Datenschutz";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Datenschutz bei Werbung";
-
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Tracking-Berechtigung";
 
@@ -238,3 +232,15 @@
 "whats_new_new_title" = "Neue Dokumente";
 "whats_new_new_body" = "Erstellen Sie ein Textdokument, eine Tabelle oder eine Präsentation über „Dokument erstellen“ im Dateibrowser.";
 "whats_new_read_body" = "Über das Menü wird ein Dokument ab der aktuellen Stelle vorgelesen, und jedes Wort wird markiert, während es gesprochen wird.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Einstellungen";
+"settings_documents" = "Dokumente";
+"settings_privacy" = "Datenschutz";
+"settings_about" = "Info";
+"settings_help" = "Hilfe";
+"settings_version" = "Version %@";
+"landing_pagination_title" = "Seitenränder anzeigen";
+"landing_pagination_body" = "Die seitlichen Ränder einer gedruckten Seite beibehalten, statt den Bildschirm zu füllen.";
+"menu_privacy_options" = "Datenschutzeinstellungen für Werbung";
+"privacy_options_unavailable" = "Die Datenschutzeinstellungen für Werbung sind gerade nicht verfügbar. Versuchen Sie es später erneut.";
