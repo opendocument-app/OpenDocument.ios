@@ -20,6 +20,8 @@ enum AdPrivacy {
 
     static var isBusy: Bool { false }
 
+    static var askedThisLaunch: Bool { false }
+
     static func whenIdle(_ block: @escaping () -> Void) {
         block()
     }

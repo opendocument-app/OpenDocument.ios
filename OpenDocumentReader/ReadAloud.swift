@@ -59,7 +59,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         setUpBar()
 
         NotificationCenter.default.addObserver(
-            self, selector: #selector(pause), name: UIApplication.didEnterBackgroundNotification, object: nil)
+            self, selector: #selector(leftApp), name: UIApplication.didEnterBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(interrupted(_:)), name: AVAudioSession.interruptionNotification, object: nil)
     }
@@ -183,6 +183,11 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         speech.async { [synthesizer] in _ = synthesizer.continueSpeaking() }
         waiting.forEach(speak)
         waiting = []
+    }
+
+    /// Leaving the app ends reading, as leaving the document does.
+    @objc private func leftApp() {
+        stop()
     }
 
     @objc private func pause() {
