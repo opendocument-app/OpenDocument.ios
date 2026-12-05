@@ -15,8 +15,6 @@ final class SettingsViewController: UITableViewController {
         let rows: [Row]
     }
 
-    private static let contactAddress = "support@opendocument.app"
-
     /// What the browser does for the rows that are its own: the consent form, the tracking hint,
     /// and the pass, each from the screen given.
     var onAdPrivacy: ((UIViewController) -> Void)?
@@ -119,7 +117,7 @@ final class SettingsViewController: UITableViewController {
             cell.textLabel?.text = NSLocalizedString("settings_help", comment: "")
         case .contact:
             cell.textLabel?.text = NSLocalizedString("action_contact", comment: "")
-            cell.detailTextLabel?.text = Self.contactAddress
+            cell.detailTextLabel?.text = Constants.supportEmail
         case .version:
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             cell.textLabel?.text = String(format: NSLocalizedString("settings_version", comment: ""), version)
@@ -156,7 +154,7 @@ final class SettingsViewController: UITableViewController {
             AnalyticsManager.shared.report("menu_help")
             open("https://opendocument.app")
         case .contact:
-            open("mailto:\(Self.contactAddress)")
+            open("mailto:\(Constants.supportEmail)")
         }
     }
 

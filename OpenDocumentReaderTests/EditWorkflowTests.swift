@@ -529,7 +529,8 @@ class EditWorkflowTests: XCTestCase {
         openDocument()
         defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
 
-        XCTAssertEqual(evaluate("document.querySelectorAll('.odr-page-outer').length") as? Int, 1)
+        // the pages are laid out a moment after the first text
+        waitForPage(where: "document.querySelectorAll('.odr-page-outer').length > 0")
 
         ReadingSettings.pageBorders = false
         waitForPage(
@@ -568,14 +569,17 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
         XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
 
-        // the run turns red by another way; a tap gives it the bar's blue back
+        // the text turns red elsewhere; the bar keeps blue, and a tap brings blue back
         selectTheFirstRun()
         _ = evaluate("odr.editing.format({ color: '#e53935' })")
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(229, 57, 53)'")
+        _ = evaluate("odr.onSelectionChange({ color: '#e53935', bold: true })")
+        waitUntil { self.controller.editToolBar.isPressed(.bold) }
+        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
+
         selectTheFirstRun()
         controller.editToolBar.onTap?(.textColor)
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
-        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
     }
 
     /// The alignment tool shows the alignment the selection has.

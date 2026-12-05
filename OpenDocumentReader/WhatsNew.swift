@@ -200,7 +200,8 @@ final class WhatsNewViewController: UIViewController {
         UIAccessibility.post(notification: .screenChanged, argument: titleLabel)
     }
 
-    private func nextTapped() {
+    /// Next, or Done on the last page.
+    func nextTapped() {
         if page < Self.pages.count - 1 {
             show(page + 1)
 
@@ -218,11 +219,6 @@ final class WhatsNewViewController: UIViewController {
     /// For the tests: the page shown, and what its button says.
     var pageState: (index: Int, title: String?, button: String?) {
         (page, titleLabel.text, nextButton.configuration?.title)
-    }
-
-    /// For the tests.
-    func tapNext() {
-        nextTapped()
     }
 }
 
