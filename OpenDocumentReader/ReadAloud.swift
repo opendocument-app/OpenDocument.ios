@@ -73,6 +73,8 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         statusLabel.font = .preferredFont(forTextStyle: .footnote)
         statusLabel.adjustsFontForContentSizeCategory = true
         statusLabel.textColor = .secondaryLabel
+        // "Reading aloud is not available" runs long in some languages; the strip has room for two
+        statusLabel.numberOfLines = 2
         statusLabel.accessibilityTraits = .updatesFrequently
 
         let previous = UIButton(type: .system)
