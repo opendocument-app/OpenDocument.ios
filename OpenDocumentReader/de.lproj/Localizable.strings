@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Vollbildmodus";
 "menu_page_borders" = "Seitenränder anzeigen";
 "menu_documents_light" = "Dokumente hell lassen";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Neuigkeiten";
+"whats_new_next" = "Weiter";
+"whats_new_done" = "Fertig";
+"whats_new_page" = "Seite %1$d von %2$d";
+"whats_new_tools_title" = "Bearbeitungswerkzeuge, die auf den Bildschirm passen";
+"whats_new_tools_body" = "Fett, Kursiv und Unterstrichen verschwinden nicht mehr beim Scrollen. Aa öffnet Durchgestrichen, Textgröße und Ausrichtung.";
+"whats_new_new_title" = "Neue Dokumente";
+"whats_new_new_body" = "Erstellen Sie ein Textdokument, eine Tabelle oder eine Präsentation über „Dokument erstellen“ im Dateibrowser.";
+"whats_new_read_body" = "Über das Menü wird ein Dokument ab der aktuellen Stelle vorgelesen, und jedes Wort wird markiert, während es gesprochen wird.";

@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Полноэкранный режим";
 "menu_page_borders" = "Показать границы страниц";
 "menu_documents_light" = "Оставить документы светлыми";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Что нового";
+"whats_new_next" = "Далее";
+"whats_new_done" = "Готово";
+"whats_new_page" = "Страница %1$d из %2$d";
+"whats_new_tools_title" = "Инструменты редактирования помещаются на экране";
+"whats_new_tools_body" = "Кнопки «Полужирный», «Курсив» и «Подчёркнутый» больше не уходят за край экрана. Кнопка Aa открывает зачёркивание, размер текста и выравнивание.";
+"whats_new_new_title" = "Новые документы";
+"whats_new_new_body" = "Создайте текстовый документ, таблицу или презентацию командой «Создать документ» в списке файлов.";
+"whats_new_read_body" = "Через меню документ можно прослушать с текущего места, а каждое произносимое слово выделяется.";

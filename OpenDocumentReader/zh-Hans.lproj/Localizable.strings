@@ -232,3 +232,14 @@
 "menu_fullscreen" = "全屏模式";
 "menu_page_borders" = "显示页面边框";
 "menu_documents_light" = "文档保持浅色";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "新功能";
+"whats_new_next" = "下一步";
+"whats_new_done" = "完成";
+"whats_new_page" = "第 %1$d 页，共 %2$d 页";
+"whats_new_tools_title" = "编辑工具完整显示在屏幕上";
+"whats_new_tools_body" = "粗体、斜体和下划线不会再被滚出屏幕。点按 Aa 可使用删除线、文字大小和对齐。";
+"whats_new_new_title" = "新建文档";
+"whats_new_new_body" = "在文件浏览器中使用“创建文稿”，即可新建文本文档、电子表格或演示文稿。";
+"whats_new_read_body" = "可通过菜单从当前位置开始朗读文档，并逐词标出正在朗读的内容。";

@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Mode de pantalla completa";
 "menu_page_borders" = "Mostra les vores de la pàgina";
 "menu_documents_light" = "Mantén els documents clars";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Novetats";
+"whats_new_next" = "Següent";
+"whats_new_done" = "Fet";
+"whats_new_page" = "Pàgina %1$d de %2$d";
+"whats_new_tools_title" = "Eines d'edició que caben a la pantalla";
+"whats_new_tools_body" = "La negreta, la cursiva i el subratllat ja no es desplacen fora de la pantalla. Aa obre el ratllat, la mida del text i l'alineació.";
+"whats_new_new_title" = "Documents nous";
+"whats_new_new_body" = "Comenceu un document de text, un full de càlcul o una presentació amb Crea un document al navegador de fitxers.";
+"whats_new_read_body" = "El menú llegeix un document en veu alta des d'on sou i marca cada paraula a mesura que es pronuncia.";

@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Celozaslonski način";
 "menu_page_borders" = "Pokaži robove strani";
 "menu_documents_light" = "Ohrani dokumente svetle";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Novosti";
+"whats_new_next" = "Naprej";
+"whats_new_done" = "Končano";
+"whats_new_page" = "Stran %1$d od %2$d";
+"whats_new_tools_title" = "Orodja za urejanje, ki se prilegajo zaslonu";
+"whats_new_tools_body" = "Krepko, ležeče in podčrtano ne zdrsnejo več z zaslona. Aa odpre prečrtano, velikost besedila in poravnavo.";
+"whats_new_new_title" = "Novi dokumenti";
+"whats_new_new_body" = "Ustvarite besedilni dokument, preglednico ali predstavitev z možnostjo »Ustvari dokument« v brskalniku datotek.";
+"whats_new_read_body" = "Prek menija aplikacija prebere dokument na glas od mesta, kjer ste, in označi vsako besedo, ko jo izgovori.";

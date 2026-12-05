@@ -232,3 +232,14 @@
 "menu_fullscreen" = "Tryb pełnoekranowy";
 "menu_page_borders" = "Pokaż krawędzie strony";
 "menu_documents_light" = "Zachowaj jasne dokumenty";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Co nowego";
+"whats_new_next" = "Dalej";
+"whats_new_done" = "Gotowe";
+"whats_new_page" = "Strona %1$d z %2$d";
+"whats_new_tools_title" = "Narzędzia edycji dopasowane do ekranu";
+"whats_new_tools_body" = "Pogrubienie, kursywa i podkreślenie nie znikają już przy przewijaniu. Aa otwiera przekreślenie, rozmiar tekstu i wyrównanie.";
+"whats_new_new_title" = "Nowe dokumenty";
+"whats_new_new_body" = "Utwórz dokument tekstowy, arkusz kalkulacyjny lub prezentację za pomocą opcji Utwórz dokument w przeglądarce plików.";
+"whats_new_read_body" = "Opcja w menu czyta dokument na głos od miejsca, w którym jesteś, i wyróżnia każde wypowiadane słowo.";
