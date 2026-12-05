@@ -26,12 +26,6 @@
 "menu_discard_changes" = "Discard changes";
 
 /*  */
-"menu_fullscreen" = "Open fullscreen mode";
-
-/*  */
-"menu_cloud_print" = "Print document";
-
-/*  */
 "action_edit_help" = "Help!?";
 
 /*  */
@@ -45,12 +39,6 @@
 
 /*  */
 "toast_error_password_protected" = "This document is password-protected";
-
-
-
-
-
-
 
 /*  */
 "back_to_documents" = "Back to documents";
@@ -184,7 +172,6 @@
 /* The badge in front of the dimmed tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -261,3 +248,10 @@
 "new_office_format" = "%1$@, %2$@";
 "new_failed" = "The document could not be made.";
 "pro_offer_new_document" = "New documents are a Pro feature. Opening and reading stay free.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Share";
+"menu_cloud_print" = "Print";
+"menu_fullscreen" = "Fullscreen mode";
+"menu_page_borders" = "Show page borders";
+"menu_documents_light" = "Keep documents light";

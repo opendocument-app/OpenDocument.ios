@@ -26,12 +26,6 @@
 "menu_discard_changes" = "Отменить изменения";
 
 /*  */
-"menu_fullscreen" = "Полноэкранный режим";
-
-/*  */
-"menu_cloud_print" = "Печать документа";
-
-/*  */
 "action_edit_help" = "Нужна помощь?";
 
 /*  */
@@ -45,12 +39,6 @@
 
 /*  */
 "toast_error_password_protected" = "Документ защищен паролем";
-
-
-
-
-
-
 
 /*  */
 "back_to_documents" = "Вернуться к документам";
@@ -237,3 +225,10 @@
 "new_office_format" = "%1$@, %2$@";
 "new_failed" = "Не удалось создать документ.";
 "pro_offer_new_document" = "Создание документов — функция Pro. Открывать и читать документы можно бесплатно.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Поделиться";
+"menu_cloud_print" = "Печать";
+"menu_fullscreen" = "Полноэкранный режим";
+"menu_page_borders" = "Показать границы страниц";
+"menu_documents_light" = "Оставить документы светлыми";

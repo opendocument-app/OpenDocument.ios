@@ -94,6 +94,8 @@ class Document: UIDocument {
     public var isPrintablePdf = false
     /// See `CoreWrapper.hasText`.
     public var hasText = false
+
+    public var takesPageBorders = false
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
 
@@ -114,6 +116,7 @@ class Document: UIDocument {
         pageSize = nil
         isPrintablePdf = false
         hasText = false
+        takesPageBorders = false
         result = nil
         pageURLs = nil
         pageNames = nil
@@ -148,6 +151,7 @@ class Document: UIDocument {
         pageSize = coreWrapper.pageSize == .zero ? nil : coreWrapper.pageSize
         isPrintablePdf = coreWrapper.isPrintablePdf
         hasText = coreWrapper.hasText
+        takesPageBorders = coreWrapper.takesPageBorders
 
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
 

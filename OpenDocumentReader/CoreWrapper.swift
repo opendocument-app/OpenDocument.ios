@@ -92,6 +92,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var isPrintablePdf = false
     /// Whether the file has text to read aloud, which an image has not.
     @objc private(set) var hasText = false
+    /// Whether the file is a text document, which page borders change. A pdf's pages are its own.
+    @objc private(set) var takesPageBorders = false
     /// Whether the open document has edits that a failed save did not write.
     @objc private(set) var hasUnwrittenEdits = false
 
@@ -132,6 +134,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         textFile = nil
         pdfFile = nil
         isArchive = false
+        takesPageBorders = false
         pageSize = .zero
         isPrintablePdf = false
         hasText = false
@@ -172,11 +175,11 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // resource paths are resolved relative to an output directory, and in
         // server mode there is none — odrcore rejects the combination
         config.relativeResourcePaths = false
-        // a text document shows as separate pages
-        config.textDocumentMargin = true
-        config.textDocumentPagination = true
-        // Follow system appearance; PDFs remain light.
-        config.colorScheme = .system
+        // a text document shows as separate pages, unless the reader turned the borders off
+        config.textDocumentMargin = ReadingSettings.pageBorders
+        config.textDocumentPagination = ReadingSettings.pageBorders
+        // follows the phone, unless documents are kept light; a pdf stays light
+        config.colorScheme = ReadingSettings.keepsDocumentsLight ? .light : .system
         // served with the pages rather than inlined as base64
         config.embedImages = false
         // odrcore's own css and js go into the page: there is no output
@@ -257,6 +260,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pageSize = openedPageSize ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
+        takesPageBorders = documentType == .text && !file.isPdfFile
 
         isArchive = file.isArchiveFile
         pageNames = views.map(\.name)
