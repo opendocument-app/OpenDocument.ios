@@ -1,8 +1,6 @@
 import QuickLookThumbnailing
 import XCTest
 
-@testable import OpenDocumentReader
-
 /// The system asks the app's thumbnail extension for OpenDocument files, though the app only
 /// imports their types, and gets the picture the file carries.
 class ThumbnailExtensionTests: XCTestCase {
