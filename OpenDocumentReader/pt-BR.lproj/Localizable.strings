@@ -26,15 +26,6 @@
 "menu_discard_changes" = "Descartar alterações";
 
 /*  */
-"menu_fullscreen" = "Abrir em tela cheia";
-
-/*  */
-"menu_cloud_print" = "Imprimir documento";
-
-/*  */
-"action_edit_help" = "Ajuda!?";
-
-/*  */
 "cancel" = "Cancelar";
 
 /*  */
@@ -45,12 +36,6 @@
 
 /*  */
 "toast_error_password_protected" = "Este documento está protegido por senha";
-
-
-
-
-
-
 
 /*  */
 "back_to_documents" = "Voltar aos documentos";
@@ -235,3 +220,10 @@
 "new_office_format" = "%1$@, %2$@";
 "new_failed" = "Não foi possível criar o documento.";
 "pro_offer_new_document" = "Novos documentos são um recurso Pro. Abrir e ler continuam grátis.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Compartilhar";
+"menu_cloud_print" = "Imprimir";
+"menu_fullscreen" = "Tela cheia";
+"menu_page_borders" = "Mostrar bordas da página";
+"menu_documents_light" = "Manter documentos claros";

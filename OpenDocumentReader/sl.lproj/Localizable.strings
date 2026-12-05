@@ -26,15 +26,6 @@
 "menu_discard_changes" = "Zavrzi spremembe";
 
 /*  */
-"menu_fullscreen" = "Celozaslonski način";
-
-/*  */
-"menu_cloud_print" = "Natisni dokument";
-
-/*  */
-"action_edit_help" = "Pomoč!?";
-
-/*  */
 "cancel" = "Prekliči";
 
 /*  */
@@ -45,12 +36,6 @@
 
 /*  */
 "toast_error_password_protected" = "Dokument je zaščiten z geslom";
-
-
-
-
-
-
 
 /*  */
 "back_to_documents" = "Nazaj na dokumente";
@@ -235,3 +220,10 @@
 "new_office_format" = "%1$@, %2$@";
 "new_failed" = "Dokumenta ni bilo mogoče ustvariti.";
 "pro_offer_new_document" = "Novi dokumenti so funkcija Pro. Odpiranje in branje ostaneta brezplačna.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Deli";
+"menu_cloud_print" = "Natisni";
+"menu_fullscreen" = "Celozaslonski način";
+"menu_page_borders" = "Pokaži robove strani";
+"menu_documents_light" = "Ohrani dokumente svetle";
