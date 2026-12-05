@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Dath: %@";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "Níor aimsíodh aon síntiús gníomhach.";
 "pass_terms_of_use" = "Téarmaí Úsáide";
 "pass_privacy_policy" = "Polasaí Príobháideachais";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Tuilleadh uirlisí téacs";
+"tool_group_table" = "Tábla";
+"tool_group_back" = "Ar ais chuig na huirlisí uile";
+"tool_size_smaller" = "Téacs níos lú";
+"tool_size_larger" = "Téacs níos mó";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Dathanna";
+"color_recent" = "Dathanna le déanaí";
+"color_document" = "Dathanna ar an leathanach seo";
+"color_no_fill" = "Gan líonadh";
+"color_white" = "Bán";
+"color_gray" = "Liath";
+"color_orange" = "Oráiste";
+"color_purple" = "Corcra";
+"color_lightest" = "%@ an-éadrom";
+"color_light" = "%@ éadrom";
+"color_standard" = "%@";
+"color_dark" = "%@ dorcha";
+"color_darkest" = "%@ an-dorcha";

@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Couleur : %@";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "Aucun abonnement actif n'a été trouvé.";
 "pass_terms_of_use" = "Conditions d'utilisation";
 "pass_privacy_policy" = "Politique de confidentialité";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Plus d'outils de texte";
+"tool_group_table" = "Tableau";
+"tool_group_back" = "Retour à tous les outils";
+"tool_size_smaller" = "Texte plus petit";
+"tool_size_larger" = "Texte plus grand";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Couleurs";
+"color_recent" = "Couleurs récentes";
+"color_document" = "Couleurs de cette page";
+"color_no_fill" = "Aucun remplissage";
+"color_white" = "Blanc";
+"color_gray" = "Gris";
+"color_orange" = "Orange";
+"color_purple" = "Violet";
+"color_lightest" = "%@ très clair";
+"color_light" = "%@ clair";
+"color_standard" = "%@";
+"color_dark" = "%@ foncé";
+"color_darkest" = "%@ très foncé";

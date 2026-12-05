@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "%@颜色";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ 磅";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "未找到有效的订阅。";
 "pass_terms_of_use" = "使用条款";
 "pass_privacy_policy" = "隐私政策";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "更多文本工具";
+"tool_group_table" = "表格";
+"tool_group_back" = "返回所有工具";
+"tool_size_smaller" = "缩小文字";
+"tool_size_larger" = "放大文字";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "颜色";
+"color_recent" = "最近使用的颜色";
+"color_document" = "本页中的颜色";
+"color_no_fill" = "无填充";
+"color_white" = "白色";
+"color_gray" = "灰色";
+"color_orange" = "橙色";
+"color_purple" = "紫色";
+"color_lightest" = "极浅%@";
+"color_light" = "浅%@";
+"color_standard" = "%@";
+"color_dark" = "深%@";
+"color_darkest" = "极深%@";

@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Barva: %@";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "Aktivne naročnine ni bilo mogoče najti.";
 "pass_terms_of_use" = "Pogoji uporabe";
 "pass_privacy_policy" = "Pravilnik o zasebnosti";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Več orodij za besedilo";
+"tool_group_table" = "Tabela";
+"tool_group_back" = "Nazaj na vsa orodja";
+"tool_size_smaller" = "Manjše besedilo";
+"tool_size_larger" = "Večje besedilo";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Barve";
+"color_recent" = "Nedavne barve";
+"color_document" = "Barve na tej strani";
+"color_no_fill" = "Brez polnila";
+"color_white" = "Bela";
+"color_gray" = "Siva";
+"color_orange" = "Oranžna";
+"color_purple" = "Vijolična";
+"color_lightest" = "%@, zelo svetla";
+"color_light" = "%@, svetla";
+"color_standard" = "%@";
+"color_dark" = "%@, temna";
+"color_darkest" = "%@, zelo temna";

@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "%@ rengi";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "Etkin abonelik bulunamadı.";
 "pass_terms_of_use" = "Kullanım Koşulları";
 "pass_privacy_policy" = "Gizlilik Politikası";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Diğer metin araçları";
+"tool_group_table" = "Tablo";
+"tool_group_back" = "Tüm araçlara dön";
+"tool_size_smaller" = "Metni küçült";
+"tool_size_larger" = "Metni büyüt";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Renkler";
+"color_recent" = "Son kullanılan renkler";
+"color_document" = "Bu sayfadaki renkler";
+"color_no_fill" = "Dolgu yok";
+"color_white" = "Beyaz";
+"color_gray" = "Gri";
+"color_orange" = "Turuncu";
+"color_purple" = "Mor";
+"color_lightest" = "Çok açık %@";
+"color_light" = "Açık %@";
+"color_standard" = "%@";
+"color_dark" = "Koyu %@";
+"color_darkest" = "Çok koyu %@";

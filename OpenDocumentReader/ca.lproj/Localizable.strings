@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Color de %@";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "No s'ha trobat cap subscripció activa.";
 "pass_terms_of_use" = "Condicions d'ús";
 "pass_privacy_policy" = "Política de privadesa";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Més eines de text";
+"tool_group_table" = "Taula";
+"tool_group_back" = "Torna a totes les eines";
+"tool_size_smaller" = "Text més petit";
+"tool_size_larger" = "Text més gran";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Colors";
+"color_recent" = "Colors recents";
+"color_document" = "Colors d'aquesta pàgina";
+"color_no_fill" = "Sense emplenament";
+"color_white" = "Blanc";
+"color_gray" = "Gris";
+"color_orange" = "Taronja";
+"color_purple" = "Lila";
+"color_lightest" = "%@ molt clar";
+"color_light" = "%@ clar";
+"color_standard" = "%@";
+"color_dark" = "%@ fosc";
+"color_darkest" = "%@ molt fosc";

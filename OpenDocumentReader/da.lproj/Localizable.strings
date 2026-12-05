@@ -183,9 +183,6 @@
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
 
-/* The chevron beside a tool, which picks the color it uses: "Highlight color" */
-"edit_color_of" = "Farve til %@";
-
 /* The size of the selected text, on the size tool: "12 pt" */
 "edit_font_size_points" = "%@ pt";
 
@@ -207,3 +204,25 @@
 "pass_nothing_to_restore" = "Der blev ikke fundet noget aktivt abonnement.";
 "pass_terms_of_use" = "Brugsvilkår";
 "pass_privacy_policy" = "Privatlivspolitik";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Flere tekstværktøjer";
+"tool_group_table" = "Tabel";
+"tool_group_back" = "Tilbage til alle værktøjer";
+"tool_size_smaller" = "Mindre tekst";
+"tool_size_larger" = "Større tekst";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Farver";
+"color_recent" = "Seneste farver";
+"color_document" = "Farver på denne side";
+"color_no_fill" = "Intet fyld";
+"color_white" = "Hvid";
+"color_gray" = "Grå";
+"color_orange" = "Orange";
+"color_purple" = "Lilla";
+"color_lightest" = "%@, meget lys";
+"color_light" = "%@, lys";
+"color_standard" = "%@";
+"color_dark" = "%@, mørk";
+"color_darkest" = "%@, meget mørk";
