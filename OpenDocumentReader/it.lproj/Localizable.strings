@@ -228,3 +228,12 @@
 "color_standard" = "%@";
 "color_dark" = "%@ scuro";
 "color_darkest" = "%@ molto scuro";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Nuovo documento";
+"new_text_document" = "Documento di testo";
+"new_spreadsheet" = "Foglio di calcolo";
+"new_presentation" = "Presentazione";
+"new_office_format" = "%1$@, %2$@";
+"new_failed" = "Impossibile creare il documento.";
+"pro_offer_new_document" = "I nuovi documenti sono una funzione Pro. Aprire e leggere restano gratuiti.";

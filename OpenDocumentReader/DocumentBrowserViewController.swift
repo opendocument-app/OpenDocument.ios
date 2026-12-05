@@ -16,7 +16,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         super.viewDidLoad()
         delegate = self
 
-        allowsDocumentCreation = false
+        // Apple's Create Document entry, which New's sheet answers
+        allowsDocumentCreation = !NewDocumentSheet.kinds.isEmpty
         allowsPickingMultipleItems = false
 
         NotificationCenter.default.addObserver(
@@ -420,11 +421,52 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         present(alert, animated: true)
     }
 
+    // MARK: - New
+
+    /// The sheet that picks what to make. Locked, the entry offers Pro and makes nothing, as a
+    /// locked edit tool does.
+    func documentBrowser(
+        _ controller: UIDocumentBrowserViewController,
+        didRequestDocumentCreationWithHandler importHandler: @escaping (URL?, ImportMode) -> Void
+    ) {
+        guard Features.advancedEditing else {
+            importHandler(nil, .none)
+            PassViewController.present(
+                from: self,
+                feature: PassViewController.Feature(
+                    name: "new_document", message: NSLocalizedString("pro_offer_new_document", comment: ""))
+            ) { [weak self] in
+                self?.openProOnAppStore()
+            }
+
+            return
+        }
+
+        let sheet = NewDocumentSheet { [weak self] kind, type in
+            guard let kind, let type else {
+                importHandler(nil, .none)
+
+                return
+            }
+
+            AnalyticsManager.shared.report("new_document", parameters: ["type": "\(type.rawValue)"])
+            do {
+                importHandler(try NewDocumentSheet.create(type, named: kind.label), .move)
+            } catch {
+                CrashManager.shared.log(error)
+                importHandler(nil, .none)
+                self?.showError(NSLocalizedString("new_failed", comment: ""))
+            }
+        }
+        present(sheet, animated: true)
+    }
+
+    /// A document New made, now filed in the open folder. It opens to be edited.
     func documentBrowser(
         _ controller: UIDocumentBrowserViewController, didImportDocumentAt sourceURL: URL,
         toDestinationURL destinationURL: URL
     ) {
-        presentDocument(at: destinationURL)
+        presentDocument(at: destinationURL, editing: true)
     }
 
     func documentBrowser(
@@ -438,13 +480,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     func showGenericError() {
+        showError(NSLocalizedString("toast_error_generic", comment: ""))
+    }
+
+    private func showError(_ message: String) {
         Self.documentRequested = false
         openingReader = nil
 
-        let alert = UIAlertController(
-            title: "",
-            message: NSLocalizedString("toast_error_generic", comment: ""),
-            preferredStyle: .alert)
+        let alert = UIAlertController(title: "", message: message, preferredStyle: .alert)
 
         alert.addAction(
             UIAlertAction(
@@ -466,12 +509,13 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         presentDocument(at: url)
     }
 
-    func presentDocument(at documentURL: URL) {
+    /// Opens the reader on `documentURL`; `editing` starts the edit once the page is up.
+    func presentDocument(at documentURL: URL, editing: Bool = false) {
         // a consent form or the tracking prompt is up: it is answered first, not dismissed
         guard !AdPrivacy.isBusy else {
             Self.documentRequested = true
             AdPrivacy.whenIdle { [weak self] in
-                self?.presentDocument(at: documentURL)
+                self?.presentDocument(at: documentURL, editing: editing)
             }
 
             return
@@ -508,6 +552,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         transitionController.loadingProgress = doc.loadProgress
 
         documentViewController.document = doc
+        documentViewController.editsWhenShown = editing
         openingReader = documentViewController
 
         AnalyticsManager.shared.report(

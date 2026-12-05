@@ -128,6 +128,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private(set) lazy var readAloud = ReadAloud(webview: webview)
 
+    /// Whether the edit starts as soon as the page is up: a document New just made.
+    var editsWhenShown = false
+
     /// Whether the selection shows a highlight, or in a sheet a fill, as the
     /// page last said.
     private var selectionHasHighlight = false
@@ -372,6 +375,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             hasRenderedDocument = true
 
             stageScreenshot()
+
+            if editsWhenShown {
+                editsWhenShown = false
+                if canEdit, document?.edit == false {
+                    editDocument()
+                }
+            }
 
             // a document opened from another app gets the trial's screens once it is up
             trialScreenMayBeDue()

@@ -228,3 +228,12 @@
 "color_standard" = "%@";
 "color_dark" = "%@, тёмный";
 "color_darkest" = "%@, очень тёмный";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Новый документ";
+"new_text_document" = "Текстовый документ";
+"new_spreadsheet" = "Таблица";
+"new_presentation" = "Презентация";
+"new_office_format" = "%1$@, %2$@";
+"new_failed" = "Не удалось создать документ.";
+"pro_offer_new_document" = "Создание документов — функция Pro. Открывать и читать документы можно бесплатно.";
