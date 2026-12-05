@@ -18,6 +18,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         allowsDocumentCreation = false
         allowsPickingMultipleItems = false
+        // a reader for many formats says which one a file is
+        shouldShowFileExtensions = true
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(passUnlocked(_:)), name: Pass.didUnlock, object: nil)
