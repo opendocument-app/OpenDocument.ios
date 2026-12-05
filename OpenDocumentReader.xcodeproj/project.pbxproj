@@ -8,6 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		523A371528CCF28100876C77 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 523A371428CCF28100876C77 /* StoreKit.framework */; };
+		6352DEAA9AA412F2651EA242 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C062E8AE67195663063C5A6 /* Foundation.framework */; };
+		77C39C231D838D1DF5F9B518 /* OpenDocumentThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1A01BD4343A0B0A46465EE9 /* OpenDocumentThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9793BD6074EAB9346AC09A09 /* ThumbnailProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64805DABEF9A64F5F248A997 /* ThumbnailProvider.swift */; };
+		A11E0000000000000000000F /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000C /* GoogleMobileAds */; };
+		A11E00000000000000000010 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000D /* GoogleUserMessagingPlatform */; };
+		A11E00000000000000000011 /* OdrCore in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000E /* OdrCore */; };
+		A11E00000000000000000016 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11E00000000000000000013 /* PrivacyInfo.xcprivacy */; };
+		A11E00000000000000000017 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11E00000000000000000015 /* PrivacyInfo.xcprivacy */; };
 		A11E0000000000000000001A /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E237952F2274844400BA7238 /* AdSupport.framework */; };
 		A11E0000000000000000001B /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 523A371228CCF27400876C77 /* AdServices.framework */; };
 		A11E0000000000000000001C /* AppTrackingTransparency.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 523A371628CCF28900876C77 /* AppTrackingTransparency.framework */; };
@@ -16,15 +24,13 @@
 		A11E0000000000000000001F /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2200000000000000C2 /* CoreFoundation.framework */; };
 		A11E00000000000000000020 /* CFNetwork.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2300000000000000C3 /* CFNetwork.framework */; };
 		A11E00000000000000000021 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1EB6C492C1A510D003EC5A0 /* Foundation.framework */; };
-		A11E0000000000000000000F /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000C /* GoogleMobileAds */; };
-		A11E00000000000000000010 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000D /* GoogleUserMessagingPlatform */; };
-		A11E00000000000000000011 /* OdrCore in Frameworks */ = {isa = PBXBuildFile; productRef = A11E0000000000000000000E /* OdrCore */; };
-		A11E00000000000000000016 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11E00000000000000000013 /* PrivacyInfo.xcprivacy */; };
-		A11E00000000000000000017 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11E00000000000000000015 /* PrivacyInfo.xcprivacy */; };
+		AF0148578A2318CCF973F0E0 /* OpenDocumentThumbnail Lite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6607079E9AD98025FD99573C /* OpenDocumentThumbnail Lite.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1A78CF72C1A53DB00CD43E4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1EB6C492C1A510D003EC5A0 /* Foundation.framework */; };
 		E26C39392250DC6E009C484A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E26C39382250DC6E009C484A /* WebKit.framework */; };
 		E2A17B2000000000000000C0 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2200000000000000C2 /* CoreFoundation.framework */; };
 		E2A17B2100000000000000C1 /* CFNetwork.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2A17B2300000000000000C3 /* CFNetwork.framework */; };
+		F130A57C0ADF76C07CE5E84C /* ThumbnailProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64805DABEF9A64F5F248A997 /* ThumbnailProvider.swift */; };
+		F4B794ABAE9191FE3988A14F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0C062E8AE67195663063C5A6 /* Foundation.framework */; };
 		FB494C85E264BD924C1EA54E /* OdrCore in Frameworks */ = {isa = PBXBuildFile; productRef = E381918B979121CD165C966A /* OdrCore */; };
 /* End PBXBuildFile section */
 
@@ -43,20 +49,64 @@
 			remoteGlobalIDString = E2F7ED4E220B54D600D63515;
 			remoteInfo = OpenDocumentReader;
 		};
+		E66F86A72E3423BD1ED09759 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E2F7ED47220B54D600D63515 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 603CA41F76FC0F927C3FE6B9;
+			remoteInfo = "OpenDocumentThumbnail Lite";
+		};
+		FAB07EAC3F03BF5B39E334E3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E2F7ED47220B54D600D63515 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 60C72F4969F59CD82484356A;
+			remoteInfo = OpenDocumentThumbnail;
+		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		D2FB10F1F48986A1A557E177 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				77C39C231D838D1DF5F9B518 /* OpenDocumentThumbnail.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0362CA01D6E1A61E3DD1EB9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AF0148578A2318CCF973F0E0 /* OpenDocumentThumbnail Lite.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		08A6F2D5BBA314A97F9489F7 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0C062E8AE67195663063C5A6 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		523A371228CCF27400876C77 /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
 		523A371428CCF28100876C77 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		523A371628CCF28900876C77 /* AppTrackingTransparency.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppTrackingTransparency.framework; path = System/Library/Frameworks/AppTrackingTransparency.framework; sourceTree = SDKROOT; };
 		52A348B12A9262D100DACAB9 /* OpenDocumentReader.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenDocumentReader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		52A348B22A9262D100DACAB9 /* OpenDocumentReaderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenDocumentReaderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		64805DABEF9A64F5F248A997 /* ThumbnailProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThumbnailProvider.swift; sourceTree = "<group>"; };
+		6607079E9AD98025FD99573C /* OpenDocumentThumbnail Lite.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "OpenDocumentThumbnail Lite.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A11E00000000000000000008 /* OpenDocumentReader Lite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "OpenDocumentReader Lite.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A11E00000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A11E00000000000000000013 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A11E00000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A11E00000000000000000015 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A11E00000000000000000038 /* OpenDocumentReaderUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenDocumentReaderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1A01BD4343A0B0A46465EE9 /* OpenDocumentThumbnail.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpenDocumentThumbnail.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1EB6C492C1A510D003EC5A0 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		E237952F2274844400BA7238 /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
 		E26C39382250DC6E009C484A /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -67,39 +117,42 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A11E00000000000000000009 /* Ads */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Ads;
 			sourceTree = "<group>";
 		};
 		A11E0000000000000000000A /* NoAds */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = NoAds;
 			sourceTree = "<group>";
 		};
 		A11E0000000000000000000B /* OpenDocumentReader */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = OpenDocumentReader;
 			sourceTree = "<group>";
 		};
 		A11E00000000000000000022 /* OpenDocumentReaderTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = OpenDocumentReaderTests;
 			sourceTree = "<group>";
 		};
 		A11E00000000000000000030 /* OpenDocumentReaderUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = OpenDocumentReaderUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A11E00000000000000000034 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		A11E00000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +168,29 @@
 				A11E0000000000000000000F /* GoogleMobileAds in Frameworks */,
 				A11E00000000000000000010 /* GoogleUserMessagingPlatform in Frameworks */,
 				A11E00000000000000000011 /* OdrCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A11E00000000000000000034 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B6BDF68644DB3D63B1A14C2F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6352DEAA9AA412F2651EA242 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C719619C8ADCE21A3360D63C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4B794ABAE9191FE3988A14F /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -141,6 +217,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7E93A37E97CB6B674EAC6A16 /* OpenDocumentThumbnail */ = {
+			isa = PBXGroup;
+			children = (
+				64805DABEF9A64F5F248A997 /* ThumbnailProvider.swift */,
+				08A6F2D5BBA314A97F9489F7 /* Info.plist */,
+			);
+			name = OpenDocumentThumbnail;
+			path = OpenDocumentThumbnail;
+			sourceTree = "<group>";
+		};
 		A11E00000000000000000018 /* full */ = {
 			isa = PBXGroup;
 			children = (
@@ -157,6 +243,14 @@
 				A11E00000000000000000015 /* PrivacyInfo.xcprivacy */,
 			);
 			path = lite;
+			sourceTree = "<group>";
+		};
+		D1D26EFE9102D035D3CC2B76 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				0C062E8AE67195663063C5A6 /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 		E17AF34D2C258C5100FBED6A /* configs */ = {
@@ -179,6 +273,7 @@
 				E26C39382250DC6E009C484A /* WebKit.framework */,
 				E2A17B2200000000000000C2 /* CoreFoundation.framework */,
 				E2A17B2300000000000000C3 /* CFNetwork.framework */,
+				D1D26EFE9102D035D3CC2B76 /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -197,12 +292,49 @@
 				A11E00000000000000000008 /* OpenDocumentReader Lite.app */,
 				52A348B22A9262D100DACAB9 /* OpenDocumentReaderTests.xctest */,
 				A11E00000000000000000038 /* OpenDocumentReaderUITests.xctest */,
+				7E93A37E97CB6B674EAC6A16 /* OpenDocumentThumbnail */,
+				E1A01BD4343A0B0A46465EE9 /* OpenDocumentThumbnail.appex */,
+				6607079E9AD98025FD99573C /* OpenDocumentThumbnail Lite.appex */,
 			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		603CA41F76FC0F927C3FE6B9 /* OpenDocumentThumbnail Lite */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1750ECACA5E52CFCBE3B1478 /* Build configuration list for PBXNativeTarget "OpenDocumentThumbnail Lite" */;
+			buildPhases = (
+				68045266E3808D480B8C3FC3 /* Sources */,
+				B6BDF68644DB3D63B1A14C2F /* Frameworks */,
+				6D0EF8F4D07AD3B214746225 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "OpenDocumentThumbnail Lite";
+			productName = "OpenDocumentThumbnail Lite";
+			productReference = 6607079E9AD98025FD99573C /* OpenDocumentThumbnail Lite.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		60C72F4969F59CD82484356A /* OpenDocumentThumbnail */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 716CDD5F7CDECF0443F97E32 /* Build configuration list for PBXNativeTarget "OpenDocumentThumbnail" */;
+			buildPhases = (
+				041F644BD37EC2F1E48E8378 /* Sources */,
+				C719619C8ADCE21A3360D63C /* Frameworks */,
+				442C7D53F5A300577CBFB374 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenDocumentThumbnail;
+			productName = OpenDocumentThumbnail;
+			productReference = E1A01BD4343A0B0A46465EE9 /* OpenDocumentThumbnail.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A11E00000000000000000001 /* OpenDocumentReader Lite */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A11E00000000000000000005 /* Build configuration list for PBXNativeTarget "OpenDocumentReader Lite" */;
@@ -210,10 +342,12 @@
 				A11E00000000000000000002 /* Sources */,
 				A11E00000000000000000003 /* Frameworks */,
 				A11E00000000000000000004 /* Resources */,
+				F0362CA01D6E1A61E3DD1EB9 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				8B4BA948D6DD8359052FCE8A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A11E0000000000000000000B /* OpenDocumentReader */,
@@ -228,27 +362,6 @@
 			productName = "OpenDocument Reader Lite";
 			productReference = A11E00000000000000000008 /* OpenDocumentReader Lite.app */;
 			productType = "com.apple.product-type.application";
-		};
-		E22B252B2557F0E2001D0C52 /* OpenDocumentReaderTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = E22B25332557F0E2001D0C52 /* Build configuration list for PBXNativeTarget "OpenDocumentReaderTests" */;
-			buildPhases = (
-				E22B25282557F0E2001D0C52 /* Sources */,
-				E22B25292557F0E2001D0C52 /* Frameworks */,
-				E22B252A2557F0E2001D0C52 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				E22B25322557F0E2001D0C52 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A11E00000000000000000022 /* OpenDocumentReaderTests */,
-			);
-			name = OpenDocumentReaderTests;
-			productName = OpenDocumentReaderTests;
-			productReference = 52A348B22A9262D100DACAB9 /* OpenDocumentReaderTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		A11E00000000000000000031 /* OpenDocumentReaderUITests */ = {
 			isa = PBXNativeTarget;
@@ -271,6 +384,27 @@
 			productReference = A11E00000000000000000038 /* OpenDocumentReaderUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		E22B252B2557F0E2001D0C52 /* OpenDocumentReaderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E22B25332557F0E2001D0C52 /* Build configuration list for PBXNativeTarget "OpenDocumentReaderTests" */;
+			buildPhases = (
+				E22B25282557F0E2001D0C52 /* Sources */,
+				E22B25292557F0E2001D0C52 /* Frameworks */,
+				E22B252A2557F0E2001D0C52 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E22B25322557F0E2001D0C52 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A11E00000000000000000022 /* OpenDocumentReaderTests */,
+			);
+			name = OpenDocumentReaderTests;
+			productName = OpenDocumentReaderTests;
+			productReference = 52A348B22A9262D100DACAB9 /* OpenDocumentReaderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		E2F7ED4E220B54D600D63515 /* OpenDocumentReader */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E2F7ED65220B54D700D63515 /* Build configuration list for PBXNativeTarget "OpenDocumentReader" */;
@@ -278,10 +412,12 @@
 				E2F7ED4B220B54D600D63515 /* Sources */,
 				E2F7ED4C220B54D600D63515 /* Frameworks */,
 				E2F7ED4D220B54D600D63515 /* Resources */,
+				D2FB10F1F48986A1A557E177 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D76DA832289ED92B5066521C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A11E0000000000000000000B /* OpenDocumentReader */,
@@ -361,11 +497,27 @@
 				A11E00000000000000000001 /* OpenDocumentReader Lite */,
 				E22B252B2557F0E2001D0C52 /* OpenDocumentReaderTests */,
 				A11E00000000000000000031 /* OpenDocumentReaderUITests */,
+				60C72F4969F59CD82484356A /* OpenDocumentThumbnail */,
+				603CA41F76FC0F927C3FE6B9 /* OpenDocumentThumbnail Lite */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		442C7D53F5A300577CBFB374 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D0EF8F4D07AD3B214746225 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A11E00000000000000000004 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -374,14 +526,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E22B252A2557F0E2001D0C52 /* Resources */ = {
+		A11E00000000000000000035 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A11E00000000000000000035 /* Resources */ = {
+		E22B252A2557F0E2001D0C52 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -399,6 +551,22 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		041F644BD37EC2F1E48E8378 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9793BD6074EAB9346AC09A09 /* ThumbnailProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		68045266E3808D480B8C3FC3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F130A57C0ADF76C07CE5E84C /* ThumbnailProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A11E00000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -406,14 +574,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		E22B25282557F0E2001D0C52 /* Sources */ = {
+		A11E00000000000000000033 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A11E00000000000000000033 /* Sources */ = {
+		E22B25282557F0E2001D0C52 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -430,10 +598,22 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		8B4BA948D6DD8359052FCE8A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "OpenDocumentThumbnail Lite";
+			target = 603CA41F76FC0F927C3FE6B9 /* OpenDocumentThumbnail Lite */;
+			targetProxy = E66F86A72E3423BD1ED09759 /* PBXContainerItemProxy */;
+		};
 		A11E00000000000000000036 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = E2F7ED4E220B54D600D63515 /* OpenDocumentReader */;
 			targetProxy = A11E00000000000000000037 /* PBXContainerItemProxy */;
+		};
+		D76DA832289ED92B5066521C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = OpenDocumentThumbnail;
+			target = 60C72F4969F59CD82484356A /* OpenDocumentThumbnail */;
+			targetProxy = FAB07EAC3F03BF5B39E334E3 /* PBXContainerItemProxy */;
 		};
 		E22B25322557F0E2001D0C52 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -443,6 +623,80 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		195765A38D718978FD97FF7B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = OpenDocumentThumbnail/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = at.tomtasche.reader.thumbnail;
+				PRODUCT_MODULE_NAME = OpenDocumentThumbnail;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4435B52D6FAB81F52E60FE2D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = OpenDocumentThumbnail/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = at.tomtasche.reader.thumbnail;
+				PRODUCT_MODULE_NAME = OpenDocumentThumbnail;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7081C2C04C06EBD52C89ACF8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = OpenDocumentThumbnail/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = at.tomtasche.reader.lite1.thumbnail;
+				PRODUCT_MODULE_NAME = OpenDocumentThumbnail;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		A11E00000000000000000006 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -547,6 +801,30 @@
 				TEST_TARGET_NAME = OpenDocumentReader;
 			};
 			name = Release;
+		};
+		CBB718EEA8D3AFD2EBC7EEEC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = OpenDocumentThumbnail/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = at.tomtasche.reader.lite1.thumbnail;
+				PRODUCT_MODULE_NAME = OpenDocumentThumbnail;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		E22B25342557F0E2001D0C52 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -777,11 +1055,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A11E00000000000000000032 /* Build configuration list for PBXNativeTarget "OpenDocumentReaderUITests" */ = {
+		1750ECACA5E52CFCBE3B1478 /* Build configuration list for PBXNativeTarget "OpenDocumentThumbnail Lite" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A11E00000000000000000039 /* Debug */,
-				A11E0000000000000000003A /* Release */,
+				7081C2C04C06EBD52C89ACF8 /* Release */,
+				CBB718EEA8D3AFD2EBC7EEEC /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		716CDD5F7CDECF0443F97E32 /* Build configuration list for PBXNativeTarget "OpenDocumentThumbnail" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				195765A38D718978FD97FF7B /* Release */,
+				4435B52D6FAB81F52E60FE2D /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -791,6 +1078,15 @@
 			buildConfigurations = (
 				A11E00000000000000000006 /* Debug */,
 				A11E00000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A11E00000000000000000032 /* Build configuration list for PBXNativeTarget "OpenDocumentReaderUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11E00000000000000000039 /* Debug */,
+				A11E0000000000000000003A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
