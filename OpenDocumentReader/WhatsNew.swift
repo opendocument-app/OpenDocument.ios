@@ -8,16 +8,18 @@ enum WhatsNew {
 
     private static let seenKey = "whats_new_seen"
 
-    /// Whether the pages are due. A new install has nothing to catch up on: it stores ``number``
-    /// and shows nothing. An update from before this screen stored nothing, and is due.
-    static func isDue(defaults: UserDefaults = .standard) -> Bool {
+    /// At every launch, after the opened count: a new install has nothing to catch up on, and
+    /// stores ``number``. An update from before this screen stored nothing, and is due.
+    static func noteLaunch(defaults: UserDefaults = .standard) {
         if defaults.object(forKey: seenKey) == nil,
             defaults.integer(forKey: StoreReviewHelper.UserDefaultsKeys.APP_OPENED_COUNT) <= 1
         {
             markSeen(defaults: defaults)
         }
+    }
 
-        return defaults.integer(forKey: seenKey) < number
+    static func isDue(defaults: UserDefaults = .standard) -> Bool {
+        defaults.integer(forKey: seenKey) < number
     }
 
     static func markSeen(defaults: UserDefaults = .standard) {

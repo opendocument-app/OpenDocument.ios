@@ -244,3 +244,11 @@
 "landing_pagination_body" = "Zachová boční okraje tištěné stránky, místo aby dokument vyplnil celou obrazovku.";
 "menu_privacy_options" = "Nastavení soukromí u reklam";
 "privacy_options_unavailable" = "Nastavení ochrany soukromí u reklam teď není k dispozici. Zkuste to později.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Hotovo";
+"tts_status_initializing" = "Připravuje se hlas…";
+"tts_status_reading" = "Předčítání…";
+"tts_status_paused" = "Pozastaveno.";
+"tts_status_finished" = "Dokončeno.";
+"tts_status_failed" = "Předčítání není k dispozici.";

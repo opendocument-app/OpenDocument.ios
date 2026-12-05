@@ -146,15 +146,23 @@ class EditWorkflowTests: XCTestCase {
 
         controller.readAloud.playButton.sendActions(for: .touchUpInside)
         XCTAssertFalse(controller.readAloud.isPlaying)
+        XCTAssertEqual(controller.readAloud.status, .paused)
 
-        let next = try XCTUnwrap(controller.readAloud.bar.arrangedSubviews[2] as? UIButton)
+        // Done, the status, Previous, Play, Next
+        let next = try XCTUnwrap(controller.readAloud.bar.arrangedSubviews[4] as? UIButton)
         waitUntil {
-            guard !self.controller.readAloud.bar.isHidden else { return true }
+            guard self.controller.readAloud.status != .finished else { return true }
             next.sendActions(for: .touchUpInside)
 
             return false
         }
+        // the strip stays, and says so
+        XCTAssertFalse(controller.readAloud.bar.isHidden)
         XCTAssertFalse(controller.readAloud.isPlaying)
+
+        let done = try XCTUnwrap(controller.readAloud.bar.arrangedSubviews[0] as? UIButton)
+        done.sendActions(for: .touchUpInside)
+        XCTAssertTrue(controller.readAloud.bar.isHidden)
     }
 
     func testEditingEndsTheReading() throws {

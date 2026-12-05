@@ -244,3 +244,11 @@
 "landing_pagination_body" = "Conserva els marges laterals d'una pàgina impresa en lloc d'omplir la pantalla.";
 "menu_privacy_options" = "Configuració de privadesa dels anuncis";
 "privacy_options_unavailable" = "La configuració de privadesa dels anuncis no està disponible ara mateix. Torneu-ho a provar més tard.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Fet";
+"tts_status_initializing" = "S'està preparant la veu…";
+"tts_status_reading" = "S'està llegint…";
+"tts_status_paused" = "En pausa.";
+"tts_status_finished" = "Ha acabat.";
+"tts_status_failed" = "La lectura en veu alta no està disponible.";

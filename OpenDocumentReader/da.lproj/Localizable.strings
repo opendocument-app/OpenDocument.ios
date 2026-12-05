@@ -244,3 +244,11 @@
 "landing_pagination_body" = "Behold margenerne fra en udskrevet side i stedet for at fylde skærmen ud.";
 "menu_privacy_options" = "Privatlivsindstillinger for reklamer";
 "privacy_options_unavailable" = "Privatlivsindstillinger for reklamer er ikke tilgængelige lige nu. Prøv igen senere.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Færdig";
+"tts_status_initializing" = "Gør stemmen klar…";
+"tts_status_reading" = "Læser op…";
+"tts_status_paused" = "Sat på pause.";
+"tts_status_finished" = "Færdig.";
+"tts_status_failed" = "Oplæsning er ikke tilgængelig.";

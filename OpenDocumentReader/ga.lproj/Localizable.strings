@@ -244,3 +244,11 @@
 "landing_pagination_body" = "Coinnigh imill an leathanaigh chlóite in ionad an scáileán ar fad a líonadh.";
 "menu_privacy_options" = "Socruithe príobháideachta fógraí";
 "privacy_options_unavailable" = "Níl socruithe príobháideachta fógraí ar fáil faoi láthair. Bain triail eile as ar ball.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Déanta";
+"tts_status_initializing" = "An guth á ullmhú…";
+"tts_status_reading" = "Ag léamh…";
+"tts_status_paused" = "Curtha ar sos.";
+"tts_status_finished" = "Críochnaithe.";
+"tts_status_failed" = "Níl léamh os ard ar fáil.";

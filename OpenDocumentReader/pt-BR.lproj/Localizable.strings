@@ -244,3 +244,11 @@
 "landing_pagination_body" = "Mantém as margens laterais de uma página impressa em vez de preencher a tela.";
 "menu_privacy_options" = "Configurações de privacidade de anúncios";
 "privacy_options_unavailable" = "As configurações de privacidade de anúncios não estão disponíveis no momento. Tente novamente mais tarde.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Concluído";
+"tts_status_initializing" = "Preparando a voz…";
+"tts_status_reading" = "Lendo…";
+"tts_status_paused" = "Pausado.";
+"tts_status_finished" = "Concluído.";
+"tts_status_failed" = "A leitura em voz alta não está disponível.";

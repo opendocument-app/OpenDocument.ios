@@ -244,3 +244,11 @@
 "landing_pagination_body" = "画面いっぱいに広げず、印刷したページの左右の余白をそのまま残します。";
 "menu_privacy_options" = "広告のプライバシー設定";
 "privacy_options_unavailable" = "現在、広告のプライバシー設定を利用できません。しばらくしてからもう一度お試しください。";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "完了";
+"tts_status_initializing" = "音声を準備しています…";
+"tts_status_reading" = "読み上げ中…";
+"tts_status_paused" = "一時停止しました。";
+"tts_status_finished" = "完了しました。";
+"tts_status_failed" = "読み上げを利用できません。";

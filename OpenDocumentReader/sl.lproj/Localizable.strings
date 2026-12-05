@@ -244,3 +244,11 @@
 "landing_pagination_body" = "Ohrani stranske robove natisnjene strani, namesto da vsebina zapolni zaslon.";
 "menu_privacy_options" = "Nastavitve zasebnosti oglasov";
 "privacy_options_unavailable" = "Nastavitve zasebnosti oglasov trenutno niso na voljo. Poskusite znova pozneje.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Končano";
+"tts_status_initializing" = "Pripravljanje glasu …";
+"tts_status_reading" = "Branje …";
+"tts_status_paused" = "Premor.";
+"tts_status_finished" = "Končano.";
+"tts_status_failed" = "Branje naglas ni na voljo.";
