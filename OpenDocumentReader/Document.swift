@@ -94,7 +94,7 @@ class Document: UIDocument {
     public var isPrintablePdf = false
     /// See `CoreWrapper.hasText`.
     public var hasText = false
-
+    /// See `CoreWrapper.takesPageBorders`.
     public var takesPageBorders = false
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }

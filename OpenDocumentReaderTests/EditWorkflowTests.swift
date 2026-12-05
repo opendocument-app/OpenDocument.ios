@@ -568,10 +568,13 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
         XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
 
-        _ = evaluate("odr.onSelectionChange({ color: '#e53935' })")
+        // the run turns red by another way; a tap gives it the bar's blue back
+        selectTheFirstRun()
+        _ = evaluate("odr.editing.format({ color: '#e53935' })")
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(229, 57, 53)'")
         selectTheFirstRun()
         controller.editToolBar.onTap?(.textColor)
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
         XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
     }
 

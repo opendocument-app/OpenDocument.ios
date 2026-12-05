@@ -5,7 +5,9 @@ import XCTest
 final class SettingsTests: XCTestCase {
 
     /// Documents, then About; the app without ads has no Privacy, and Pro no support rows.
-    func testTheGroupsAreAndroidsInTheSameOrder() {
+    func testTheGroupsAreAndroidsInTheSameOrder() throws {
+        try XCTSkipIf(Features.withAds || Pass.shared.offersSupport, "the Full app's layout")
+
         let settings = SettingsViewController()
         settings.loadViewIfNeeded()
 

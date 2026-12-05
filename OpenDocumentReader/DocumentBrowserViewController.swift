@@ -51,21 +51,25 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         }
     }
 
-    /// Whether What's new may still show at this launch, which it does only from the icon.
+    /// Whether What's new may still show at this launch, which it does only from the icon, and
+    /// whether it did: then nothing else asks for the rest of the launch.
     private static var whatsNewWaiting = true
+    private static var whatsNewShown = false
 
     /// What's new over the browser, at the first sight of it in a launch from the icon. A
     /// document, a consent form or a trial screen goes first, and the pages wait for the next
     /// launch.
     private func showWhatsNewIfDue() -> Bool {
-        guard Self.whatsNewWaiting, ScreenshotMode.screen == nil else { return false }
+        guard Self.whatsNewWaiting, ScreenshotMode.screen == nil else { return Self.whatsNewShown }
         Self.whatsNewWaiting = false
 
         guard !isOpeningDocument, presentedViewController == nil, !AdPrivacy.isBusy,
             !Trial.shared.isScreenPending
         else { return false }
 
-        return WhatsNewViewController.presentIfDue(from: self)
+        Self.whatsNewShown = WhatsNewViewController.presentIfDue(from: self)
+
+        return Self.whatsNewShown
     }
 
     /// Stage each screenshot once, even if the browser reappears.
@@ -293,26 +297,35 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     @objc private func passUnlocked(_ notification: Notification) {
         updateBarButtons()
 
-        // over Settings, the restore row's answer
-        let settings = (presentedViewController as? UINavigationController)?.viewControllers.first
-        guard
-            presentedViewController == nil || presentedViewController is PassViewController
-                || settings is SettingsViewController
-        else { return }
-
         let purchased = notification.userInfo?["purchased"] as? Bool ?? false
-        AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
-
-        // the sheet goes away first
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-            guard let self, self.presentedViewController == nil else { return }
-
+        let thanks = { [weak self] in
             let alert = UIAlertController(
                 title: nil, message: NSLocalizedString(purchased ? "pass_unlocked" : "pass_restored", comment: ""),
                 preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default))
 
-            self.present(alert, animated: true)
+            self?.present(alert, animated: true)
+        }
+
+        // Settings' restore row: the sheet goes, then the answer
+        if let settings = presentedViewController as? UINavigationController,
+            settings.viewControllers.first is SettingsViewController
+        {
+            AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
+            settings.dismiss(animated: true, completion: thanks)
+
+            return
+        }
+
+        guard presentedViewController == nil || presentedViewController is PassViewController else { return }
+
+        AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
+
+        // the sheet goes away first
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard self?.presentedViewController == nil else { return }
+
+            thanks()
         }
     }
 
@@ -390,10 +403,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 UIApplication.shared.open(url)
             })
 
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in
-                self.showTrialScreenIfDue()
-            })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
 
         host.present(alert, animated: true)
     }
