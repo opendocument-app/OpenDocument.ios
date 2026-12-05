@@ -11,9 +11,25 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         var language: String?
     }
 
-    /// The buttons, hidden while nothing is read.
+    /// Where reading is, in Android's words.
+    enum Status: String {
+        case initializing, reading, paused, finished, failed
+
+        var text: String {
+            NSLocalizedString("tts_status_\(rawValue)", comment: "")
+        }
+    }
+
+    /// Done, the status, and the buttons; hidden while nothing is read.
     let bar = UIStackView()
     let playButton = UIButton(type: .system)
+    private let statusLabel = UILabel()
+
+    private(set) var status = Status.initializing {
+        didSet {
+            statusLabel.text = status.text
+        }
+    }
 
     private weak var webview: WKWebView?
     private let synthesizer = AVSpeechSynthesizer()
@@ -49,6 +65,16 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func setUpBar() {
+        var doneConfiguration = UIButton.Configuration.plain()
+        doneConfiguration.title = NSLocalizedString("read_aloud_done", comment: "")
+        let done = UIButton(configuration: doneConfiguration, primaryAction: UIAction { [weak self] _ in self?.stop() })
+        done.setContentHuggingPriority(.required, for: .horizontal)
+
+        statusLabel.font = .preferredFont(forTextStyle: .footnote)
+        statusLabel.adjustsFontForContentSizeCategory = true
+        statusLabel.textColor = .secondaryLabel
+        statusLabel.accessibilityTraits = .updatesFrequently
+
         let previous = UIButton(type: .system)
         previous.setImage(UIImage(systemName: "backward.end.fill"), for: .normal)
         previous.accessibilityLabel = NSLocalizedString("read_aloud_previous", comment: "")
@@ -65,13 +91,15 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         next.accessibilityLabel = NSLocalizedString("read_aloud_next", comment: "")
         next.addAction(UIAction { [weak self] _ in self?.skip("next()") }, for: .touchUpInside)
 
-        let close = UIButton(type: .close)
-        close.addAction(UIAction { [weak self] _ in self?.stop() }, for: .touchUpInside)
-
-        for button in [previous, playButton, next, close] {
+        bar.addArrangedSubview(done)
+        bar.addArrangedSubview(statusLabel)
+        for button in [previous, playButton, next] {
+            button.widthAnchor.constraint(equalToConstant: 44).isActive = true
             bar.addArrangedSubview(button)
         }
-        bar.distribution = .fillEqually
+        bar.spacing = 8
+        bar.isLayoutMarginsRelativeArrangement = true
+        bar.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 8)
         bar.isHidden = true
         bar.heightAnchor.constraint(equalToConstant: 44).isActive = true
     }
@@ -83,10 +111,12 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         bar.isHidden = false
         isPlaying = true
+        status = .initializing
 
         call("start('selection', { continuous: true })") { [weak self] started in
             if !started {
-                self?.stop()
+                self?.isPlaying = false
+                self?.status = .failed
             }
         }
     }
@@ -109,8 +139,10 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     func receive(_ detail: [String: Any]) {
         guard !bar.isHidden else { return }
 
+        // nothing left: the bar stays, and says so
         guard let id = detail["id"] as? String, let text = detail["text"] as? String else {
-            stop()
+            isPlaying = false
+            status = .finished
 
             return
         }
@@ -138,7 +170,14 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func play() {
+        guard status != .finished, status != .failed else {
+            start()
+
+            return
+        }
+
         isPlaying = true
+        status = .reading
         speech.async { [synthesizer] in _ = synthesizer.continueSpeaking() }
         waiting.forEach(speak)
         waiting = []
@@ -148,12 +187,14 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         guard isPlaying else { return }
 
         isPlaying = false
+        status = .paused
         speech.async { [synthesizer] in _ = synthesizer.pauseSpeaking(at: .immediate) }
     }
 
     private func skip(_ script: String) {
         silence()
         isPlaying = true
+        status = .reading
         call(script)
     }
 
@@ -185,6 +226,10 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         guard let id = (utterance as? Utterance)?.id else { return }
 
         DispatchQueue.main.async {
+            // the voice is ready once it speaks
+            if self.isPlaying, self.status == .initializing {
+                self.status = .reading
+            }
             self.call("progress('\(id)', \(characterRange.lowerBound), \(characterRange.upperBound))")
         }
     }
