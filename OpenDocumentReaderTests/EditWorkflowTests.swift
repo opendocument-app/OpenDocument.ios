@@ -560,11 +560,17 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
         XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
 
-        _ = evaluate("odr.onSelectionChange({ color: '#e53935' })")
+        // the text turns red elsewhere; the bar keeps blue, and a tap brings blue back
+        selectTheFirstRun()
+        _ = evaluate("odr.editing.format({ color: '#e53935' })")
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(229, 57, 53)'")
+        _ = evaluate("odr.onSelectionChange({ color: '#e53935', bold: true })")
+        waitUntil { self.controller.editToolBar.isPressed(.bold) }
+        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
+
         selectTheFirstRun()
         controller.editToolBar.onTap?(.textColor)
-        waitUntil { self.controller.saveButton.isEnabled }
-        XCTAssertEqual(controller.editToolBar.color(of: .textColor).hexString, "#1e88e5")
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
     }
 
     /// The alignment tool shows the alignment the selection has.

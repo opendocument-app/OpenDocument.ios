@@ -112,15 +112,24 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
             format: NSLocalizedString("new_office_format", comment: ""), kind.label, format)
         chip.accessibilityIdentifier = "new-\(kind.symbol)-office"
         chip.translatesAutoresizingMaskIntoConstraints = false
-        row.addSubview(chip)
+
+        // side by side rather than one in the other: VoiceOver reaches nothing inside a button
+        let container = UIView()
+        row.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(row)
+        container.addSubview(chip)
 
         NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: container.topAnchor),
+            row.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            row.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            row.heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
             chip.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -12),
             chip.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-            row.heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
         ])
 
-        return row
+        return container
     }
 
     /// The symbol in a box of one width, so the three titles start in one line.
