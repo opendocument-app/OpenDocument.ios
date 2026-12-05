@@ -343,21 +343,29 @@ platform :ios do
 
       UI.message("building #{options[:scheme]} #{version.empty? ? '(unversioned)' : version} as build #{build_number}")
 
-      # Use manual signing and fetch the provisioning profile before building.
+      # Use manual signing and fetch the provisioning profiles before building: one per signed
+      # bundle. The thumbnail extension is not embedded yet; once it is, it adds
+      # "#{app_identifier}.thumbnail" here and ODR_THUMBNAIL_PROFILE below, and needs its App ID
       profile_dir = Dir.mktmpdir("provisioning-profile")
-      get_provisioning_profile(
-        api_key: key,
-        app_identifier: options[:app_identifier],
-        # out of the working tree; sigh installs a copy where xcodebuild looks
-        output_path: profile_dir
-      )
-      profile_name = lane_context[SharedValues::SIGH_NAME]
-      UI.user_error!("sigh returned no profile name") if profile_name.to_s.empty?
+      app_identifier = options[:app_identifier]
+      profiles = [app_identifier].to_h do |identifier|
+        get_provisioning_profile(
+          api_key: key,
+          app_identifier: identifier,
+          # out of the working tree; sigh installs a copy where xcodebuild looks
+          output_path: profile_dir
+        )
+        name = lane_context[SharedValues::SIGH_NAME]
+        UI.user_error!("sigh returned no profile name for #{identifier}") if name.to_s.empty?
+
+        [identifier, name]
+      end
 
       xcargs = [
         "CODE_SIGN_STYLE=Manual",
         "CODE_SIGN_IDENTITY=#{Shellwords.escape('Apple Distribution')}",
-        "PROVISIONING_PROFILE_SPECIFIER=#{Shellwords.escape(profile_name)}",
+        # each target's PROVISIONING_PROFILE_SPECIFIER names one of these
+        "ODR_APP_PROFILE=#{Shellwords.escape(profiles[app_identifier])}",
         # on the command line, so a release never leaves the working tree dirty
         "CURRENT_PROJECT_VERSION=#{build_number}",
       ]
@@ -370,7 +378,7 @@ platform :ios do
         export_method: "app-store",
         export_options: {
           signingStyle: "manual",
-          provisioningProfiles: { options[:app_identifier] => profile_name },
+          provisioningProfiles: profiles,
         },
         xcargs: xcargs.join(" "),
         # a name per app: one job builds both, and gym would otherwise write one
