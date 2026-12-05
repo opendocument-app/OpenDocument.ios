@@ -30,4 +30,21 @@ final class NewDocumentTests: XCTestCase {
             }
         }
     }
+
+    /// The Office chips sit beside their rows, not in them, where VoiceOver would not reach them.
+    func testTheOfficeChipsAreReachable() throws {
+        let sheet = NewDocumentSheet { _, _ in }
+        sheet.loadViewIfNeeded()
+
+        func chips(in view: UIView) -> [UIView] {
+            (view.accessibilityIdentifier?.hasSuffix("-office") == true ? [view] : [])
+                + view.subviews.flatMap(chips)
+        }
+        let found = chips(in: sheet.view)
+
+        XCTAssertEqual(found.count, NewDocumentSheet.kinds.count)
+        for chip in found {
+            XCTAssertFalse(chip.superview is UIButton, "\(chip.accessibilityIdentifier ?? "") is in its row")
+        }
+    }
 }

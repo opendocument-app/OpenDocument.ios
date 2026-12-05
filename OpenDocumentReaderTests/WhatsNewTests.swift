@@ -41,8 +41,8 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertEqual(pages.pageState.index, 0)
         XCTAssertEqual(pages.pageState.button, NSLocalizedString("whats_new_next", comment: ""))
 
-        pages.tapNext()
-        pages.tapNext()
+        pages.nextTapped()
+        pages.nextTapped()
 
         XCTAssertEqual(pages.pageState.index, 2)
         XCTAssertEqual(pages.pageState.title, NSLocalizedString("menu_read_aloud", comment: ""))
