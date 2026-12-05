@@ -26,9 +26,6 @@
 "menu_discard_changes" = "Descartar alterações";
 
 /*  */
-"action_edit_help" = "Ajuda!?";
-
-/*  */
 "cancel" = "Cancelar";
 
 /*  */
@@ -50,12 +47,6 @@
 "error" = "Erro";
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
-
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Privacidade";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Privacidade dos anúncios";
 
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Permissão de rastreamento";
@@ -243,3 +234,15 @@
 "whats_new_new_title" = "Novos documentos";
 "whats_new_new_body" = "Comece um documento de texto, uma planilha ou uma apresentação com Criar Documento no navegador de arquivos.";
 "whats_new_read_body" = "O menu lê um documento em voz alta a partir de onde você está e destaca cada palavra enquanto ela é falada.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Configurações";
+"settings_documents" = "Documentos";
+"settings_privacy" = "Privacidade";
+"settings_about" = "Sobre";
+"settings_help" = "Ajuda";
+"settings_version" = "Versão %@";
+"landing_pagination_title" = "Mostrar bordas da página";
+"landing_pagination_body" = "Mantém as margens laterais de uma página impressa em vez de preencher a tela.";
+"menu_privacy_options" = "Configurações de privacidade de anúncios";
+"privacy_options_unavailable" = "As configurações de privacidade de anúncios não estão disponíveis no momento. Tente novamente mais tarde.";

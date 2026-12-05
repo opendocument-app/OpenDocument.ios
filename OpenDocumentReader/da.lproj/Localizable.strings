@@ -26,9 +26,6 @@
 "menu_discard_changes" = "Kassér ændringer";
 
 /*  */
-"action_edit_help" = "Hjælp!?";
-
-/*  */
 "cancel" = "Annuller";
 
 /*  */
@@ -50,12 +47,6 @@
 "error" = "Fejl";
 
 /* Onboarding buttons. Were hardcoded English in Constants.swift before. */
-
-/* Entry point in the document browser that reopens the advertising consent choices */
-"privacy" = "Anonymitet";
-
-/* Reopens the Google UMP consent form */
-"privacy_ad_choices" = "Valg om annoncer";
 
 /* Leads to the iOS tracking permission for this app */
 "privacy_tracking" = "Tilladelse til sporing";
@@ -243,3 +234,15 @@
 "whats_new_new_title" = "Nye dokumenter";
 "whats_new_new_body" = "Start et tekstdokument, et regneark eller en præsentation med Opret dokument i filbrowseren.";
 "whats_new_read_body" = "Menuen læser et dokument op fra der, hvor du er, og markerer hvert ord, mens det bliver læst.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Indstillinger";
+"settings_documents" = "Dokumenter";
+"settings_privacy" = "Privatliv";
+"settings_about" = "Om";
+"settings_help" = "Hjælp";
+"settings_version" = "Version %@";
+"landing_pagination_title" = "Vis sidekanter";
+"landing_pagination_body" = "Behold margenerne fra en udskrevet side i stedet for at fylde skærmen ud.";
+"menu_privacy_options" = "Privatlivsindstillinger for reklamer";
+"privacy_options_unavailable" = "Privatlivsindstillinger for reklamer er ikke tilgængelige lige nu. Prøv igen senere.";

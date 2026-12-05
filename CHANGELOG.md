@@ -22,6 +22,8 @@ Rules:
   highlights the words as they are spoken and scrolls along.
 - Text documents show as separate pages.
 - PDF marks have a redo button.
+- Settings, behind a gear in the file browser: Show page borders, the privacy
+  choices, What's new, Help, Contact and the version.
 - After an update with news, What's new shows each change on a page of its own.
 - New documents: Create Document in the file browser makes a text document, a
   spreadsheet or a presentation, in OpenDocument or Office format, and opens it
