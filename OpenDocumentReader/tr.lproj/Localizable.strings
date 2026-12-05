@@ -246,3 +246,11 @@
 "landing_pagination_body" = "Ekranı tamamen doldurmak yerine yazdırılmış bir sayfanın yan boşluklarını korur.";
 "menu_privacy_options" = "Reklam gizlilik ayarları";
 "privacy_options_unavailable" = "Reklam gizlilik ayarları şu anda kullanılamıyor. Daha sonra tekrar deneyin.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Bitti";
+"tts_status_initializing" = "Ses hazırlanıyor…";
+"tts_status_reading" = "Okunuyor…";
+"tts_status_paused" = "Duraklatıldı.";
+"tts_status_finished" = "Bitti.";
+"tts_status_failed" = "Sesli okuma kullanılamıyor.";

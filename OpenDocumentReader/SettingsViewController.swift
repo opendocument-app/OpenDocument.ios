@@ -98,7 +98,8 @@ final class SettingsViewController: UITableViewController {
             let toggle = UISwitch()
             toggle.isOn = ReadingSettings.pageBorders
             toggle.addAction(
-                UIAction { _ in ReadingSettings.pageBorders = toggle.isOn }, for: .valueChanged)
+                UIAction { action in ReadingSettings.pageBorders = (action.sender as? UISwitch)?.isOn ?? true },
+                for: .valueChanged)
             cell.accessoryView = toggle
             cell.selectionStyle = .none
         case .adPrivacy:
@@ -159,7 +160,8 @@ final class SettingsViewController: UITableViewController {
         }
     }
 
-    /// The pass bought on another device or before a reinstall. Restored, the browser says so.
+    /// The pass bought on another device or before a reinstall. Restored, the browser closes
+    /// Settings and says so.
     private func restore() {
         AnalyticsManager.shared.report("pass_restore_tapped")
 
@@ -167,9 +169,7 @@ final class SettingsViewController: UITableViewController {
             let restored = await Pass.shared.restore()
             guard let self else { return }
 
-            if restored {
-                self.dismiss(animated: true)
-            } else {
+            if !restored {
                 let alert = UIAlertController(
                     title: nil, message: NSLocalizedString("pass_nothing_to_restore", comment: ""),
                     preferredStyle: .alert)

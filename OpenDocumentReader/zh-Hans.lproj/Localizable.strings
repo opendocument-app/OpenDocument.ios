@@ -246,3 +246,11 @@
 "landing_pagination_body" = "保留打印页面两侧的页边距，而不是铺满整个屏幕。";
 "menu_privacy_options" = "广告隐私设置";
 "privacy_options_unavailable" = "广告隐私设置暂时不可用。请稍后重试。";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "完成";
+"tts_status_initializing" = "正在准备语音…";
+"tts_status_reading" = "正在朗读…";
+"tts_status_paused" = "已暂停。";
+"tts_status_finished" = "朗读结束。";
+"tts_status_failed" = "无法使用朗读功能。";

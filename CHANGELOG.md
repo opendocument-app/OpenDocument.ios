@@ -22,6 +22,7 @@ Rules:
   highlights the words as they are spoken and scrolls along.
 - Text documents show as separate pages.
 - PDF marks have a redo button.
+- Read aloud says what it is doing, and stays open at the end until you tap Done.
 - Settings, behind a gear in the file browser: Show page borders, the privacy
   choices, What's new, Help, Contact and the version.
 - After an update with news, What's new shows each change on a page of its own.

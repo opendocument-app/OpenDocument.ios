@@ -246,3 +246,11 @@
 "landing_pagination_body" = "Оставлять боковые поля печатной страницы, а не заполнять весь экран.";
 "menu_privacy_options" = "Настройки конфиденциальности рекламы";
 "privacy_options_unavailable" = "Настройки конфиденциальности рекламы сейчас недоступны. Повторите попытку позже.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Готово";
+"tts_status_initializing" = "Подготовка голоса…";
+"tts_status_reading" = "Чтение…";
+"tts_status_paused" = "Приостановлено.";
+"tts_status_finished" = "Чтение завершено.";
+"tts_status_failed" = "Чтение вслух недоступно.";
