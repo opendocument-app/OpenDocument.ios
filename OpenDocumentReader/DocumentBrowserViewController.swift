@@ -390,10 +390,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 UIApplication.shared.open(url)
             })
 
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in
-                self.showTrialScreenIfDue()
-            })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
 
         host.present(alert, animated: true)
     }
