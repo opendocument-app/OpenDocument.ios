@@ -381,6 +381,9 @@
         "seconds": 5,
         "caption": {
           "en-US": "Mark what matters"
+        },
+        "caption_lite": {
+          "en-US": "With Pro: mark what matters"
         }
       },
       {
@@ -389,6 +392,9 @@
         "seconds": 4,
         "caption": {
           "en-US": "Edit right on the page"
+        },
+        "caption_lite": {
+          "en-US": "With Pro: edit right on the page"
         }
       },
       {
@@ -405,6 +411,9 @@
         "seconds": 3.5,
         "caption": {
           "en-US": "Totals update as you type"
+        },
+        "caption_lite": {
+          "en-US": "With Pro: totals update as you type"
         }
       },
       {
@@ -413,6 +422,9 @@
         "seconds": 3,
         "caption": {
           "en-US": "Start a new document"
+        },
+        "caption_lite": {
+          "en-US": "With Pro: start a new document"
         }
       }
     ],

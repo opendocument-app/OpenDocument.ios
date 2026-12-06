@@ -61,8 +61,15 @@ jobs:
           mkdir -p build/preview/out
           for app in pro lite; do
             # the cards carry the store name: Lite's is brand.name, and it adds the Pro line
-            if [ "$app" = lite ]; then variant=(--lite); else variant=(--app-name "OpenDocument Reader Pro"); fi
-            storeframe video fastlane/frames/frames.json --platform ios --device none ${{ matrix.frame }} \
+            # and Lite's captions say which beats show Pro tools
+            frames=fastlane/frames/frames.json
+            if [ "$app" = lite ]; then
+              variant=(--lite)
+              frames=$(scripts/store_video.py lite-frames fastlane/frames/frames.json)
+            else
+              variant=(--app-name "OpenDocument Reader Pro")
+            fi
+            storeframe video "$frames" --platform ios --device none ${{ matrix.frame }} \
               "${variant[@]}" --out build/preview/${{ matrix.device }}/frames-$app
             scripts/store_video.py compose --recording build/preview/${{ matrix.device }} \
               --frames build/preview/${{ matrix.device }}/frames-$app \

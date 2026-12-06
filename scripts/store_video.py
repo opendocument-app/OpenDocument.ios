@@ -4,6 +4,7 @@
     scripts/store_video.py record --device "iPhone 18 Pro Max" --out build/preview/iphone
     storeframe video fastlane/frames/frames.json --platform ios --device none --size iphone \
         --recording-size 1320x2868 --out build/preview/iphone/pro [--lite]
+    scripts/store_video.py lite-frames fastlane/frames/frames.json
     scripts/store_video.py compose --recording build/preview/iphone --frames build/preview/iphone/pro \
         --out build/preview/app-preview-iphone-pro.mp4
 
@@ -271,6 +272,22 @@ def without(kept: list[tuple[float, float]], skipped: tuple[float, float] | None
     return [(start, end) for start, end in trimmed if end - start > 0.02]
 
 
+def lite_frames(source: Path) -> Path:
+    """The free app's cut says which beats show Pro tools: a beat's caption_lite takes its caption's place.
+
+    Written next to the source, frames-lite.json, since storeframe finds the logo and the drawings from there.
+    """
+    design = json.loads(source.read_text())
+    for beat in design["video"]["beats"]:
+        lite = beat.pop("caption_lite", None)
+        if lite:
+            beat["caption"] = lite
+    out = source.with_name("frames-lite.json")
+    out.write_text(json.dumps(design, ensure_ascii=False, indent=2) + "\n")
+    print(out)
+    return out
+
+
 def count_inputs(arguments: list[str]) -> int:
     return arguments.count("-i")
 
@@ -287,8 +304,13 @@ def main() -> int:
     composing.add_argument("--recording", type=Path, default=ROOT / "build" / "preview" / "iphone")
     composing.add_argument("--frames", type=Path, required=True, help="storeframe video's --out")
     composing.add_argument("--out", type=Path, required=True)
+    lite = commands.add_parser("lite-frames", help="frames.json for the free app's cut")
+    lite.add_argument("source", type=Path)
     args = parser.parse_args()
 
+    if args.command == "lite-frames":
+        lite_frames(args.source)
+        return 0
     if args.command == "record":
         return record(args.device or ["iPhone 18 Pro Max"], args.out)
     return compose(args.recording, args.frames, args.out)
