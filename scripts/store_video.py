@@ -95,8 +95,10 @@ def udid(devices: list[str]) -> str:
     listing = json.loads(subprocess.run(
         ["xcrun", "simctl", "list", "devices", "available", "-j"],
         check=True, capture_output=True, text=True).stdout)["devices"]
-    runtimes = sorted((key for key in listing if "SimRuntime.iOS-" in key),
-                      key=lambda key: [int(part) for part in key.rsplit("iOS-", 1)[1].split("-")])
+    # the version is the numbers after iOS-; some runtimes add a name after them
+    versioned = {key: [int(part) for part in found.group(1).split("-")]
+                 for key in listing if (found := re.search(r"SimRuntime\.iOS-(\d+(?:-\d+)*)", key))}
+    runtimes = sorted(versioned, key=versioned.get)
     for device in devices:
         for runtime in reversed(runtimes):
             for found in listing[runtime]:
