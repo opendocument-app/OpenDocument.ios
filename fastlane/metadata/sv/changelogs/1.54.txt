@@ -1,0 +1,4 @@
+- Dokument kan läsas upp från menyn, och varje ord markeras medan det läses upp
+- Textdokument visas som separata sidor, och du blir kvar där du var när du sparar
+- Rysk och annan icke-latinsk text i PDF-filer försvinner inte längre, och sökträffar och markeringar hamnar nu på rätt ord
+- En ny inställningsskärm finns bakom kugghjulet i filhanteraren, där också första sidan i varje OpenDocument-fil visas

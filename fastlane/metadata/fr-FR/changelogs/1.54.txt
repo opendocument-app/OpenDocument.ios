@@ -1,0 +1,4 @@
+- Les documents peuvent être lus à voix haute depuis le menu, et chaque mot est mis en évidence au fil de la lecture
+- Les documents texte s'affichent en pages séparées, et vous restez au même endroit après l'enregistrement
+- Le texte en russe ou dans d'autres écritures non latines ne disparaît plus des PDF, et les résultats de recherche et les surlignages sont désormais bien placés sur leurs mots
+- Un nouvel écran Réglages s'ouvre depuis la roue dentée de l'explorateur de fichiers, qui affiche aussi la première page de chaque fichier OpenDocument

@@ -1,0 +1,4 @@
+- Dokumenty można odsłuchać z menu, a każde wypowiadane słowo jest podświetlane
+- Dokumenty tekstowe wyświetlają się jako osobne strony, a po zapisaniu zostajesz w tym samym miejscu
+- Tekst rosyjski i w innych alfabetach niełacińskich w plikach PDF już nie znika, a wyniki wyszukiwania i wyróżnienia pokrywają się teraz ze słowami
+- Pod kołem zębatym w eksploratorze plików kryje się nowy ekran Ustawień, a eksplorator pokazuje pierwszą stronę każdego pliku OpenDocument

@@ -1,0 +1,4 @@
+- Belgeler menüden sesli okunabiliyor, okunan her kelime vurgulanıyor
+- Metin belgeleri ayrı sayfalar halinde görünüyor, kaydedince kaldığınız yer kaybolmuyor
+- PDF'lerdeki Rusça ve diğer Latin dışı metinler artık kaybolmuyor, arama sonuçları ve vurgular da artık kelimelerin tam üzerinde
+- Dosya gezginindeki dişli simgesinden yeni Ayarlar ekranına ulaşılıyor, dosya gezgini de her OpenDocument dosyasının ilk sayfasını gösteriyor

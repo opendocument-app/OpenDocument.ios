@@ -1,0 +1,4 @@
+- Los documentos se pueden leer en voz alta desde el menú, y cada palabra se resalta al pronunciarse
+- Los documentos de texto se muestran en páginas separadas, y al guardar sigue donde estaba
+- El texto ruso y de otros alfabetos no latinos ya no desaparece en los PDF, y los resultados de búsqueda y los resaltados ahora quedan justo sobre sus palabras
+- Hay una nueva pantalla de Ajustes en el engranaje del explorador de archivos, y el explorador muestra ahora la primera página de cada archivo OpenDocument

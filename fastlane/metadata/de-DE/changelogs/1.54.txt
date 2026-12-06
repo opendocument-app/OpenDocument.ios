@@ -1,0 +1,4 @@
+- Dokumente lassen sich über das Menü vorlesen, und jedes gesprochene Wort wird hervorgehoben
+- Textdokumente erscheinen als einzelne Seiten, und beim Speichern bleiben Sie an derselben Stelle im Dokument
+- Russischer Text und andere nichtlateinische Schriften fehlen in PDFs nicht mehr, und Suchergebnisse und Markierungen liegen jetzt auf den richtigen Wörtern
+- Hinter dem Zahnrad im Dateimanager finden Sie eine neue Einstellungsseite, und der Dateimanager zeigt von jeder ODF-Datei die erste Seite

@@ -1,0 +1,4 @@
+- Documents can be read aloud from the menu, and each word is highlighted as it is spoken
+- Text documents show as separate pages, and saving keeps your place
+- Russian and other non-Latin text in PDFs no longer goes missing, and search results and highlights now sit on their words
+- A new Settings screen sits behind the gear in the file browser, and the file browser shows the first page of each OpenDocument file

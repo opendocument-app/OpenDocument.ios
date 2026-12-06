@@ -1,0 +1,4 @@
+- Dal menu puoi far leggere ad alta voce i documenti, e ogni parola viene evidenziata mentre viene pronunciata
+- I documenti di testo appaiono come pagine separate, e dopo il salvataggio resti dove eri
+- Nei PDF il testo in russo e in altri alfabeti non latini non scompare più, e i risultati della ricerca e le evidenziazioni ora stanno sulle parole giuste
+- Nell'esplora file, l'ingranaggio apre la nuova schermata Impostazioni, e ogni file OpenDocument mostra la sua prima pagina
