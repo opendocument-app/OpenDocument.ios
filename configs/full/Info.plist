@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>OpenDocument Reader Pro</string>
+	<string>ODR Pro</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<!-- Specific document families supply icons to the system browser. Keep the broad
