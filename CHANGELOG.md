@@ -43,8 +43,8 @@ Rules:
 - The app is built with Xcode 27 and the iOS 27 SDK, which App Store Connect
   requires from April 2027.
 - Saving keeps your place in the document.
-- The app asks for a rating after you put down a document you read, once
-  three were read, at most once a version. It asked at launch before.
+- The app asks for a rating when you close a document, once you have read
+  three, at most once a version. It used to ask at launch.
 - The file browser shows file name endings, such as .odt and .docx.
 - Text documents open without a grey veil over the pages.
 - Creating a document right after a save no longer fails at times with

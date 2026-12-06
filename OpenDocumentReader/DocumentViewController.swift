@@ -1431,8 +1431,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         document = nil
 
         let browser = presentingViewController as? DocumentBrowserViewController
-        // a file that would not open is no moment to ask for a rating
-        let wasRead = !hasGivenUp
+        // a file that never showed, or would not open, is no moment to ask for a rating
+        let wasRead = hasRenderedDocument && !hasGivenUp
         self.dismiss(animated: true) {
             finish?()
 
