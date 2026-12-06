@@ -20,6 +20,10 @@ Rules:
 - The home screen names the apps ODR and ODR Pro, which fit under the icon.
 - New has one switch for OpenDocument or Office, and keeps the choice. Each row shows the ending it makes.
 
+### Fixed
+
+- The store pictures and preview videos are taken on iOS 26.5 again. On iOS 27 the file browser stayed empty and none were made for 1.54.
+
 ## [1.54]
 
 ### Added

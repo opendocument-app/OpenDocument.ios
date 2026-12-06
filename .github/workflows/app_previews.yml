@@ -16,6 +16,9 @@ permissions:
 
 env:
   xcode_version: "27.2"
+  # older than Xcode's own: on a new iOS 27 simulator the file browser's Recents
+  # stays empty, and the walk starts there. As release.yml's screenshots
+  simulator_ios: "26.5"
 
 jobs:
   record:
@@ -27,10 +30,12 @@ jobs:
         include:
           - device: iphone
             # the first there is, as the screenshots take them (Fastfile SCREENSHOT_DEVICES)
-            simulators: '--device "iPhone 18 Pro Max" --device "iPhone 17 Pro Max" --device "iPhone 16 Pro Max"'
+            simulators: '--device "iPhone 17 Pro Max" --device "iPhone 16 Pro Max"'
+            install: '"iPhone 17 Pro Max"'
             frame: --size iphone --recording-size 1320x2868
           - device: ipad
             simulators: '--device "iPad Pro 13-inch (M5)" --device "iPad Pro 13-inch (M4)"'
+            install: '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)"'
             frame: --size ipad --kind ipad --recording-size 2064x2752
     steps:
       - name: checkout
@@ -52,8 +57,11 @@ jobs:
       - name: write the samples
         run: python3 scripts/make-screenshot-documents.py --language en
 
+      - name: get the iOS ${{ env.simulator_ios }} simulator
+        run: scripts/install-simulator.sh "$simulator_ios" ${{ matrix.install }}
+
       - name: walk through the app on the ${{ matrix.device }}, recording
-        run: scripts/store_video.py record ${{ matrix.simulators }} --out build/preview/${{ matrix.device }}
+        run: scripts/store_video.py record ${{ matrix.simulators }} --ios "$simulator_ios" --out build/preview/${{ matrix.device }}
 
       - name: frame and encode the Pro and Lite videos
         run: |
