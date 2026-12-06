@@ -252,3 +252,25 @@
 "tts_status_paused" = "Pozastaveno.";
 "tts_status_finished" = "Dokončeno.";
 "tts_status_failed" = "Předčítání není k dispozici.";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 dní Pro zdarma";
+"trial_start_body" = "Všechny nástroje pro úpravy a žádné reklamy po dobu 7 dní. Bez platby a bez registrace.";
+"trial_start_after" = "Potom zůstane aplikace zdarma. Její vývoj platí reklamy nebo nákup.";
+"trial_privacy" = "Vaše dokumenty nikdy neopustí vaše zařízení.";
+"trial_got_it" = "Rozumím";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Předplaťte si teď a funkce Pro vám po zkušební době zůstanou. Roční předplatné začne běžet dnes.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Zkušební verze Pro skončila";
+"trial_end_body" = "Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.";
+"trial_choose_ads" = "Podpořit nás reklamami";
+"trial_ads_note" = "Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Tam, kde jste, není u reklam co nastavovat.";

@@ -30,5 +30,33 @@
 			<string>%d 个公式单元格显示的结果因您的编辑而过时。保存时会尽可能重新计算。实时合计在 Pro 中提供。</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Pro 试用：剩余 %d 天</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Pro · %d 天</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

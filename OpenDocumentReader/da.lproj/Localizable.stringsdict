@@ -34,5 +34,37 @@
 			<string>%d formelceller viser resultater, som din redigering har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt. Live-totaler findes i Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro-prøveperiode: %d dag tilbage</string>
+			<key>other</key>
+			<string>Pro-prøveperiode: %d dage tilbage</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d dag</string>
+			<key>other</key>
+			<string>Pro · %d dage</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

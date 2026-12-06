@@ -42,5 +42,45 @@
 			<string>%d komórki z formułami pokazuje wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Okres próbny Pro: został %d dzień</string>
+			<key>few</key>
+			<string>Okres próbny Pro: zostały %d dni</string>
+			<key>many</key>
+			<string>Okres próbny Pro: zostało %d dni</string>
+			<key>other</key>
+			<string>Okres próbny Pro: zostało %d dnia</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d dzień</string>
+			<key>few</key>
+			<string>Pro · %d dni</string>
+			<key>many</key>
+			<string>Pro · %d dni</string>
+			<key>other</key>
+			<string>Pro · %d dnia</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

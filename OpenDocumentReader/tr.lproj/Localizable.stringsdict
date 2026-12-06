@@ -34,5 +34,37 @@
 			<string>%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetmek onları mümkün olduğunda yeniden hesaplar. Canlı toplamlar Pro'da.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro denemesi: %d gün kaldı</string>
+			<key>other</key>
+			<string>Pro denemesi: %d gün kaldı</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d gün</string>
+			<key>other</key>
+			<string>Pro · %d gün</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

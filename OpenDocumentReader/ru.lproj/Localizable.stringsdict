@@ -42,5 +42,45 @@
 			<string>%d ячейки с формулами показывают результаты, которые ваша правка сделала устаревшими. При сохранении они пересчитываются, где это возможно. Итоги в реальном времени — в Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Пробный период Pro: остался %d день</string>
+			<key>few</key>
+			<string>Пробный период Pro: осталось %d дня</string>
+			<key>many</key>
+			<string>Пробный период Pro: осталось %d дней</string>
+			<key>other</key>
+			<string>Пробный период Pro: осталось %d дня</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d день</string>
+			<key>few</key>
+			<string>Pro · %d дня</string>
+			<key>many</key>
+			<string>Pro · %d дней</string>
+			<key>other</key>
+			<string>Pro · %d дня</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -34,5 +34,37 @@
 			<string>%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L'enregistrement les recalcule si possible. Les totaux en direct sont dans Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Essai Pro : %d jour restant</string>
+			<key>other</key>
+			<string>Essai Pro : %d jours restants</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d jour</string>
+			<key>other</key>
+			<string>Pro · %d jours</string>
+		</dict>
+	</dict>
 </dict>
 </plist>
