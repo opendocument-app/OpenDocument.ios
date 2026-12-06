@@ -1,0 +1,101 @@
+name: app previews
+
+# The App Store's preview videos, made from the app itself: PreviewVideoTests walks
+# through the storyboard while the simulator's screen is recorded, storeframe draws
+# a caption above each beat, the logo card and the end card (fastlane/frames/frames.json, `video`),
+# and scripts/store_video.py cuts and encodes them. Kept as the `app-previews`
+# artifact; nothing is uploaded to a store.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  xcode_version: "27.2"
+
+jobs:
+  record:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            # the first there is, as the screenshots take them (Fastfile SCREENSHOT_DEVICES)
+            simulators: '--device "iPhone 18 Pro Max" --device "iPhone 17 Pro Max" --device "iPhone 16 Pro Max"'
+            frame: --size iphone --recording-size 1320x2868
+          - device: ipad
+            simulators: '--device "iPad Pro 13-inch (M5)" --device "iPad Pro 13-inch (M4)"'
+            frame: --size ipad --kind ipad --recording-size 2064x2752
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.xcode_version }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --quiet -r scripts/requirements.txt
+
+      - name: install ffmpeg
+        run: command -v ffmpeg || brew install --quiet ffmpeg
+
+      # the samples the walk opens, and the video's sheet with formula totals
+      - name: write the samples
+        run: python3 scripts/make-screenshot-documents.py --language en
+
+      - name: walk through the app on the ${{ matrix.device }}, recording
+        run: scripts/store_video.py record ${{ matrix.simulators }} --out build/preview/${{ matrix.device }}
+
+      - name: frame and encode the Pro and Lite videos
+        run: |
+          set -euo pipefail
+          mkdir -p build/preview/out
+          # pro first: its end card, without the Pro line, opens both
+          for app in pro lite; do
+            lite=""
+            if [ "$app" = lite ]; then lite="--lite"; fi
+            storeframe video fastlane/frames/frames.json --platform ios --device none ${{ matrix.frame }} \
+              $lite --out build/preview/${{ matrix.device }}/frames-$app
+            scripts/store_video.py compose --recording build/preview/${{ matrix.device }} \
+              --frames build/preview/${{ matrix.device }}/frames-$app \
+              --opening build/preview/${{ matrix.device }}/frames-pro/end.png \
+              --out build/preview/out/app-preview-${{ matrix.device }}-$app.mp4
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-previews-${{ matrix.device }}
+          path: build/preview/out
+          if-no-files-found: error
+          # mp4, nothing left to squeeze
+          compression-level: 0
+
+      # the raw recording and the step times, which show where a walk went wrong
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: app-preview-recording-${{ matrix.device }}
+          path: |
+            build/preview/${{ matrix.device }}/recording.mov
+            build/preview/${{ matrix.device }}/steps.json
+            build/preview/${{ matrix.device }}/started.txt
+          if-no-files-found: warn
+          compression-level: 0
+
+  # both devices in one artifact
+  app-previews:
+    needs: record
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v7
+        with:
+          name: app-previews
+          pattern: app-previews-*
+          delete-merged: true
