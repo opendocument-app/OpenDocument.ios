@@ -31,20 +31,35 @@ final class NewDocumentTests: XCTestCase {
         }
     }
 
-    /// The Office chips sit beside their rows, not in them, where VoiceOver would not reach them.
-    func testTheOfficeChipsAreReachable() throws {
+    /// The switch starts where it was left, and each row says the ending it makes.
+    func testTheSwitchIsKeptAndEachRowShowsItsEnding() throws {
+        let before = NewDocumentSheet.office
+        defer { NewDocumentSheet.office = before }
+        NewDocumentSheet.office = true
+
         let sheet = NewDocumentSheet { _, _ in }
         sheet.loadViewIfNeeded()
 
-        func chips(in view: UIView) -> [UIView] {
-            (view.accessibilityIdentifier?.hasSuffix("-office") == true ? [view] : [])
-                + view.subviews.flatMap(chips)
+        func find(_ identifier: String, in view: UIView) -> UIView? {
+            view.accessibilityIdentifier == identifier
+                ? view : view.subviews.lazy.compactMap { find(identifier, in: $0) }.first
         }
-        let found = chips(in: sheet.view)
+        func endings() throws -> [String?] {
+            try NewDocumentSheet.kinds.map {
+                try XCTUnwrap(find("new-\($0.symbol)", in: sheet.view)).accessibilityValue
+            }
+        }
+        func expected(office: Bool) throws -> [String?] {
+            try NewDocumentSheet.kinds.map { "." + (try Odr.extension(fileType: office ? $0.office : $0.openDocument)) }
+        }
 
-        XCTAssertEqual(found.count, NewDocumentSheet.kinds.count)
-        for chip in found {
-            XCTAssertFalse(chip.superview is UIButton, "\(chip.accessibilityIdentifier ?? "") is in its row")
-        }
+        let format = try XCTUnwrap(find("new-format", in: sheet.view) as? UISegmentedControl)
+        XCTAssertEqual(format.selectedSegmentIndex, 1)
+        XCTAssertEqual(try endings(), try expected(office: true))
+
+        format.selectedSegmentIndex = 0
+        format.sendActions(for: .valueChanged)
+        XCTAssertFalse(NewDocumentSheet.office)
+        XCTAssertEqual(try endings(), try expected(office: false))
     }
 }

@@ -211,7 +211,6 @@
 "new_text_document" = "Textový dokument";
 "new_spreadsheet" = "Tabulka";
 "new_presentation" = "Prezentace";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Dokument se nepodařilo vytvořit.";
 "pro_offer_new_document" = "Vytváření nových dokumentů je funkce Pro. Otevírání a čtení zůstávají zdarma.";
 

@@ -211,7 +211,6 @@
 "new_text_document" = "Document de text";
 "new_spreadsheet" = "Full de càlcul";
 "new_presentation" = "Presentació";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "No s'ha pogut crear el document.";
 "pro_offer_new_document" = "Els documents nous són una funció Pro. Obrir i llegir continua sent gratuït.";
 

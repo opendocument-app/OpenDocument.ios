@@ -211,7 +211,6 @@
 "new_text_document" = "Dokument tekstowy";
 "new_spreadsheet" = "Arkusz kalkulacyjny";
 "new_presentation" = "Prezentacja";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Nie udało się utworzyć dokumentu.";
 "pro_offer_new_document" = "Tworzenie nowych dokumentów to funkcja Pro. Otwieranie i czytanie pozostają bezpłatne.";
 

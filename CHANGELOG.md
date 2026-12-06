@@ -18,6 +18,7 @@ Rules:
 ### Changed
 
 - The home screen names the apps ODR and ODR Pro, which fit under the icon.
+- New has one switch for OpenDocument or Office, and keeps the choice. Each row shows the ending it makes.
 
 ## [1.54]
 

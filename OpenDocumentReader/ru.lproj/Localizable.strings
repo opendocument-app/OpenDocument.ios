@@ -211,7 +211,6 @@
 "new_text_document" = "Текстовый документ";
 "new_spreadsheet" = "Таблица";
 "new_presentation" = "Презентация";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Не удалось создать документ.";
 "pro_offer_new_document" = "Создание документов — функция Pro. Открывать и читать документы можно бесплатно.";
 

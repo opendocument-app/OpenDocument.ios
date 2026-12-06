@@ -211,7 +211,6 @@
 "new_text_document" = "テキスト文書";
 "new_spreadsheet" = "スプレッドシート";
 "new_presentation" = "プレゼンテーション";
-"new_office_format" = "%1$@、%2$@";
 "new_failed" = "ドキュメントを作成できませんでした。";
 "pro_offer_new_document" = "新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。";
 

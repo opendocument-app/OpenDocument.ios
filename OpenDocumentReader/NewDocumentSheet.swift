@@ -1,9 +1,10 @@
 import OdrCoreObjC
 import UIKit
 
-/// What Create Document offers: a text document, a spreadsheet or a presentation. A tap on a row
-/// makes the OpenDocument file, the chip at its end the Office one. The core makes the file, and
-/// the browser files it in the open folder.
+/// What Create Document offers: a text document, a spreadsheet or a presentation. A switch above
+/// the rows picks OpenDocument or Office for all three, and each row shows the ending it makes.
+/// The device keeps the switch. The core makes the file, and the browser files it in the open
+/// folder.
 final class NewDocumentSheet: UIViewController, UIAdaptivePresentationControllerDelegate {
 
     /// A kind of document, in the OpenDocument format and in the Office one.
@@ -27,6 +28,12 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
             openDocument: .openDocumentPresentation, office: .officeOpenXmlPresentation),
     ].filter { Odr.capabilities(fileType: $0.openDocument).create && Odr.capabilities(fileType: $0.office).create }
 
+    /// Whether the rows make Office files; kept from the last time on this device.
+    static var office: Bool {
+        get { UserDefaults.standard.bool(forKey: "new_document_office") }
+        set { UserDefaults.standard.set(newValue, forKey: "new_document_office") }
+    }
+
     /// An empty document of `type`, named `name`, in a folder of its own that the browser moves
     /// it out of.
     static func create(_ type: FileType, named name: String) throws -> URL {
@@ -43,6 +50,8 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
     /// Called once: with the kind and type picked, or nil where the sheet was closed.
     private let finished: (Kind?, FileType?) -> Void
     private var isFinished = false
+    /// Each row's ending, for the switch to change.
+    private var endings: [(Kind, UILabel, UIButton)] = []
 
     init(finished: @escaping (Kind?, FileType?) -> Void) {
         self.finished = finished
@@ -71,10 +80,22 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
         title.adjustsFontForContentSizeCategory = true
         title.accessibilityTraits = .header
 
-        let rows = UIStackView(arrangedSubviews: [title] + Self.kinds.map(makeRow))
+        // brand names, not translated
+        let format = UISegmentedControl(items: ["OpenDocument", "Office"])
+        format.selectedSegmentIndex = Self.office ? 1 : 0
+        format.accessibilityIdentifier = "new-format"
+        format.addAction(
+            UIAction { [weak self] action in
+                guard let control = action.sender as? UISegmentedControl else { return }
+                Self.office = control.selectedSegmentIndex == 1
+                self?.showEndings()
+            }, for: .valueChanged)
+
+        let rows = UIStackView(arrangedSubviews: [title, format] + Self.kinds.map(makeRow))
         rows.axis = .vertical
         rows.spacing = 8
         rows.setCustomSpacing(16, after: title)
+        rows.setCustomSpacing(16, after: format)
         rows.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(rows)
 
@@ -85,7 +106,7 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
         ])
     }
 
-    /// The row makes the OpenDocument file; the chip at its end the Office one.
+    /// A row makes its kind in the format the switch picks, and shows that format's ending.
     private func makeRow(_ kind: Kind) -> UIView {
         var configuration = UIButton.Configuration.filled()
         configuration.baseBackgroundColor = .secondarySystemGroupedBackground
@@ -93,43 +114,41 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
         configuration.title = kind.label
         configuration.image = Self.icon(kind.symbol)
         configuration.imagePadding = 12
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 88)
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 72)
         let row = UIButton(
             configuration: configuration,
-            primaryAction: UIAction { [weak self] _ in self?.pick(kind, kind.openDocument) })
+            primaryAction: UIAction { [weak self] _ in self?.pick(kind, Self.office ? kind.office : kind.openDocument) }
+        )
         row.contentHorizontalAlignment = .leading
         row.accessibilityIdentifier = "new-\(kind.symbol)"
 
-        let format = ((try? Odr.extension(fileType: kind.office)) ?? "").uppercased()
-        var chipConfiguration = UIButton.Configuration.tinted()
-        chipConfiguration.title = format
-        chipConfiguration.cornerStyle = .capsule
-        chipConfiguration.buttonSize = .small
-        let chip = UIButton(
-            configuration: chipConfiguration,
-            primaryAction: UIAction { [weak self] _ in self?.pick(kind, kind.office) })
-        chip.accessibilityLabel = String(
-            format: NSLocalizedString("new_office_format", comment: ""), kind.label, format)
-        chip.accessibilityIdentifier = "new-\(kind.symbol)-office"
-        chip.translatesAutoresizingMaskIntoConstraints = false
-
-        // side by side rather than one in the other: VoiceOver reaches nothing inside a button
-        let container = UIView()
-        row.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(row)
-        container.addSubview(chip)
+        let ending = UILabel()
+        ending.font = .preferredFont(forTextStyle: .body)
+        ending.adjustsFontForContentSizeCategory = true
+        ending.textColor = .secondaryLabel
+        // read as the row's value instead
+        ending.isAccessibilityElement = false
+        ending.translatesAutoresizingMaskIntoConstraints = false
+        row.addSubview(ending)
 
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: container.topAnchor),
-            row.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            row.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             row.heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
-            chip.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -12),
-            chip.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+            ending.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -16),
+            ending.centerYAnchor.constraint(equalTo: row.centerYAnchor),
         ])
 
-        return container
+        endings.append((kind, ending, row))
+        showEndings()
+
+        return row
+    }
+
+    private func showEndings() {
+        for (kind, label, row) in endings {
+            let type = Self.office ? kind.office : kind.openDocument
+            label.text = "." + ((try? Odr.extension(fileType: type)) ?? "")
+            row.accessibilityValue = label.text
+        }
     }
 
     /// The symbol in a box of one width, so the three titles start in one line.
