@@ -13,8 +13,8 @@ through the scenes and writes the time of each step to steps.json.
 
 storeframe draws a frame per beat of frames.json's `video` section: the caption
 above, a hole for the footage, and the end card. `compose` cuts each beat from
-the recording at the app's own speed, puts it under its frame, adds the end card
-and encodes what the App Store takes: H.264 High at 30 fps, about 11 Mbps, and a
+the recording at the app's own speed, puts it under its frame, adds the logo
+card (`--opening`) and the end card, and encodes what the App Store takes: H.264 High at 30 fps, about 11 Mbps, and a
 silent stereo AAC track.
 """
 
@@ -63,16 +63,14 @@ FASTEST = 1.7       # more than this, and the test waits too long in that beat
 END_HOLD = {"05-sheet": 1.2}
 END_HOLD_DEFAULT = 0.5
 
-# The beats seen 2x, as on Android, onto the line the test noted. A crop of the
-# recording: the app does not let a page being edited be pinched larger. The
-# crop moves with a 0.4 s eased pan where the line moves.
-ZOOM = 2.0
-PAN = 0.4
-ZOOMED = {
-    # where the line is, then where it moves to, and from which step
-    "02-highlight": [(None, "select"), ("tapped", "selected")],
-    "03-tools": [(None, "centering"), ("centering", "after-centering"), ("following", "centered")],
-}
+# What a beat leaves out: from a moment after one step to a moment before the
+# next. A page that has just opened shows once at another scale and then lays
+# itself out, which the film skips.
+SKIPS = {"01-browser": ("open", "opened")}
+SKIP_MARGIN = 0.6
+
+# The logo card before the first beat.
+OPENING = 1.2
 
 # What counts as the screen changing: a blinking caret does not.
 CHANGE = "mpdecimate=hi=64*48:lo=64*16:frac=0.05"
@@ -160,18 +158,19 @@ def ffmpeg() -> str:
     return found
 
 
-def compose(recording: Path, frames: Path, out: Path) -> int:
+def compose(recording: Path, frames: Path, out: Path, opening: Path | None) -> int:
     started = float((recording / "started.txt").read_text())
-    walk = json.loads((recording / "steps.json").read_text())
-    steps = {step["name"]: step["time"] - started for step in walk["steps"]}
-    where = {step["name"]: step["frame"] for step in walk["steps"] if "frame" in step}
-    pixels = size(recording / "recording.mov")
-    scale = pixels[0] / walk["screen"][0]
+    steps = {step["name"]: step["time"] - started
+             for step in json.loads((recording / "steps.json").read_text())["steps"]}
     video = json.loads((frames / "video.json").read_text())
     width, height = video["size"]
 
-    # one input per beat, cut from the recording; then the overlays; then the end card
+    # the logo card; one input per beat, cut from the recording, and its overlay; the end card
     inputs, filters, parts = [], [], []
+    if opening:
+        inputs += ["-loop", "1", "-t", f"{OPENING:.3f}", "-i", str(opening)]
+        filters.append(f"[0:v]fps=30,scale={width}:{height},setsar=1,format=yuv420p[start]")
+        parts.append("[start]")
     for beat in video["beats"]:
         first, last = BEATS[beat["name"]]
         if first not in steps or last not in steps:
@@ -183,8 +182,12 @@ def compose(recording: Path, frames: Path, out: Path) -> int:
         changes = changing(recording / "recording.mov", begin, span)
         # the last moment is held at the app's own speed, after the rest
         ending = END_HOLD.get(beat["name"], END_HOLD_DEFAULT)
+        skipped = None
+        if beat["name"] in SKIPS:
+            after, before = SKIPS[beat["name"]]
+            skipped = (steps[after] - begin + SKIP_MARGIN, steps[before] - begin - SKIP_MARGIN)
         for hold in (HOLD, 0.45, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5, 3.0):
-            kept = moving(changes, span, hold)
+            kept = without(moving(changes, span, hold), skipped)
             length = sum(end - start for start, end in kept)
             if length >= seconds - ending:
                 break
@@ -194,21 +197,20 @@ def compose(recording: Path, frames: Path, out: Path) -> int:
                   file=sys.stderr)
         print(f"{beat['name']}: {span:.1f} s recorded, {length:.1f} s kept with stills of {hold} s, "
               f"{speed:.2f}x")
-        clip = len(inputs)
+        clip = count_inputs(inputs)
         inputs += ["-ss", f"{begin:.3f}", "-t", f"{span:.3f}", "-i", str(recording / "recording.mov")]
         inputs += ["-loop", "1", "-t", f"{seconds:.3f}", "-i", str(frames / beat["overlay"])]
         box = beat["screen"]
         number = len(parts)
         pieces = "".join(f"[p{number}_{k}]" for k in range(len(kept)))
         filters.append(
-            f"[{clip_index(inputs, clip)}:v]fps=30,{zoom(beat['name'], steps, where, begin, speed, scale, pixels)}"
-            f"split={len(kept)}"
+            f"[{clip}:v]fps=30,split={len(kept)}"
             + "".join(f"[s{number}_{k}]" for k in range(len(kept))) + ";"
             + ";".join(f"[s{number}_{k}]trim=start={start:.3f}:end={end:.3f},setpts=PTS-STARTPTS[p{number}_{k}]"
                        for k, (start, end) in enumerate(kept)) + ";"
             + f"{pieces}concat=n={len(kept)}:v=1:a=0,setpts=PTS/{speed:.4f},fps=30,scale={box['w']}:{box['h']},setsar=1,"
             f"pad={width}:{height}:{box['x']}:{box['y']}:black[r{number}];"
-            f"[r{number}][{clip_index(inputs, clip) + 1}:v]overlay=0:0:shortest=1,format=yuv420p,"
+            f"[r{number}][{clip + 1}:v]overlay=0:0:shortest=1,format=yuv420p,"
             # the simulator writes a frame only when the screen changes: hold the last one
             f"tpad=stop_mode=clone:stop_duration={seconds:.3f},trim=duration={seconds:.3f},"
             f"setpts=PTS-STARTPTS[v{number}]")
@@ -229,47 +231,6 @@ def compose(recording: Path, frames: Path, out: Path) -> int:
         "-map", "[video]", "-map", f"{silence}:a", "-shortest", *ENCODE, str(out))
     print(f"wrote {out}")
     return 0
-
-
-def size(recording: Path) -> tuple[int, int]:
-    """The recording's width and height in pixels."""
-    found = subprocess.run([ffmpeg(), "-hide_banner", "-i", str(recording)],
-                           capture_output=True, text=True).stderr
-    width, height = re.search(r"Video:.*?, (\d{2,5})x(\d{2,5})", found).groups()
-    return int(width), int(height)
-
-
-def zoom(name: str, steps: dict, where: dict, begin: float, speed: float, scale: float,
-         pixels: tuple[int, int]) -> str:
-    """A crop onto the noted line for a zoomed beat, as an ffmpeg filter and a
-    comma; nothing for the others. Its time is the recording's from begin."""
-    if name not in ZOOMED:
-        return ""
-    width, height = pixels
-    w, h = round(width / ZOOM / 2) * 2, round(height / ZOOM / 2) * 2
-
-    def corner(frame: list[float]) -> tuple[float, float]:
-        # the part of the line on screen: on a zoomed page it runs on past the edge
-        x, y, fw, fh = (value * scale for value in frame)
-        left, right = max(x, 0), min(x + fw, width)
-        middle_y = y + min(fh, 30 * scale) / 2
-        # a line wider than the crop shows from its start, as it is read
-        start = (left + right) / 2 - w / 2 if right - left <= w else left - 12 * scale
-        return (min(max(start, 0), width - w), min(max(middle_y - h / 2, 0), height - h))
-
-    moves = [(at, to) for at, to in ZOOMED[name] if to in where and (at is None or at in steps)]
-    x, y = corner(where[moves[0][1]])
-    position_x, position_y = f"{x:.1f}", f"{y:.1f}"
-    for at, to in moves[1:]:
-        tx, ty = corner(where[to])
-        start = steps[at] - begin
-        # eased: smoothstep over PAN seconds of the film, so PAN * speed of the recording
-        p = f"clip((t-{start:.3f})/{PAN * speed:.3f},0,1)"
-        ease = f"({p})*({p})*(3-2*({p}))"
-        position_x = f"{position_x}+({tx - x:.1f})*{ease}"
-        position_y = f"{position_y}+({ty - y:.1f})*{ease}"
-        x, y = tx, ty
-    return f"crop={w}:{h}:'{position_x}':'{position_y}',"
 
 
 def changing(recording: Path, begin: float, span: float) -> list[float]:
@@ -301,13 +262,19 @@ def moving(changes: list[float], span: float, hold: float) -> list[tuple[float, 
     return [(start, end) for start, end in joined if end - start > 0.02]
 
 
+def without(kept: list[tuple[float, float]], skipped: tuple[float, float] | None) -> list[tuple[float, float]]:
+    """The kept parts less the skipped one."""
+    if not skipped:
+        return kept
+    cut_start, cut_end = skipped
+    trimmed = []
+    for start, end in kept:
+        trimmed += [(start, min(end, cut_start)), (max(start, cut_end), end)]
+    return [(start, end) for start, end in trimmed if end - start > 0.02]
+
+
 def count_inputs(arguments: list[str]) -> int:
     return arguments.count("-i")
-
-
-def clip_index(arguments: list[str], position: int) -> int:
-    """The input number of the -i that starts at ``position`` in the arguments."""
-    return arguments[:position].count("-i")
 
 
 def main() -> int:
@@ -322,11 +289,13 @@ def main() -> int:
     composing.add_argument("--recording", type=Path, default=ROOT / "build" / "preview" / "iphone")
     composing.add_argument("--frames", type=Path, required=True, help="storeframe video's --out")
     composing.add_argument("--out", type=Path, required=True)
+    composing.add_argument("--opening", type=Path,
+                           help="the logo card before the first beat: an end card without the Pro line")
     args = parser.parse_args()
 
     if args.command == "record":
         return record(args.device or ["iPhone 18 Pro Max"], args.out)
-    return compose(args.recording, args.frames, args.out)
+    return compose(args.recording, args.frames, args.out, args.opening)
 
 
 if __name__ == "__main__":

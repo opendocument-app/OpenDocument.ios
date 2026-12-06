@@ -380,7 +380,7 @@
         "screen": "04-edit",
         "seconds": 5,
         "caption": {
-          "en-US": "Highlight and fix"
+          "en-US": "Mark what matters"
         }
       },
       {
@@ -388,7 +388,7 @@
         "screen": "04-edit",
         "seconds": 4,
         "caption": {
-          "en-US": "Every tool in reach"
+          "en-US": "Edit right on the page"
         }
       },
       {
@@ -396,7 +396,7 @@
         "screen": "02-text",
         "seconds": 4,
         "caption": {
-          "en-US": "Listen to any document"
+          "en-US": "Have it read to you"
         }
       },
       {
@@ -404,7 +404,7 @@
         "screen": "03-sheet",
         "seconds": 3,
         "caption": {
-          "en-US": "Spreadsheets too"
+          "en-US": "Totals update as you type"
         }
       },
       {
@@ -412,7 +412,7 @@
         "screen": "01-browser",
         "seconds": 3,
         "caption": {
-          "en-US": "Start something new"
+          "en-US": "Start a new document"
         }
       }
     ],
@@ -421,7 +421,7 @@
       "drawing": "city",
       "seconds": 2,
       "pro_line": {
-        "en-US": "Some tools need Pro."
+        "en-US": "More tools with Pro"
       }
     }
   }

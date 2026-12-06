@@ -9,14 +9,13 @@ import XCTest
 /// English only for now, with the screenshot samples (`-ODRScreenshot browser`).
 final class PreviewVideoTests: XCTestCase {
 
-    /// Where the steps are written: a folder on the Mac, handed in by the script
-    /// as `TEST_RUNNER_ODR_PREVIEW_DIR`. The simulator shares the Mac's clock,
-    /// so the times line up with the recording.
     private var steps: [[String: Any]] = []
 
     private let app = XCUIApplication()
 
-    /// The folder the script hands in; without it the walk is not being filmed.
+    /// Where the steps are written: a folder on the Mac, handed in by the script
+    /// as `TEST_RUNNER_ODR_PREVIEW_DIR`. The simulator shares the Mac's clock, so
+    /// the times line up with the recording. Without it the walk is not filmed.
     private let folder = ProcessInfo.processInfo.environment["ODR_PREVIEW_DIR"]
 
     override func setUpWithError() throws {
@@ -41,25 +40,33 @@ final class PreviewVideoTests: XCTestCase {
         waitForTheFolderToFill()
         settle(1)
 
-        // 0-3 s: the file browser, then the report opens. Scrolled to it first, off the film
+        // off the film: the report opened once, so it is the newest in the grid and
+        // its first page is drawn, and back to the top of the grid
+        open(file("Quarterly report.odt"), "the report")
+        settle(3)
+        tap(app.buttons["Back to documents"], "back")
+        settle(1.5)
         let report = file("Quarterly report.odt")
-        settle(1)
+        app.collectionViews.firstMatch.swipeDown(velocity: .slow)
+        settle(1.5)
+
+        // 0-3 s: the app's home, then the report opens. Its page lays itself out
+        // once more after it shows: the film skips from the tap to after that
         step("browser")
         settle(1)
+        step("open")
         open(report, "the report")
         let page = app.webViews.firstMatch
-        settle(2)
+        settle(3)
         step("opened")
 
-        // 3-8 s: a line selected, highlighted, then bold. The film zooms in 2x onto
-        // the line, as the Android one does, from the frame noted here. Not in the app:
-        // the page cannot be pinched larger while it is edited
+        // 3-8 s: a line selected, highlighted, then bold
         tap(app.buttons["Edit document"], "the pencil")
         wait(app.buttons["edit-tool-bold"], 30, "the edit strip never came")
         settle(1.5)
         let line = page.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Support answered'")).firstMatch
         wait(line, 10, "no line to select")
-        step("select", frame: line.frame)
+        step("select")
         // the caret before the line's first letter, then a selection to its end: a drag
         // runs off the zoomed page
         let top = line.frame.minY + min(line.frame.height, 24) / 2
@@ -70,8 +77,7 @@ final class PreviewVideoTests: XCTestCase {
         settle(0.8)
         app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [.shift, .command])
         settle(1)
-        // the keyboard has zoomed the page in, and the line with it
-        step("selected", frame: line.frame)
+        step("selected")
         tap(app.buttons["edit-tool-highlighter"], "the highlighter")
         settle(1)
         step("highlighted")
@@ -84,21 +90,18 @@ final class PreviewVideoTests: XCTestCase {
         tapIfThere(app.buttons["edit-tool-group-text"])
         settle(1)
         step("aa")
-        step("centering", frame: line.frame)
         tap(app.buttons["edit-tool-text.aligncenter"], "Center")
         settle(1.2)
-        step("after-centering", frame: line.frame)
         // on the zoomed page a centered line runs past the edge: bring it back, as a reader would
         let overhang = line.frame.maxX - (app.frame.maxX - 12)
         if overhang > 0 {
-            step("following")
             let from = page.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3))
             from.press(
                 forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -overhang, dy: 0)),
                 withVelocity: 400, thenHoldForDuration: 0.4)
             settle(1)
         }
-        step("centered", frame: line.frame)
+        step("centered")
 
         // keep the edit, and leave editing for the reading
         tap(app.buttons["Save"], "save")
@@ -184,22 +187,15 @@ final class PreviewVideoTests: XCTestCase {
 
     // MARK: - steps
 
-    /// Notes a step's time, and where something is on screen, in points.
-    private func step(_ name: String, frame: CGRect? = nil) {
-        var noted: [String: Any] = ["name": name, "time": Date().timeIntervalSince1970]
-        if let frame {
-            noted["frame"] = [frame.minX, frame.minY, frame.width, frame.height]
-        }
-        steps.append(noted)
+    private func step(_ name: String) {
+        steps.append(["name": name, "time": Date().timeIntervalSince1970])
     }
 
-    /// Writes the steps for the script, with the screen's size in points.
+    /// Writes the steps for the script.
     private func write() throws {
         guard let folder, !steps.isEmpty else { return }
 
-        let screen = app.frame
-        let data = try JSONSerialization.data(
-            withJSONObject: ["steps": steps, "screen": [screen.width, screen.height]], options: [.prettyPrinted])
+        let data = try JSONSerialization.data(withJSONObject: ["steps": steps], options: [.prettyPrinted])
         try data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("steps.json"))
     }
 
@@ -221,8 +217,8 @@ final class PreviewVideoTests: XCTestCase {
         element.tap()
     }
 
-    /// A file's cell in the browser, scrolled into view. The browser sorts by
-    /// name, so a file late in the alphabet starts out below the screen.
+    /// A file's cell in the browser, scrolled into view: one far down Recents
+    /// starts out below the screen.
     @MainActor
     private func file(_ name: String) -> XCUIElement {
         let cell = app.cells[name + ", " + (name as NSString).pathExtension]

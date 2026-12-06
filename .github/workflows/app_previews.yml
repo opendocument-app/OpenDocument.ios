@@ -2,7 +2,7 @@ name: app previews
 
 # The App Store's preview videos, made from the app itself: PreviewVideoTests walks
 # through the storyboard while the simulator's screen is recorded, storeframe draws
-# a caption above each beat and the end card (fastlane/frames/frames.json, `video`),
+# a caption above each beat, the logo card and the end card (fastlane/frames/frames.json, `video`),
 # and scripts/store_video.py cuts and encodes them. Kept as the `app-previews`
 # artifact; nothing is uploaded to a store.
 
@@ -60,6 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/preview/out
+          # pro first: its end card, without the Pro line, opens both
           for app in pro lite; do
             lite=""
             if [ "$app" = lite ]; then lite="--lite"; fi
@@ -67,6 +68,7 @@ jobs:
               $lite --out build/preview/${{ matrix.device }}/frames-$app
             scripts/store_video.py compose --recording build/preview/${{ matrix.device }} \
               --frames build/preview/${{ matrix.device }}/frames-$app \
+              --opening build/preview/${{ matrix.device }}/frames-pro/end.png \
               --out build/preview/out/app-preview-${{ matrix.device }}-$app.mp4
           done
 
