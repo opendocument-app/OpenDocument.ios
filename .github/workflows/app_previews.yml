@@ -60,10 +60,10 @@ jobs:
           set -euo pipefail
           mkdir -p build/preview/out
           for app in pro lite; do
-            lite=""
-            if [ "$app" = lite ]; then lite="--lite"; fi
+            # the cards carry the store name: Lite's is brand.name, and it adds the Pro line
+            if [ "$app" = lite ]; then variant=(--lite); else variant=(--app-name "OpenDocument Reader Pro"); fi
             storeframe video fastlane/frames/frames.json --platform ios --device none ${{ matrix.frame }} \
-              $lite --out build/preview/${{ matrix.device }}/frames-$app
+              "${variant[@]}" --out build/preview/${{ matrix.device }}/frames-$app
             scripts/store_video.py compose --recording build/preview/${{ matrix.device }} \
               --frames build/preview/${{ matrix.device }}/frames-$app \
               --out build/preview/out/app-preview-${{ matrix.device }}-$app.mp4
