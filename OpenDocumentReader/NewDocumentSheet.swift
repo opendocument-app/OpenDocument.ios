@@ -117,7 +117,8 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 72)
         let row = UIButton(
             configuration: configuration,
-            primaryAction: UIAction { [weak self] _ in self?.pick(kind, Self.office ? kind.office : kind.openDocument) })
+            primaryAction: UIAction { [weak self] _ in self?.pick(kind, Self.office ? kind.office : kind.openDocument) }
+        )
         row.contentHorizontalAlignment = .leading
         row.accessibilityIdentifier = "new-\(kind.symbol)"
 
