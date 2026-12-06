@@ -447,9 +447,10 @@ final class EditToolBar: UIView {
                 .tool(sheet ? .fill : .highlight), .tool(.textColor), .tool(.bold), .tool(.italic), .tool(.underline),
             ]
 
+            // colours | B I U S | size and alignment | rows and columns, as on Android
             if wide {
-                return quick + [.tool(.strikethrough), .divider, .smaller, .tool(.fontSize), .larger, .divider]
-                    + alignments + (sheet ? [.divider] + structures : [])
+                return Array(quick[..<2]) + [.divider] + quick[2...] + [.tool(.strikethrough), .divider]
+                    + [.smaller, .tool(.fontSize), .larger] + alignments + (sheet ? [.divider] + structures : [])
             }
 
             switch group {
