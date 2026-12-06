@@ -47,7 +47,7 @@
     }
   },
   "it": {
-    "name": "Leggi ad alta voce e modifica",
+    "name": "Lettura vocale e strumenti",
     "short": "Lettura ad alta voce e strumenti su misura",
     "long": {
       "pro": "Crea testi, fogli di calcolo e presentazioni, ascolta i documenti ad alta voce e trova le impostazioni nell'ingranaggio.",
@@ -71,7 +71,7 @@
     }
   },
   "ru": {
-    "name": "Чтение вслух и новые правки",
+    "name": "Чтение вслух и инструменты",
     "short": "Чтение вслух и инструменты по размеру экрана",
     "long": {
       "pro": "Создавайте тексты, таблицы и презентации, слушайте документы вслух, а настройки теперь за значком шестерёнки.",

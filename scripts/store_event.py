@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Check an App Store In-App Event's copy, and draw its pictures from the store captures.
+"""Check an App Store In-App Event's copy, and draw its pictures from the store captures."""
 # Usage:
 #   scripts/store_event.py check [--event fastlane/events/1.54]
 #   scripts/store_event.py media [--event ...] [--captured fastlane/screenshots] [--locales all]
@@ -184,12 +184,13 @@ def skyline(pen: Pen, left: float, right: float, ground: float, unit: float, see
         else:
             pen.line([(x, ground), (x, top), (x + width, top), (x + width, ground)])
         if height > unit * aspect * 2 and rng.random() < 0.7:
-            # windows: short marks in rows
+            # windows: small panes in rows, not marks that would read as dashes
             rows = int(height / (unit * aspect * 0.7)) - 1
+            pane = width * 0.16
             for row in range(rows):
                 y = top + unit * aspect * 0.55 * (row + 1)
-                for column in (0.3, 0.62):
-                    pen.line([(x + width * column, y), (x + width * (column + 0.12), y)])
+                for column in (0.24, 0.60):
+                    pen.box(x + width * column, y, x + width * column + pane, y + pane * aspect)
         x += width + unit * rng.choice((0.15, 0.3, 0.5))
 
 
@@ -274,7 +275,8 @@ def phone(canvas, path: Path, *, left: float, top: float, width: float) -> None:
     from storeframe import Layout
     from storeframe import devices
 
-    layout = Layout(screen_left=left, screen_top=top, screen_width=width, foot=-2.0)
+    # no foot: the phone is sized by ``width`` alone
+    layout = Layout(screen_left=left, screen_top=top, screen_width=width, foot=-1.0)
     devices.draw(canvas, Image.open(path), "iphone-pro-max", layout)
 
 
@@ -294,7 +296,7 @@ def card(shots: list[Path]):
     pen.ink(canvas, LINES)
 
     browser, edit, sheet = shots
-    # running off the bottom, where Apple sets the name and description
+    # the lowest part stays clear: Apple sets the name and description there
     phone(canvas, browser, left=0.270, top=0.230, width=0.165)
     phone(canvas, sheet, left=0.565, top=0.230, width=0.165)
     phone(canvas, edit, left=0.405, top=0.100, width=0.190)
