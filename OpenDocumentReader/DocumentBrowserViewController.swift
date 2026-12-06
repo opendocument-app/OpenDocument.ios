@@ -501,15 +501,17 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     /// Where New's file went, if the browser moved it out of its temporary folder into this app's
-    /// own: the newest file there of its name, or of its name with a number the browser added.
+    /// own: the newest file there, in any folder, of its name or of its name with a number the
+    /// browser added.
     private static func movedNewDocument(from source: URL) -> URL? {
         // its folder still exists; on a device /var is a link to /private/var
-        let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path
+        let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path + "/"
         guard source.deletingLastPathComponent().resolvingSymlinksInPath().path.hasPrefix(temporary),
             !FileManager.default.fileExists(atPath: source.path),
             let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-            let files = try? FileManager.default.contentsOfDirectory(
-                at: folder, includingPropertiesForKeys: [.creationDateKey])
+            // hidden ones skipped, so never one in the trash
+            let files = FileManager.default.enumerator(
+                at: folder, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles])
         else { return nil }
 
         let name = NSRegularExpression.escapedPattern(for: source.deletingPathExtension().lastPathComponent)
@@ -517,16 +519,16 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         let pattern = "^\(name)( \\d+)?\\.\(ext)$"
         let recent = Date().addingTimeInterval(-60)
 
-        return
-            files
-            .compactMap { file -> (URL, Date)? in
-                guard file.lastPathComponent.range(of: pattern, options: .regularExpression) != nil,
-                    let created = try? file.resourceValues(forKeys: [.creationDateKey]).creationDate,
-                    created > recent
-                else { return nil }
-                return (file, created)
-            }
-            .max { $0.1 < $1.1 }?.0
+        var newest: (url: URL, created: Date)?
+        for case let file as URL in files
+        where file.lastPathComponent.range(of: pattern, options: .regularExpression) != nil {
+            guard let created = try? file.resourceValues(forKeys: [.creationDateKey]).creationDate,
+                created > recent, created > newest?.created ?? .distantPast
+            else { continue }
+            newest = (file, created)
+        }
+
+        return newest?.url
     }
 
     func showGenericError() {
