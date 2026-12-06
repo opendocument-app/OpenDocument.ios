@@ -1,0 +1,4 @@
+- Os documentos podem ser lidos em voz alta pelo menu, e cada palavra é destacada enquanto é falada
+- Documentos de texto aparecem em páginas separadas, e salvar não tira você do lugar onde estava
+- Textos em russo e outros alfabetos não latinos não somem mais dos PDFs, e os resultados da pesquisa e os destaques agora ficam sobre as palavras certas
+- Uma nova tela de Ajustes abre pela engrenagem no explorador de arquivos, que também mostra a primeira página de cada arquivo OpenDocument
