@@ -437,6 +437,55 @@ jobs:
             exit 1
           fi
 
+  # The App Store preview videos, made as app_previews.yml makes them by hand.
+  previews:
+    if: ${{ inputs.screenshots_from_run == '' }}
+    uses: ./.github/workflows/app_previews.yml
+
+  # Put them on the version the listing job prepared: Pro's footage on Full and
+  # the Lite cut on Lite. Nothing is submitted.
+  preview-upload:
+    needs: [listing, previews]
+    if: >-
+      ${{ !cancelled() && !inputs.dry_run
+      && needs.listing.result == 'success' && needs.previews.result == 'success' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: pro
+            lane: uploadPreviewsPro
+          - app: lite
+            lane: uploadPreviewsLite
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: resolve version
+        id: version
+        env:
+          given: ${{ inputs.version }}
+        run: scripts/resolve-version.py --input "$given" --dry-run "$dry_run"
+
+      - name: fetch the videos
+        uses: actions/download-artifact@v8
+        with:
+          name: app-previews
+          path: build/preview/out
+
+      - name: put ${{ matrix.app }}'s preview videos on the version
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ODR_VERSION: ${{ steps.version.outputs.version }}
+        run: bundle exec fastlane ios ${{ matrix.lane }}
+
   record:
     needs: upload
     if: ${{ !inputs.dry_run && inputs.screenshots_from_run == '' }}
