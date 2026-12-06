@@ -8,6 +8,9 @@ name: app previews
 
 on:
   workflow_dispatch:
+  # TEMPORARY: one run on the branch before merge; reverted in the next commit
+  push:
+    branches: [app-previews]
 
 permissions:
   contents: read
