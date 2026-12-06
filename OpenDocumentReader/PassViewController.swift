@@ -176,7 +176,9 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
 
     private static var privacyLine: String {
         NSLocalizedString(
-            "trial_privacy", value: "Your documents never leave your device.", comment: "")
+            "trial_privacy",
+            value: "What you read and edit is not tracked. Your documents never leave your device.",
+            comment: "")
     }
 
     /// The pass. During the trial the title is the counter, and a line says what subscribing keeps.

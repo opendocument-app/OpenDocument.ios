@@ -257,7 +257,7 @@
 "trial_start_title" = "7 dages Pro, gratis";
 "trial_start_body" = "Alle redigeringsværktøjer og ingen reklamer i 7 dage. Ingen betaling, ingen tilmelding.";
 "trial_start_after" = "Derefter forbliver appen gratis. Reklamer eller et køb betaler for udviklingen.";
-"trial_privacy" = "Dine dokumenter forlader aldrig din enhed.";
+"trial_privacy" = "Det, du læser og redigerer, bliver ikke sporet. Dine dokumenter forlader aldrig din enhed.";
 "trial_got_it" = "Forstået";
 
 /* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */

@@ -257,7 +257,7 @@
 "trial_start_title" = "7 dni različice Pro brezplačno";
 "trial_start_body" = "7 dni vsa orodja za urejanje in brez oglasov. Brez plačila, brez registracije.";
 "trial_start_after" = "Nato aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.";
-"trial_privacy" = "Vaši dokumenti nikoli ne zapustijo naprave.";
+"trial_privacy" = "Temu, kar berete in urejate, se ne sledi. Vaši dokumenti nikoli ne zapustijo naprave.";
 "trial_got_it" = "Razumem";
 
 /* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */

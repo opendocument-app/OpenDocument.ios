@@ -257,7 +257,7 @@
 "trial_start_title" = "7 dias de Pro, grátis";
 "trial_start_body" = "Todas as ferramentas de edição e sem anúncios por 7 dias. Sem pagamento, sem cadastro.";
 "trial_start_after" = "Depois disso, o app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.";
-"trial_privacy" = "Seus documentos nunca saem do seu dispositivo.";
+"trial_privacy" = "O que você lê e edita não é rastreado. Seus documentos nunca saem do seu dispositivo.";
 "trial_got_it" = "Entendi";
 
 /* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
