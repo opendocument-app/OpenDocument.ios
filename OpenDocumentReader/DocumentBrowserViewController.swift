@@ -623,16 +623,19 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 return
             }
 
+            // UIKit refuses the reader over another screen: no reader to wait for. Asked before
+            // presenting, because the presentation itself may only start a moment later.
+            if let other = self.presentedViewController {
+                CrashManager.shared.log("the reader could not be presented over \(type(of: other))")
+                self.openingReader = nil
+
+                return
+            }
+
             // a document that rendered during the transition gets the trial's screens now
             self.present(documentViewController, animated: true) { [weak self] in
                 self?.openingReader = nil
                 self?.showTrialScreenIfDue()
-            }
-
-            // refused, with something else up: no reader to wait for
-            if documentViewController.presentingViewController == nil {
-                CrashManager.shared.log("the reader could not be presented")
-                self.openingReader = nil
             }
         }
     }
