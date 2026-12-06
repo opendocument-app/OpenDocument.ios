@@ -489,7 +489,46 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             CrashManager.shared.log(error)
         }
 
+        // iOS can lose track of a file it has just moved in, right after a save in the folder, and
+        // call the move failed: the new document is there all the same
+        if let created = Self.movedNewDocument(from: documentURL) {
+            presentDocument(at: created, editing: true)
+
+            return
+        }
+
         showGenericError()
+    }
+
+    /// Where New's file went, if the browser moved it out of its temporary folder into this app's
+    /// own: the newest file there, in any folder, of its name or of its name with a number the
+    /// browser added.
+    private static func movedNewDocument(from source: URL) -> URL? {
+        // its folder still exists; on a device /var is a link to /private/var
+        let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path + "/"
+        guard source.deletingLastPathComponent().resolvingSymlinksInPath().path.hasPrefix(temporary),
+            !FileManager.default.fileExists(atPath: source.path),
+            let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+            // hidden ones skipped, so never one in the trash
+            let files = FileManager.default.enumerator(
+                at: folder, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles])
+        else { return nil }
+
+        let name = NSRegularExpression.escapedPattern(for: source.deletingPathExtension().lastPathComponent)
+        let ext = NSRegularExpression.escapedPattern(for: source.pathExtension)
+        let pattern = "^\(name)( \\d+)?\\.\(ext)$"
+        let recent = Date().addingTimeInterval(-60)
+
+        var newest: (url: URL, created: Date)?
+        for case let file as URL in files
+        where file.lastPathComponent.range(of: pattern, options: .regularExpression) != nil {
+            guard let created = try? file.resourceValues(forKeys: [.creationDateKey]).creationDate,
+                created > recent, created > newest?.created ?? .distantPast
+            else { continue }
+            newest = (file, created)
+        }
+
+        return newest?.url
     }
 
     func showGenericError() {
