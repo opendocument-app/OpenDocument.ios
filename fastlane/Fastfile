@@ -405,12 +405,12 @@ platform :ios do
 
       UI.message("building #{options[:scheme]} #{version.empty? ? '(unversioned)' : version} as build #{build_number}")
 
-      # Use manual signing and fetch the provisioning profiles before building: one per signed
-      # bundle. The thumbnail extension is not embedded yet; once it is, it adds
-      # "#{app_identifier}.thumbnail" here and ODR_THUMBNAIL_PROFILE below, and needs its App ID
+      # Use manual signing and fetch the provisioning profiles before building: one for the app,
+      # one for its thumbnail extension
       profile_dir = Dir.mktmpdir("provisioning-profile")
       app_identifier = options[:app_identifier]
-      profiles = [app_identifier].to_h do |identifier|
+      thumbnail_identifier = "#{app_identifier}.thumbnail"
+      profiles = [app_identifier, thumbnail_identifier].to_h do |identifier|
         get_provisioning_profile(
           api_key: key,
           app_identifier: identifier,
@@ -428,6 +428,7 @@ platform :ios do
         "CODE_SIGN_IDENTITY=#{Shellwords.escape('Apple Distribution')}",
         # each target's PROVISIONING_PROFILE_SPECIFIER names one of these
         "ODR_APP_PROFILE=#{Shellwords.escape(profiles[app_identifier])}",
+        "ODR_THUMBNAIL_PROFILE=#{Shellwords.escape(profiles[thumbnail_identifier])}",
         # on the command line, so a release never leaves the working tree dirty
         "CURRENT_PROJECT_VERSION=#{build_number}",
       ]
