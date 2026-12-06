@@ -416,10 +416,16 @@
         }
       }
     ],
+    "start": {
+      "seconds": 1.2
+    },
     "end": {
       "background": "blue",
       "drawing": "city",
       "seconds": 2,
+      "pro_size": 0.032,
+      "pro_weight": "Light",
+      "pro_opacity": 0.75,
       "pro_line": {
         "en-US": "More tools with Pro"
       }

@@ -29,14 +29,18 @@ final class PreviewVideoTests: XCTestCase {
     func testWalksThroughTheStoreVideo() throws {
         app.launchArguments += [
             "-ODRScreenshot", "browser",
-            "-ODRSheetTotals", "YES",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
             "-DidShowContinuousPathIntroduction", "1",
         ]
         app.launch()
-
         wait(app.descendants(matching: .any)["odr-screenshot-ready"], 180, "the browser never came up")
+        // on a new iPad simulator the first launch can leave Recents empty; the next one fills it
+        if !app.collectionViews.cells.firstMatch.waitForExistence(timeout: 30) {
+            app.terminate()
+            app.launch()
+            wait(app.descendants(matching: .any)["odr-screenshot-ready"], 180, "the browser never came up again")
+        }
         waitForTheFolderToFill()
         settle(1)
 
