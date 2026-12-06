@@ -402,7 +402,7 @@
       {
         "name": "05-sheet",
         "screen": "03-sheet",
-        "seconds": 3,
+        "seconds": 3.5,
         "caption": {
           "en-US": "Totals update as you type"
         }
