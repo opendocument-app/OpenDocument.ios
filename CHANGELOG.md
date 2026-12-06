@@ -45,6 +45,8 @@ Rules:
 - Saving keeps your place in the document.
 - The file browser shows file name endings, such as .odt and .docx.
 - Text documents open without a grey veil over the pages.
+- A new document opens even when the system loses track of it, which
+  happened at times right after a save, with "Couldn't open file".
 - The note about out-of-date formula results says that saving computes them
   again. In the free app it adds that Pro keeps totals live.
 - The engine is odrcore 7.12.4, up from 7.10.0.
