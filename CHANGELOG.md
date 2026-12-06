@@ -13,6 +13,12 @@ Rules:
   `Unreleased`.
 - Add the date and the compare link once the version tag exists.
 
+## Unreleased
+
+### Changed
+
+- The home screen names the apps ODR and ODR Pro, which fit under the icon.
+
 ## [1.54]
 
 ### Added
