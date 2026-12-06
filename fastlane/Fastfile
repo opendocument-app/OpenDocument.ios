@@ -1,4 +1,5 @@
 require "base64"
+require "json"
 require "fileutils"
 require "shellwords"
 require "tmpdir"
@@ -104,6 +105,28 @@ def simulators_by_ios
       found[runtime] << name
     end
   end
+end
+
+# An iPhone on the newest iOS, booted, with its push service stopped. On CI
+# that service finds no network and retries without pause, which stalls the
+# app and its web pages for minutes and fails the edit tests.
+def quiet_test_simulator
+  runtimes = JSON.parse(`xcrun simctl list devices available -j`)["devices"]
+  ios = runtimes.keys.grep(/SimRuntime\.iOS-/).max_by { |key| Gem::Version.new(key[/iOS-(.+)/, 1].tr("-", ".")) }
+  UI.user_error!("this machine has no iOS simulator runtime installed") unless ios
+
+  phone = runtimes[ios].find { |device| device["name"].start_with?("iPhone") }
+  UI.user_error!("#{ios} has no iPhone simulator") unless phone
+
+  udid = phone["udid"]
+  UI.message("testing on #{phone['name']} (#{udid})")
+  sh("xcrun", "simctl", "boot", udid) unless phone["state"] == "Booted"
+  sh("xcrun", "simctl", "bootstatus", udid, "-b")
+  sh("xcrun", "simctl", "spawn", udid, "launchctl", "bootout", "system/com.apple.apsd") do |status, output|
+    UI.important("could not stop the push service: #{output}") unless status.success?
+  end
+
+  udid
 end
 
 # The newest iOS installed. The store shows what the app looks like now, and a
@@ -283,10 +306,14 @@ platform :ios do
   end
 
   lane :tests do
+    udid = quiet_test_simulator
+
     run_tests(
       project: "OpenDocumentReader.xcodeproj",
       scheme: "ODR Full",
-      prelaunch_simulator: true
+      destination: "platform=iOS Simulator,id=#{udid}",
+      # a stall can still outlast a wait; a test that fails runs again
+      number_of_retries: 2
     )
   end
 
