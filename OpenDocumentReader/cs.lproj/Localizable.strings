@@ -257,7 +257,7 @@
 "trial_start_title" = "7 dní Pro zdarma";
 "trial_start_body" = "Všechny nástroje pro úpravy a žádné reklamy po dobu 7 dní. Bez platby a bez registrace.";
 "trial_start_after" = "Potom zůstane aplikace zdarma. Její vývoj platí reklamy nebo nákup.";
-"trial_privacy" = "Vaše dokumenty nikdy neopustí vaše zařízení.";
+"trial_privacy" = "To, co čtete a upravujete, se nesleduje. Vaše dokumenty nikdy neopustí vaše zařízení.";
 "trial_got_it" = "Rozumím";
 
 /* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */

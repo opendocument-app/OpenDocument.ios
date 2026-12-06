@@ -257,7 +257,7 @@
 "trial_start_title" = "7 lá de Pro, saor in aisce";
 "trial_start_body" = "Gach uirlis eagarthóireachta agus gan fógraí ar feadh 7 lá. Gan íocaíocht, gan chlárú.";
 "trial_start_after" = "Ina dhiaidh sin, fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.";
-"trial_privacy" = "Ní fhágann do chuid cáipéisí do ghléas go deo.";
+"trial_privacy" = "Ní rianaítear an méid a léann tú agus a chuireann tú in eagar. Ní fhágann do chuid cáipéisí do ghléas go deo.";
 "trial_got_it" = "Tuigim";
 
 /* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
