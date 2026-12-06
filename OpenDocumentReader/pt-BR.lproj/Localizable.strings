@@ -211,7 +211,6 @@
 "new_text_document" = "Documento de texto";
 "new_spreadsheet" = "Planilha";
 "new_presentation" = "Apresentação";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Não foi possível criar o documento.";
 "pro_offer_new_document" = "Novos documentos são um recurso Pro. Abrir e ler continuam grátis.";
 

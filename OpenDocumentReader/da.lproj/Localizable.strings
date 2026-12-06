@@ -211,7 +211,6 @@
 "new_text_document" = "Tekstdokument";
 "new_spreadsheet" = "Regneark";
 "new_presentation" = "Præsentation";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Dokumentet kunne ikke oprettes.";
 "pro_offer_new_document" = "Nye dokumenter er en Pro-funktion. Det er fortsat gratis at åbne og læse dokumenter.";
 

@@ -234,7 +234,6 @@
 "new_text_document" = "Text document";
 "new_spreadsheet" = "Spreadsheet";
 "new_presentation" = "Presentation";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "The document could not be made.";
 "pro_offer_new_document" = "New documents are a Pro feature. Opening and reading stay free.";
 

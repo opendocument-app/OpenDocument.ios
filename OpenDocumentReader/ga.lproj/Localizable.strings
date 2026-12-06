@@ -211,7 +211,6 @@
 "new_text_document" = "Cáipéis théacs";
 "new_spreadsheet" = "Scarbhileog";
 "new_presentation" = "Cur i láthair";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Níorbh fhéidir an cháipéis a chruthú.";
 "pro_offer_new_document" = "Is gné Pro é cáipéisí nua a chruthú. Tá oscailt agus léamh saor in aisce i gcónaí.";
 

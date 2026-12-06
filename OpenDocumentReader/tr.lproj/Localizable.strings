@@ -211,7 +211,6 @@
 "new_text_document" = "Metin belgesi";
 "new_spreadsheet" = "Hesap tablosu";
 "new_presentation" = "Sunu";
-"new_office_format" = "%1$@, %2$@";
 "new_failed" = "Belge oluşturulamadı.";
 "pro_offer_new_document" = "Yeni belge oluşturma bir Pro özelliğidir. Açma ve okuma ücretsiz kalır.";
 
