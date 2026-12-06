@@ -29,6 +29,8 @@ Rules:
 - New documents: Create Document in the file browser makes a text document, a
   spreadsheet or a presentation, in OpenDocument or Office format, and opens it
   for editing. A Pro feature, in the trial too.
+- The file browser shows the first page of OpenDocument files, as it does for
+  Office files and PDFs.
 
 ### Changed
 
