@@ -13,9 +13,25 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d cellule de formule affiche un résultat que votre modification a rendu obsolète. Le fichier enregistré conserve la formule, et un tableur la recalcule.</string>
+			<string>%d cellule de formule affiche un résultat que votre modification a rendu obsolète. L'enregistrement la recalcule si possible.</string>
 			<key>other</key>
-			<string>%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. Le fichier enregistré conserve les formules, et un tableur les recalcule.</string>
+			<string>%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L'enregistrement les recalcule si possible.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d cellule de formule affiche un résultat que votre modification a rendu obsolète. L'enregistrement la recalcule si possible. Les totaux en direct sont dans Pro.</string>
+			<key>other</key>
+			<string>%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L'enregistrement les recalcule si possible. Les totaux en direct sont dans Pro.</string>
 		</dict>
 	</dict>
 </dict>
