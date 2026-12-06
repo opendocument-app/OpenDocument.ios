@@ -17,14 +17,17 @@ Rules:
 
 ### Added
 
-- The free app starts with 7 days of Pro: every editing tool and no ads.
+- The free app starts with 7 days of Pro: every editing tool and no ads. The
+  days left show in the menu, the edit tools and Settings. When the trial ends,
+  you pick a subscription, Pro or ads to keep using the app for free.
 - Documents can be read aloud, from the menu. Reading starts where you are,
-  highlights the words as they are spoken and scrolls along.
+  highlights the words as they are spoken and scrolls along. It says what it
+  is doing, and stays open at the end until you tap Done.
 - Text documents show as separate pages.
 - PDF marks have a redo button.
-- Read aloud says what it is doing, and stays open at the end until you tap Done.
 - Settings, behind a gear in the file browser: Show page borders, the privacy
-  choices, What's new, Help, Contact and the version.
+  choices, Restore purchase, What's new, Help, Contact and the version. The
+  Privacy button left the file browser's bar.
 - After an update with news, What's new shows each change on a page of its own.
 - New documents: Create Document in the file browser makes a text document, a
   spreadsheet or a presentation, in OpenDocument or Office format, and opens it
@@ -48,12 +51,22 @@ Rules:
 - The app asks for a rating when you close a document, once you have read
   three, at most once a version. It used to ask at launch.
 - The file browser shows file name endings, such as .odt and .docx.
-- Text documents open without a grey veil over the pages.
-- Creating a document right after a save no longer fails at times with
-  "Couldn't open file".
 - The note about out-of-date formula results says that saving computes them
   again. In the free app it adds that Pro keeps totals live.
+- The free app no longer asks about ads or tracking during the trial. It
+  asks only once you pick "Support us with ads".
+- In the free app, the ad for Pro takes the banner for the first minute of
+  every fifth document. Before, it showed only when no other ad loaded.
 - The engine is odrcore 7.12.5, up from 7.10.0.
+
+### Fixed
+
+- Russian and other non-Latin text in PDFs no longer goes missing, and PDF
+  text no longer overlaps.
+- Search results, selections and highlights in PDFs sit on their words.
+- Damaged Word (.doc) files open.
+- While editing, the page scrolls to the cursor, above the keyboard too.
+- A formula that reads a removed sheet shows #REF!.
 
 ## [1.53]
 
