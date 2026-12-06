@@ -59,7 +59,7 @@ Rules:
   asks only once you pick "Support us with ads".
 - In the free app, the ad for Pro takes the banner for the first minute of
   every fifth document. Before, it showed only when no other ad loaded.
-- The engine is odrcore 7.12.5, up from 7.10.0.
+- The engine is odrcore 7.12.6, up from 7.10.0.
 
 ### Fixed
 
