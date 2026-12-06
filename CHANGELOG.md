@@ -29,6 +29,8 @@ Rules:
 - New documents: Create Document in the file browser makes a text document, a
   spreadsheet or a presentation, in OpenDocument or Office format, and opens it
   for editing. A Pro feature, in the trial too.
+- The file browser shows the first page of OpenDocument files, as it does for
+  Office files and PDFs.
 
 ### Changed
 
@@ -44,8 +46,6 @@ Rules:
   requires from April 2027.
 - Saving keeps your place in the document.
 - The file browser shows file name endings, such as .odt and .docx.
-- The file browser shows the first page of OpenDocument files, as it does for
-  Office files and PDFs.
 - Text documents open without a grey veil over the pages.
 - Creating a document right after a save no longer fails at times with
   "Couldn't open file".
