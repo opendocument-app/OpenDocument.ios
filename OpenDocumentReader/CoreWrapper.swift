@@ -178,8 +178,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // a text document shows as separate pages, unless the reader turned the borders off
         config.textDocumentMargin = ReadingSettings.pageBorders
         config.textDocumentPagination = ReadingSettings.pageBorders
-        // no fade-in: half-see-through pages over the dark backdrop read as a grey veil on open
-        config.textDocumentPageAnimation = false
         // follows the phone, unless documents are kept light; a pdf stays light
         config.colorScheme = ReadingSettings.keepsDocumentsLight ? .light : .system
         // served with the pages rather than inlined as base64
