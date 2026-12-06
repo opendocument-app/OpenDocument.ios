@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/opendocument-app/OpenDocument.core.git",
       "state" : {
-        "revision" : "1819a4c88fd21a97b3b031c55a33bafe70b0aefe",
-        "version" : "7.12.4"
+        "revision" : "eb9ab120ab1a217ab7135059d6adface1fb0934a",
+        "version" : "7.12.5"
       }
     },
     {
