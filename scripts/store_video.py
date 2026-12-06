@@ -14,7 +14,7 @@ through the scenes and writes the time of each step to steps.json.
 storeframe draws a frame per beat of frames.json's `video` section: the caption
 above, a hole for the footage, and the end card. `compose` cuts each beat from
 the recording at the app's own speed, puts it under its frame, adds the logo
-card (`--opening`) and the end card, and encodes what the App Store takes: H.264 High at 30 fps, about 11 Mbps, and a
+card and the end card, and encodes what the App Store takes: H.264 High at 30 fps, about 11 Mbps, and a
 silent stereo AAC track.
 """
 
@@ -68,9 +68,6 @@ END_HOLD_DEFAULT = 0.5
 # itself out, which the film skips.
 SKIPS = {"01-browser": ("open", "opened")}
 SKIP_MARGIN = 0.6
-
-# The logo card before the first beat.
-OPENING = 1.2
 
 # What counts as the screen changing: a blinking caret does not.
 CHANGE = "mpdecimate=hi=64*48:lo=64*16:frac=0.05"
@@ -158,7 +155,7 @@ def ffmpeg() -> str:
     return found
 
 
-def compose(recording: Path, frames: Path, out: Path, opening: Path | None) -> int:
+def compose(recording: Path, frames: Path, out: Path) -> int:
     started = float((recording / "started.txt").read_text())
     steps = {step["name"]: step["time"] - started
              for step in json.loads((recording / "steps.json").read_text())["steps"]}
@@ -167,8 +164,9 @@ def compose(recording: Path, frames: Path, out: Path, opening: Path | None) -> i
 
     # the logo card; one input per beat, cut from the recording, and its overlay; the end card
     inputs, filters, parts = [], [], []
-    if opening:
-        inputs += ["-loop", "1", "-t", f"{OPENING:.3f}", "-i", str(opening)]
+    if "start" in video:
+        inputs += ["-loop", "1", "-t", f"{float(video['start']['seconds']):.3f}",
+                   "-i", str(frames / video["start"]["image"])]
         filters.append(f"[0:v]fps=30,scale={width}:{height},setsar=1,format=yuv420p[start]")
         parts.append("[start]")
     for beat in video["beats"]:
@@ -289,13 +287,11 @@ def main() -> int:
     composing.add_argument("--recording", type=Path, default=ROOT / "build" / "preview" / "iphone")
     composing.add_argument("--frames", type=Path, required=True, help="storeframe video's --out")
     composing.add_argument("--out", type=Path, required=True)
-    composing.add_argument("--opening", type=Path,
-                           help="the logo card before the first beat: an end card without the Pro line")
     args = parser.parse_args()
 
     if args.command == "record":
         return record(args.device or ["iPhone 18 Pro Max"], args.out)
-    return compose(args.recording, args.frames, args.out, args.opening)
+    return compose(args.recording, args.frames, args.out)
 
 
 if __name__ == "__main__":
