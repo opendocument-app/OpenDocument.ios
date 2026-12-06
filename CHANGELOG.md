@@ -47,7 +47,7 @@ Rules:
 - Text documents open without a grey veil over the pages.
 - The note about out-of-date formula results says that saving computes them
   again. In the free app it adds that Pro keeps totals live.
-- The engine is odrcore 7.12.3, up from 7.10.0.
+- The engine is odrcore 7.12.4, up from 7.10.0.
 
 ## [1.53]
 
