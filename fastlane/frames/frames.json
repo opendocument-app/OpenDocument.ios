@@ -381,9 +381,6 @@
         "seconds": 5,
         "caption": {
           "en-US": "Mark what matters"
-        },
-        "caption_lite": {
-          "en-US": "With Pro: mark what matters"
         }
       },
       {
@@ -394,7 +391,7 @@
           "en-US": "Edit right on the page"
         },
         "caption_lite": {
-          "en-US": "With Pro: edit right on the page"
+          "en-US": "With Pro: format right on the page"
         }
       },
       {
