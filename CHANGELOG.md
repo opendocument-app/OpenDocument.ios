@@ -34,6 +34,8 @@ Rules:
 
 ### Changed
 
+- The home screen names the apps OpenDocument Reader and OpenDocument Reader
+  Pro.
 - Bold, italic and underline stay in view on a phone. Aa holds strikethrough,
   text size and alignment, and Table a spreadsheet's rows and columns. A wide
   screen shows every tool in one row.
