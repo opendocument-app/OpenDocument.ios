@@ -23,6 +23,7 @@ Rules:
 ### Fixed
 
 - The store pictures and preview videos are taken on iOS 26.5 again. On iOS 27 the file browser stayed empty and none were made for 1.54.
+- The release run puts up What's New even when the store pictures fail.
 
 ## [1.54]
 

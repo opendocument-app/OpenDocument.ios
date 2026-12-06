@@ -380,11 +380,11 @@ jobs:
   listing:
     needs: [upload, screenshot-set]
     # !cancelled() rather than success(), or naming a run to repair - which
-    # skips both of those jobs - would skip this one behind them
+    # skips both of those jobs - would skip this one behind them. Not held by the
+    # screenshots: when they fail, the text still goes up, and the pictures there stay
     if: >-
       ${{ !cancelled() && !inputs.dry_run
-      && (inputs.screenshots_from_run != ''
-      || (needs.upload.result == 'success' && needs['screenshot-set'].result == 'success')) }}
+      && (inputs.screenshots_from_run != '' || needs.upload.result == 'success') }}
     runs-on: ubuntu-24.04
     # to read the artifact off the run being repaired, which is not this one
     permissions:
@@ -413,13 +413,19 @@ jobs:
         run: scripts/resolve-version.py --input "$given" --dry-run "$dry_run"
 
       # Use the same screenshots for both apps, from the specified run when repairing a listing.
+      # Without a whole set the lane writes the text alone.
       - name: fetch the screenshots
+        if: ${{ inputs.screenshots_from_run != '' || needs['screenshot-set'].result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           name: framed
           path: fastlane/framed
           run-id: ${{ inputs.screenshots_from_run || github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: no screenshots this time
+        if: ${{ inputs.screenshots_from_run == '' && needs['screenshot-set'].result != 'success' }}
+        run: echo "::warning::the screenshots failed, so only the text goes up for ${{ matrix.app }}. The store keeps its pictures."
 
       # Kept, because the check below reads it. `tee` rather than a redirect so
       # the step still shows what it is doing while it runs.
