@@ -63,6 +63,22 @@ Write the paid app's listing, and ODR_VERSION's release notes, to the store
 
 Write the ad supported app's listing, and ODR_VERSION's release notes, to the store
 
+### ios uploadPreviewsPro
+
+```sh
+[bundle exec] fastlane ios uploadPreviewsPro
+```
+
+Put the paid app's preview videos on ODR_VERSION, replacing those there
+
+### ios uploadPreviewsLite
+
+```sh
+[bundle exec] fastlane ios uploadPreviewsLite
+```
+
+Put the ad supported app's preview videos on ODR_VERSION, replacing those there
+
 ### ios screenshots
 
 ```sh

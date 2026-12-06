@@ -83,6 +83,31 @@ SCREENSHOT_DEVICES = {
   "ipad" => ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"],
 }.freeze
 
+# The App Store preview videos app_previews.yml makes, by the store's slot for
+# them: 886x1920 and 1200x1600. One per device, in English.
+PREVIEW_DIR = File.expand_path("../build/preview/out").freeze
+PREVIEW_SLOTS = { "iphone" => "IPHONE_67", "ipad" => "IPAD_PRO_3GEN_129" }.freeze
+PREVIEW_LOCALE = "en-US"
+# the still the listing shows before the video plays: the report, being edited
+PREVIEW_FRAME = "00:00:05:00"
+# the store processes a 25 s video in a few minutes
+PREVIEW_PROCESSING = 30 * 60
+
+# Waits until the store has taken and processed a preview, which is when its
+# still can be chosen. A failed one fails the lane with the store's reasons.
+def processed(preview)
+  deadline = Time.now + PREVIEW_PROCESSING
+  loop do
+    state = preview.asset_delivery_state || {}
+    UI.user_error!("the store failed preview #{preview.id}: #{state['errors'].inspect}") if state["state"] == "FAILED"
+    return preview if state["state"] == "COMPLETE" && preview.video_url
+    UI.user_error!("preview #{preview.id} is still #{state['state']} after #{PREVIEW_PROCESSING / 60} minutes") if Time.now > deadline
+
+    sleep(20)
+    preview = Spaceship::ConnectAPI::AppPreview.get(app_preview_id: preview.id)
+  end
+end
+
 def dry_run?
   ENV["ODR_DRY_RUN"].to_s.strip == "true"
 end
@@ -209,6 +234,16 @@ platform :ios do
   desc "Write the ad supported app's listing, and ODR_VERSION's release notes, to the store"
   lane :uploadListingLite do
     upload_listing(APPS[:lite])
+  end
+
+  desc "Put the paid app's preview videos on ODR_VERSION, replacing those there"
+  lane :uploadPreviewsPro do
+    upload_previews(APPS[:pro])
+  end
+
+  desc "Put the ad supported app's preview videos on ODR_VERSION, replacing those there"
+  lane :uploadPreviewsLite do
+    upload_previews(APPS[:lite])
   end
 
   desc "Take the App Store screenshots of both devices, in every locale the app is translated into"
@@ -439,6 +474,56 @@ platform :ios do
         # refuses to run at all against in-app purchases with an API key
         run_precheck_before_submit: false
       )
+    ensure
+      FileUtils.remove_entry(File.dirname(key_path), true)
+    end
+  end
+
+  # Replace the English preview videos of the version being prepared. Uploading
+  # submits nothing; that stays a person's step.
+  private_lane :upload_previews do |options|
+    version = ENV["ODR_VERSION"].to_s.strip
+    UI.user_error!("no version to put the previews on: set ODR_VERSION (e.g. ODR_VERSION=1.54)") if version.empty?
+
+    videos = PREVIEW_SLOTS.to_h { |device, slot| [device, File.join(PREVIEW_DIR, "app-preview-#{device}-#{options[:name]}.mp4")] }
+    missing = videos.values.reject { |path| File.exist?(path) }
+    UI.user_error!("no preview videos at #{missing.join(', ')} - app_previews.yml makes them") unless missing.empty?
+
+    key_path = api_key_file
+    begin
+      Spaceship::ConnectAPI.auth(key_id: ENV.fetch("ASC_KEY_ID"), issuer_id: ENV.fetch("ASC_ISSUER_ID"), filepath: key_path)
+      app = Spaceship::ConnectAPI::App.find(options[:app_identifier])
+      UI.user_error!("App Store Connect has no app #{options[:app_identifier]}") unless app
+
+      # the listing job made it, so there is one, and it is this version
+      prepared = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+      unless prepared&.version_string == version
+        UI.user_error!("#{options[:name]} has #{prepared&.version_string || 'no version'} being prepared, not #{version}")
+      end
+      localization = prepared.get_app_store_version_localizations.find { |found| found.locale == PREVIEW_LOCALE }
+      UI.user_error!("#{options[:name]} #{version} has no #{PREVIEW_LOCALE} localization") unless localization
+
+      results = videos.map do |device, path|
+        slot = PREVIEW_SLOTS.fetch(device)
+        set = localization.get_app_preview_sets.find { |found| found.preview_type == slot } ||
+              localization.create_app_preview_set(attributes: { previewType: slot })
+        # replaces, rather than joins, last release's video
+        (set.app_previews || []).each(&:delete!)
+
+        UI.message("uploading #{File.basename(path)} to #{options[:name]}'s #{slot}")
+        preview = Spaceship::ConnectAPI::AppPreview.create(app_preview_set_id: set.id, path: path, wait_for_processing: false)
+        preview = processed(preview)
+        preview.update(attributes: { previewFrameTimeCode: PREVIEW_FRAME })
+        [device, preview.asset_delivery_state["state"], preview.id]
+      end
+
+      summary = ENV["GITHUB_STEP_SUMMARY"]
+      if summary
+        File.open(summary, "a") do |out|
+          out.puts("| app | device | state | preview id |\n|---|---|---|---|")
+          results.each { |device, state, id| out.puts("| #{options[:name]} | #{device} | #{state} | `#{id}` |") }
+        end
+      end
     ensure
       FileUtils.remove_entry(File.dirname(key_path), true)
     end

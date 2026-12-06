@@ -133,6 +133,8 @@ The run uploads both apps and never submits for review. Its jobs:
 | `screenshot-set` | joins the two device halves, checks the set, archives it as `framed` |
 | `upload` | one job per app, uploads its `.ipa` |
 | `listing` | one job per app, writes the store text and screenshots |
+| `previews` | records the app and makes the preview videos (`app_previews.yml`) |
+| `preview-upload` | one job per app, replaces the English preview videos of the version |
 | `record` | tags the build and drafts the GitHub release |
 
 Before the run, do these steps in the pull request that cuts the version:
@@ -157,6 +159,8 @@ Common cases:
 
 - One upload fails: press "Re-run failed jobs". The `.ipa` and its build number
   are kept.
+- Preview videos without a release: run `app_previews.yml` by hand. It makes
+  the `app-previews` artifact and uploads nothing.
 - A `listing` job says the screenshots are not listed: they are up. App Store
   Connect was slow. Look, then re-run the job if a locale is short.
 
