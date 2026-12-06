@@ -13,9 +13,25 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d cella con formula mostra un risultato reso obsoleto dalla tua modifica. Il file salvato mantiene la formula e un'app per fogli di calcolo la ricalcola.</string>
+			<string>%d cella con formula mostra un risultato reso obsoleto dalla tua modifica. Salvando, viene ricalcolata dove possibile.</string>
 			<key>other</key>
-			<string>%d celle con formula mostrano risultati resi obsoleti dalla tua modifica. Il file salvato mantiene le formule e un'app per fogli di calcolo le ricalcola.</string>
+			<string>%d celle con formula mostrano risultati resi obsoleti dalla tua modifica. Salvando, vengono ricalcolate dove possibile.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d cella con formula mostra un risultato reso obsoleto dalla tua modifica. Salvando, viene ricalcolata dove possibile. I totali in tempo reale sono in Pro.</string>
+			<key>other</key>
+			<string>%d celle con formula mostrano risultati resi obsoleti dalla tua modifica. Salvando, vengono ricalcolate dove possibile. I totali in tempo reale sono in Pro.</string>
 		</dict>
 	</dict>
 </dict>

@@ -13,9 +13,25 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d formelcelle viser et resultat, som din redigering har gjort forældet. Den gemte fil beholder formlen, og et regnearksprogram beregner den igen.</string>
+			<string>%d formelcelle viser et resultat, som din redigering har gjort forældet. Når du gemmer, beregnes den igen, hvor det er muligt.</string>
 			<key>other</key>
-			<string>%d formelceller viser resultater, som din redigering har gjort forældede. Den gemte fil beholder formlerne, og et regnearksprogram beregner dem igen.</string>
+			<string>%d formelceller viser resultater, som din redigering har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d formelcelle viser et resultat, som din redigering har gjort forældet. Når du gemmer, beregnes den igen, hvor det er muligt. Live-totaler findes i Pro.</string>
+			<key>other</key>
+			<string>%d formelceller viser resultater, som din redigering har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt. Live-totaler findes i Pro.</string>
 		</dict>
 	</dict>
 </dict>

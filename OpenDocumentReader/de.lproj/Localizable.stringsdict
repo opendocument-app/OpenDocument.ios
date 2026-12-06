@@ -13,9 +13,25 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Die gespeicherte Datei behält die Formel, und eine Tabellenkalkulation berechnet sie neu.</string>
+			<string>%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird sie neu berechnet, wo es geht.</string>
 			<key>other</key>
-			<string>%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Die gespeicherte Datei behält die Formeln, und eine Tabellenkalkulation berechnet sie neu.</string>
+			<string>%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie neu berechnet, wo es geht.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird sie neu berechnet, wo es geht. Live-Summen gibt es in Pro.</string>
+			<key>other</key>
+			<string>%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie neu berechnet, wo es geht. Live-Summen gibt es in Pro.</string>
 		</dict>
 	</dict>
 </dict>

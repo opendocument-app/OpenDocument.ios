@@ -13,13 +13,33 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d celica s formulo prikazuje rezultat, ki ga je vaše urejanje naredilo zastarelega. Shranjena datoteka ohrani formulo, program za preglednice pa jo znova izračuna.</string>
+			<string>%d celica s formulo prikazuje rezultat, ki ga je vaše urejanje naredilo zastarelega. Shranjevanje jo znova izračuna, kjer je mogoče.</string>
 			<key>two</key>
-			<string>%d celici s formulo prikazujeta rezultata, ki ju je vaše urejanje naredilo zastarela. Shranjena datoteka ohrani formuli, program za preglednice pa ju znova izračuna.</string>
+			<string>%d celici s formulo prikazujeta rezultata, ki ju je vaše urejanje naredilo zastarela. Shranjevanje ju znova izračuna, kjer je mogoče.</string>
 			<key>few</key>
-			<string>%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjena datoteka ohrani formule, program za preglednice pa jih znova izračuna.</string>
+			<string>%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjevanje jih znova izračuna, kjer je mogoče.</string>
 			<key>other</key>
-			<string>%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjena datoteka ohrani formule, program za preglednice pa jih znova izračuna.</string>
+			<string>%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjevanje jih znova izračuna, kjer je mogoče.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d celica s formulo prikazuje rezultat, ki ga je vaše urejanje naredilo zastarelega. Shranjevanje jo znova izračuna, kjer je mogoče. Sprotni seštevki so v Pro.</string>
+			<key>two</key>
+			<string>%d celici s formulo prikazujeta rezultata, ki ju je vaše urejanje naredilo zastarela. Shranjevanje ju znova izračuna, kjer je mogoče. Sprotni seštevki so v Pro.</string>
+			<key>few</key>
+			<string>%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjevanje jih znova izračuna, kjer je mogoče. Sprotni seštevki so v Pro.</string>
+			<key>other</key>
+			<string>%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjevanje jih znova izračuna, kjer je mogoče. Sprotni seštevki so v Pro.</string>
 		</dict>
 	</dict>
 </dict>

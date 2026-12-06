@@ -824,8 +824,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "cellsStale":
             let count = (detail["cells"] as? [Any])?.count ?? 0
             if count > staleCells {
-                let message = String.localizedStringWithFormat(
-                    NSLocalizedString("edit_cells_stale", comment: ""), count)
+                // the free app computes totals on Save; Pro keeps them live
+                let key = Features.advancedEditing ? "edit_cells_stale" : "edit_cells_stale_lite"
+                let message = String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), count)
                 showToast(controller: self, message: message, seconds: 3)
             }
             staleCells = count

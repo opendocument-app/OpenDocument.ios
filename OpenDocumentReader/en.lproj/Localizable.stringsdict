@@ -13,9 +13,26 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d formula cell shows a result your edit made out of date. The saved file keeps the formula, and a spreadsheet app computes it again.</string>
+			<string>%d formula cell shows a result your edit made out of date. Saving computes it again where it can.</string>
 			<key>other</key>
-			<string>%d formula cells show results your edit made out of date. The saved file keeps the formulas, and a spreadsheet app computes them again.</string>
+			<string>%d formula cells show results your edit made out of date. Saving computes them again where it can.</string>
+		</dict>
+	</dict>
+	<!-- edit_cells_stale in the free app, where totals are computed on Save, not live -->
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d formula cell shows a result your edit made out of date. Saving computes it again where it can. Live totals are in Pro.</string>
+			<key>other</key>
+			<string>%d formula cells show results your edit made out of date. Saving computes them again where it can. Live totals are in Pro.</string>
 		</dict>
 	</dict>
 	<!-- the reader menu's "Support the app" row during the Pro trial, the purchase sheet's title then, and what VoiceOver says for the heart -->
