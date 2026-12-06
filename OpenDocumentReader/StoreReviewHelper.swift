@@ -1,49 +1,78 @@
-//  Copyright © 2017 Mobiotics. All rights reserved.
-import Foundation
 import StoreKit
+import UIKit
 
-// taken from: https://medium.com/@abhimuralidharan/asking-customers-for-ratings-and-reviews-from-inside-the-app-in-ios-d85f256dd4ef
-struct StoreReviewHelper {
+/// Asks for a rating at a quiet moment: back in the browser after reading, once three documents
+/// were read since the last ask, at most once a version and 30 days apart. Whether the prompt shows
+/// is the system's call (at most three times a year), and it never says; an ask it swallows still
+/// counts. OpenDocument.droid asks at the same moment (ReviewInvitation).
+enum StoreReviewHelper {
 
-    struct UserDefaultsKeys {
+    enum UserDefaultsKeys {
+        /// Launches; What's new tells an update from a new install by it.
         static let APP_OPENED_COUNT = "APP_OPENED_COUNT"
-        /// The open count the prompt was last raised at, so one launch only asks once.
-        static let LAST_REVIEW_ASKED_AT = "LAST_REVIEW_ASKED_AT"
+        static let documentsRead = "reviewDocumentsRead"
+        static let askedAfterReading = "reviewAskedAfterReading"
+        static let askedAt = "reviewAskedAt"
+        static let askedVersion = "reviewAskedVersion"
     }
 
-    static let Defaults = UserDefaults.standard
+    static let documentsBeforeAsk = 3
+    static let secondsBetweenAsks: TimeInterval = 30 * 24 * 60 * 60
 
-    static func incrementAppOpenedCount() {
+    static func incrementAppOpenedCount(defaults: UserDefaults = .standard) {
         let key = UserDefaultsKeys.APP_OPENED_COUNT
 
-        Defaults.set(Defaults.integer(forKey: key) + 1, forKey: key)
+        defaults.set(defaults.integer(forKey: key) + 1, forKey: key)
     }
 
-    static func checkAndAskForReview() {
-        let appOpenCount = Defaults.integer(forKey: UserDefaultsKeys.APP_OPENED_COUNT)
+    static func noteDocumentRead(defaults: UserDefaults = .standard) {
+        let key = UserDefaultsKeys.documentsRead
 
-        // asking is not the same as showing: StoreKit rate-limits the prompt
-        guard appOpenCount == 3 || (appOpenCount > 0 && appOpenCount % 10 == 0) else { return }
+        defaults.set(defaults.integer(forKey: key) + 1, forKey: key)
+    }
 
-        // the count only moves on launch, but the browser asks from viewDidAppear
-        guard Defaults.integer(forKey: UserDefaultsKeys.LAST_REVIEW_ASKED_AT) != appOpenCount else {
-            return
+    /// The decision alone, for the tests.
+    static func isEarned(
+        defaults: UserDefaults = .standard, now: Date = Date(), version: String = currentVersion
+    ) -> Bool {
+        let read = defaults.integer(forKey: UserDefaultsKeys.documentsRead)
+        guard read - defaults.integer(forKey: UserDefaultsKeys.askedAfterReading) >= documentsBeforeAsk else {
+            return false
         }
-        Defaults.set(appOpenCount, forKey: UserDefaultsKeys.LAST_REVIEW_ASKED_AT)
 
+        guard defaults.string(forKey: UserDefaultsKeys.askedVersion) != version else { return false }
+
+        guard let askedAt = defaults.object(forKey: UserDefaultsKeys.askedAt) as? Date else { return true }
+
+        // a clock set back reads as no time passed, which only delays the ask
+        return now.timeIntervalSince(askedAt) >= secondsBetweenAsks
+    }
+
+    /// Written when the request goes to the system, not when it shows: a swallowed ask is the
+    /// cheaper mistake.
+    static func recordAsk(defaults: UserDefaults = .standard, now: Date = Date(), version: String = currentVersion) {
+        defaults.set(
+            defaults.integer(forKey: UserDefaultsKeys.documentsRead), forKey: UserDefaultsKeys.askedAfterReading)
+        defaults.set(now, forKey: UserDefaultsKeys.askedAt)
+        defaults.set(version, forKey: UserDefaultsKeys.askedVersion)
+    }
+
+    /// The caller makes sure nothing else is on screen or due.
+    static func askIfEarned() {
+        guard isEarned(),
+            let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive })
+                as? UIWindowScene
+        else { return }
+
+        recordAsk()
         // the names OpenDocument.droid uses for the same two moments
         AnalyticsManager.shared.report("in_app_review_eligible")
-
-        requestReview()
-    }
-
-    private static func requestReview() {
         AnalyticsManager.shared.report("in_app_review_start")
 
-        if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive })
-            as? UIWindowScene
-        {
-            SKStoreReviewController.requestReview(in: scene)
-        }
+        SKStoreReviewController.requestReview(in: scene)
+    }
+
+    static var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 }

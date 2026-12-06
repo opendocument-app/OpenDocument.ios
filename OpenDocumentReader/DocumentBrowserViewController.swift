@@ -47,17 +47,17 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         showTrialScreenIfDue()
 
-        showWhatsNewOrAskForReview()
+        _ = showWhatsNewIfDue()
     }
 
-    /// One screen by itself per launch: a consent form, else a trial screen, else What's new, else
-    /// the review request. Each over the browser: the consent update can end with a document open.
-    private func showWhatsNewOrAskForReview() {
-        if !showWhatsNewIfDue(), !Trial.shared.isScreenPending, !AdPrivacy.askedThisLaunch,
-            presentedViewController == nil, !isOpeningDocument
-        {
-            StoreReviewHelper.checkAndAskForReview()
-        }
+    /// Back from a document that was read: the moment to ask for a rating. One screen by itself
+    /// per launch, so not after a consent form, a trial screen or What's new, nor while one is due.
+    func askForReviewIfEarned() {
+        guard !Self.whatsNewShown, !whatsNewWaitsForConsent, !Trial.shared.isScreenPending,
+            !AdPrivacy.askedThisLaunch, !AdPrivacy.isBusy, presentedViewController == nil, !isOpeningDocument
+        else { return }
+
+        StoreReviewHelper.askIfEarned()
     }
 
     /// Whether What's new may still show at this launch, which it does only from the icon, and
@@ -80,11 +80,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 AdPrivacy.whenIdle { [weak self] in
                     guard let self else { return }
                     self.whatsNewWaitsForConsent = false
-                    self.showWhatsNewOrAskForReview()
+                    _ = self.showWhatsNewIfDue()
                 }
             }
 
-            // nor does the review request ask meanwhile
             return true
         }
         Self.whatsNewWaiting = false
