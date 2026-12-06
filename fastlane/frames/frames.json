@@ -7,7 +7,11 @@
     "One entry per screen, in the order the store shows them, named as the",
     "screenshot test writes them. `headline` is two lines: the first is set",
     "light and the second bold, so each language picks its own break rather",
-    "than inheriting the English one."
+    "than inheriting the English one.",
+    "",
+    "`video` is the App Store preview: one beat per scene of PreviewVideoTests,",
+    "cut by scripts/store_video.py, its caption in a band above the footage.",
+    "The same storyboard as the Android app. `brand` makes the end card."
   ],
   "backgrounds": {
     "orange": [
@@ -356,5 +360,69 @@
         ]
       }
     }
-  ]
+  ],
+  "brand": {
+    "name": "OpenDocument Reader",
+    "logo": "../../OpenDocumentReader/Assets.xcassets/AppIcon.appiconset/1024.png"
+  },
+  "video": {
+    "beats": [
+      {
+        "name": "01-browser",
+        "screen": "01-browser",
+        "seconds": 3,
+        "caption": {
+          "en-US": "All your documents"
+        }
+      },
+      {
+        "name": "02-highlight",
+        "screen": "04-edit",
+        "seconds": 5,
+        "caption": {
+          "en-US": "Highlight and fix"
+        }
+      },
+      {
+        "name": "03-tools",
+        "screen": "04-edit",
+        "seconds": 4,
+        "caption": {
+          "en-US": "Every tool in reach"
+        }
+      },
+      {
+        "name": "04-read",
+        "screen": "02-text",
+        "seconds": 4,
+        "caption": {
+          "en-US": "Listen to any document"
+        }
+      },
+      {
+        "name": "05-sheet",
+        "screen": "03-sheet",
+        "seconds": 3,
+        "caption": {
+          "en-US": "Spreadsheets too"
+        }
+      },
+      {
+        "name": "06-new",
+        "screen": "01-browser",
+        "seconds": 3,
+        "caption": {
+          "en-US": "Start something new"
+        }
+      }
+    ],
+    "end": {
+      "background": "blue",
+      "drawing": "city",
+      "seconds": 2,
+      "pro_line": {
+        "en-US": "Some tools need Pro."
+      }
+    }
+  }
 }

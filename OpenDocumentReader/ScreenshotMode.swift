@@ -97,6 +97,16 @@ enum ScreenshotMode {
         #endif
     }
 
+    /// The store video's sheet, with -ODRSheetTotals YES: its totals are formulas, so a number
+    /// typed in moves them. make-screenshot-documents.py writes it beside the plain sheet.
+    static var sheetTotals: Bool {
+        #if DEBUG
+            return UserDefaults.standard.bool(forKey: "ODRSheetTotals")
+        #else
+            return false
+        #endif
+    }
+
     /// Where each sample ended up, by name, once it was laid out.
     private(set) static var laidOut: [String: URL] = [:]
 
@@ -168,10 +178,10 @@ enum ScreenshotMode {
 
     /// Copy the localized sample to Documents, falling back to English.
     private static func layOut(_ sample: Sample, called title: String) -> URL? {
+        let bytes = sample.source == "sheet" && sheetTotals ? "sheet-totals" : sample.source
         var source: URL?
         for language in Bundle.main.preferredLocalizations + ["en"] {
-            source = Bundle.main.url(
-                forResource: "sample-\(sample.source)-\(language)", withExtension: sample.format)
+            source = Bundle.main.url(forResource: "sample-\(bytes)-\(language)", withExtension: sample.format)
 
             if source != nil { break }
         }
