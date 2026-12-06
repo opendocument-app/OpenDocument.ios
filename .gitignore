@@ -73,3 +73,6 @@ fastlane/test_output
 graph_info.json
 .venv/
 __pycache__/
+
+# store_video.py lite-frames writes it for the free app's preview cut
+fastlane/frames/frames-lite.json
