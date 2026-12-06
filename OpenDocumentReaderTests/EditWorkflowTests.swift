@@ -12,6 +12,11 @@ class EditWorkflowTests: XCTestCase {
 
     private static let editedText = "Edited by the test"
 
+    /// How long to wait on the page or the file. The CI simulator stalls the
+    /// app for up to three minutes at a time while its push service spins, so
+    /// a shorter wait fails tests that would pass a moment later.
+    private static let patience: TimeInterval = 240
+
     /// The text as the pages show it; the runs with an id are the hidden source.
     private static let shownRun = ".odr-pagination-body x-s"
 
@@ -25,7 +30,7 @@ class EditWorkflowTests: XCTestCase {
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
             document.close { _ in closed.fulfill() }
-            wait(for: [closed], timeout: 30)
+            wait(for: [closed], timeout: Self.patience)
         }
 
         window?.isHidden = true
@@ -116,7 +121,7 @@ class EditWorkflowTests: XCTestCase {
 
         let loaded = expectation(description: "loaded")
         controller.loadAllChunks { loaded.fulfill() }
-        wait(for: [loaded], timeout: 60)
+        wait(for: [loaded], timeout: Self.patience)
 
         XCTAssertEqual(evaluate("document.querySelectorAll('[data-odr-chunk-src]').length") as? Int, 0)
         let printed = try XCTUnwrap(PDFDocument(data: printedPdf()))
@@ -872,7 +877,7 @@ class EditWorkflowTests: XCTestCase {
             XCTAssertTrue(success)
             saved.fulfill()
         }
-        wait(for: [saved], timeout: 60)
+        wait(for: [saved], timeout: Self.patience)
 
         // an incremental update: the marks are written after the file as it was
         XCTAssertGreaterThan(try fileSize(), sizeBefore)
@@ -893,7 +898,7 @@ class EditWorkflowTests: XCTestCase {
             XCTAssertTrue(success)
             saved.fulfill()
         }
-        wait(for: [saved], timeout: 60)
+        wait(for: [saved], timeout: Self.patience)
 
         XCTAssertTrue(try reopenedText().contains(Self.editedText))
     }
@@ -1071,7 +1076,7 @@ class EditWorkflowTests: XCTestCase {
             XCTAssertTrue(success)
             opened.fulfill()
         }
-        wait(for: [opened], timeout: 60)
+        wait(for: [opened], timeout: Self.patience)
 
         waitForPage(where: condition)
         // the buttons come with the page's load, a moment after its first text
@@ -1108,7 +1113,7 @@ class EditWorkflowTests: XCTestCase {
             }
             loaded.fulfill()
         }
-        wait(for: [loaded], timeout: 60)
+        wait(for: [loaded], timeout: Self.patience)
     }
 
     /// Opens the cell editor, types `text` and presses Enter, as the reader does.
@@ -1132,7 +1137,7 @@ class EditWorkflowTests: XCTestCase {
     private func waitUntil(
         file: StaticString = #filePath, line: UInt = #line, _ condition: () -> Bool
     ) {
-        let deadline = Date().addingTimeInterval(60)
+        let deadline = Date().addingTimeInterval(Self.patience)
 
         while Date() < deadline {
             if condition() { return }
@@ -1156,7 +1161,7 @@ class EditWorkflowTests: XCTestCase {
     private func waitForPage(
         where condition: String, file: StaticString = #filePath, line: UInt = #line
     ) {
-        let deadline = Date().addingTimeInterval(60)
+        let deadline = Date().addingTimeInterval(Self.patience)
 
         while Date() < deadline {
             if evaluate(condition) as? Bool == true { return }
@@ -1190,7 +1195,7 @@ class EditWorkflowTests: XCTestCase {
             XCTAssertTrue(success)
             saved.fulfill()
         }
-        wait(for: [saved], timeout: 60)
+        wait(for: [saved], timeout: Self.patience)
     }
 
     /// An input at the caret, as the keyboard makes it.
@@ -1249,7 +1254,7 @@ class EditWorkflowTests: XCTestCase {
             result = value
             done.fulfill()
         }
-        wait(for: [done], timeout: 30)
+        wait(for: [done], timeout: Self.patience)
 
         return result
     }
