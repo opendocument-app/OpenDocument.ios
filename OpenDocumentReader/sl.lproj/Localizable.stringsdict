@@ -42,5 +42,45 @@
 			<string>%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Shranjevanje jih znova izračuna, kjer je mogoče. Sprotni seštevki so v Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Preskus različice Pro: še %d dan</string>
+			<key>two</key>
+			<string>Preskus različice Pro: še %d dneva</string>
+			<key>few</key>
+			<string>Preskus različice Pro: še %d dni</string>
+			<key>other</key>
+			<string>Preskus različice Pro: še %d dni</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d dan</string>
+			<key>two</key>
+			<string>Pro · %d dneva</string>
+			<key>few</key>
+			<string>Pro · %d dni</string>
+			<key>other</key>
+			<string>Pro · %d dni</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

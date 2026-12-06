@@ -252,3 +252,25 @@
 "tts_status_paused" = "Sat på pause.";
 "tts_status_finished" = "Færdig.";
 "tts_status_failed" = "Oplæsning er ikke tilgængelig.";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 dages Pro, gratis";
+"trial_start_body" = "Alle redigeringsværktøjer og ingen reklamer i 7 dage. Ingen betaling, ingen tilmelding.";
+"trial_start_after" = "Derefter forbliver appen gratis. Reklamer eller et køb betaler for udviklingen.";
+"trial_privacy" = "Dine dokumenter forlader aldrig din enhed.";
+"trial_got_it" = "Forstået";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Abonner nu for at beholde Pro efter prøveperioden. Dit år starter i dag.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Din Pro-prøveperiode er slut";
+"trial_end_body" = "Appen forbliver gratis. Reklamer eller et køb betaler for udviklingen.";
+"trial_choose_ads" = "Støt os med reklamer";
+"trial_ads_note" = "Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og deres partnere, som derefter kan bede om dit samtykke.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Der er ingen privatlivsvalg for reklamer, hvor du er.";

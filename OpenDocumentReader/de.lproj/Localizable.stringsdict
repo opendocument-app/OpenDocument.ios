@@ -34,5 +34,37 @@
 			<string>%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie neu berechnet, wo es geht. Live-Summen gibt es in Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro-Testphase: noch %d Tag</string>
+			<key>other</key>
+			<string>Pro-Testphase: noch %d Tage</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d Tag</string>
+			<key>other</key>
+			<string>Pro · %d Tage</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

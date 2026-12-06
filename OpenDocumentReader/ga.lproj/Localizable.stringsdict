@@ -46,5 +46,49 @@
 			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Tá iomláin bheo in Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Triail Pro: %d lá fágtha</string>
+			<key>two</key>
+			<string>Triail Pro: %d lá fágtha</string>
+			<key>few</key>
+			<string>Triail Pro: %d lá fágtha</string>
+			<key>many</key>
+			<string>Triail Pro: %d lá fágtha</string>
+			<key>other</key>
+			<string>Triail Pro: %d lá fágtha</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d lá</string>
+			<key>two</key>
+			<string>Pro · %d lá</string>
+			<key>few</key>
+			<string>Pro · %d lá</string>
+			<key>many</key>
+			<string>Pro · %d lá</string>
+			<key>other</key>
+			<string>Pro · %d lá</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

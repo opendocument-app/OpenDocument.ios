@@ -34,5 +34,37 @@
 			<string>%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desactualitzats. En desar, es tornen a calcular on es pot. Els totals en directe són a Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Prova de Pro: queda %d dia</string>
+			<key>other</key>
+			<string>Prova de Pro: queden %d dies</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d dia</string>
+			<key>other</key>
+			<string>Pro · %d dies</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

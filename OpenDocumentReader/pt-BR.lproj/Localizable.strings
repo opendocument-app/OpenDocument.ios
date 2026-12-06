@@ -252,3 +252,25 @@
 "tts_status_paused" = "Pausado.";
 "tts_status_finished" = "Concluído.";
 "tts_status_failed" = "A leitura em voz alta não está disponível.";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 dias de Pro, grátis";
+"trial_start_body" = "Todas as ferramentas de edição e sem anúncios por 7 dias. Sem pagamento, sem cadastro.";
+"trial_start_after" = "Depois disso, o app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.";
+"trial_privacy" = "Seus documentos nunca saem do seu dispositivo.";
+"trial_got_it" = "Entendi";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Assine agora para continuar com o Pro após o teste. Seu ano começa hoje.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Seu teste do Pro terminou";
+"trial_end_body" = "O app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.";
+"trial_choose_ads" = "Apoiar com anúncios";
+"trial_ads_note" = "Grátis. Um pequeno banner, nunca em tela cheia. Os anúncios vêm do Google e de seus parceiros, que podem pedir seu consentimento em seguida.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Onde você está, não há escolhas de privacidade de anúncios a fazer.";

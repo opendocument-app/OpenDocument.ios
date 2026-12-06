@@ -42,5 +42,41 @@
 			<string>%d buněk se vzorcem ukazuje výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Zkušební verze Pro: zbývá %d den</string>
+			<key>few</key>
+			<string>Zkušební verze Pro: zbývají %d dny</string>
+			<key>other</key>
+			<string>Zkušební verze Pro: zbývá %d dní</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d den</string>
+			<key>few</key>
+			<string>Pro · %d dny</string>
+			<key>other</key>
+			<string>Pro · %d dní</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -252,3 +252,25 @@
 "tts_status_paused" = "Duraklatıldı.";
 "tts_status_finished" = "Bitti.";
 "tts_status_failed" = "Sesli okuma kullanılamıyor.";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 gün ücretsiz Pro";
+"trial_start_body" = "7 gün boyunca tüm düzenleme araçları ve reklamsız kullanım. Ödeme yok, kayıt yok.";
+"trial_start_after" = "Bundan sonra uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.";
+"trial_privacy" = "Belgeleriniz cihazınızdan asla çıkmaz.";
+"trial_got_it" = "Anladım";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Deneme süresinden sonra da Pro'yu kullanmak için şimdi abone olun. Yılınız bugün başlar.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Pro deneme süreniz sona erdi";
+"trial_end_body" = "Uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.";
+"trial_choose_ads" = "Reklamlarla destek olun";
+"trial_ads_note" = "Ücretsiz. Yalnızca küçük bir reklam şeridi, asla tam ekran değil. Reklamlar Google'dan ve iş ortaklarından gelir; bunlar sonraki adımda izninizi isteyebilir.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Bulunduğunuz yerde seçilecek reklam gizliliği seçeneği yok.";

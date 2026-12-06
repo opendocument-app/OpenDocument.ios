@@ -34,5 +34,37 @@
 			<string>%d celle con formula mostrano risultati resi obsoleti dalla tua modifica. Salvando, vengono ricalcolate dove possibile. I totali in tempo reale sono in Pro.</string>
 		</dict>
 	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Prova di Pro: manca %d giorno</string>
+			<key>other</key>
+			<string>Prova di Pro: mancano %d giorni</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d giorno</string>
+			<key>other</key>
+			<string>Pro · %d giorni</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

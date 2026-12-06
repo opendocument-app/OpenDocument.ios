@@ -252,3 +252,25 @@
 "tts_status_paused" = "Premor.";
 "tts_status_finished" = "Končano.";
 "tts_status_failed" = "Branje naglas ni na voljo.";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 dni različice Pro brezplačno";
+"trial_start_body" = "7 dni vsa orodja za urejanje in brez oglasov. Brez plačila, brez registracije.";
+"trial_start_after" = "Nato aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.";
+"trial_privacy" = "Vaši dokumenti nikoli ne zapustijo naprave.";
+"trial_got_it" = "Razumem";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Naročite se zdaj, da obdržite Pro po preskusu. Vaše leto se začne danes.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Vaš preskus različice Pro je končan";
+"trial_end_body" = "Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.";
+"trial_choose_ads" = "Podprite nas z oglasi";
+"trial_ads_note" = "Brezplačno. Ena majhna pasica, nikoli čez cel zaslon. Oglase prikazujejo Google in njegovi partnerji, ki vas bodo morda nato prosili za privolitev.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Kjer ste, ni nastavitev zasebnosti oglasov, med katerimi bi izbirali.";
