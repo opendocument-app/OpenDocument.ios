@@ -16,7 +16,12 @@ final class PreviewVideoTests: XCTestCase {
 
     private let app = XCUIApplication()
 
+    /// The folder the script hands in; without it the walk is not being filmed.
+    private let folder = ProcessInfo.processInfo.environment["ODR_PREVIEW_DIR"]
+
     override func setUpWithError() throws {
+        // the screenshot lane runs every test in the scheme: this one only for the video
+        try XCTSkipIf(folder == nil, "only run by scripts/store_video.py record")
         continueAfterFailure = false
         executionTimeAllowance = 900
     }
@@ -188,16 +193,13 @@ final class PreviewVideoTests: XCTestCase {
         steps.append(noted)
     }
 
-    /// Writes the steps for the script; without a folder, to the log only.
+    /// Writes the steps for the script, with the screen's size in points.
     private func write() throws {
+        guard let folder, !steps.isEmpty else { return }
+
         let screen = app.frame
         let data = try JSONSerialization.data(
             withJSONObject: ["steps": steps, "screen": [screen.width, screen.height]], options: [.prettyPrinted])
-        guard let folder = ProcessInfo.processInfo.environment["ODR_PREVIEW_DIR"] else {
-            print(String(decoding: data, as: UTF8.self))
-            return
-        }
-
         try data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("steps.json"))
     }
 

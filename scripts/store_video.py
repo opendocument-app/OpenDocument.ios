@@ -132,6 +132,9 @@ def record(devices: list[str], out: Path) -> int:
         if "Recording started" in line:
             (out / "started.txt").write_text(f"{time.time()}\n")
             break
+    if not (out / "started.txt").exists():
+        recorder.wait(timeout=30)
+        raise SystemExit("error: simctl never started recording")
 
     environment = dict(os.environ, TEST_RUNNER_ODR_PREVIEW_DIR=str(out))
     test = subprocess.run(
