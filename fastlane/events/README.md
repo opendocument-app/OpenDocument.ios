@@ -9,13 +9,14 @@ it is for.
   description differs, because new documents are a Pro feature.
 - `event.json`: the rest of what App Store Connect asks for: the badge, the
   reference name, the dates and the two apps.
-- `media/<app>/<locale>/`: the card (16:9) and the details page (9:16), drawn
-  from the store captures.
+- `media/<app>/<locale>/`: the card (16:9) and the details page (9:16). Not
+  committed: the release run draws them from the store captures and keeps
+  them as the `event-media` artifact, next to `framed`.
 
 ```sh
 scripts/store_event.py check                   # lengths and words the store refuses
 python3 -m pip install -r scripts/requirements.txt
-scripts/store_event.py media --locales all     # after a capture run, see ../screenshots
+scripts/store_event.py media --locales all     # locally, after a capture run, see ../screenshots
 ```
 
 Apple's rules, from App Store Connect Help (December 2026): name up to 30

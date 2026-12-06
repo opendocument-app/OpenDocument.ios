@@ -2,7 +2,10 @@
 # Check an App Store In-App Event's copy, and draw its pictures from the store captures.
 # Usage:
 #   scripts/store_event.py check [--event fastlane/events/1.54]
-#   scripts/store_event.py media [--event ...] [--captured fastlane/screenshots] [--locales en-US,de-DE]
+#   scripts/store_event.py media [--event ...] [--captured fastlane/screenshots] [--locales all]
+#
+# --event defaults to the newest version under fastlane/events. The pictures are
+# not committed: the release run draws them next to the store screenshots.
 #
 # An event has a card (16:9) and a details page (9:16). Apple sets the event's
 # name and description over the lower part of both, and asks for media without
@@ -19,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EVENT = ROOT / "fastlane" / "events" / "1.54"
+EVENTS = ROOT / "fastlane" / "events"
 CAPTURED = ROOT / "fastlane" / "screenshots"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -338,19 +341,27 @@ def media(event: Path, captured: Path, locales: list[str]) -> int:
             for name, draw in (("card", card), ("detail", detail)):
                 path = folder / f"{name}.jpg"
                 draw(shots).save(path, quality=90, optimize=True, progressive=True)
-                print(f"{path.relative_to(ROOT)}  from {', '.join(p.name for p in shots)}")
+                print(f"{path}  from {', '.join(p.name for p in shots)}")
 
     return 1 if failed else 0
+
+
+def newest_event() -> Path:
+    versions = [path for path in EVENTS.iterdir() if (path / "copy.json").exists()]
+    if not versions:
+        raise SystemExit(f"no event under {EVENTS}")
+    return max(versions, key=lambda path: tuple(int(part) for part in re.findall(r"\d+", path.name)))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "media"))
-    parser.add_argument("--event", type=Path, default=EVENT)
+    parser.add_argument("--event", type=Path, default=None)
     parser.add_argument("--captured", type=Path, default=CAPTURED)
     parser.add_argument("--locales", default="en-US",
                         help="comma separated, or 'all' for every store locale")
     args = parser.parse_args()
+    args.event = args.event or newest_event()
 
     if args.command == "check":
         return check(args.event)
