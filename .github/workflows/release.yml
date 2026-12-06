@@ -28,6 +28,9 @@ permissions:
 
 env:
   xcode_version: "27.2"
+  # the store's pictures, older than Xcode's own: on a new iOS 27 simulator the
+  # file browser's Recents stays empty, and the first picture is of it
+  simulator_ios: "26.5"
   dry_run: ${{ inputs.dry_run }}
 
 jobs:
@@ -222,11 +225,17 @@ jobs:
           path: build/screenshots
           key: screenshots-${{ matrix.device }}-${{ runner.os }}-${{ env.xcode_version }}-${{ hashFiles('OpenDocumentReader.xcodeproj/project.pbxproj', 'OpenDocumentReader.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'OpenDocumentReader/**', 'OpenDocumentReaderUITests/**', 'Ads/**', 'NoAds/**', 'configs/**', 'scripts/make-screenshot-documents.py', 'scripts/requirements.txt') }}
 
+      - name: get the iOS ${{ env.simulator_ios }} simulator
+        run: >-
+          scripts/install-simulator.sh "$simulator_ios"
+          ${{ matrix.device == 'iphone' && '"iPhone 17 Pro Max"' || '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)"' }}
+
       # half a set, so the lane does not check it - the job below does, once
       # both halves are in
       - name: photograph the ${{ matrix.device }} in every locale
         env:
           ODR_SCREENSHOT_DEVICE: ${{ matrix.device }}
+          ODR_SCREENSHOT_IOS: ${{ env.simulator_ios }}
         run: bundle exec fastlane ios screenshots
 
       # what the store is given

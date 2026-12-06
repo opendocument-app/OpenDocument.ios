@@ -154,8 +154,9 @@ def quiet_test_simulator
   udid
 end
 
-# The newest iOS installed. The store shows what the app looks like now, and a
-# picture taken on last year's iOS is last year's buttons.
+# ODR_SCREENSHOT_IOS, or else the newest iOS installed. The release run pins an
+# older one (release.yml simulator_ios): on a new iOS 27 simulator the browser's
+# Recents stays empty, and the first picture is of it.
 def screenshot_ios
   given = ENV["ODR_SCREENSHOT_IOS"].to_s.strip
   return given unless given.empty?

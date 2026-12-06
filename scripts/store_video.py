@@ -86,8 +86,9 @@ def run(*command: str, **kwargs) -> subprocess.CompletedProcess:
     return subprocess.run(command, check=True, **kwargs)
 
 
-def udid(devices: list[str]) -> str:
-    """The newest iOS runtime's simulator of the first of these names there is."""
+def udid(devices: list[str], ios: str | None = None) -> str:
+    """The simulator of the first of these names there is: on `ios`, such as 26.5, or else on
+    the newest iOS that has it."""
     listing = json.loads(subprocess.run(
         ["xcrun", "simctl", "list", "devices", "available", "-j"],
         check=True, capture_output=True, text=True).stdout)["devices"]
@@ -95,23 +96,26 @@ def udid(devices: list[str]) -> str:
     versioned = {key: [int(part) for part in found.group(1).split("-")]
                  for key in listing if (found := re.search(r"SimRuntime\.iOS-(\d+(?:-\d+)*)", key))}
     runtimes = sorted(versioned, key=versioned.get)
+    if ios:
+        wanted = [int(part) for part in ios.split(".")]
+        runtimes = [runtime for runtime in runtimes if versioned[runtime][:len(wanted)] == wanted]
     for device in devices:
         for runtime in reversed(runtimes):
             for found in listing[runtime]:
                 if found["name"] == device:
                     print(f"recording on {device}, {runtime.rsplit('.', 1)[1]}")
                     return found["udid"]
-    raise SystemExit(f"no simulator called any of {devices}")
+    raise SystemExit(f"no simulator called any of {devices}" + (f" on iOS {ios}" if ios else ""))
 
 
-def record(devices: list[str], out: Path) -> int:
+def record(devices: list[str], out: Path, ios: str | None = None) -> int:
     # absolute: the test runs elsewhere, and writes its steps here
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     for stale in ("recording.mov", "steps.json", "started.txt"):
         (out / stale).unlink(missing_ok=True)
 
-    simulator = udid(devices)
+    simulator = udid(devices, ios)
     subprocess.run(["xcrun", "simctl", "boot", simulator], capture_output=True)
     run("xcrun", "simctl", "bootstatus", simulator, "-b", stdout=subprocess.DEVNULL)
     # without a network the push service retries without end and starves the app (see the Fastfile)
@@ -299,6 +303,7 @@ def main() -> int:
     recording.add_argument("--device", action="append",
                            help="simulator name, repeatable: the first there is records; "
                                 "default iPhone 18 Pro Max")
+    recording.add_argument("--ios", help="the iOS to record on, such as 26.5; default the newest")
     recording.add_argument("--out", type=Path, default=ROOT / "build" / "preview" / "iphone")
     composing = commands.add_parser("compose")
     composing.add_argument("--recording", type=Path, default=ROOT / "build" / "preview" / "iphone")
@@ -312,7 +317,7 @@ def main() -> int:
         lite_frames(args.source)
         return 0
     if args.command == "record":
-        return record(args.device or ["iPhone 18 Pro Max"], args.out)
+        return record(args.device or ["iPhone 18 Pro Max"], args.out, args.ios)
     return compose(args.recording, args.frames, args.out)
 
 
