@@ -306,6 +306,33 @@ jobs:
           if-no-files-found: warn
           compression-level: 0
 
+      # the App Store In-App Event's card and details page, from the same
+      # captures; made by hand in App Store Connect, see fastlane/events
+      # only for a version that has an event; through the environment, not the
+      # run: line, where the input would be a shell injection
+      - name: draw the In-App Event pictures
+        id: event
+        env:
+          version: ${{ inputs.version }}
+        run: |
+          event="fastlane/events/$version"
+          if [ -z "$version" ] || [ ! -f "$event/copy.json" ]; then
+            echo "no In-App Event for ${version:-this run}"
+            exit 0
+          fi
+          python3 -m pip install -r scripts/requirements.txt
+          scripts/store_event.py check --event "$event"
+          scripts/store_event.py media --event "$event" --locales all
+          echo "drawn=true" >> "$GITHUB_OUTPUT"
+
+      - name: archive the In-App Event pictures
+        if: ${{ steps.event.outputs.drawn == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: event-media
+          path: fastlane/events/*/media
+          if-no-files-found: error
+
   # a job per app, fail-fast off, so "Re-run failed jobs" can retry one half
   upload:
     needs: build

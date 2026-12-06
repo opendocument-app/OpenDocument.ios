@@ -60,6 +60,7 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/screenshots/screenshots.html
 fastlane/framed
+fastlane/events/*/media
 
 # The documents the screenshots are taken of, and the names the app lays
 # them out under. Build output: `scripts/make-screenshot-documents.py`

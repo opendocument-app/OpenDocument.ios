@@ -1,0 +1,97 @@
+{
+  "_comment": [
+    "The App Store In-App Event for 1.54, in every store language.",
+    "`name` and `short` are the same in both apps. `long` differs: new documents",
+    "are a Pro feature, so the free app names them as coming with Pro.",
+    "Limits (App Store Connect): name 30, short 50, long 120 characters.",
+    "Check with: scripts/store_event.py check"
+  ],
+  "en-US": {
+    "name": "Read Aloud and New Edit Tools",
+    "short": "Read aloud, and edit tools that fit the screen",
+    "long": {
+      "pro": "Create text documents, spreadsheets and presentations, listen to documents read aloud, and find Settings behind a gear.",
+      "lite": "Listen to documents read aloud, and find Settings behind a gear. With Pro, create text documents, sheets and slides too."
+    }
+  },
+  "de-DE": {
+    "name": "Vorlesen und neue Werkzeuge",
+    "short": "Vorlesen und Werkzeuge passend zum Bildschirm",
+    "long": {
+      "pro": "Neue Textdokumente, Tabellen und Präsentationen anlegen, Dokumente vorlesen lassen und Einstellungen hinter dem Zahnrad.",
+      "lite": "Dokumente vorlesen lassen und Einstellungen hinter dem Zahnrad. Mit Pro auch neue Texte, Tabellen und Präsentationen."
+    }
+  },
+  "es-ES": {
+    "name": "Leer en voz alta y edición",
+    "short": "Leer en voz alta y herramientas a tu pantalla",
+    "long": {
+      "pro": "Crea textos, hojas de cálculo y presentaciones, escucha tus documentos y encuentra los ajustes en el engranaje.",
+      "lite": "Escucha tus documentos y encuentra los ajustes en el engranaje. Con Pro, crea también textos, hojas y diapositivas."
+    }
+  },
+  "fr-FR": {
+    "name": "Lecture à voix haute et outils",
+    "short": "Lecture à voix haute, outils adaptés à l'écran",
+    "long": {
+      "pro": "Créez textes, feuilles de calcul et présentations, écoutez vos documents et trouvez les paramètres sous la roue dentée.",
+      "lite": "Écoutez vos documents et trouvez les paramètres sous la roue dentée. Avec Pro, créez aussi textes, feuilles et diapos."
+    }
+  },
+  "hi": {
+    "name": "पढ़कर सुनाना और नए एडिट टूल",
+    "short": "पढ़कर सुनाना, और स्क्रीन पर फिट होने वाले टूल",
+    "long": {
+      "pro": "नए टेक्स्ट डॉक्यूमेंट, स्प्रेडशीट और प्रेज़ेंटेशन बनाएं, डॉक्यूमेंट पढ़कर सुनें, और गियर के पीछे सेटिंग्स पाएं।",
+      "lite": "डॉक्यूमेंट पढ़कर सुनें, और गियर के पीछे सेटिंग्स पाएं। Pro के साथ नए टेक्स्ट डॉक्यूमेंट, शीट और स्लाइड भी बनाएं।"
+    }
+  },
+  "it": {
+    "name": "Lettura vocale e strumenti",
+    "short": "Lettura ad alta voce e strumenti su misura",
+    "long": {
+      "pro": "Crea testi, fogli di calcolo e presentazioni, ascolta i documenti ad alta voce e trova le impostazioni nell'ingranaggio.",
+      "lite": "Ascolta i documenti ad alta voce e trova le impostazioni nell'ingranaggio. Con Pro crea anche testi, fogli e slide."
+    }
+  },
+  "pl": {
+    "name": "Czytanie na głos i edycja",
+    "short": "Czytanie na głos i narzędzia dopasowane do ekranu",
+    "long": {
+      "pro": "Twórz dokumenty tekstowe, arkusze i prezentacje, słuchaj dokumentów czytanych na głos i znajdź ustawienia pod zębatką.",
+      "lite": "Słuchaj dokumentów czytanych na głos i znajdź ustawienia pod zębatką. Z Pro twórz też dokumenty, arkusze i prezentacje."
+    }
+  },
+  "pt-BR": {
+    "name": "Leitura em voz alta e edição",
+    "short": "Ler em voz alta e ferramentas que cabem na tela",
+    "long": {
+      "pro": "Crie textos, planilhas e apresentações, ouça seus documentos em voz alta e ache as configurações na engrenagem.",
+      "lite": "Ouça documentos em voz alta e ache as configurações na engrenagem. Com o Pro, crie também textos, planilhas e slides."
+    }
+  },
+  "ru": {
+    "name": "Чтение вслух и инструменты",
+    "short": "Чтение вслух и инструменты по размеру экрана",
+    "long": {
+      "pro": "Создавайте тексты, таблицы и презентации, слушайте документы вслух, а настройки теперь за значком шестерёнки.",
+      "lite": "Слушайте документы вслух, а настройки теперь за значком шестерёнки. С Pro можно создавать тексты, таблицы и презентации."
+    }
+  },
+  "sv": {
+    "name": "Uppläsning och nya verktyg",
+    "short": "Uppläsning och verktyg som passar skärmen",
+    "long": {
+      "pro": "Skapa texter, kalkylblad och presentationer, lyssna på uppläsning och hitta inställningarna bakom kugghjulet.",
+      "lite": "Lyssna på uppläsning och hitta inställningarna bakom kugghjulet. Med Pro skapar du även texter, kalkylblad och bilder."
+    }
+  },
+  "tr": {
+    "name": "Sesli Okuma ve Yeni Araçlar",
+    "short": "Sesli okuma ve ekrana sığan düzenleme araçları",
+    "long": {
+      "pro": "Metin belgeleri, tablolar ve sunular oluşturun, belgeleri sesli dinleyin ve ayarları dişli simgesinde bulun.",
+      "lite": "Belgeleri sesli dinleyin ve ayarları dişli simgesinde bulun. Pro ile metin belgeleri, tablolar ve sunular da oluşturun."
+    }
+  }
+}

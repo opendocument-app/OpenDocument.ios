@@ -1,0 +1,23 @@
+{
+  "_comment": [
+    "The settings App Store Connect asks for, apart from the copy and the media.",
+    "Nothing here is uploaded by a lane: the event is made by hand in App Store",
+    "Connect, once Andreas says so, for each app."
+  ],
+  "reference_name": "1.54 Major Update",
+  "badge": "Major Update",
+  "event_purpose": "Appropriate for all users",
+  "primary_language": "en-US",
+  "deep_link": null,
+  "apps": {
+    "pro": { "name": "OpenDocument Reader Pro", "apple_id": 1452061743 },
+    "lite": { "name": "OpenDocument Reader", "apple_id": 1510195065 }
+  },
+  "schedule": {
+    "starts": "the day 1.54 is live in both apps",
+    "lasts_days": 18,
+    "publish": "with the start: no early promotion, so no one sees the event before they can update",
+    "note": "Apple allows at most 31 days and up to 14 days of promotion ahead of the start."
+  },
+  "regions": "all"
+}
