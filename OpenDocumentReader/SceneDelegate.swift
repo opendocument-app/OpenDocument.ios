@@ -9,7 +9,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(
         _ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions
     ) {
-        guard let url = connectionOptions.urlContexts.first?.url else { return }
+        guard let url = connectionOptions.urlContexts.first?.url, Self.isDocument(url) else { return }
 
         // the Pro trial's screens wait for the document
         DocumentBrowserViewController.documentRequested = true
@@ -21,7 +21,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        guard let url = URLContexts.first?.url else { return }
+        guard let url = URLContexts.first?.url, Self.isDocument(url) else { return }
 
         DocumentBrowserViewController.documentRequested = true
 
@@ -68,6 +68,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
             documentBrowserViewController.presentDocument(at: documentUrl)
         }
+    }
+
+    /// Links in the app's own scheme (odr://, odr-pro://) only bring the app up.
+    static func isDocument(_ url: URL) -> Bool {
+        url.isFileURL
     }
 
     /// Move Inbox files into Documents without replacing an existing file.
