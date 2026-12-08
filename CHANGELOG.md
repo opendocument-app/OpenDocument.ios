@@ -15,6 +15,10 @@ Rules:
 
 ## Unreleased
 
+### Added
+
+- The App Store's event cards can open the app.
+
 ### Changed
 
 - The home screen names the apps ODR and ODR Pro, which fit under the icon.

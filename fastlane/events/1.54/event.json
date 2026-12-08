@@ -8,10 +8,9 @@
   "badge": "Major Update",
   "event_purpose": "Appropriate for all users",
   "primary_language": "en-US",
-  "deep_link": null,
   "apps": {
-    "pro": { "name": "OpenDocument Reader Pro", "apple_id": 1452061743 },
-    "lite": { "name": "OpenDocument Reader", "apple_id": 1510195065 }
+    "pro": { "name": "OpenDocument Reader Pro", "apple_id": 1452061743, "deep_link": "odr-pro://" },
+    "lite": { "name": "OpenDocument Reader", "apple_id": 1510195065, "deep_link": "odr://" }
   },
   "schedule": {
     "starts": "the day 1.54 is live in both apps",
