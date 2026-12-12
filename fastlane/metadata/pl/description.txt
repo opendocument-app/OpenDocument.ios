@@ -20,7 +20,7 @@ DOKUMENTY POD RĘKĄ — GDZIEKOLWIEK JESTEŚ
 
 Poza tym przeglądarka dokumentów stara się jak najlepiej obsługiwać również wiele innych formatów plików:
 - Portable Document Format (PDF)
-- Archiwa: ZIP
+- Archiwa: ZIP, RAR, TAR, GZIP
 - Obrazy: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG i inne
 - Filmy: MP4, WEBM i inne
 - Dźwięk: MP3, OGG i inne

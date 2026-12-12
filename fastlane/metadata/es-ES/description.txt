@@ -20,7 +20,7 @@ SUS DOCUMENTOS, DONDEQUIERA QUE VAYA
 
 Además, el lector de documentos procura admitir lo mejor posible muchos otros formatos de archivo:
 - Portable Document Format (PDF)
-- Archivos comprimidos: ZIP
+- Archivos comprimidos: ZIP, RAR, TAR, GZIP
 - Imágenes: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc.
 - Vídeos: MP4, WEBM, etc.
 - Audio: MP3, OGG, etc.

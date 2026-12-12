@@ -20,7 +20,7 @@ I TUOI DOCUMENTI SEMPRE CON TE, OVUNQUE TU VADA
 
 Oltre a questo, il lettore di documenti punta a supportare al meglio anche molti altri formati di file:
 - Portable Document Format (PDF)
-- Archivi: ZIP
+- Archivi: ZIP, RAR, TAR, GZIP
 - Immagini: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, ecc.
 - Video: MP4, WEBM, ecc.
 - Audio: MP3, OGG, ecc.

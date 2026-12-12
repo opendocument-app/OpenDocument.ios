@@ -1,0 +1,4 @@
+- Los documentos se abren por donde los dejó, y los PDF se pueden leer página a página
+- Las presentaciones se reproducen como pase de diapositivas
+- Los archivos comprimidos RAR, tar y gzip se abren mostrando la lista de archivos que contienen
+- Los documentos antiguos de OpenOffice.org muestran todo su contenido, y se abren más PDF dañados

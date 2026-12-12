@@ -20,7 +20,7 @@ BELGELERİNİZ YANINIZDA - NEREDE OLURSANIZ OLUN
 
 Bunlara ek olarak belge okuyucu, diğer birçok dosya biçimini de elinden geldiğince desteklemeyi amaçlar:
 - Portable Document Format (PDF)
-- Arşivler: ZIP
+- Arşivler: ZIP, RAR, TAR, GZIP
 - Resimler: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG vb.
 - Videolar: MP4, WEBM vb.
 - Ses: MP3, OGG vb.

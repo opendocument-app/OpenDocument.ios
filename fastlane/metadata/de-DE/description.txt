@@ -20,7 +20,7 @@ DOKUMENTE FÜR UNTERWEGS – WO IMMER SIE MÖCHTEN
 
 Darüber hinaus unterstützt der Dokumentenbetrachter viele weitere Dateiformate so gut wie möglich:
 - Portable Document Format (PDF)
-- Archive: ZIP
+- Archive: ZIP, RAR, TAR, GZIP
 - Bilder: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc
 - Videos: MP4, WEBM, etc
 - Audio: MP3, OGG, etc

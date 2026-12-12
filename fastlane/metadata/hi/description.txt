@@ -20,7 +20,7 @@ LibreOffice या OpenOffice में बनी ODF फाइलें (ODT, O
 
 इसके अलावा यह डॉक्यूमेंट रीडर कई दूसरे फाइल फॉर्मेट को भी जहाँ तक हो सके सपोर्ट करता है:
 - पोर्टेबल डॉक्यूमेंट फॉर्मेट (PDF)
-- आर्काइव: ZIP
+- आर्काइव: ZIP, RAR, TAR, GZIP
 - इमेज: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG आदि
 - वीडियो: MP4, WEBM आदि
 - ऑडियो: MP3, OGG आदि
