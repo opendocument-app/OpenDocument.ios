@@ -276,3 +276,11 @@
 "menu_present" = "Präsentieren";
 "present_end" = "Präsentation beenden";
 "menu_page_by_page" = "Seite für Seite";
+"tool_group_slides" = "Folien";
+"tool_add_slide" = "Folie nach dieser einfügen";
+"tool_delete_slide" = "Folie löschen";
+"tool_move_slide_earlier" = "Folie nach oben verschieben";
+"tool_move_slide_later" = "Folie nach unten verschieben";
+"slide_layout_title" = "Layout der neuen Folie";
+"pro_feature_slides" = "Fett, kursiv, Farben, Textgröße, neue oder verbundene Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.";
+"edit_refused_last_slide" = "Eine Präsentation braucht mindestens eine Folie.";

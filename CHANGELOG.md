@@ -21,6 +21,7 @@ Rules:
 - Documents open where you left them.
 - Presentations play as a slide show.
 - Page by page shows a PDF one page at a time.
+- Add, delete and move slides while editing a presentation.
 
 ### Changed
 

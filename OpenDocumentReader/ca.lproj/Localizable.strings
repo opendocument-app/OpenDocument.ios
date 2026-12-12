@@ -276,3 +276,11 @@
 "menu_present" = "Presentar";
 "present_end" = "Finalitza la presentació";
 "menu_page_by_page" = "Pàgina a pàgina";
+"tool_group_slides" = "Diapositives";
+"tool_add_slide" = "Afegeix una diapositiva després d'aquesta";
+"tool_delete_slide" = "Suprimeix la diapositiva";
+"tool_move_slide_earlier" = "Mou la diapositiva amunt";
+"tool_move_slide_later" = "Mou la diapositiva avall";
+"slide_layout_title" = "Disseny de la diapositiva nova";
+"pro_feature_slides" = "La negreta, la cursiva, els colors, la mida del text, els paràgrafs nous o units i afegir, suprimir o moure diapositives són funcions Pro. El ressaltador és gratuït.";
+"edit_refused_last_slide" = "Una presentació necessita com a mínim una diapositiva.";

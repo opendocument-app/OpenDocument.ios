@@ -1162,7 +1162,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 switch kind as? String {
                 case "sheet": self.editToolBar.layout = .sheet
                 case "values": self.editToolBar.layout = .values
-                default: self.editToolBar.layout = .text
+                default: self.editToolBar.layout = self.document?.isPresentation == true ? .presentation : .text
                 }
             }
             self.editSessionReady()
@@ -1197,7 +1197,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if Features.advancedEditing {
                 showUnlockedEditing()
             } else {
-                offerPro(canMark ? .pdf : isSheetLayout || !tool.structures.isEmpty ? .sheet : .formatting)
+                offerPro(canMark ? .pdf : isSheetLayout || !tool.structures.isEmpty ? .sheet : textFeature)
             }
 
             return
@@ -1232,7 +1232,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if Features.advancedEditing {
             showUnlockedEditing()
         } else {
-            offerPro(canMark ? .pdf : isSheetLayout ? .sheet : .formatting)
+            offerPro(canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
         }
     }
 
@@ -1315,6 +1315,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             pressMarker(tool, recolor: true)
         case (_, .structure(let structure)):
             run(structure.script)
+        case (_, .slide(let edit)):
+            editSlide(edit)
         case (_, .customColor):
             colorPickerTool = tool
 
@@ -1350,7 +1352,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             guard !hasOfferedProForThisEdit else { return }
             hasOfferedProForThisEdit = true
 
-            offerPro(inSheet ? .sheet : .formatting)
+            offerPro(inSheet ? .sheet : textFeature)
 
             return
         }
@@ -1366,6 +1368,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "readOnly": key = "edit_refused_read_only"
         case "range": key = "edit_refused_range"
         case "sheetCut": key = "edit_refused_sheet_cut"
+        case "lastSlide": key = "edit_refused_last_slide"
         default: key = "edit_refused_generic"
         }
 
@@ -1382,10 +1385,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case formatting
         case sheet
         case pdf
+        case slides
 
         var message: String {
             switch self {
             case .formatting: return NSLocalizedString("pro_feature_formatting", comment: "")
+            case .slides: return NSLocalizedString("pro_feature_slides", comment: "")
             case .sheet: return NSLocalizedString("pro_feature_sheet", comment: "")
             case .pdf: return NSLocalizedString("pro_feature_pdf", comment: "")
             }
@@ -1404,6 +1409,109 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             self?.openProOnAppStore()
         }
     }
+
+    /// The gate's feature outside sheets and PDFs.
+    private var textFeature: ProFeature {
+        editToolBar.layout == .presentation ? .slides : .formatting
+    }
+
+    // MARK: - slides
+
+    /// Adds, deletes or moves the current slide - see ``currentSlideScript``. Add asks for a layout
+    /// where there is a choice.
+    private func editSlide(_ edit: EditToolBar.SlideEdit) {
+        AnalyticsManager.shared.report("edit_slide_\(edit)")
+
+        switch edit {
+        case .add:
+            webview.evaluateJavaScript("odr.editing.slideLayouts ? odr.editing.slideLayouts() : []") {
+                [weak self] names, _ in
+                guard let self, self.isEditingDocument, self.presentedViewController == nil else { return }
+                self.addSlide(layouts: (names as? [Any] ?? []).map { "\($0)" })
+            }
+        case .delete:
+            runSlideEdit("if (all.length < 2) return 'only'; return odr.editing.removeSlide({ page: i });") {
+                [weak self] result in
+                if result as? String == "only" {
+                    self?.editRefused(reason: "lastSlide", inSheet: false)
+                }
+            }
+        case .earlier, .later:
+            let by = edit == .earlier ? -1 : 1
+            runSlideEdit(
+                """
+                var to = i + (\(by));
+                if (to < 0 || to >= all.length) return false;
+                var moved = odr.editing.moveSlide({ page: i, index: to });
+                p.scrollIntoView({ block: 'nearest' });
+                return moved;
+                """)
+        }
+    }
+
+    private func addSlide(layouts: [String]) {
+        guard layouts.count > 1 else {
+            if layouts.isEmpty {
+                editRefused(reason: "unsupportedEdit", inSheet: false)
+            } else {
+                insertSlide(layout: 0)
+            }
+
+            return
+        }
+
+        let sheet = UIAlertController(
+            title: NSLocalizedString("slide_layout_title", comment: ""), message: nil, preferredStyle: .actionSheet)
+        for (index, name) in layouts.enumerated() {
+            sheet.addAction(
+                UIAlertAction(title: name, style: .default) { [weak self] _ in self?.insertSlide(layout: index) })
+        }
+        sheet.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
+        let anchor = editToolBar.anchor(of: .add)
+        sheet.popoverPresentationController?.sourceView = anchor
+        sheet.popoverPresentationController?.sourceRect = anchor.bounds
+        present(sheet, animated: true)
+    }
+
+    func insertSlide(layout: Int) {
+        runSlideEdit("return odr.editing.insertSlide({ layout: \(layout), index: i + 1 });")
+    }
+
+    /// Runs `body` with `all`, `p` and `i` of the current slide in scope; nothing without one.
+    private func runSlideEdit(_ body: String, then finish: ((Any?) -> Void)? = nil) {
+        let script =
+            "(function () { if (!(window.odr && odr.editing)) return false; \(Self.currentSlideScript) if (i < 0) return false; \(body) })()"
+        webview.evaluateJavaScript(script) { result, error in
+            if let error {
+                CrashManager.shared.log(error)
+            }
+            finish?(result)
+        }
+    }
+
+    /// The slide a slide tool acts on: the one holding the selection while it is on screen, else
+    /// the one across the middle of the screen. The page's own default keeps a selection that was
+    /// scrolled away from, which would delete a slide the reader cannot see.
+    private static let currentSlideScript = """
+        var all = Array.prototype.slice.call(document.querySelectorAll('.odr-pages > [data-odr-page]'));
+        var v = window.visualViewport;
+        var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;
+        function shown(e) { var r = e.getBoundingClientRect(); return r.bottom > top && r.top < top + height; }
+        var s = getSelection(), p = null;
+        if (s && s.rangeCount) {
+            var n = s.getRangeAt(0).startContainer;
+            var e = n.nodeType === 1 ? n : n.parentElement;
+            p = e && e.closest('[data-odr-page]');
+        }
+        if (!p || all.indexOf(p) < 0 || !shown(p)) {
+            var middle = top + height / 2;
+            p = all.filter(function (e) {
+                var r = e.getBoundingClientRect();
+                return r.top <= middle && r.bottom >= middle;
+            })[0] || all.filter(shown)[0] || null;
+        }
+        var i = all.indexOf(p);
+        """
 
     /// A sheet or a csv: the gate names the tools of a sheet.
     private var isSheetLayout: Bool {

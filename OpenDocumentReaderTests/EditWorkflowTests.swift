@@ -497,6 +497,31 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { self.controller.saveButton.isEnabled }
     }
 
+    /// A presentation's slides are deleted down to the last, added and moved from the strip.
+    func testTheSlideToolsDeleteAddAndMoveSlides() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        XCTAssertEqual(controller.editToolBar.layout, .presentation)
+
+        let count = "document.querySelectorAll('.odr-pages > [data-odr-page]').length"
+        let firstTitle = "document.querySelector('.odr-pages > [data-odr-page]').textContent"
+        let first = evaluate(firstTitle) as? String
+        _ = evaluate(
+            "getSelection().collapse(document.querySelector('.odr-pages > [data-odr-page] x-p'), 0)")
+        controller.editToolBar.onChoice?(.slides, .slide(.later))
+        waitForPage(where: "\(firstTitle) !== \(String(reflecting: first ?? ""))")
+
+        controller.editToolBar.onChoice?(.slides, .slide(.delete))
+        waitForPage(where: "\(count) === 1")
+        controller.editToolBar.onChoice?(.slides, .slide(.delete))
+        controller.insertSlide(layout: 0)
+        waitForPage(where: "\(count) === 2")
+        waitUntil { self.controller.saveButton.isEnabled }
+    }
+
     /// A style the caret sits in is shown pressed, the way the page reports it.
     func testTheSelectionStyleReachesTheButtons() throws {
         openDocument()

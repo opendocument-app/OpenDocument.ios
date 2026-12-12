@@ -276,3 +276,11 @@
 "menu_present" = "Prezentuj";
 "present_end" = "Zakończ prezentację";
 "menu_page_by_page" = "Strona po stronie";
+"tool_group_slides" = "Slajdy";
+"tool_add_slide" = "Dodaj slajd po bieżącym";
+"tool_delete_slide" = "Usuń slajd";
+"tool_move_slide_earlier" = "Przenieś slajd wyżej";
+"tool_move_slide_later" = "Przenieś slajd niżej";
+"slide_layout_title" = "Układ nowego slajdu";
+"pro_feature_slides" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, nowe lub połączone akapity oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.";
+"edit_refused_last_slide" = "Prezentacja musi mieć co najmniej jeden slajd.";
