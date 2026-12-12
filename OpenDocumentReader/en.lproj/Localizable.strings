@@ -196,10 +196,10 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Subscribe now to keep Pro after the trial. Your year starts today.";
+"trial_pass_line" = "Subscribe now to keep Pro after the free days. Your year starts today.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Your Pro trial is over";
+"trial_end_title" = "Your free Pro days are over";
 "trial_end_body" = "The app stays free. Ads or a purchase pay for its development.";
 "trial_choose_ads" = "Support us with ads";
 "trial_ads_note" = "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.";

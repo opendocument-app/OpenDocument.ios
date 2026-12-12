@@ -29,9 +29,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d cellule de formule affiche un résultat que votre modification a rendu obsolète. L'enregistrement la recalcule si possible. Les totaux en direct sont dans Pro.</string>
+			<string>%d cellule de formule affiche un résultat que votre modification a rendu obsolète. L'enregistrement la recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</string>
 			<key>other</key>
-			<string>%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L'enregistrement les recalcule si possible. Les totaux en direct sont dans Pro.</string>
+			<string>%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L'enregistrement les recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Essai Pro : %d jour restant</string>
+			<string>Pro offert : encore %d jour</string>
 			<key>other</key>
-			<string>Essai Pro : %d jours restants</string>
+			<string>Pro offert : encore %d jours</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

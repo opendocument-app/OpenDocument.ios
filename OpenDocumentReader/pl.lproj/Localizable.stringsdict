@@ -13,13 +13,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d komórka z formułą pokazuje wynik, który Twoja edycja zdezaktualizowała. Zapisanie przeliczy ją ponownie, gdzie to możliwe.</string>
+			<string>%d komórka z formułą pokazuje wynik, który twoja edycja zdezaktualizowała. Zapisanie przeliczy ją ponownie, gdzie to możliwe.</string>
 			<key>few</key>
-			<string>%d komórki z formułami pokazują wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe.</string>
+			<string>%d komórki z formułami pokazują wyniki, które twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe.</string>
 			<key>many</key>
-			<string>%d komórek z formułami pokazuje wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe.</string>
+			<string>%d komórek z formułami pokazuje wyniki, które twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe.</string>
 			<key>other</key>
-			<string>%d komórki z formułami pokazuje wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe.</string>
+			<string>%d komórki z formułami pokazuje wyniki, które twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe.</string>
 		</dict>
 	</dict>
 	<key>edit_cells_stale_lite</key>
@@ -33,13 +33,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d komórka z formułą pokazuje wynik, który Twoja edycja zdezaktualizowała. Zapisanie przeliczy ją ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
+			<string>%d komórka z formułą pokazuje wynik, który twoja edycja zdezaktualizowała. Zapisanie przeliczy ją ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
 			<key>few</key>
-			<string>%d komórki z formułami pokazują wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
+			<string>%d komórki z formułami pokazują wyniki, które twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
 			<key>many</key>
-			<string>%d komórek z formułami pokazuje wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
+			<string>%d komórek z formułami pokazuje wyniki, które twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
 			<key>other</key>
-			<string>%d komórki z formułami pokazuje wyniki, które Twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
+			<string>%d komórki z formułami pokazuje wyniki, które twoja edycja zdezaktualizowała. Zapisanie przeliczy je ponownie, gdzie to możliwe. Sumy na żywo są w wersji Pro.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -53,13 +53,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Okres próbny Pro: został %d dzień</string>
+			<string>Pro za darmo: jeszcze %d dzień</string>
 			<key>few</key>
-			<string>Okres próbny Pro: zostały %d dni</string>
+			<string>Pro za darmo: jeszcze %d dni</string>
 			<key>many</key>
-			<string>Okres próbny Pro: zostało %d dni</string>
+			<string>Pro za darmo: jeszcze %d dni</string>
 			<key>other</key>
-			<string>Okres próbny Pro: zostało %d dnia</string>
+			<string>Pro za darmo: jeszcze %d dnia</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

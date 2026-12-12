@@ -29,9 +29,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d cel·la amb fórmula mostra un resultat que la vostra edició ha deixat desactualitzat. En desar, es torna a calcular on es pot. Els totals en directe són a Pro.</string>
+			<string>%d cel·la amb fórmula mostra un resultat que la vostra edició ha deixat desactualitzat. En desar, es torna a calcular on es pot. Amb Pro, els totals s'actualitzen en directe.</string>
 			<key>other</key>
-			<string>%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desactualitzats. En desar, es tornen a calcular on es pot. Els totals en directe són a Pro.</string>
+			<string>%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desactualitzats. En desar, es tornen a calcular on es pot. Amb Pro, els totals s'actualitzen en directe.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Prova de Pro: queda %d dia</string>
+			<string>Pro gratis: queda %d dia</string>
 			<key>other</key>
-			<string>Prova de Pro: queden %d dies</string>
+			<string>Pro gratis: queden %d dies</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

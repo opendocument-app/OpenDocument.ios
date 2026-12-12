@@ -71,8 +71,8 @@
 "house_ad_source_subline" = "Pro to omogoča – in odstrani oglase";
 
 /* Buttons on the house ad */
-"house_ad_cta_go_pro" = "Izberite Pro";
-"house_ad_cta_get_pro" = "Kupite Pro";
+"house_ad_cta_go_pro" = "Preidi na Pro";
+"house_ad_cta_get_pro" = "Kupi Pro";
 
 /* The title of the alert shown when a file will not open */
 "dialog_broken_file_title" = "Te datoteke ni bilo mogoče odpreti";
@@ -92,7 +92,7 @@
 "edit_underline" = "Podčrtano";
 "edit_strikethrough" = "Prečrtano";
 "edit_text_color" = "Barva besedila";
-"edit_highlight" = "Poudari";
+"edit_highlight" = "Označevanje";
 "edit_font_size" = "Velikost besedila";
 "edit_fill" = "Barva polnila";
 "edit_align" = "Poravnaj";
@@ -121,7 +121,7 @@
 
 /* The marks a PDF takes */
 "mark_pdf" = "Označi ta PDF";
-"mark_highlight" = "Poudari";
+"mark_highlight" = "Označi";
 "mark_underline" = "Podčrtaj";
 "mark_strike_out" = "Prečrtaj";
 "mark_squiggly" = "Valovito podčrtanje";
@@ -134,15 +134,15 @@
 "color_green" = "Zelena";
 "color_yellow" = "Rumena";
 "color_pink" = "Rožnata";
-"color_none" = "Brez poudarka";
+"color_none" = "Brez označevanja";
 "color_custom" = "Druga barva…";
 
 /* Why an edit was not taken */
-"edit_refused_formula" = "Ta celica vsebuje formulo in ostane, kot je.";
+"edit_refused_formula" = "Ta celica vsebuje formulo in ostane nespremenjena.";
 "edit_refused_formula_input" = "Vnos formul še ni podprt.";
 "edit_refused_array" = "Ta celica je del matrične formule in ostane nespremenjena.";
 "edit_refused_formula_invalid" = "Ta formula ni veljavna.";
-"edit_refused_rich" = "Ta celica vsebuje več kot navadno besedilo in ostane, kot je.";
+"edit_refused_rich" = "Ta celica vsebuje več kot navadno besedilo in ostane nespremenjena.";
 "edit_refused_generic" = "To urejanje tu ni mogoče.";
 "edit_refused_new_line" = "Preloma vrstice znotraj odstavka ni mogoče shraniti. Pritisnite Enter za nov odstavek.";
 "edit_refused_read_only" = "Tega dokumenta ni mogoče urejati.";
@@ -250,7 +250,7 @@
 "tts_status_reading" = "Branje …";
 "tts_status_paused" = "Premor.";
 "tts_status_finished" = "Končano.";
-"tts_status_failed" = "Branje naglas ni na voljo.";
+"tts_status_failed" = "Branje na glas ni na voljo.";
 
 /* The free app's 7-day Pro trial. The start screen shows once */
 "trial_start_title" = "7 dni različice Pro brezplačno";
@@ -263,10 +263,10 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Naročite se zdaj, da obdržite Pro po preskusu. Vaše leto se začne danes.";
+"trial_pass_line" = "Naročite se zdaj, da obdržite Pro tudi po brezplačnih dneh. Vaše leto se začne danes.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Vaš preskus različice Pro je končan";
+"trial_end_title" = "Brezplačni dnevi s Pro so se iztekli";
 "trial_end_body" = "Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.";
 "trial_choose_ads" = "Podprite nas z oglasi";
 "trial_ads_note" = "Brezplačno. Ena majhna pasica, nikoli čez cel zaslon. Oglase prikazujejo Google in njegovi partnerji, ki vas bodo morda nato prosili za privolitev.";

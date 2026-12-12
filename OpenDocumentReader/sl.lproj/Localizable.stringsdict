@@ -53,13 +53,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Preskus različice Pro: še %d dan</string>
+			<string>Pro brezplačno: še %d dan</string>
 			<key>two</key>
-			<string>Preskus različice Pro: še %d dneva</string>
+			<string>Pro brezplačno: še %d dneva</string>
 			<key>few</key>
-			<string>Preskus različice Pro: še %d dni</string>
+			<string>Pro brezplačno: še %d dni</string>
 			<key>other</key>
-			<string>Preskus različice Pro: še %d dni</string>
+			<string>Pro brezplačno: še %d dni</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

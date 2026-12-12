@@ -47,9 +47,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Pro trial: %d day left</string>
+			<string>Free Pro: %d day left</string>
 			<key>other</key>
-			<string>Pro trial: %d days left</string>
+			<string>Free Pro: %d days left</string>
 		</dict>
 	</dict>
 	<!-- the Pro capsule of the edit strip during the trial; "Pro" (tool_pro_badge) after it -->

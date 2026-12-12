@@ -41,7 +41,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>Pro お試し：残り %d 日</string>
+			<string>Pro を無料で利用中：残り %d 日</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>
@@ -55,7 +55,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>Pro · %d 日</string>
+			<string>Pro · あと %d 日</string>
 		</dict>
 	</dict>
 </dict>

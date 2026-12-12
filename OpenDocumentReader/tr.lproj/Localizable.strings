@@ -120,7 +120,7 @@
 "read_aloud_previous" = "Önceki";
 
 /* The marks a PDF takes */
-"mark_pdf" = "Bu PDF’i işaretle";
+"mark_pdf" = "Bu PDF'yi işaretle";
 "mark_highlight" = "Vurgula";
 "mark_underline" = "Altını çiz";
 "mark_strike_out" = "Üstünü çiz";
@@ -147,7 +147,7 @@
 "edit_refused_new_line" = "Paragraf içindeki satır sonu kaydedilemez. Yeni paragraf için Enter’a basın.";
 "edit_refused_read_only" = "Bu belge düzenlenemez.";
 "edit_refused_range" = "Bir düzenleme bir resmin ya da tablonun üzerinden geçemez.";
-"edit_refused_sheet_cut" = "Bu sayfa tamamı gösterilemeyecek kadar büyük. Yalnızca gösterilen kısım düzenlenebilir.";
+"edit_refused_sheet_cut" = "Bu çalışma sayfası tamamı gösterilemeyecek kadar büyük. Yalnızca gösterilen kısım düzenlenebilir.";
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro özelliği";
@@ -157,7 +157,7 @@
 "not_now" = "Şimdi değil";
 
 /* Shown when the marking tools come up on a PDF */
-"mark_hint" = "İşaretlemek için metni, sonra bir aracı seçin.";
+"mark_hint" = "İşaretlemek için metni, ardından bir araç seçin.";
 
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
@@ -229,7 +229,7 @@
 "whats_new_tools_title" = "Ekrana sığan düzenleme araçları";
 "whats_new_tools_body" = "Kalın, italik ve altı çizili artık kaydırınca gözden kaybolmuyor. Aa; üstü çizili, metin boyutu ve hizalama araçlarını açar.";
 "whats_new_new_title" = "Yeni belgeler";
-"whats_new_new_body" = "Dosya tarayıcısındaki Belge Oluştur ile yeni bir metin belgesi, hesap tablosu veya sunum oluşturun.";
+"whats_new_new_body" = "Dosya tarayıcısındaki Belge Oluştur ile yeni bir metin belgesi, hesap tablosu veya sunu oluşturun.";
 "whats_new_read_body" = "Menü, belgeyi bulunduğunuz yerden itibaren sesli okur ve her kelimeyi okunurken işaretler.";
 
 /* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
@@ -255,7 +255,7 @@
 /* The free app's 7-day Pro trial. The start screen shows once */
 "trial_start_title" = "7 gün ücretsiz Pro";
 "trial_start_body" = "7 gün boyunca tüm düzenleme araçları ve reklamsız kullanım. Ödeme yok, kayıt yok.";
-"trial_start_after" = "Bundan sonra uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.";
+"trial_start_after" = "Sonrasında da uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.";
 "trial_privacy" = "Okuduklarınız ve düzenledikleriniz izlenmez. Belgeleriniz cihazınızdan asla çıkmaz.";
 "trial_got_it" = "Anladım";
 
@@ -263,10 +263,10 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Deneme süresinden sonra da Pro'yu kullanmak için şimdi abone olun. Yılınız bugün başlar.";
+"trial_pass_line" = "Ücretsiz günler bitince de Pro'yu kullanmak isterseniz şimdi abone olun. Yılınız bugün başlar.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Pro deneme süreniz sona erdi";
+"trial_end_title" = "Ücretsiz Pro günleriniz sona erdi";
 "trial_end_body" = "Uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.";
 "trial_choose_ads" = "Reklamlarla destek olun";
 "trial_ads_note" = "Ücretsiz. Yalnızca küçük bir reklam şeridi, asla tam ekran değil. Reklamlar Google'dan ve iş ortaklarından gelir; bunlar sonraki adımda izninizi isteyebilir.";

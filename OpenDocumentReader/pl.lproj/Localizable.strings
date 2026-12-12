@@ -66,8 +66,8 @@
 "house_ad_adfree_headline" = "Czytaj bez reklam";
 "house_ad_adfree_subline" = "ODR Pro — jednorazowy zakup";
 
-"house_ad_source_short" = "Open source";
-"house_ad_source_headline" = "Open source i wciąż za darmo";
+"house_ad_source_short" = "Otwarty kod";
+"house_ad_source_headline" = "Otwarty kod, wciąż za darmo";
 "house_ad_source_subline" = "Pro to finansuje — i usuwa reklamy";
 
 /* Buttons on the house ad */
@@ -263,10 +263,10 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Subskrybuj teraz, aby zachować Pro po okresie próbnym. Twój rok zaczyna się dzisiaj.";
+"trial_pass_line" = "Subskrybuj teraz, aby zachować Pro po darmowych dniach. Twój rok zaczyna się dzisiaj.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Okres próbny Pro dobiegł końca";
+"trial_end_title" = "Darmowe dni z Pro dobiegły końca";
 "trial_end_body" = "Aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.";
 "trial_choose_ads" = "Wspieraj nas reklamami";
 "trial_ads_note" = "Bezpłatnie. Jeden mały baner, nigdy na pełnym ekranie. Reklamy pochodzą od Google i jego partnerów, którzy mogą za chwilę poprosić cię o zgodę.";

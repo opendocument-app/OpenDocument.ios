@@ -5,10 +5,10 @@
 "ok" = "OK";
 
 /*  */
-"alert_unsaved_changes" = "Du har ændringer, der ikke er arkiveret";
+"alert_unsaved_changes" = "Du har ændringer, der ikke er gemt";
 
 /*  */
-"alert_save_now" = "Vil du arkivere dem nu?";
+"alert_save_now" = "Vil du gemme dem nu?";
 
 /*  */
 "yes" = "Ja";
@@ -20,7 +20,7 @@
 "menu_edit" = "Rediger dokument";
 
 /*  */
-"action_edit_save" = "Arkiver";
+"action_edit_save" = "Gem";
 
 /*  */
 "menu_discard_changes" = "Kassér ændringer";
@@ -29,10 +29,10 @@
 "cancel" = "Annuller";
 
 /*  */
-"toast_edit_status_saved" = "Dokumentet er arkiveret";
+"toast_edit_status_saved" = "Dokumentet er gemt";
 
 /*  */
-"toast_error_save_failed" = "Filen kunne ikke arkiveres. Skriv til support@opendocument.app";
+"toast_error_save_failed" = "Filen kunne ikke gemmes. Skriv til support@opendocument.app";
 
 /*  */
 "toast_error_password_protected" = "Dokumentet er beskyttet med en adgangskode";
@@ -52,7 +52,7 @@
 "privacy_tracking" = "Tilladelse til sporing";
 
 /* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
-"privacy_tracking_message" = "iOS spørger kun én gang om tilladelse til sporing. Du kan altid ændre den i Indstillinger under Anonymitet og sikkerhed → Sporing. Appen lukker, når du ændrer den der.";
+"privacy_tracking_message" = "iOS spørger kun én gang om tilladelse til sporing. Du kan altid ændre den i Indstillinger under Anonymitet & sikkerhed → Sporing. Appen lukker, når du ændrer den der.";
 
 /* Opens this app's page in the Settings app */
 "privacy_open_settings" = "Åbn Indstillinger";
@@ -60,15 +60,15 @@
 /* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
 "house_ad_support_short" = "Støt os";
 "house_ad_support_headline" = "Støt OpenDocument Reader";
-"house_ad_support_subline" = "Få Pro – helt uden annoncer";
+"house_ad_support_subline" = "Få Pro – helt uden reklamer";
 
-"house_ad_adfree_short" = "Læs uden annoncer";
-"house_ad_adfree_headline" = "Læs uden annoncer";
+"house_ad_adfree_short" = "Læs uden reklamer";
+"house_ad_adfree_headline" = "Læs uden reklamer";
 "house_ad_adfree_subline" = "ODR Pro – et engangskøb";
 
 "house_ad_source_short" = "Open source";
 "house_ad_source_headline" = "Open source og stadig gratis";
-"house_ad_source_subline" = "Pro betaler for det – og fjerner annoncerne";
+"house_ad_source_subline" = "Pro betaler for det – og fjerner reklamerne";
 
 /* Buttons on the house ad */
 "house_ad_cta_go_pro" = "Skift til Pro";
@@ -138,15 +138,15 @@
 "color_custom" = "Anden farve…";
 
 /* Why an edit was not taken */
-"edit_refused_formula" = "Den celle indeholder en formel og forbliver, som den er.";
+"edit_refused_formula" = "Cellen indeholder en formel og forbliver, som den er.";
 "edit_refused_formula_input" = "Indtastning af formler understøttes ikke endnu.";
-"edit_refused_array" = "Cellen er en del af en matrixformel og forbliver uændret.";
+"edit_refused_array" = "Cellen er en del af en matrixformel og forbliver, som den er.";
 "edit_refused_formula_invalid" = "Formlen er ikke gyldig.";
-"edit_refused_rich" = "Den celle indeholder mere end ren tekst og forbliver, som den er.";
+"edit_refused_rich" = "Cellen indeholder mere end almindelig tekst og forbliver, som den er.";
 "edit_refused_generic" = "Den redigering er ikke mulig her.";
 "edit_refused_new_line" = "Et linjeskift inde i et afsnit kan ikke gemmes. Tryk på Enter for et nyt afsnit.";
 "edit_refused_read_only" = "Dette dokument kan ikke redigeres.";
-"edit_refused_range" = "En redigering kan ikke række hen over et billede eller en tabel.";
+"edit_refused_range" = "En redigering kan ikke strække sig over et billede eller en tabel.";
 "edit_refused_sheet_cut" = "Dette ark er for stort til at blive vist helt. Kun den viste del kan redigeres.";
 
 /* What Pro adds, shown in the Lite app */
@@ -256,17 +256,17 @@
 "trial_start_title" = "7 dages Pro, gratis";
 "trial_start_body" = "Alle redigeringsværktøjer og ingen reklamer i 7 dage. Ingen betaling, ingen tilmelding.";
 "trial_start_after" = "Derefter forbliver appen gratis. Reklamer eller et køb betaler for udviklingen.";
-"trial_privacy" = "Det, du læser og redigerer, bliver ikke sporet. Dine dokumenter forlader aldrig din enhed.";
+"trial_privacy" = "Det, du læser og redigerer, spores ikke. Dine dokumenter forlader aldrig din enhed.";
 "trial_got_it" = "Forstået";
 
 /* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Abonner nu for at beholde Pro efter prøveperioden. Dit år starter i dag.";
+"trial_pass_line" = "Abonner nu for at beholde Pro efter de gratis dage. Dit år starter i dag.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Din Pro-prøveperiode er slut";
+"trial_end_title" = "Dine gratis Pro-dage er slut";
 "trial_end_body" = "Appen forbliver gratis. Reklamer eller et køb betaler for udviklingen.";
 "trial_choose_ads" = "Støt os med reklamer";
 "trial_ads_note" = "Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og deres partnere, som derefter kan bede om dit samtykke.";

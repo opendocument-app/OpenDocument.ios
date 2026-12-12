@@ -13,13 +13,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Taispeánann %d chill fhoirmle toradh atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís í nuair a shábháiltear, más féidir.</string>
+			<string>Taispeánann %d chill fhoirmle toradh atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís é nuair a shábháiltear, más féidir.</string>
 			<key>two</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
+			<string>Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
 			<key>few</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
+			<string>Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
 			<key>many</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
+			<string>Taispeánann %d gcill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
 			<key>other</key>
 			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir.</string>
 		</dict>
@@ -35,15 +35,15 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Taispeánann %d chill fhoirmle toradh atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís í nuair a shábháiltear, más féidir. Tá iomláin bheo in Pro.</string>
+			<string>Taispeánann %d chill fhoirmle toradh atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís é nuair a shábháiltear, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</string>
 			<key>two</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Tá iomláin bheo in Pro.</string>
+			<string>Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</string>
 			<key>few</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Tá iomláin bheo in Pro.</string>
+			<string>Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</string>
 			<key>many</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Tá iomláin bheo in Pro.</string>
+			<string>Taispeánann %d gcill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</string>
 			<key>other</key>
-			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Tá iomláin bheo in Pro.</string>
+			<string>Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d'eagarthóireachta. Ríomhtar arís iad nuair a shábháiltear, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -57,15 +57,15 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Triail Pro: %d lá fágtha</string>
+			<string>Pro saor in aisce: %d lá fágtha</string>
 			<key>two</key>
-			<string>Triail Pro: %d lá fágtha</string>
+			<string>Pro saor in aisce: %d lá fágtha</string>
 			<key>few</key>
-			<string>Triail Pro: %d lá fágtha</string>
+			<string>Pro saor in aisce: %d lá fágtha</string>
 			<key>many</key>
-			<string>Triail Pro: %d lá fágtha</string>
+			<string>Pro saor in aisce: %d lá fágtha</string>
 			<key>other</key>
-			<string>Triail Pro: %d lá fágtha</string>
+			<string>Pro saor in aisce: %d lá fágtha</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

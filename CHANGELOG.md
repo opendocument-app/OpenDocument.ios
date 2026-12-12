@@ -28,6 +28,7 @@ Rules:
 
 - The home screen names the apps ODR and ODR Pro, which fit under the icon.
 - New has one switch for OpenDocument or Office, and keeps the choice. Each row shows the ending it makes.
+- The 7 free days of Pro say plainly that they are free and end by themselves, in every language. Smaller fixes to the translations.
 
 ### Fixed
 

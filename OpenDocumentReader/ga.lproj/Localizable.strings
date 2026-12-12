@@ -52,7 +52,7 @@
 "privacy_tracking" = "Cead rianaithe";
 
 /* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
-"privacy_tracking_message" = "Ní iarrann iOS cead rianaithe ort ach uair amháin. Is féidir leat é a athrú am ar bith i Settings, faoi Privacy & Security → Tracking. Dúnfar an feidhmchlár nuair a athraíonn tú ansin é.";
+"privacy_tracking_message" = "Ní iarrann iOS cead rianaithe ort ach uair amháin. Is féidir leat é a athrú am ar bith i Settings, faoi Privacy & Security → Tracking. Dúnfar an aip nuair a athraíonn tú ansin é.";
 
 /* Opens this app's page in the Settings app */
 "privacy_open_settings" = "Oscail Settings";
@@ -102,11 +102,11 @@
 "edit_align_justify" = "Comhfhadaigh";
 "edit_rows" = "Rónna";
 "edit_columns" = "Colúin";
-"edit_insert_rows_above" = "Cuir isteach ró os a chionn";
-"edit_insert_rows_below" = "Cuir isteach ró faoi";
+"edit_insert_rows_above" = "Ionsáigh ró thuas";
+"edit_insert_rows_below" = "Ionsáigh ró thíos";
 "edit_delete_rows" = "Scrios an ró";
-"edit_insert_columns_left" = "Cuir isteach colún ar chlé";
-"edit_insert_columns_right" = "Cuir isteach colún ar dheis";
+"edit_insert_columns_left" = "Ionsáigh colún ar chlé";
+"edit_insert_columns_right" = "Ionsáigh colún ar dheis";
 "edit_delete_columns" = "Scrios an colún";
 "edit_undo" = "Cealaigh";
 "edit_redo" = "Athdhéan";
@@ -140,18 +140,18 @@
 /* Why an edit was not taken */
 "edit_refused_formula" = "Tá foirmle sa chill sin agus fanann sí mar atá.";
 "edit_refused_formula_input" = "Ní thacaítear le foirmlí a chlóscríobh go fóill.";
-"edit_refused_array" = "Is cuid d’fhoirmle eagair an cill sin agus fanann sí mar atá.";
+"edit_refused_array" = "Is cuid d’fhoirmle eagair an chill sin agus fanann sí mar atá.";
 "edit_refused_formula_invalid" = "Níl an fhoirmle sin bailí.";
 "edit_refused_rich" = "Tá níos mó ná gnáth-théacs sa chill sin agus fanann sí mar atá.";
 "edit_refused_generic" = "Ní féidir an t-athrú sin a dhéanamh anseo.";
-"edit_refused_new_line" = "Ní féidir briseadh líne laistigh d’alt a shábháil. Brúigh Iontráil le haghaidh alt nua.";
-"edit_refused_read_only" = "Ní féidir an doiciméad seo a chur in eagar.";
+"edit_refused_new_line" = "Ní féidir briseadh líne laistigh d’alt a shábháil. Brúigh Return le haghaidh ailt nua.";
+"edit_refused_read_only" = "Ní féidir an cháipéis seo a chur in eagar.";
 "edit_refused_range" = "Ní féidir le hathrú dul thar phictiúr ná thar thábla.";
 "edit_refused_sheet_cut" = "Tá an bhileog seo rómhór le taispeáint ina hiomláine. Ní féidir ach an chuid a thaispeántar a chur in eagar.";
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Gné Pro";
-"pro_feature_formatting" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus míreanna nua nó cumaiscthe. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_formatting" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus ailt nua nó chumaiscthe. Tá an t-aibhsitheoir saor in aisce.";
 "pro_feature_pdf" = "Is gnéithe Pro iad líne faoi, líne tríd agus líníocht ar PDF. Tá an t-aibhsitheoir saor in aisce.";
 "pro_feature_sheet" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailíniú, foirmlí, agus rónna agus colúin a ionsá nó a scriosadh. Tá an líonadh saor in aisce.";
 "not_now" = "Ní anois";
@@ -263,10 +263,10 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Liostáil anois chun Pro a choinneáil tar éis na trialach. Tosaíonn do bhliain inniu.";
+"trial_pass_line" = "Liostáil anois chun Pro a choinneáil nuair a bheidh na laethanta saor in aisce thart. Tosaíonn do bhliain inniu.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Tá do thriail Pro thart";
+"trial_end_title" = "Tá do laethanta Pro saor in aisce thart";
 "trial_end_body" = "Fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.";
 "trial_choose_ads" = "Tacaigh linn le fógraí";
 "trial_ads_note" = "Saor in aisce. Meirge beag amháin, ní fógra lánscáileáin go deo. Is ó Google agus a chomhpháirtithe a thagann na fógraí, agus seans go n-iarrfaidh siad do thoiliú ina dhiaidh seo.";
@@ -282,7 +282,7 @@
 "tool_move_slide_earlier" = "Bog an sleamhnán suas";
 "tool_move_slide_later" = "Bog an sleamhnán síos";
 "slide_layout_title" = "Leagan amach an tsleamhnáin nua";
-"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, míreanna nua nó cumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailt nua nó chumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
 "edit_refused_last_slide" = "Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Nuashonraíodh an aip";
