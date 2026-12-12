@@ -20,7 +20,7 @@ Rules:
 - The App Store's event cards can open the app.
 - Documents open where you left them.
 - Presentations play as a slide show.
-- Page by page, in a PDF's menu, shows one page at a time. Tap a side or swipe to turn the page.
+- Page by page shows a PDF one page at a time.
 
 ### Changed
 

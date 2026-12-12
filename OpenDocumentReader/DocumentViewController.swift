@@ -830,7 +830,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func togglePageByPage() {
         AnalyticsManager.shared.report("menu_page_by_page")
 
-        renderAgainAtPage { ReadingSettings.pdfPageByPage.toggle() }
+        let pageByPage = document?.isSinglePage != true
+        renderAgainAtPage { ReadingSettings.pdfPageByPage = pageByPage }
     }
 
     /// Renders the document again after `change`, at the page on screen: a scroll position in one
@@ -940,6 +941,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func leaveEdit() {
         guard hasUnsavedEdits else {
             // the pass came during the edit, and the Pro tools need a new render
+            keepPlace()
             document?.endEdit(renderingAgain: renderWhenEditEnds)
 
             return
@@ -950,6 +952,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             save: {
                 self.saveContent { success in
                     guard success else { return }
+                    self.keepPlace()
                     self.document?.endEdit(renderingAgain: rendersAgain)
                 }
             },
@@ -1015,6 +1018,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         saveContent { success in
             if success, rendersAgain {
                 self.resumesEditAfterLoad = true
+                self.keepPlace()
                 self.document?.reload()
             }
 
@@ -1756,7 +1760,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             }
             if document?.isPdf == true {
                 look.append(
-                    lookToggle("menu_page_by_page", isOn: ReadingSettings.pdfPageByPage) { [weak self] in
+                    lookToggle("menu_page_by_page", isOn: document?.isSinglePage == true) { [weak self] in
                         self?.togglePageByPage()
                     })
             }
@@ -1832,7 +1836,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc private func readingSettingsChanged() {
         guard let document, !isEditingDocument, document.result != nil else { return }
 
-        positionToRestore = currentPosition
+        keepPlace()
         switchPage(to: document.page, reloading: true)
     }
 
@@ -1848,6 +1852,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func discardChanges() {
         AnalyticsManager.shared.report("menu_edit_discard")
 
+        keepPlace()
         document?.edit = false
     }
 
@@ -2058,8 +2063,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let offset = webview.scrollView.contentOffset.y + webview.scrollView.adjustedContentInset.top
         let fraction = scrollable > 0 ? min(max(offset / scrollable, 0), 1) : 0
 
+        // a fraction of one page shown alone means nothing in the column
         return ReadingPosition(
-            tab: document.page, page: ReadingPosition.page(ofFragment: url.fragment), fraction: fraction)
+            tab: document.page, page: ReadingPosition.page(ofFragment: url.fragment),
+            fraction: document.isSinglePage ? 0 : fraction)
+    }
+
+    /// The next render opens at the place on screen, not the top.
+    private func keepPlace() {
+        positionToRestore = currentPosition
     }
 
     /// The reader scrolled first: the page stays where they put it.

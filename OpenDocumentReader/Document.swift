@@ -67,7 +67,7 @@ class Document: UIDocument {
         rendersAgainOnLeave = true
     }
 
-    /// Whether the pages show one at a time, as a slide show does. Decided while translating.
+    /// Asks for one page at a time, as Present does.
     public var singlePage = false
 
     /// Renders the file again and keeps the mode. With `page`, it opens that

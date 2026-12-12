@@ -23,8 +23,7 @@ enum ReadingSettings {
         set { set(newValue, documentsLightKey) }
     }
 
-    /// Whether a PDF shows one page at a time, turned sideways like a book. Changed from the reader,
-    /// which renders again at the page on screen itself.
+    /// Whether a PDF shows one page at a time; the reader renders again itself when it changes.
     static var pdfPageByPage: Bool {
         get { UserDefaults.standard.bool(forKey: pdfPageByPageKey) }
         set { UserDefaults.standard.set(newValue, forKey: pdfPageByPageKey) }

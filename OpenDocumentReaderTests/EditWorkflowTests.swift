@@ -29,6 +29,7 @@ class EditWorkflowTests: XCTestCase {
     }
 
     override func tearDown() {
+        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
         // an open document loads again when the next test changes its file
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
