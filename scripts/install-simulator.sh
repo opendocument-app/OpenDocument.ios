@@ -34,6 +34,11 @@ if [ -z "$found" ]; then
   exit 1
 fi
 
+# A just-downloaded runtime builds its shared cache on first use, and remounts
+# while it does: booted simulators shut down and its devices vanish for a while.
+# Built here, before anything runs on it. Quick when the cache is there.
+xcrun simctl runtime dyld_shared_cache update "$found"
+
 have=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 print("\n".join(device["name"] for device in json.load(sys.stdin)["devices"].get(sys.argv[1], [])))
