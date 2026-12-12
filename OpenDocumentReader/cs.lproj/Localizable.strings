@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Tam, kde jste, není u reklam co nastavovat.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikace byla aktualizována";
 "whats_new_hint_see" = "Zobrazit novinky";

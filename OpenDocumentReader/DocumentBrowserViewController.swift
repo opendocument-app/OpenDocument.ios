@@ -63,7 +63,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     /// Whether What's new may still show at this launch, which it does only from the icon, and
     /// whether it did: then nothing else asks for the rest of the launch.
     private static var whatsNewWaiting = true
-    private static var whatsNewShown = false
+    static var whatsNewShown = false
     private var whatsNewWaitsForConsent = false
 
     /// What's new over the browser, at the first sight of it in a launch from the icon. A
@@ -561,12 +561,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     /// Opens the reader on `documentURL`; `editing` starts the edit once the page is up.
-    func presentDocument(at documentURL: URL, editing: Bool = false) {
+    func presentDocument(at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil) {
+        let fromAnotherApp = fromAnotherApp ?? Self.documentRequested
+
         // a consent form or the tracking prompt is up: it is answered first, not dismissed
         guard !AdPrivacy.isBusy else {
             Self.documentRequested = true
             AdPrivacy.whenIdle { [weak self] in
-                self?.presentDocument(at: documentURL, editing: editing)
+                self?.presentDocument(at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp)
             }
 
             return
@@ -575,7 +577,6 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
 
         // a new document starts with the trial as it stands now
-        let fromAnotherApp = Self.documentRequested
         Self.documentRequested = false
         Trial.shared.refresh(notifying: false)
 

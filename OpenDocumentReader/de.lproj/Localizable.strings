@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "An Ihrem Standort gibt es keine Datenschutzeinstellungen für Werbung.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Die App wurde aktualisiert";
 "whats_new_hint_see" = "Neuigkeiten ansehen";

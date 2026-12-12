@@ -26,7 +26,6 @@ class EditWorkflowTests: XCTestCase {
     }
 
     override func tearDown() {
-        UserDefaults.standard.removeObject(forKey: "whats_new_hinted")
         // an open document loads again when the next test changes its file
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
@@ -1042,7 +1041,11 @@ class EditWorkflowTests: XCTestCase {
     /// After an update, a document from another app points at What's new, and only once.
     func testADocumentFromAnotherAppPointsAtWhatsNew() throws {
         let seen = UserDefaults.standard.object(forKey: "whats_new_seen")
-        defer { UserDefaults.standard.set(seen, forKey: "whats_new_seen") }
+        defer {
+            UserDefaults.standard.set(seen, forKey: "whats_new_seen")
+            UserDefaults.standard.removeObject(forKey: "whats_new_hinted")
+            DocumentBrowserViewController.whatsNewShown = false
+        }
         UserDefaults.standard.set(0, forKey: "whats_new_seen")
 
         controller.openedFromAnotherApp = true

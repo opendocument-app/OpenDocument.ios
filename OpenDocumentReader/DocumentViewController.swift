@@ -134,6 +134,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether another app handed the document over, which gets the hint at What's new.
     var openedFromAnotherApp = false
 
+    /// The hint at What's new while it is up.
+    private(set) weak var whatsNewHint: UIButton?
+
     /// Whether the selection shows a highlight, or in a sheet a fill, as the
     /// page last said.
     private var selectionHasHighlight = false
@@ -497,8 +500,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         showWhatsNewHintIfDue()
     }
 
-    /// What's new opens by itself only in a launch from the icon, which a reader who opens files
-    /// from other apps may never make. A hint over the document points at it, once per release.
+    /// A hint over a document from another app points at What's new, once per release.
     private func showWhatsNewHintIfDue() {
         guard openedFromAnotherApp, isReadyForTrialScreen, ScreenshotMode.screen == nil,
             !Trial.shared.isScreenPending, !AdPrivacy.isBusy, !AdPrivacy.askedThisLaunch, WhatsNew.isHintDue()
@@ -517,9 +519,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         hint.addAction(
             UIAction { [weak self, weak hint] _ in
                 hint?.removeFromSuperview()
-                guard let self else { return }
+                guard let self, self.presentedViewController == nil, !self.isEditingDocument else { return }
 
                 AnalyticsManager.shared.report("whats_new_hint_open")
+                // this launch's screen: no rating prompt after it
+                DocumentBrowserViewController.whatsNewShown = true
                 WhatsNewViewController.presentOnRequest(from: self)
             }, for: .primaryActionTriggered)
 
@@ -528,16 +532,21 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         NSLayoutConstraint.activate([
             hint.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             hint.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            hint.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
         ])
+        hint.titleLabel?.numberOfLines = 0
         whatsNewHint = hint
 
+        // VoiceOver reads it out and keeps it until it is used
+        guard !UIAccessibility.isVoiceOverRunning else {
+            UIAccessibility.post(notification: .layoutChanged, argument: hint)
+
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak hint] in
             UIView.animate(withDuration: 0.3, animations: { hint?.alpha = 0 }) { _ in hint?.removeFromSuperview() }
         }
     }
-
-    /// The hint at What's new while it is up.
-    private(set) weak var whatsNewHint: UIButton?
 
     /// The banner's size follows the orientation; the consent behind it does not.
     override func viewWillTransition(
@@ -1936,6 +1945,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     func documentEditingStarted(_ doc: Document) {
+        whatsNewHint?.removeFromSuperview()
         readAloud.stop()
         isEditingDocument = true
         beginEditSession()

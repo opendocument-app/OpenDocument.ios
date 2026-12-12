@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Der er ingen privatlivsvalg for reklamer, hvor du er.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Appen er blevet opdateret";
 "whats_new_hint_see" = "Se nyheder";

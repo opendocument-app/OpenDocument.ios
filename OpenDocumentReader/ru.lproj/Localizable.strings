@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "В вашем регионе нет настроек конфиденциальности рекламы.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Приложение обновлено";
 "whats_new_hint_see" = "Что нового";

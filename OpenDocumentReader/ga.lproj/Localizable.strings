@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Níl aon roghanna príobháideachta fógraí le déanamh san áit ina bhfuil tú.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Nuashonraíodh an aip";
 "whats_new_hint_see" = "Féach cad atá nua";

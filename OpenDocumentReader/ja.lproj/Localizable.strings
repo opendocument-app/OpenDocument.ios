@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "お住まいの地域では、広告のプライバシーについて選ぶ項目はありません。";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "アプリがアップデートされました";
 "whats_new_hint_see" = "新機能を見る";

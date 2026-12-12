@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "On sou no hi ha opcions de privadesa dels anuncis per triar.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "S'ha actualitzat l'aplicació";
 "whats_new_hint_see" = "Mostra les novetats";

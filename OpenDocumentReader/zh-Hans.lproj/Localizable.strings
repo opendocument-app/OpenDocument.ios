@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "你所在的地区没有需要选择的广告隐私设置。";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "本应用已更新";
 "whats_new_hint_see" = "查看新功能";

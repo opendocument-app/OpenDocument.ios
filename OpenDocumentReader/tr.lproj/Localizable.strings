@@ -273,5 +273,6 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Bulunduğunuz yerde seçilecek reklam gizliliği seçeneği yok.";
+/* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Uygulama güncellendi";
 "whats_new_hint_see" = "Yenilikleri gör";
