@@ -826,6 +826,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
+    /// A pdf one page at a time, or in one column again - see ``ReadingSettings/pdfPageByPage``.
+    func togglePageByPage() {
+        AnalyticsManager.shared.report("menu_page_by_page")
+
+        renderAgainAtPage { ReadingSettings.pdfPageByPage.toggle() }
+    }
+
     /// Renders the document again after `change`, at the page on screen: a scroll position in one
     /// layout means nothing in the other.
     private func renderAgainAtPage(_ change: @escaping () -> Void) {
@@ -867,7 +874,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private var turnsPages: Bool {
         let scrollView = webview.scrollView
 
-        return document?.singlePage == true && !isEditingDocument
+        return document?.isSinglePage == true && !isEditingDocument
             && scrollView.zoomScale <= scrollView.minimumZoomScale + 0.01
     }
 
@@ -1745,6 +1752,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 look.append(
                     lookToggle("menu_page_borders", isOn: ReadingSettings.pageBorders) {
                         ReadingSettings.pageBorders.toggle()
+                    })
+            }
+            if document?.isPdf == true {
+                look.append(
+                    lookToggle("menu_page_by_page", isOn: ReadingSettings.pdfPageByPage) { [weak self] in
+                        self?.togglePageByPage()
                     })
             }
             if traitCollection.userInterfaceStyle == .dark {

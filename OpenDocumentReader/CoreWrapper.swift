@@ -96,6 +96,10 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var takesPageBorders = false
     /// Whether the file is a presentation.
     @objc private(set) var isPresentation = false
+    /// Whether the file is a pdf.
+    @objc private(set) var isPdf = false
+    /// Whether the pages show one at a time: asked for, or a pdf read page by page.
+    @objc private(set) var isSinglePage = false
     /// Whether the open document has edits that a failed save did not write.
     @objc private(set) var hasUnwrittenEdits = false
 
@@ -139,6 +143,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         isArchive = false
         takesPageBorders = false
         isPresentation = false
+        isPdf = false
+        isSinglePage = false
         pageSize = .zero
         isPrintablePdf = false
         hasText = false
@@ -182,7 +188,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // a text document shows as separate pages, unless the reader turned the borders off
         config.textDocumentMargin = ReadingSettings.pageBorders
         config.textDocumentPagination = ReadingSettings.pageBorders
-        config.pageLayout = singlePage ? .single : .continuous
+        let onePageAtATime = singlePage || (file.isPdfFile && ReadingSettings.pdfPageByPage)
+        config.pageLayout = onePageAtATime ? .single : .continuous
         // follows the phone, unless documents are kept light; a pdf stays light
         config.colorScheme = ReadingSettings.keepsDocumentsLight ? .light : .system
         // served with the pages rather than inlined as base64
@@ -267,6 +274,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         hasText = file.capabilities.translateText
         takesPageBorders = documentType == .text && !file.isPdfFile
         isPresentation = documentType == .presentation
+        isPdf = file.isPdfFile
+        isSinglePage = onePageAtATime
 
         isArchive = file.isArchiveFile
         pageNames = views.map(\.name)
