@@ -575,6 +575,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
 
         // a new document starts with the trial as it stands now
+        let fromAnotherApp = Self.documentRequested
         Self.documentRequested = false
         Trial.shared.refresh(notifying: false)
 
@@ -604,6 +605,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         documentViewController.document = doc
         documentViewController.editsWhenShown = editing
+        documentViewController.openedFromAnotherApp = fromAnotherApp
         openingReader = documentViewController
 
         AnalyticsManager.shared.report(

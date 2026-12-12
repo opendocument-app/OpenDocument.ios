@@ -274,3 +274,5 @@
 "tts_status_paused" = "Paused.";
 "tts_status_finished" = "Finished.";
 "tts_status_failed" = "Reading aloud is not available.";
+"whats_new_hint" = "The app was updated";
+"whats_new_hint_see" = "See what's new";

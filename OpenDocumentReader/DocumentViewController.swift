@@ -131,6 +131,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether the edit starts as soon as the page is up: a document New just made.
     var editsWhenShown = false
 
+    /// Whether another app handed the document over, which gets the hint at What's new.
+    var openedFromAnotherApp = false
+
     /// Whether the selection shows a highlight, or in a sheet a fill, as the
     /// page last said.
     private var selectionHasHighlight = false
@@ -490,7 +493,51 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private func trialScreenMayBeDue() {
         (presentingViewController as? DocumentBrowserViewController)?.showTrialScreenIfDue()
+        // a trial screen or a consent form goes first, and the hint waits for the next document
+        showWhatsNewHintIfDue()
     }
+
+    /// What's new opens by itself only in a launch from the icon, which a reader who opens files
+    /// from other apps may never make. A hint over the document points at it, once per release.
+    private func showWhatsNewHintIfDue() {
+        guard openedFromAnotherApp, isReadyForTrialScreen, ScreenshotMode.screen == nil,
+            !Trial.shared.isScreenPending, !AdPrivacy.isBusy, !AdPrivacy.askedThisLaunch, WhatsNew.isHintDue()
+        else { return }
+
+        WhatsNew.markHinted()
+        AnalyticsManager.shared.report("whats_new_hint")
+
+        var configuration = UIButton.Configuration.filled()
+        configuration.cornerStyle = .capsule
+        configuration.title = NSLocalizedString("whats_new_hint_see", comment: "")
+        configuration.subtitle = NSLocalizedString("whats_new_hint", comment: "")
+        configuration.titleAlignment = .center
+        let hint = UIButton(configuration: configuration)
+        hint.accessibilityIdentifier = "whats-new-hint"
+        hint.addAction(
+            UIAction { [weak self, weak hint] _ in
+                hint?.removeFromSuperview()
+                guard let self else { return }
+
+                AnalyticsManager.shared.report("whats_new_hint_open")
+                WhatsNewViewController.presentOnRequest(from: self)
+            }, for: .primaryActionTriggered)
+
+        hint.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(hint)
+        NSLayoutConstraint.activate([
+            hint.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            hint.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+        ])
+        whatsNewHint = hint
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak hint] in
+            UIView.animate(withDuration: 0.3, animations: { hint?.alpha = 0 }) { _ in hint?.removeFromSuperview() }
+        }
+    }
+
+    /// The hint at What's new while it is up.
+    private(set) weak var whatsNewHint: UIButton?
 
     /// The banner's size follows the orientation; the consent behind it does not.
     override func viewWillTransition(

@@ -26,6 +26,7 @@ class EditWorkflowTests: XCTestCase {
     }
 
     override func tearDown() {
+        UserDefaults.standard.removeObject(forKey: "whats_new_hinted")
         // an open document loads again when the next test changes its file
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
@@ -1036,6 +1037,22 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(document.edit)
         XCTAssertEqual(controller.editButton.image, UIImage(systemName: "pencil"))
         XCTAssertFalse(try reopenedText().contains(Self.editedText))
+    }
+
+    /// After an update, a document from another app points at What's new, and only once.
+    func testADocumentFromAnotherAppPointsAtWhatsNew() throws {
+        let seen = UserDefaults.standard.object(forKey: "whats_new_seen")
+        defer { UserDefaults.standard.set(seen, forKey: "whats_new_seen") }
+        UserDefaults.standard.set(0, forKey: "whats_new_seen")
+
+        controller.openedFromAnotherApp = true
+        openDocument()
+        waitUntil { self.controller.whatsNewHint != nil }
+        XCTAssertFalse(WhatsNew.isHintDue())
+
+        controller.whatsNewHint?.sendActions(for: .primaryActionTriggered)
+        waitUntil { self.controller.presentedViewController is UINavigationController }
+        XCTAssertNil(controller.whatsNewHint?.superview)
     }
 
     // MARK: - helpers

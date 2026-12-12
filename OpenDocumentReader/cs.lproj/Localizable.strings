@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Tam, kde jste, není u reklam co nastavovat.";
+"whats_new_hint" = "Aplikace byla aktualizována";
+"whats_new_hint_see" = "Zobrazit novinky";

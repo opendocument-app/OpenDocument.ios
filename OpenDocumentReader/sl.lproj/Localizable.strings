@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Kjer ste, ni nastavitev zasebnosti oglasov, med katerimi bi izbirali.";
+"whats_new_hint" = "Aplikacija je posodobljena";
+"whats_new_hint_see" = "Oglejte si novosti";

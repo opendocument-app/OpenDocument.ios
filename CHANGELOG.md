@@ -18,6 +18,7 @@ Rules:
 ### Added
 
 - The App Store's event cards can open the app.
+- A document opened from another app after an update points at What's new.
 
 ### Changed
 
