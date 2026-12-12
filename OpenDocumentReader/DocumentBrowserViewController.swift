@@ -31,6 +31,12 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             object: nil)
     }
 
+    /// The reader's custom presentation leaves the window asking this controller, and a slide show
+    /// turns the screen to landscape.
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        presentedViewController?.supportedInterfaceOrientations ?? super.supportedInterfaceOrientations
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 

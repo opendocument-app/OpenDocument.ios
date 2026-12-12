@@ -188,10 +188,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The web view's place while reading, and while presenting: the slide's shape, centred.
     private var readingConstraints: [NSLayoutConstraint] = []
     private var presentingConstraints: [NSLayoutConstraint] = []
-    private lazy var readingBackground = view.backgroundColor
+    private var readingBackground: UIColor?
     /// The way out of a slide show, which has no bar.
     private lazy var stopPresentingButton: UIButton = {
-        let button = UIButton(type: .close)
+        let button = UIButton(type: .system)
+        button.setImage(
+            UIImage(
+                systemName: "xmark.circle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 28)),
+            for: .normal)
+        button.tintColor = .white.withAlphaComponent(0.7)
+        button.accessibilityLabel = NSLocalizedString("present_end", comment: "")
         button.translatesAutoresizingMaskIntoConstraints = false
         button.isHidden = true
         button.addTarget(self, action: #selector(stopPresenting), for: .touchUpInside)
@@ -243,6 +249,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         barStack.insertArrangedSubview(readAloud.bar, at: 2)
         setUpPageMessages()
         setUpPageTurning()
+        readingBackground = view.backgroundColor
 
         setVCconstraints()
         hideSearchBar()
@@ -799,8 +806,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         setNeedsUpdateOfHomeIndicatorAutoHidden()
         if #available(iOS 16.0, *) {
             setNeedsUpdateOfSupportedInterfaceOrientations()
+            presentingViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
             if presenting {
                 view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape))
+            } else if UIDevice.current.orientation.isPortrait {
+                view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
             }
         }
     }

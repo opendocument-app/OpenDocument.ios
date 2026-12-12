@@ -275,3 +275,4 @@
 "tts_status_finished" = "Finished.";
 "tts_status_failed" = "Reading aloud is not available.";
 "menu_present" = "Present";
+"present_end" = "End slide show";

@@ -1121,6 +1121,7 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
         XCTAssertFalse(controller.barStack.isHidden)
         XCTAssertEqual(controller.webview.url?.fragment, "page=2")
+        XCTAssertNotEqual(controller.view.backgroundColor, .black)
     }
 
     func testOnlyAPresentationOffersPresent() throws {
