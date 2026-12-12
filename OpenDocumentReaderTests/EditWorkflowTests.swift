@@ -21,11 +21,15 @@ class EditWorkflowTests: XCTestCase {
     private static let shownRun = ".odr-pagination-body x-s"
 
     override func setUpWithError() throws {
+        // every test opens its document at the top
+        UserDefaults.standard.removeObject(forKey: "reading_positions")
+        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
         documentURL = try copyFixture(ofType: "odt")
         try present(documentURL)
     }
 
     override func tearDown() {
+        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
         // an open document loads again when the next test changes its file
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
@@ -490,6 +494,31 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onChoice?(.rows, .structure(.insertRowsAbove))
 
         waitForPage(where: "document.querySelectorAll('tr').length === \(rows + 1)")
+        waitUntil { self.controller.saveButton.isEnabled }
+    }
+
+    /// A presentation's slides are deleted down to the last, added and moved from the strip.
+    func testTheSlideToolsDeleteAddAndMoveSlides() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        XCTAssertEqual(controller.editToolBar.layout, .presentation)
+
+        let count = "document.querySelectorAll('.odr-pages > [data-odr-page]').length"
+        let firstTitle = "document.querySelector('.odr-pages > [data-odr-page]').textContent"
+        let first = evaluate(firstTitle) as? String
+        _ = evaluate(
+            "getSelection().collapse(document.querySelector('.odr-pages > [data-odr-page] x-p'), 0)")
+        controller.editToolBar.onChoice?(.slides, .slide(.later))
+        waitForPage(where: "\(firstTitle) !== \(String(reflecting: first ?? ""))")
+
+        controller.editToolBar.onChoice?(.slides, .slide(.delete))
+        waitForPage(where: "\(count) === 1")
+        controller.editToolBar.onChoice?(.slides, .slide(.delete))
+        controller.insertSlide(layout: 0)
+        waitForPage(where: "\(count) === 2")
         waitUntil { self.controller.saveButton.isEnabled }
     }
 
@@ -1036,6 +1065,124 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(document.edit)
         XCTAssertEqual(controller.editButton.image, UIImage(systemName: "pencil"))
         XCTAssertFalse(try reopenedText().contains(Self.editedText))
+    }
+
+    // MARK: - where the reader left it
+
+    func testAReopenedPdfOpensAtThePageItWasLeftAt() throws {
+        try openTheLongPdf()
+        _ = evaluate("odr.setPage(2)")
+        // the hash follows the page a moment later
+        waitUntil { self.controller.currentPosition?.page == 2 }
+        controller.rememberPosition()
+
+        try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+
+        XCTAssertEqual(controller.webview.url?.fragment, "page=3")
+        waitForPage(where: "odr.getPage() === 2")
+    }
+
+    func testAReopenedDocumentScrollsBackWithinItsFirstPage() throws {
+        try openTheLongPdf()
+        waitForTheHeightToSettle()
+        let scrollView = controller.webview.scrollView
+        let top = -scrollView.adjustedContentInset.top
+        scrollView.setContentOffset(CGPoint(x: 0, y: top + 200), animated: false)
+        waitUntil { self.controller.currentPosition.map { $0.fraction > 0 && $0.pageToOpen == nil } == true }
+        controller.rememberPosition()
+
+        let saved = try XCTUnwrap(ReadingPositions.position(of: documentURL)).fraction
+
+        try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+
+        waitUntil { self.controller.currentPosition.map { abs($0.fraction - saved) < 0.01 } == true }
+    }
+
+    func testAReopenedSpreadsheetOpensAtTheSheetItWasLeftAt() throws {
+        documentURL = try copyFixture(ofType: "ods")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('td').length > 0")
+        controller.pageTabBar.selectedIndex = 1
+        controller.pageSelected(sender: controller.pageTabBar)
+        waitUntil { self.controller.currentPosition?.tab == 1 }
+        controller.rememberPosition()
+
+        try reopen(where: "document.querySelectorAll('td').length > 0")
+
+        XCTAssertEqual(document.page, 1)
+        XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+    }
+
+    /// The page lays itself out in parts after it loads.
+    private func waitForTheHeightToSettle() {
+        var height: CGFloat = -1
+        waitUntil {
+            let now = self.controller.webview.scrollView.contentSize.height
+            defer { height = now }
+            _ = XCTWaiter.wait(for: [self.expectation(description: "a moment")], timeout: 0.5)
+
+            return now == height && now > 0
+        }
+    }
+
+    // MARK: - one page at a time
+
+    func testPresentShowsOneSlideAtATimeAndEndsAtTheSlideShown() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        let present = NSLocalizedString("menu_present", comment: "")
+        XCTAssertTrue(menuTitles().contains(present))
+
+        controller.startPresenting()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        XCTAssertTrue(controller.barStack.isHidden)
+        XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)
+
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+
+        controller.stopPresenting()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
+        XCTAssertFalse(controller.barStack.isHidden)
+        XCTAssertEqual(controller.webview.url?.fragment, "page=2")
+        XCTAssertNotEqual(controller.view.backgroundColor, .black)
+    }
+
+    func testAPdfReadPageByPageTurnsItsPagesAndGoesBackToTheColumnThere() throws {
+        try openTheLongPdf()
+        XCTAssertTrue(menuTitles().contains(NSLocalizedString("menu_page_by_page", comment: "")))
+
+        controller.togglePageByPage()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+
+        controller.togglePageByPage()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single' && odr.getPage() === 1")
+        XCTAssertFalse(ReadingSettings.pdfPageByPage)
+    }
+
+    func testOnlyAPresentationOffersPresent() throws {
+        openDocument()
+
+        XCTAssertFalse(menuTitles().contains(NSLocalizedString("menu_present", comment: "")))
+    }
+
+    private func menuTitles() -> [String] {
+        (controller.menuSections() as? [UIMenu] ?? []).flatMap { $0.children.map(\.title) }
+    }
+
+    /// Closes the document and opens the same file in a new reader.
+    private func reopen(where condition: String) throws {
+        let closed = expectation(description: "closed")
+        document.close { _ in closed.fulfill() }
+        wait(for: [closed], timeout: Self.patience)
+
+        try present(documentURL)
+        openDocument(where: condition)
     }
 
     /// After an update, a document from another app points at What's new, and only once.

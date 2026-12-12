@@ -273,6 +273,17 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Là où vous êtes, il n’y a aucun choix de confidentialité des publicités à faire.";
+"menu_present" = "Présenter";
+"present_end" = "Terminer la présentation";
+"menu_page_by_page" = "Page par page";
+"tool_group_slides" = "Diapositives";
+"tool_add_slide" = "Ajouter une diapositive après celle-ci";
+"tool_delete_slide" = "Supprimer la diapositive";
+"tool_move_slide_earlier" = "Monter la diapositive";
+"tool_move_slide_later" = "Descendre la diapositive";
+"slide_layout_title" = "Mise en page de la nouvelle diapositive";
+"pro_feature_slides" = "Le gras, l'italique, les couleurs, la taille du texte, la création ou la fusion de paragraphes ainsi que l'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.";
+"edit_refused_last_slide" = "Une présentation doit contenir au moins une diapositive.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "L'application a été mise à jour";
 "whats_new_hint_see" = "Voir les nouveautés";

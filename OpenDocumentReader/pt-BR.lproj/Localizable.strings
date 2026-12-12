@@ -273,6 +273,17 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Onde você está, não há escolhas de privacidade de anúncios a fazer.";
+"menu_present" = "Apresentar";
+"present_end" = "Encerrar apresentação";
+"menu_page_by_page" = "Página por página";
+"tool_group_slides" = "Slides";
+"tool_add_slide" = "Adicionar slide após este";
+"tool_delete_slide" = "Excluir slide";
+"tool_move_slide_earlier" = "Mover slide para cima";
+"tool_move_slide_later" = "Mover slide para baixo";
+"slide_layout_title" = "Layout do novo slide";
+"pro_feature_slides" = "Negrito, itálico, cores, tamanho do texto, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.";
+"edit_refused_last_slide" = "Uma apresentação precisa de pelo menos um slide.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "O app foi atualizado";
 "whats_new_hint_see" = "Ver novidades";

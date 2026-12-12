@@ -274,6 +274,17 @@
 "tts_status_paused" = "Paused.";
 "tts_status_finished" = "Finished.";
 "tts_status_failed" = "Reading aloud is not available.";
+"menu_present" = "Present";
+"present_end" = "End slide show";
+"menu_page_by_page" = "Page by page";
+"tool_group_slides" = "Slides";
+"tool_add_slide" = "Add slide after this one";
+"tool_delete_slide" = "Delete slide";
+"tool_move_slide_earlier" = "Move slide up";
+"tool_move_slide_later" = "Move slide down";
+"slide_layout_title" = "Layout of the new slide";
+"pro_feature_slides" = "Bold, italic, colors, text size, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.";
+"edit_refused_last_slide" = "A presentation needs at least one slide.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "The app was updated";
 "whats_new_hint_see" = "See what's new";

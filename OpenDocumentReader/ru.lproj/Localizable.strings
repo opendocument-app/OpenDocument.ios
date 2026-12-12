@@ -273,6 +273,17 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "В вашем регионе нет настроек конфиденциальности рекламы.";
+"menu_present" = "Показ слайдов";
+"present_end" = "Завершить показ";
+"menu_page_by_page" = "По одной странице";
+"tool_group_slides" = "Слайды";
+"tool_add_slide" = "Добавить слайд после текущего";
+"tool_delete_slide" = "Удалить слайд";
+"tool_move_slide_earlier" = "Переместить слайд вверх";
+"tool_move_slide_later" = "Переместить слайд вниз";
+"slide_layout_title" = "Макет нового слайда";
+"pro_feature_slides" = "Полужирный, курсив, цвета, размер текста, создание и объединение абзацев, а также добавление, удаление и перемещение слайдов — функции Pro. Выделение цветом доступно бесплатно.";
+"edit_refused_last_slide" = "В презентации должен быть хотя бы один слайд.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Приложение обновлено";
 "whats_new_hint_see" = "Что нового";

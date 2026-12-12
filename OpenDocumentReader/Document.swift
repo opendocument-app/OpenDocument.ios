@@ -67,6 +67,9 @@ class Document: UIDocument {
         rendersAgainOnLeave = true
     }
 
+    /// Asks for one page at a time, as Present does.
+    public var singlePage = false
+
     /// Renders the file again and keeps the mode. With `page`, it opens that
     /// page, and the old render does not load it first.
     func reload(page: Int? = nil) {
@@ -96,6 +99,12 @@ class Document: UIDocument {
     public var hasText = false
     /// See `CoreWrapper.takesPageBorders`.
     public var takesPageBorders = false
+    /// See `CoreWrapper.isPresentation`.
+    public var isPresentation = false
+    /// See `CoreWrapper.isPdf`.
+    public var isPdf = false
+    /// See `CoreWrapper.isSinglePage`.
+    public var isSinglePage = false
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
 
@@ -117,6 +126,9 @@ class Document: UIDocument {
         isPrintablePdf = false
         hasText = false
         takesPageBorders = false
+        isPresentation = false
+        isPdf = false
+        isSinglePage = false
         result = nil
         pageURLs = nil
         pageNames = nil
@@ -128,7 +140,8 @@ class Document: UIDocument {
                 into: NSTemporaryDirectory(),
                 with: password,
                 editable: true,
-                scope: Features.advancedEditing ? .document : .paragraph
+                scope: Features.advancedEditing ? .document : .paragraph,
+                singlePage: singlePage
             )
         } catch let error as NSError
             where error.domain == CoreWrapperErrorDomain
@@ -152,6 +165,9 @@ class Document: UIDocument {
         isPrintablePdf = coreWrapper.isPrintablePdf
         hasText = coreWrapper.hasText
         takesPageBorders = coreWrapper.takesPageBorders
+        isPresentation = coreWrapper.isPresentation
+        isPdf = coreWrapper.isPdf
+        isSinglePage = coreWrapper.isSinglePage
 
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
 

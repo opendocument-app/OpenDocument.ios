@@ -31,6 +31,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             object: nil)
     }
 
+    /// The reader's custom presentation leaves the window asking this controller: a slide show turns
+    /// the screen to landscape and hides the home indicator.
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        presentedViewController?.supportedInterfaceOrientations ?? super.supportedInterfaceOrientations
+    }
+
+    override var childForHomeIndicatorAutoHidden: UIViewController? { presentedViewController }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 

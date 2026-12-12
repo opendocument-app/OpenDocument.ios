@@ -273,6 +273,17 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Níl aon roghanna príobháideachta fógraí le déanamh san áit ina bhfuil tú.";
+"menu_present" = "Cuir i láthair";
+"present_end" = "Críochnaigh an cur i láthair";
+"menu_page_by_page" = "Leathanach ar leathanach";
+"tool_group_slides" = "Sleamhnáin";
+"tool_add_slide" = "Cuir sleamhnán isteach i ndiaidh an chinn seo";
+"tool_delete_slide" = "Scrios an sleamhnán";
+"tool_move_slide_earlier" = "Bog an sleamhnán suas";
+"tool_move_slide_later" = "Bog an sleamhnán síos";
+"slide_layout_title" = "Leagan amach an tsleamhnáin nua";
+"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, míreanna nua nó cumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
+"edit_refused_last_slide" = "Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Nuashonraíodh an aip";
 "whats_new_hint_see" = "Féach cad atá nua";

@@ -273,6 +273,17 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Bulunduğunuz yerde seçilecek reklam gizliliği seçeneği yok.";
+"menu_present" = "Sun";
+"present_end" = "Sunumu bitir";
+"menu_page_by_page" = "Sayfa sayfa";
+"tool_group_slides" = "Slaytlar";
+"tool_add_slide" = "Sonrasına slayt ekle";
+"tool_delete_slide" = "Slaytı sil";
+"tool_move_slide_earlier" = "Slaytı yukarı taşı";
+"tool_move_slide_later" = "Slaytı aşağı taşı";
+"slide_layout_title" = "Yeni slaytın düzeni";
+"pro_feature_slides" = "Kalın, italik, renkler, metin boyutu, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
+"edit_refused_last_slide" = "Bir sunuda en az bir slayt olmalıdır.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Uygulama güncellendi";
 "whats_new_hint_see" = "Yenilikleri gör";
