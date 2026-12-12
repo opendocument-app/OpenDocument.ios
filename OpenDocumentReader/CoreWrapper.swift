@@ -236,7 +236,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             // the document's own answer: a format odrcore renders but cannot write
             // back would otherwise offer Edit and fail at the save
             openedDocument = document.isEditable && document.isSavable ? document : nil
-            lockedByPassword = document.isEditable && !document.isSavable && file.encryptionState == .decrypted
+            lockedByPassword = encrypted && document.isEditable && !document.isSavable
             openedPageSize = Self.pageSize(of: document)
             config.editable = editable && openedDocument != nil
             service = try HtmlTranslator.translate(document: document, config: config)

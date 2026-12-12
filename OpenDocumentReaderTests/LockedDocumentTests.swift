@@ -116,7 +116,7 @@ class LockedDocumentTests: XCTestCase {
         XCTAssertFalse(document.edit)
     }
 
-    /// The password of the droid's `password-test.odt`.
+    /// The password of `test-password.odt`.
     private let odtPassword = "passwort"
 
     private func waitForAlert() -> UIAlertController? {
