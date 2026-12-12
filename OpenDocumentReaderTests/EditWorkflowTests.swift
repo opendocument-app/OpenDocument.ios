@@ -21,6 +21,8 @@ class EditWorkflowTests: XCTestCase {
     private static let shownRun = ".odr-pagination-body x-s"
 
     override func setUpWithError() throws {
+        // every test opens its document at the top
+        UserDefaults.standard.removeObject(forKey: "reading_positions")
         documentURL = try copyFixture(ofType: "odt")
         try present(documentURL)
     }
@@ -1036,6 +1038,72 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(document.edit)
         XCTAssertEqual(controller.editButton.image, UIImage(systemName: "pencil"))
         XCTAssertFalse(try reopenedText().contains(Self.editedText))
+    }
+
+    // MARK: - where the reader left it
+
+    func testAReopenedPdfOpensAtThePageItWasLeftAt() throws {
+        try openTheLongPdf()
+        _ = evaluate("odr.setPage(2)")
+        // the hash follows the page a moment later
+        waitUntil { self.controller.currentPosition?.page == 2 }
+        controller.rememberPosition()
+
+        try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+
+        XCTAssertEqual(controller.webview.url?.fragment, "page=3")
+        waitForPage(where: "odr.getPage() === 2")
+    }
+
+    func testAReopenedDocumentScrollsBackWithinItsFirstPage() throws {
+        try openTheLongPdf()
+        waitForTheHeightToSettle()
+        let scrollView = controller.webview.scrollView
+        let top = -scrollView.adjustedContentInset.top
+        scrollView.setContentOffset(CGPoint(x: 0, y: top + 200), animated: false)
+        waitUntil { self.controller.currentPosition.map { $0.fraction > 0 && $0.pageToOpen == nil } == true }
+        controller.rememberPosition()
+
+        try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+
+        waitUntil { abs(self.controller.webview.scrollView.contentOffset.y - (top + 200)) < 2 }
+    }
+
+    func testAReopenedSpreadsheetOpensAtTheSheetItWasLeftAt() throws {
+        documentURL = try copyFixture(ofType: "ods")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('td').length > 0")
+        controller.pageTabBar.selectedIndex = 1
+        controller.pageSelected(sender: controller.pageTabBar)
+        waitUntil { self.controller.currentPosition?.tab == 1 }
+        controller.rememberPosition()
+
+        try reopen(where: "document.querySelectorAll('td').length > 0")
+
+        XCTAssertEqual(document.page, 1)
+        XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+    }
+
+    /// The page lays itself out in parts after it loads.
+    private func waitForTheHeightToSettle() {
+        var height: CGFloat = -1
+        waitUntil {
+            let now = self.controller.webview.scrollView.contentSize.height
+            defer { height = now }
+            _ = XCTWaiter.wait(for: [self.expectation(description: "a moment")], timeout: 0.5)
+
+            return now == height && now > 0
+        }
+    }
+
+    /// Closes the document and opens the same file in a new reader.
+    private func reopen(where condition: String) throws {
+        let closed = expectation(description: "closed")
+        document.close { _ in closed.fulfill() }
+        wait(for: [closed], timeout: Self.patience)
+
+        try present(documentURL)
+        openDocument(where: condition)
     }
 
     // MARK: - helpers

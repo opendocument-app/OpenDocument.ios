@@ -18,6 +18,7 @@ Rules:
 ### Added
 
 - The App Store's event cards can open the app.
+- A document opens where you left it: the same page, sheet or place in the text.
 
 ### Changed
 
