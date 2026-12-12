@@ -552,7 +552,7 @@ submitted.
 - An incorrect password is now reported as such instead of a generic failure.
 - Page handling and decryption fixes when opening protected documents.
 
-[Unreleased]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.52...HEAD
+[Unreleased]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.54...HEAD
 [1.52]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.51...v1.52
 [1.51]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.50...v1.51
 [1.50]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.49...v1.50

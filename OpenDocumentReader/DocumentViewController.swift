@@ -195,6 +195,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private var readingConstraints: [NSLayoutConstraint] = []
     private var presentingConstraints: [NSLayoutConstraint] = []
     private var readingBackground: UIColor?
+    /// The page's colour while reading, which covers the web view on the way back from presenting.
+    private var readingPageColor: UIColor?
     /// The way out of a slide show, which has no bar.
     private lazy var stopPresentingButton: UIButton = {
         let button = UIButton(type: .system)
@@ -255,6 +257,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         barStack.insertArrangedSubview(readAloud.bar, at: 2)
         setUpPageMessages()
         setUpPageTurning()
+        setUpRenderCover()
         readingBackground = view.backgroundColor
 
         setVCconstraints()
@@ -432,6 +435,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if isPresenting {
                 run(Self.bareSlidesScript)
             }
+            uncoverWhenPainted(navigation)
 
             stageScreenshot()
 
@@ -841,6 +845,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         readAloud.stop()
         hideSearchBar()
         whatsNewHint?.removeFromSuperview()
+        readingPageColor = webview.underPageBackgroundColor
+        coverPage(with: .black)
         showPresenting(true)
         renderAgainAtPage { document.singlePage = true }
     }
@@ -848,6 +854,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc func stopPresenting() {
         guard let document, isPresenting else { return }
 
+        coverPage(with: readingPageColor ?? readingBackground)
         showPresenting(false)
         renderAgainAtPage { document.singlePage = false }
         trialScreenMayBeDue()
@@ -2170,6 +2177,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             }
             editToolBar.trialDays = Trial.shared.daysLeft
 
+            coverPage()
             documentNavigation = nil
             loadMessage("<h1>\(NSLocalizedString("loading", comment: ""))</h1>")
 
@@ -2197,6 +2205,119 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         documentNavigation = self.webview.load(URLRequest(url: ReadingPosition.url(url, at: page)))
     }
 
+    // MARK: - the page while it is rendered again
+
+    /// Over the web view while the document is rendered again: the old page, or the colour of the
+    /// next one where the web view changes shape. A new render is blank until its pages are laid out.
+    private let renderCover = UIView()
+    /// Whether the new render has painted; the cover also waits for the reader's place.
+    private var isNewRenderPainted = false
+    private var coverGeneration = 0
+
+    var isPageCovered: Bool { !renderCover.isHidden }
+
+    private func setUpRenderCover() {
+        renderCover.isHidden = true
+        renderCover.clipsToBounds = true
+        renderCover.translatesAutoresizingMaskIntoConstraints = false
+        webview.superview?.insertSubview(renderCover, aboveSubview: webview)
+        NSLayoutConstraint.activate([
+            renderCover.topAnchor.constraint(equalTo: webview.topAnchor),
+            renderCover.leadingAnchor.constraint(equalTo: webview.leadingAnchor),
+            renderCover.trailingAnchor.constraint(equalTo: webview.trailingAnchor),
+            renderCover.bottomAnchor.constraint(equalTo: webview.bottomAnchor),
+        ])
+    }
+
+    /// Keeps what is on screen until ``uncoverWhenPainted(_:)``. Without `color`, a picture of the
+    /// page; nothing on a first render, which shows its "loading".
+    private func coverPage(with color: UIColor? = nil) {
+        // one already up stays; one fading out is put back
+        guard renderCover.isHidden || renderCover.alpha < 1 else { return }
+
+        var picture: UIView?
+        if color == nil {
+            // a document's page is on screen, not "loading" or a message
+            guard hasRenderedDocument, documentNavigation != nil, !webview.bounds.isEmpty else { return }
+
+            // drawn into an image: a snapshot view of a web view shows what it paints next
+            let image = UIGraphicsImageRenderer(bounds: webview.bounds).image { _ in
+                webview.drawHierarchy(in: webview.bounds, afterScreenUpdates: false)
+            }
+            let imageView = UIImageView(image: image)
+            imageView.frame = CGRect(origin: .zero, size: webview.bounds.size)
+            picture = imageView
+        }
+
+        renderCover.layer.removeAllAnimations()
+        renderCover.subviews.forEach { $0.removeFromSuperview() }
+        renderCover.backgroundColor = color ?? webview.underPageBackgroundColor
+        picture.map(renderCover.addSubview)
+        renderCover.alpha = 1
+        renderCover.isHidden = false
+        isNewRenderPainted = false
+
+        // a render that never finishes must not freeze the page
+        coverGeneration += 1
+        let generation = coverGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            if self?.coverGeneration == generation { self?.uncoverPage() }
+        }
+    }
+
+    /// Once the page's pages are shown and a frame has been drawn with them. odrcore hides a
+    /// paginated document until its first pages fill the view.
+    private func uncoverWhenPainted(_ navigation: WKNavigation) {
+        guard isPageCovered else { return }
+
+        webview.callAsyncJavaScript(
+            Self.paintedScript, arguments: [:], in: nil, in: .page
+        ) { [weak self] _ in
+            guard let self, navigation === self.documentNavigation else { return }
+
+            self.isNewRenderPainted = true
+            self.uncoverIfSettled()
+        }
+    }
+
+    /// A page going back to its top is there already.
+    private func uncoverIfSettled() {
+        guard isNewRenderPainted, (fractionToRestore ?? 0) == 0 else { return }
+
+        uncoverPage()
+    }
+
+    private func uncoverPage() {
+        guard isPageCovered else { return }
+
+        coverGeneration += 1
+        let generation = coverGeneration
+        UIView.animate(
+            withDuration: 0.15,
+            animations: { self.renderCover.alpha = 0 },
+            completion: { [weak self] _ in
+                guard let self, self.coverGeneration == generation else { return }
+
+                self.renderCover.isHidden = true
+                self.renderCover.subviews.forEach { $0.removeFromSuperview() }
+            })
+    }
+
+    /// Resolves two frames after no paginated root is hidden, or after two seconds.
+    private static let paintedScript = """
+        await new Promise(function (done) {
+            var deadline = performance.now() + 2000;
+            (function check() {
+                var hidden = document.querySelector('[data-odr-pagination=true]:not(.odr-pagination-shown)');
+                if (hidden && performance.now() < deadline) {
+                    requestAnimationFrame(check);
+                } else {
+                    requestAnimationFrame(function () { requestAnimationFrame(done); });
+                }
+            })();
+        });
+        """
+
     // MARK: - where the reader left the document
 
     /// How far the page scrolls, in points.
@@ -2223,6 +2344,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
 
         fractionToRestore = nil
+        defer { uncoverIfSettled() }
         guard scrollable > 0 else { return }
 
         scrollView.setContentOffset(
@@ -2347,6 +2469,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         progressBar.isHidden = true
         documentNavigation = nil
+        uncoverPage()
 
         AnalyticsManager.shared.report(
             "load_error",
