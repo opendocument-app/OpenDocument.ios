@@ -1064,9 +1064,11 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { self.controller.currentPosition.map { $0.fraction > 0 && $0.pageToOpen == nil } == true }
         controller.rememberPosition()
 
+        let saved = try XCTUnwrap(ReadingPositions.position(of: documentURL)).fraction
+
         try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
 
-        waitUntil { abs(self.controller.webview.scrollView.contentOffset.y - (top + 200)) < 2 }
+        waitUntil { self.controller.currentPosition.map { abs($0.fraction - saved) < 0.01 } == true }
     }
 
     func testAReopenedSpreadsheetOpensAtTheSheetItWasLeftAt() throws {

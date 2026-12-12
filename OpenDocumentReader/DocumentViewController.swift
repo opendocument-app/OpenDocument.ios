@@ -185,7 +185,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Where the reader left this document last time, until its first page loads.
     private var positionToRestore: ReadingPosition?
-    /// How far down the page loading now goes once its height settles.
+    /// How far down to scroll once the page's height settles.
     private var fractionToRestore: Double?
 
     public var document: Document? {
@@ -213,6 +213,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         webview.uiDelegate = self
         // the way back out of a file opened from a zip's listing
         webview.allowsBackForwardNavigationGestures = true
+        webview.scrollView.panGestureRecognizer.addTarget(self, action: #selector(pageDragged(_:)))
 
         searchBar.delegate = self
         searchBar.showsCancelButton = true
@@ -323,6 +324,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
 
         corePageInReserve = nil
+        // the system's page is not odrcore's, and the scroll belongs to odrcore's
+        if navigationResponse.response.url?.isFileURL == true {
+            fractionToRestore = nil
+        }
 
         guard let response = navigationResponse.response as? HTTPURLResponse,
             response.statusCode >= 400,
@@ -624,12 +629,20 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
+    /// Before the browser opens the next document, which may be this one again.
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+
+        if isBeingDismissed {
+            rememberPosition()
+        }
+    }
+
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
 
         if isBeingDismissed || isMovingFromParent {
             readAloud.stop()
-            rememberPosition()
             document?.close()
             document = nil
         }
@@ -1589,6 +1602,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc private func readingSettingsChanged() {
         guard let document, !isEditingDocument, document.result != nil else { return }
 
+        positionToRestore = currentPosition
         switchPage(to: document.page, reloading: true)
     }
 
@@ -1755,8 +1769,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // the system gets the first go, with odrcore's page kept in reserve
         if systemDrawsItBetter(doc) {
-            corePageInReserve = url
-            fractionToRestore = nil
+            corePageInReserve = ReadingPosition.url(url, at: page)
 
             canEdit = false
             canMark = false
@@ -1780,17 +1793,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// Scrolls to `fractionToRestore` once the page's height has settled: odrcore lays the page
-    /// out in parts after it has loaded. A touch first leaves the page where the reader put it.
+    /// out in parts after it has loaded.
     private func restorePendingScroll(lastHeight: CGFloat = -1, attempt: Int = 0) {
         guard let fraction = fractionToRestore else { return }
 
         let scrollView = webview.scrollView
-        guard !scrollView.isTracking, !scrollView.isDecelerating else {
-            fractionToRestore = nil
-
-            return
-        }
-
         let scrollable = scrollableHeight
         if scrollable <= 0 || scrollable != lastHeight, attempt < 20 {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
@@ -1823,6 +1830,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         return ReadingPosition(
             tab: document.page, page: ReadingPosition.page(ofFragment: url.fragment), fraction: fraction)
+    }
+
+    /// The reader scrolled first: the page stays where they put it.
+    @objc private func pageDragged(_ gesture: UIPanGestureRecognizer) {
+        if gesture.state == .began {
+            fractionToRestore = nil
+        }
     }
 
     @objc func rememberPosition() {
