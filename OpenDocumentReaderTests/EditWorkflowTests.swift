@@ -1136,6 +1136,7 @@ class EditWorkflowTests: XCTestCase {
 
         controller.startPresenting()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        waitForPage(where: Self.pageSpansTheView)
         XCTAssertTrue(controller.barStack.isHidden)
         XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)
 
@@ -1157,6 +1158,7 @@ class EditWorkflowTests: XCTestCase {
 
         controller.togglePageByPage()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        waitForPage(where: Self.pageSpansTheView)
         controller.turnPage(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 
@@ -1164,6 +1166,11 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single' && odr.getPage() === 1")
         XCTAssertFalse(ReadingSettings.pdfPageByPage)
     }
+
+    /// Edge to edge, without the column's gutter.
+    private static let pageSpansTheView =
+        "(function(){var r = document.querySelector('.odr-page').getBoundingClientRect();"
+        + "return Math.abs(r.left) < 1 && Math.abs(r.width - innerWidth) < 1})()"
 
     func testOnlyAPresentationOffersPresent() throws {
         openDocument()

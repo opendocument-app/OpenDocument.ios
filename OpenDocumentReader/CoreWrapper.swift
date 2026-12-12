@@ -190,6 +190,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         config.textDocumentPagination = ReadingSettings.pageBorders
         let onePageAtATime = singlePage || (file.isPdfFile && ReadingSettings.pdfPageByPage)
         config.pageLayout = onePageAtATime ? .single : .continuous
+        // a page at a time fills the view, without the column's gaps, margins and shadows
+        config.pageBorders = !onePageAtATime
         // follows the phone, unless documents are kept light; a pdf stays light
         config.colorScheme = ReadingSettings.keepsDocumentsLight ? .light : .system
         // served with the pages rather than inlined as base64
