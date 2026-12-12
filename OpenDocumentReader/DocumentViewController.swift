@@ -840,6 +840,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         readAloud.stop()
         hideSearchBar()
+        whatsNewHint?.removeFromSuperview()
         showPresenting(true)
         renderAgainAtPage { document.singlePage = true }
     }
