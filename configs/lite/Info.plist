@@ -121,7 +121,6 @@
 				<string>public.zip-archive</string>
 				<string>public.tar-archive</string>
 				<string>org.gnu.gnu-zip-archive</string>
-				<string>org.gnu.gnu-zip-tar-archive</string>
 				<!-- Declared below: iOS has no type for it. -->
 				<string>com.rarlab.rar-archive</string>
 			</array>
@@ -473,6 +472,7 @@
 				<array>
 					<string>application/vnd.rar</string>
 					<string>application/x-rar-compressed</string>
+					<string>application/x-rar</string>
 				</array>
 			</dict>
 		</dict>
