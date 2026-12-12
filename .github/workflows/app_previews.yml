@@ -23,7 +23,8 @@ env:
 jobs:
   record:
     runs-on: xcode-27
-    timeout-minutes: 60
+    # a second walk when the first stalls
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
