@@ -13,6 +13,7 @@ final class EditToolBar: UIView {
         case bold, italic, underline, strikethrough
         case textColor, highlight, fill, fontSize, align
         case rows, columns
+        case slides
         case markHighlight, markUnderline, markStrikeOut, markSquiggly, markDraw
 
         var symbol: String {
@@ -28,6 +29,7 @@ final class EditToolBar: UIView {
             case .align: return Alignment.left.symbol
             case .rows: return "rectangle.split.1x2"
             case .columns: return "rectangle.split.2x1"
+            case .slides: return "rectangle.stack"
             case .markUnderline: return "underline"
             case .markStrikeOut: return "strikethrough"
             // not in the system set, so it is drawn - see ``squigglyImage``
@@ -54,6 +56,7 @@ final class EditToolBar: UIView {
             case .align: return NSLocalizedString("edit_align", comment: "")
             case .rows: return NSLocalizedString("edit_rows", comment: "")
             case .columns: return NSLocalizedString("edit_columns", comment: "")
+            case .slides: return NSLocalizedString("tool_group_slides", comment: "")
             case .markHighlight: return NSLocalizedString("mark_highlight", comment: "")
             case .markUnderline: return NSLocalizedString("mark_underline", comment: "")
             case .markStrikeOut: return NSLocalizedString("mark_strike_out", comment: "")
@@ -126,8 +129,10 @@ final class EditToolBar: UIView {
     /// What the strip holds. A plain text file takes no formatting, so it
     /// gets no strip at all - ``layout`` is left nil.
     enum Layout {
-        /// a text document or a presentation
+        /// a text document
         case text
+        /// a presentation, whose slides are added, deleted and moved too
+        case presentation
         /// a spreadsheet, whose cells take a style
         case sheet
         /// a sheet whose cells take no style, such as a csv
@@ -140,6 +145,8 @@ final class EditToolBar: UIView {
             switch self {
             case .text:
                 return [.highlight, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align]
+            case .presentation:
+                return Layout.text.tools + [.slides]
             case .sheet:
                 return [
                     .fill, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align, .rows,
@@ -164,11 +171,14 @@ final class EditToolBar: UIView {
         case text
         /// rows and columns
         case table
+        /// adding, deleting and moving slides
+        case slides
 
         var label: String {
             switch self {
             case .text: return NSLocalizedString("tool_group_text", comment: "")
             case .table: return NSLocalizedString("tool_group_table", comment: "")
+            case .slides: return NSLocalizedString("tool_group_slides", comment: "")
             }
         }
     }
@@ -244,6 +254,29 @@ final class EditToolBar: UIView {
         }
     }
 
+    /// What a slide tool does to the slide being edited.
+    enum SlideEdit: CaseIterable {
+        case add, delete, earlier, later
+
+        var symbol: String {
+            switch self {
+            case .add: return "plus.rectangle"
+            case .delete: return "trash"
+            case .earlier: return "arrow.up"
+            case .later: return "arrow.down"
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .add: return NSLocalizedString("tool_add_slide", comment: "")
+            case .delete: return NSLocalizedString("tool_delete_slide", comment: "")
+            case .earlier: return NSLocalizedString("tool_move_slide_earlier", comment: "")
+            case .later: return NSLocalizedString("tool_move_slide_later", comment: "")
+            }
+        }
+    }
+
     /// A pick the strip passes on.
     enum Choice {
         /// `#rrggbb`, or nil for no highlight
@@ -254,6 +287,7 @@ final class EditToolBar: UIView {
         case size(Int)
         case align(Alignment)
         case structure(Structure)
+        case slide(SlideEdit)
     }
 
     /// One button of the strip.
@@ -261,6 +295,7 @@ final class EditToolBar: UIView {
         case tool(Tool)
         case align(Alignment)
         case structure(Structure)
+        case slide(SlideEdit)
         case group(Group)
         case back
         /// the wide strip's text size stepper, either side of the size
@@ -441,22 +476,27 @@ final class EditToolBar: UIView {
             return layout.tools.map(Item.tool)
         case .values:
             return structures
-        case .text, .sheet:
+        case .text, .sheet, .presentation:
             let sheet = layout == .sheet
             let quick: [Item] = [
                 .tool(sheet ? .fill : .highlight), .tool(.textColor), .tool(.bold), .tool(.italic), .tool(.underline),
             ]
+            // the document's own group: a sheet's rows and columns, a presentation's slides
+            let own: (group: Group, items: [Item])? =
+                sheet
+                ? (.table, structures)
+                : layout == .presentation ? (.slides, SlideEdit.allCases.map(Item.slide)) : nil
 
-            // colours | B I U S | size and alignment | rows and columns, as on Android
+            // colours | B I U S | size and alignment | the document's own, as on Android
             if wide {
                 return Array(quick[..<2]) + [.divider] + quick[2...] + [.tool(.strikethrough), .divider]
-                    + [.smaller, .tool(.fontSize), .larger] + alignments + (sheet ? [.divider] + structures : [])
+                    + [.smaller, .tool(.fontSize), .larger] + alignments + (own.map { [.divider] + $0.items } ?? [])
             }
 
             switch group {
-            case nil: return quick + [.group(.text)] + (sheet ? [.group(.table)] : [])
+            case nil: return quick + [.group(.text)] + (own.map { [.group($0.group)] } ?? [])
             case .text: return [.back, .tool(.strikethrough), .tool(.fontSize)] + alignments
-            case .table: return [.back] + structures
+            case .table, .slides: return [.back] + (own?.items ?? [])
             }
         }
     }
@@ -608,6 +648,7 @@ final class EditToolBar: UIView {
         case .tool(let tool): return tool
         case .align: return .align
         case .structure(let structure): return structure.tool
+        case .slide: return .slides
         case .smaller, .larger: return .fontSize
         case .group, .back, .divider: return nil
         }
@@ -618,6 +659,7 @@ final class EditToolBar: UIView {
         case .tool(let tool): return tool.label
         case .align(let alignment): return alignment.label
         case .structure(let structure): return structure.label
+        case .slide(let edit): return edit.label
         case .group(let group): return group.label
         case .back: return NSLocalizedString("tool_group_back", comment: "")
         case .smaller: return NSLocalizedString("tool_size_smaller", comment: "")
@@ -631,7 +673,9 @@ final class EditToolBar: UIView {
         case .tool(let tool): return tool.image
         case .align(let alignment): return UIImage(systemName: alignment.symbol)
         case .structure(let structure): return UIImage(systemName: structure.symbol)
+        case .slide(let edit): return UIImage(systemName: edit.symbol)
         case .group(.table): return UIImage(systemName: "tablecells")
+        case .group(.slides): return UIImage(systemName: Tool.slides.symbol)
         case .back: return UIImage(systemName: "chevron.backward")
         case .smaller: return UIImage(systemName: "minus")
         case .larger: return UIImage(systemName: "plus")
@@ -644,8 +688,10 @@ final class EditToolBar: UIView {
         case .tool(let tool): return tool.symbol
         case .align(let alignment): return alignment.symbol
         case .structure(let structure): return "\(structure)"
+        case .slide(let edit): return "slide-\(edit)"
         case .group(.text): return "group-text"
         case .group(.table): return "group-table"
+        case .group(.slides): return "group-slides"
         case .back: return "back"
         case .smaller: return "smaller"
         case .larger: return "larger"
@@ -782,6 +828,8 @@ final class EditToolBar: UIView {
             action = { [weak self] in self?.onChoice?(.align, .align(alignment)) }
         case .structure(let structure):
             action = { [weak self] in self?.onChoice?(structure.tool, .structure(structure)) }
+        case .slide(let edit):
+            action = { [weak self] in self?.onChoice?(.slides, .slide(edit)) }
         case .group(let group):
             action = { [weak self] in self?.open(group) }
         case .back:

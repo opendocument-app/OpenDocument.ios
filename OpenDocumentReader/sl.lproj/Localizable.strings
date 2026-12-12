@@ -276,3 +276,11 @@
 "menu_present" = "Predstavi";
 "present_end" = "Končaj predstavitev";
 "menu_page_by_page" = "Stran za stranjo";
+"tool_group_slides" = "Diapozitivi";
+"tool_add_slide" = "Dodaj diapozitiv za tem";
+"tool_delete_slide" = "Izbriši diapozitiv";
+"tool_move_slide_earlier" = "Premakni diapozitiv gor";
+"tool_move_slide_later" = "Premakni diapozitiv dol";
+"slide_layout_title" = "Postavitev novega diapozitiva";
+"pro_feature_slides" = "Krepko, ležeče, barve, velikost besedila, novi ali združeni odstavki ter dodajanje, brisanje in premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.";
+"edit_refused_last_slide" = "Predstavitev mora imeti vsaj en diapozitiv.";

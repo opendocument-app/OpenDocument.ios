@@ -276,3 +276,11 @@
 "menu_present" = "Sun";
 "present_end" = "Sunumu bitir";
 "menu_page_by_page" = "Sayfa sayfa";
+"tool_group_slides" = "Slaytlar";
+"tool_add_slide" = "Sonrasına slayt ekle";
+"tool_delete_slide" = "Slaytı sil";
+"tool_move_slide_earlier" = "Slaytı yukarı taşı";
+"tool_move_slide_later" = "Slaytı aşağı taşı";
+"slide_layout_title" = "Yeni slaytın düzeni";
+"pro_feature_slides" = "Kalın, italik, renkler, metin boyutu, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
+"edit_refused_last_slide" = "Bir sunuda en az bir slayt olmalıdır.";

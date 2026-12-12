@@ -276,3 +276,11 @@
 "menu_present" = "プレゼンテーション";
 "present_end" = "プレゼンテーションを終了";
 "menu_page_by_page" = "1ページずつ";
+"tool_group_slides" = "スライド";
+"tool_add_slide" = "このスライドの後に追加";
+"tool_delete_slide" = "スライドを削除";
+"tool_move_slide_earlier" = "スライドを前へ移動";
+"tool_move_slide_later" = "スライドを後ろへ移動";
+"slide_layout_title" = "新しいスライドのレイアウト";
+"pro_feature_slides" = "太字、斜体、色、文字サイズ、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。";
+"edit_refused_last_slide" = "プレゼンテーションには少なくとも 1 枚のスライドが必要です。";

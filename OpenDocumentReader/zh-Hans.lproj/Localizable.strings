@@ -276,3 +276,11 @@
 "menu_present" = "演示";
 "present_end" = "结束演示";
 "menu_page_by_page" = "逐页显示";
+"tool_group_slides" = "幻灯片";
+"tool_add_slide" = "在此页后添加幻灯片";
+"tool_delete_slide" = "删除幻灯片";
+"tool_move_slide_earlier" = "上移幻灯片";
+"tool_move_slide_later" = "下移幻灯片";
+"slide_layout_title" = "新幻灯片的版式";
+"pro_feature_slides" = "粗体、斜体、颜色、文字大小、新建或合并段落以及添加、删除或移动幻灯片都是 Pro 功能。突出显示可免费使用。";
+"edit_refused_last_slide" = "演示文稿至少需要一张幻灯片。";

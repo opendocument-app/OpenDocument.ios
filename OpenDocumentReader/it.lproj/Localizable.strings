@@ -276,3 +276,11 @@
 "menu_present" = "Presenta";
 "present_end" = "Termina la presentazione";
 "menu_page_by_page" = "Pagina per pagina";
+"tool_group_slides" = "Diapositive";
+"tool_add_slide" = "Aggiungi diapositiva dopo questa";
+"tool_delete_slide" = "Elimina diapositiva";
+"tool_move_slide_earlier" = "Sposta diapositiva su";
+"tool_move_slide_later" = "Sposta diapositiva giù";
+"slide_layout_title" = "Layout della nuova diapositiva";
+"pro_feature_slides" = "Grassetto, corsivo, colori, dimensione del testo, paragrafi nuovi o uniti e l'aggiunta, l'eliminazione o lo spostamento di diapositive sono funzioni Pro. L'evidenziatore è gratuito.";
+"edit_refused_last_slide" = "Una presentazione deve avere almeno una diapositiva.";
