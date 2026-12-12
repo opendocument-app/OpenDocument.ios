@@ -903,13 +903,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// Each slide edge to edge on black, without the column's gaps and shadows.
+    /// The slide on black, as an audience sees it. The core already drops its borders.
     private static let bareSlidesScript = """
         (function () {
             var style = document.createElement('style');
-            style.textContent = 'html,body{background:#000!important}'
-                + '.odr-pages{padding:0!important;gap:0!important}'
-                + '.odr-page-outer{margin:0!important;box-shadow:none!important}';
+            style.textContent = 'html,body{background:#000!important}';
             document.head.appendChild(style);
         })()
         """
