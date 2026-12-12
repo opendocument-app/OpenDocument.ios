@@ -1701,7 +1701,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func updateEditButton() {
         let isTranslatedPage = webview.url.map(isDocumentPage) ?? false
         canMark = isTranslatedPage && (document?.isAnnotatable ?? false)
-        canEdit = isTranslatedPage && ((document?.isEditable ?? false) || canMark)
+        let editable = (document?.isEditable ?? false) || (document?.isLockedByPassword ?? false)
+        canEdit = isTranslatedPage && (editable || canMark)
         isEditingDocument = document?.edit ?? false
     }
 
@@ -1717,6 +1718,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         editButton.image = UIImage(systemName: "pencil")
         editButton.accessibilityLabel = NSLocalizedString(canMark ? "mark_pdf" : "menu_edit", comment: "")
         editButton.isSelected = isEditingDocument
+        // dimmed rather than hidden, so the reader learns why it does not edit
+        let locked = document?.isLockedByPassword == true
+        editButton.tintColor = locked ? .tertiaryLabel : nil
+        editButton.accessibilityValue = locked ? NSLocalizedString("action_unavailable", comment: "") : nil
     }
 
     /// Ask the translated page whether it supports search.
@@ -2073,6 +2078,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     func editDocument() {
+        guard document?.isLockedByPassword != true else {
+            AnalyticsManager.shared.report("menu_edit_encrypted")
+            showToast(
+                controller: self, message: NSLocalizedString("edit_refused_encrypted", comment: ""), seconds: 2.5)
+
+            return
+        }
+
         AnalyticsManager.shared.report("menu_edit")
 
         document?.edit = true

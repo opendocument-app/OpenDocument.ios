@@ -84,6 +84,10 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     /// Whether the file is a pdf that takes marks.
     @objc var isAnnotatable: Bool { lock.withLock { pdfFile != nil } }
 
+    /// Whether the file is a format that edits, but opened with its password:
+    /// odrcore cannot save it encrypted again, so Edit only says why.
+    @objc private(set) var isLockedByPassword = false
+
     /// Whether the file is plain text, which takes typing but no formatting.
     @objc var isPlainText: Bool { lock.withLock { textFile != nil } }
     /// The page size the document is laid out for, in points; zero where it has none.
@@ -141,6 +145,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         textFile = nil
         pdfFile = nil
         isArchive = false
+        isLockedByPassword = false
         takesPageBorders = false
         isPresentation = false
         isPdf = false
@@ -225,6 +230,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         var openedTextFile: TextFile?
         var openedPdfFile: PdfFile?
         var openedPageSize: CGSize?
+        var lockedByPassword = false
         let service: HtmlService
 
         if let document = try Self.document(of: file) {
@@ -232,6 +238,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             // the document's own answer: a format odrcore renders but cannot write
             // back would otherwise offer Edit and fail at the save
             openedDocument = document.isEditable && document.isSavable ? document : nil
+            lockedByPassword = encrypted && document.isEditable && !document.isSavable
             openedPageSize = Self.pageSize(of: document)
             config.editable = editable && openedDocument != nil
             service = try HtmlTranslator.translate(document: document, config: config)
@@ -271,6 +278,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         self.editSession = openedSession
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
+        isLockedByPassword = lockedByPassword
         pageSize = openedPageSize ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText

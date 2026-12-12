@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "S'ha actualitzat l'aplicació";
 "whats_new_hint_see" = "Mostra les novetats";
+"action_unavailable" = "No disponible";
+"edit_refused_encrypted" = "Encara no es poden editar els documents protegits amb contrasenya.";

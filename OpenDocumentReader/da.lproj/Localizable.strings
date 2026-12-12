@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Appen er blevet opdateret";
 "whats_new_hint_see" = "Se nyheder";
+"action_unavailable" = "Ikke tilgængelig";
+"edit_refused_encrypted" = "Dokumenter med adgangskode kan endnu ikke redigeres.";

@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikace byla aktualizována";
 "whats_new_hint_see" = "Zobrazit novinky";
+"action_unavailable" = "Nedostupné";
+"edit_refused_encrypted" = "Dokumenty chráněné heslem zatím nelze upravovat.";
