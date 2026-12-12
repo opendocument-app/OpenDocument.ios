@@ -2215,6 +2215,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private var coverGeneration = 0
 
     var isPageCovered: Bool { !renderCover.isHidden }
+    /// The colour over the page, where it is not a picture of it.
+    var pageCoverColor: UIColor? { isPageCovered && renderCover.subviews.isEmpty ? renderCover.backgroundColor : nil }
 
     private func setUpRenderCover() {
         renderCover.isHidden = true
@@ -2232,29 +2234,31 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Keeps what is on screen until ``uncoverWhenPainted(_:)``. Without `color`, a picture of the
     /// page; nothing on a first render, which shows its "loading".
     private func coverPage(with color: UIColor? = nil) {
-        // one already up stays; one fading out is put back
-        guard renderCover.isHidden || renderCover.alpha < 1 else { return }
+        // one fading out is put back; a colour replaces a picture taken at another shape
+        if renderCover.isHidden || renderCover.alpha < 1 || color != nil {
+            var picture: UIView?
+            if color == nil {
+                // a document's page is on screen, not "loading" or a message
+                guard hasRenderedDocument, documentNavigation != nil, !webview.bounds.isEmpty else { return }
 
-        var picture: UIView?
-        if color == nil {
-            // a document's page is on screen, not "loading" or a message
-            guard hasRenderedDocument, documentNavigation != nil, !webview.bounds.isEmpty else { return }
-
-            // drawn into an image: a snapshot view of a web view shows what it paints next
-            let image = UIGraphicsImageRenderer(bounds: webview.bounds).image { _ in
-                webview.drawHierarchy(in: webview.bounds, afterScreenUpdates: false)
+                // drawn into an image: a snapshot view of a web view shows what it paints next
+                let image = UIGraphicsImageRenderer(bounds: webview.bounds).image { _ in
+                    webview.drawHierarchy(in: webview.bounds, afterScreenUpdates: false)
+                }
+                let imageView = UIImageView(image: image)
+                imageView.frame = CGRect(origin: .zero, size: webview.bounds.size)
+                picture = imageView
             }
-            let imageView = UIImageView(image: image)
-            imageView.frame = CGRect(origin: .zero, size: webview.bounds.size)
-            picture = imageView
+
+            renderCover.layer.removeAllAnimations()
+            renderCover.subviews.forEach { $0.removeFromSuperview() }
+            renderCover.backgroundColor = color ?? webview.underPageBackgroundColor
+            picture.map(renderCover.addSubview)
+            renderCover.alpha = 1
+            renderCover.isHidden = false
         }
 
-        renderCover.layer.removeAllAnimations()
-        renderCover.subviews.forEach { $0.removeFromSuperview() }
-        renderCover.backgroundColor = color ?? webview.underPageBackgroundColor
-        picture.map(renderCover.addSubview)
-        renderCover.alpha = 1
-        renderCover.isHidden = false
+        // one already up waits for this render, not the one before
         isNewRenderPainted = false
 
         // a render that never finishes must not freeze the page
