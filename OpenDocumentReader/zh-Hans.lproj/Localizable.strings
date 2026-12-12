@@ -284,3 +284,6 @@
 "slide_layout_title" = "新幻灯片的版式";
 "pro_feature_slides" = "粗体、斜体、颜色、文字大小、新建或合并段落以及添加、删除或移动幻灯片都是 Pro 功能。突出显示可免费使用。";
 "edit_refused_last_slide" = "演示文稿至少需要一张幻灯片。";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "本应用已更新";
+"whats_new_hint_see" = "查看新功能";

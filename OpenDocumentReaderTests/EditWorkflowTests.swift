@@ -1185,6 +1185,26 @@ class EditWorkflowTests: XCTestCase {
         openDocument(where: condition)
     }
 
+    /// After an update, a document from another app points at What's new, and only once.
+    func testADocumentFromAnotherAppPointsAtWhatsNew() throws {
+        let seen = UserDefaults.standard.object(forKey: "whats_new_seen")
+        defer {
+            UserDefaults.standard.set(seen, forKey: "whats_new_seen")
+            UserDefaults.standard.removeObject(forKey: "whats_new_hinted")
+            DocumentBrowserViewController.whatsNewShown = false
+        }
+        UserDefaults.standard.set(0, forKey: "whats_new_seen")
+
+        controller.openedFromAnotherApp = true
+        openDocument()
+        waitUntil { self.controller.whatsNewHint != nil }
+        XCTAssertFalse(WhatsNew.isHintDue())
+
+        controller.whatsNewHint?.sendActions(for: .primaryActionTriggered)
+        waitUntil { self.controller.presentedViewController is UINavigationController }
+        XCTAssertNil(controller.whatsNewHint?.superview)
+    }
+
     // MARK: - helpers
 
     private func openTheLongPdf() throws {

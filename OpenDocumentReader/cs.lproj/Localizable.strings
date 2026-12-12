@@ -284,3 +284,6 @@
 "slide_layout_title" = "Rozložení nového snímku";
 "pro_feature_slides" = "Tučné písmo, kurzíva, barvy, velikost textu, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.";
 "edit_refused_last_slide" = "Prezentace musí mít alespoň jeden snímek.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Aplikace byla aktualizována";
+"whats_new_hint_see" = "Zobrazit novinky";

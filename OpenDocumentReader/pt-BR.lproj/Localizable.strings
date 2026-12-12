@@ -284,3 +284,6 @@
 "slide_layout_title" = "Layout do novo slide";
 "pro_feature_slides" = "Negrito, itálico, cores, tamanho do texto, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.";
 "edit_refused_last_slide" = "Uma apresentação precisa de pelo menos um slide.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "O app foi atualizado";
+"whats_new_hint_see" = "Ver novidades";

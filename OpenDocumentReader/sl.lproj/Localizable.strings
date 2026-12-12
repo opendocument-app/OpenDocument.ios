@@ -284,3 +284,6 @@
 "slide_layout_title" = "Postavitev novega diapozitiva";
 "pro_feature_slides" = "Krepko, ležeče, barve, velikost besedila, novi ali združeni odstavki ter dodajanje, brisanje in premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.";
 "edit_refused_last_slide" = "Predstavitev mora imeti vsaj en diapozitiv.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Aplikacija je posodobljena";
+"whats_new_hint_see" = "Oglejte si novosti";

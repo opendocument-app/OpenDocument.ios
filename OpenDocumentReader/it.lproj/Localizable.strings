@@ -284,3 +284,6 @@
 "slide_layout_title" = "Layout della nuova diapositiva";
 "pro_feature_slides" = "Grassetto, corsivo, colori, dimensione del testo, paragrafi nuovi o uniti e l'aggiunta, l'eliminazione o lo spostamento di diapositive sono funzioni Pro. L'evidenziatore è gratuito.";
 "edit_refused_last_slide" = "Una presentazione deve avere almeno una diapositiva.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "L'app è stata aggiornata";
+"whats_new_hint_see" = "Scopri le novità";

@@ -284,3 +284,6 @@
 "slide_layout_title" = "Layout til det nye dias";
 "pro_feature_slides" = "Fed, kursiv, farver, tekststørrelse, nye eller sammenlagte afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.";
 "edit_refused_last_slide" = "En præsentation skal have mindst ét dias.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Appen er blevet opdateret";
+"whats_new_hint_see" = "Se nyheder";

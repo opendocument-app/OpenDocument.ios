@@ -22,6 +22,7 @@ Rules:
 - Presentations play as a slide show.
 - Page by page shows a PDF one page at a time.
 - Add, delete and move slides while editing a presentation.
+- A document opened from another app after an update points at What's new.
 - RAR, tar and gzip archives open as a list of their files.
 
 ### Changed

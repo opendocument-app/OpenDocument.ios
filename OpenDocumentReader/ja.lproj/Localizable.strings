@@ -284,3 +284,6 @@
 "slide_layout_title" = "新しいスライドのレイアウト";
 "pro_feature_slides" = "太字、斜体、色、文字サイズ、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。";
 "edit_refused_last_slide" = "プレゼンテーションには少なくとも 1 枚のスライドが必要です。";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "アプリがアップデートされました";
+"whats_new_hint_see" = "新機能を見る";

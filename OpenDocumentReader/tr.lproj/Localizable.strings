@@ -284,3 +284,6 @@
 "slide_layout_title" = "Yeni slaytın düzeni";
 "pro_feature_slides" = "Kalın, italik, renkler, metin boyutu, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
 "edit_refused_last_slide" = "Bir sunuda en az bir slayt olmalıdır.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Uygulama güncellendi";
+"whats_new_hint_see" = "Yenilikleri gör";

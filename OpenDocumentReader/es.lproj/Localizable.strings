@@ -284,3 +284,6 @@
 "slide_layout_title" = "Diseño de la nueva diapositiva";
 "pro_feature_slides" = "La negrita, la cursiva, los colores, el tamaño del texto, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.";
 "edit_refused_last_slide" = "Una presentación necesita al menos una diapositiva.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "La aplicación se ha actualizado";
+"whats_new_hint_see" = "Ver novedades";

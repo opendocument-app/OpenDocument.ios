@@ -284,3 +284,6 @@
 "slide_layout_title" = "Disseny de la diapositiva nova";
 "pro_feature_slides" = "La negreta, la cursiva, els colors, la mida del text, els paràgrafs nous o units i afegir, suprimir o moure diapositives són funcions Pro. El ressaltador és gratuït.";
 "edit_refused_last_slide" = "Una presentació necessita com a mínim una diapositiva.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "S'ha actualitzat l'aplicació";
+"whats_new_hint_see" = "Mostra les novetats";
