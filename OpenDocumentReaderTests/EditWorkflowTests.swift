@@ -1179,6 +1179,27 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertNotEqual(controller.view.backgroundColor, .black)
     }
 
+    /// Present while the page is still covered by a picture of the column: black over the slide's frame.
+    func testPresentingWhileRenderingAgainCoversTheSlideWithBlack() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
+
+        ReadingSettings.pageBorders.toggle()
+        XCTAssertTrue(controller.isPageCovered)
+        XCTAssertNil(controller.pageCoverColor)
+
+        controller.startPresenting()
+        XCTAssertEqual(controller.pageCoverColor, .black)
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        waitUntil { !self.controller.isPageCovered }
+
+        controller.stopPresenting()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
+        waitUntil { !self.controller.isPageCovered }
+    }
+
     func testAPdfReadPageByPageTurnsItsPagesAndGoesBackToTheColumnThere() throws {
         try openTheLongPdf()
         XCTAssertTrue(menuTitles().contains(NSLocalizedString("menu_page_by_page", comment: "")))
