@@ -43,18 +43,27 @@ enum ReadingPositions {
     }
 
     static func position(of file: URL) -> ReadingPosition? {
-        let path = file.standardizedFileURL.path
+        let path = key(of: file)
 
         return entries().first { $0.path == path }?.position
     }
 
     static func remember(_ position: ReadingPosition, of file: URL) {
-        let path = file.standardizedFileURL.path
+        let path = key(of: file)
         var entries = entries().filter { $0.path != path }
         entries.insert(Entry(path: path, position: position), at: 0)
 
         guard let data = try? JSONEncoder().encode(Array(entries.prefix(limit))) else { return }
         UserDefaults.standard.set(data, forKey: key)
+    }
+
+    /// A file in the app's container is kept by its path from home: the container moves when the
+    /// app updates.
+    private static func key(of file: URL) -> String {
+        let path = file.resolvingSymlinksInPath().path
+        let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path + "/"
+
+        return path.hasPrefix(home) ? "~/" + path.dropFirst(home.count) : path
     }
 
     /// Newest first.
