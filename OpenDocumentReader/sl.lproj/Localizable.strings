@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Naročite se zdaj, da obdržite Pro tudi po brezplačnih dneh. Vaše leto se začne danes.";
+"trial_pass_line" = "Če želite obdržati Pro tudi po brezplačnih dneh, se lahko naročite zdaj. Vaše leto se začne danes.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
 "trial_end_title" = "Brezplačni dnevi s Pro so se iztekli";
-"trial_end_body" = "Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.";
+"trial_end_body" = "Nič se vam ne zaračuna. Aplikacija ostane brezplačna, njen razvoj pa plačujejo oglasi ali nakup.";
 "trial_choose_ads" = "Podprite nas z oglasi";
 "trial_ads_note" = "Brezplačno. Ena majhna pasica, nikoli čez cel zaslon. Oglase prikazujejo Google in njegovi partnerji, ki vas bodo morda nato prosili za privolitev.";
 

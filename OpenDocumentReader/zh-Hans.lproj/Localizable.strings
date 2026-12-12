@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@，Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "立即订阅，免费期结束后可继续使用 Pro。一年订阅期从今天开始计算。";
+"trial_pass_line" = "如果您想在免费期结束后继续使用 Pro，可以现在订阅。一年订阅期从今天开始计算。";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
 "trial_end_title" = "您的 Pro 免费使用期已结束";
-"trial_end_body" = "本应用仍可免费使用。广告或购买将资助应用的开发。";
+"trial_end_body" = "不会收取任何费用。本应用仍可免费使用，广告或购买将资助应用的开发。";
 "trial_choose_ads" = "通过广告支持我们";
 "trial_ads_note" = "免费。只有一个小横幅，绝不会全屏显示。广告由 Google 及其合作伙伴提供，他们接下来可能会征求您的同意。";
 

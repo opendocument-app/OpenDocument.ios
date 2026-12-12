@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@、Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "無料期間の終了後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。";
+"trial_pass_line" = "無料期間の終了後も Pro を使い続けたい場合は、今すぐ登録することもできます。1 年間は今日から始まります。";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
 "trial_end_title" = "Pro の無料期間が終了しました";
-"trial_end_body" = "アプリは無料のままです。開発は広告またはご購入によって支えられています。";
+"trial_end_body" = "料金は一切かかりません。アプリは無料のままで、開発は広告またはご購入によって支えられています。";
 "trial_choose_ads" = "広告で応援する";
 "trial_ads_note" = "無料です。小さなバナーが 1 つだけで、全画面広告は表示されません。広告は Google とそのパートナーから配信され、このあと同意を求められることがあります。";
 

@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Předplaťte si teď a funkce Pro vám zůstanou i po bezplatných dnech. Roční předplatné začne běžet dnes.";
+"trial_pass_line" = "Pokud si chcete funkce Pro ponechat i po bezplatných dnech, můžete si je teď předplatit. Roční předplatné začne běžet dnes.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
 "trial_end_title" = "Bezplatné dny s Pro skončily";
-"trial_end_body" = "Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.";
+"trial_end_body" = "Nic se vám neúčtuje. Aplikace zůstává zdarma a její vývoj platí reklamy nebo nákup.";
 "trial_choose_ads" = "Podpořit nás reklamami";
 "trial_ads_note" = "Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.";
 

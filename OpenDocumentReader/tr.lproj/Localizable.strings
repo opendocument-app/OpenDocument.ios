@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Ücretsiz günler bitince de Pro'yu kullanmak isterseniz şimdi abone olun. Yılınız bugün başlar.";
+"trial_pass_line" = "Ücretsiz günler bitince de Pro'yu kullanmak isterseniz şimdi abone olabilirsiniz. Yılınız bugün başlar.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
 "trial_end_title" = "Ücretsiz Pro günleriniz sona erdi";
-"trial_end_body" = "Uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.";
+"trial_end_body" = "Sizden hiçbir ücret alınmaz. Uygulama ücretsiz kalır; geliştirme masrafını reklamlar veya bir satın alım karşılar.";
 "trial_choose_ads" = "Reklamlarla destek olun";
 "trial_ads_note" = "Ücretsiz. Yalnızca küçük bir reklam şeridi, asla tam ekran değil. Reklamlar Google'dan ve iş ortaklarından gelir; bunlar sonraki adımda izninizi isteyebilir.";
 

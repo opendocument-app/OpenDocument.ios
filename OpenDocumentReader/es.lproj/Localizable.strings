@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Suscríbase ahora para mantener Pro cuando acaben los días gratis. Su año empieza hoy.";
+"trial_pass_line" = "Si quiere mantener Pro cuando acaben los días gratis, puede suscribirse ahora. Su año empieza hoy.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
 "trial_end_title" = "Sus días de Pro gratis han terminado";
-"trial_end_body" = "La aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.";
+"trial_end_body" = "No se le cobra nada. La aplicación sigue siendo gratuita, y los anuncios o una compra financian su desarrollo.";
 "trial_choose_ads" = "Apóyenos con anuncios";
 "trial_ads_note" = "Gratis. Un pequeño banner, nunca a pantalla completa. Los anuncios proceden de Google y sus socios, que pueden pedirle su consentimiento a continuación.";
 
