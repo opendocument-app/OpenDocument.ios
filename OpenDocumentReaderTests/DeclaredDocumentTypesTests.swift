@@ -18,9 +18,12 @@ class DeclaredDocumentTypesTests: XCTestCase {
     private var offeredFileTypes: [FileType] {
         Odr.allFileTypes.compactMap { FileType(rawValue: $0.intValue) }
             .filter { type in
-                guard Odr.capabilities(fileType: type).translateHtml else { return false }
+                // A container inside documents, not a file anyone opens.
+                guard Odr.capabilities(fileType: type).translateHtml, type != .compoundFileBinaryFormat else {
+                    return false
+                }
 
-                return Odr.fileCategory(fileType: type) == .document
+                return [.document, .archive].contains(Odr.fileCategory(fileType: type))
                     || [.textFile, .commaSeparatedValues].contains(type)
             }
     }

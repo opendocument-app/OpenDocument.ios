@@ -23,15 +23,19 @@ Rules:
 - Page by page shows a PDF one page at a time.
 - Add, delete and move slides while editing a presentation.
 - A document opened from another app after an update points at What's new.
+- RAR, tar and gzip archives open as a list of their files.
 
 ### Changed
 
 - The home screen names the apps ODR and ODR Pro, which fit under the icon.
 - New has one switch for OpenDocument or Office, and keeps the choice. Each row shows the ending it makes.
+- The engine is odrcore 7.14.0, up from 7.12.6.
 - The 7 free days of Pro say plainly that they are free and end by themselves, in every language. Smaller fixes to the translations.
 
 ### Fixed
 
+- VoiceOver reads a picture's description, and skips a picture that has none.
+- Old OpenOffice.org documents show all their content, and more damaged PDFs open.
 - The store pictures and preview videos are taken on iOS 26.5 again. On iOS 27 the file browser stayed empty and none were made for 1.54.
 
 ## [1.54]
