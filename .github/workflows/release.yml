@@ -28,6 +28,10 @@ permissions:
 
 env:
   xcode_version: "27.2"
+  # resolving the packages from scratch leaves xcodebuild slow to list its
+  # settings, past fastlane's 3 s
+  FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
+  FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "3"
   # the store's pictures, older than Xcode's own: on a new iOS 27 simulator the
   # file browser's Recents stays empty, and the first picture is of it
   simulator_ios: "26.5"
