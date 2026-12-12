@@ -482,10 +482,12 @@ final class EditToolBar: UIView {
                 .tool(sheet ? .fill : .highlight), .tool(.textColor), .tool(.bold), .tool(.italic), .tool(.underline),
             ]
             // the document's own group: a sheet's rows and columns, a presentation's slides
-            let own: (group: Group, items: [Item])? =
-                sheet
-                ? (.table, structures)
-                : layout == .presentation ? (.slides, SlideEdit.allCases.map(Item.slide)) : nil
+            let own: (group: Group, items: [Item])?
+            switch layout {
+            case .sheet: own = (.table, structures)
+            case .presentation: own = (.slides, SlideEdit.allCases.map(Item.slide))
+            default: own = nil
+            }
 
             // colours | B I U S | size and alignment | the document's own, as on Android
             if wide {
@@ -1049,6 +1051,11 @@ final class EditToolBar: UIView {
     /// For the tests: what the Pro capsule says, if the row carries it.
     var proBadgeText: String? {
         (stack.arrangedSubviews.first { $0.accessibilityIdentifier == "edit-tool-pro" } as? UILabel)?.text
+    }
+
+    /// Where a slide edit's own sheet points: its button, else the strip.
+    func anchor(of edit: SlideEdit) -> UIView {
+        buttons[.slide(edit)] ?? self
     }
 
     /// The buttons the row shows for `tool`, an alignment or a row edit included.

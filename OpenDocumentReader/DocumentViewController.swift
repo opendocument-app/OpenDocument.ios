@@ -1364,6 +1364,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "readOnly": key = "edit_refused_read_only"
         case "range": key = "edit_refused_range"
         case "sheetCut": key = "edit_refused_sheet_cut"
+        case "lastSlide": key = "edit_refused_last_slide"
         default: key = "edit_refused_generic"
         }
 
@@ -1405,15 +1406,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// What the gate names for text: a presentation's slide tools come with it.
+    /// The gate's feature outside sheets and PDFs.
     private var textFeature: ProFeature {
         editToolBar.layout == .presentation ? .slides : .formatting
     }
 
     // MARK: - slides
 
-    /// Adds a slide after the current one, asking for its layout where there is a choice. See
-    /// ``currentSlideScript`` for which slide the others act on.
+    /// Adds, deletes or moves the current slide - see ``currentSlideScript``. Add asks for a layout
+    /// where there is a choice.
     private func editSlide(_ edit: EditToolBar.SlideEdit) {
         AnalyticsManager.shared.report("edit_slide_\(edit)")
 
@@ -1421,15 +1422,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case .add:
             webview.evaluateJavaScript("odr.editing.slideLayouts ? odr.editing.slideLayouts() : []") {
                 [weak self] names, _ in
-                self?.addSlide(layouts: (names as? [Any] ?? []).map { "\($0)" })
+                guard let self, self.isEditingDocument, self.presentedViewController == nil else { return }
+                self.addSlide(layouts: (names as? [Any] ?? []).map { "\($0)" })
             }
         case .delete:
             runSlideEdit("if (all.length < 2) return 'only'; return odr.editing.removeSlide({ page: i });") {
                 [weak self] result in
-                guard let self, result as? String == "only" else { return }
-
-                self.showToast(
-                    controller: self, message: NSLocalizedString("edit_refused_last_slide", comment: ""), seconds: 1.5)
+                if result as? String == "only" {
+                    self?.editRefused(reason: "lastSlide", inSheet: false)
+                }
             }
         case .earlier, .later:
             let by = edit == .earlier ? -1 : 1
@@ -1462,8 +1463,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 UIAlertAction(title: name, style: .default) { [weak self] _ in self?.insertSlide(layout: index) })
         }
         sheet.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
-        sheet.popoverPresentationController?.sourceView = editToolBar
-        sheet.popoverPresentationController?.sourceRect = editToolBar.bounds
+        let anchor = editToolBar.anchor(of: .add)
+        sheet.popoverPresentationController?.sourceView = anchor
+        sheet.popoverPresentationController?.sourceRect = anchor.bounds
         present(sheet, animated: true)
     }
 
