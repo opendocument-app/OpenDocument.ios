@@ -23,11 +23,13 @@ class EditWorkflowTests: XCTestCase {
     override func setUpWithError() throws {
         // every test opens its document at the top
         UserDefaults.standard.removeObject(forKey: "reading_positions")
+        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
         documentURL = try copyFixture(ofType: "odt")
         try present(documentURL)
     }
 
     override func tearDown() {
+        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
         // an open document loads again when the next test changes its file
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
@@ -1122,6 +1124,20 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(controller.barStack.isHidden)
         XCTAssertEqual(controller.webview.url?.fragment, "page=2")
         XCTAssertNotEqual(controller.view.backgroundColor, .black)
+    }
+
+    func testAPdfReadPageByPageTurnsItsPagesAndGoesBackToTheColumnThere() throws {
+        try openTheLongPdf()
+        XCTAssertTrue(menuTitles().contains(NSLocalizedString("menu_page_by_page", comment: "")))
+
+        controller.togglePageByPage()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+
+        controller.togglePageByPage()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single' && odr.getPage() === 1")
+        XCTAssertFalse(ReadingSettings.pdfPageByPage)
     }
 
     func testOnlyAPresentationOffersPresent() throws {

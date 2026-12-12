@@ -67,7 +67,7 @@ class Document: UIDocument {
         rendersAgainOnLeave = true
     }
 
-    /// Whether the pages show one at a time, as a slide show does. Decided while translating.
+    /// Asks for one page at a time, as Present does.
     public var singlePage = false
 
     /// Renders the file again and keeps the mode. With `page`, it opens that
@@ -101,6 +101,10 @@ class Document: UIDocument {
     public var takesPageBorders = false
     /// See `CoreWrapper.isPresentation`.
     public var isPresentation = false
+    /// See `CoreWrapper.isPdf`.
+    public var isPdf = false
+    /// See `CoreWrapper.isSinglePage`.
+    public var isSinglePage = false
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
 
@@ -123,6 +127,8 @@ class Document: UIDocument {
         hasText = false
         takesPageBorders = false
         isPresentation = false
+        isPdf = false
+        isSinglePage = false
         result = nil
         pageURLs = nil
         pageNames = nil
@@ -160,6 +166,8 @@ class Document: UIDocument {
         hasText = coreWrapper.hasText
         takesPageBorders = coreWrapper.takesPageBorders
         isPresentation = coreWrapper.isPresentation
+        isPdf = coreWrapper.isPdf
+        isSinglePage = coreWrapper.isSinglePage
 
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
 
