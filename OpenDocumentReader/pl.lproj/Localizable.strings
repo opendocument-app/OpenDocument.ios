@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Tam, gdzie jesteś, nie ma ustawień prywatności reklam do wyboru.";
+"menu_present" = "Prezentuj";
+"present_end" = "Zakończ prezentację";

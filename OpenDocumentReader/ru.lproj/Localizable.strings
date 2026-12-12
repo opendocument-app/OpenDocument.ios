@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "В вашем регионе нет настроек конфиденциальности рекламы.";
+"menu_present" = "Показ слайдов";
+"present_end" = "Завершить показ";

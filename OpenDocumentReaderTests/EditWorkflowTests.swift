@@ -1098,6 +1098,42 @@ class EditWorkflowTests: XCTestCase {
         }
     }
 
+    // MARK: - one page at a time
+
+    func testPresentShowsOneSlideAtATimeAndEndsAtTheSlideShown() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        let present = NSLocalizedString("menu_present", comment: "")
+        XCTAssertTrue(menuTitles().contains(present))
+
+        controller.startPresenting()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        XCTAssertTrue(controller.barStack.isHidden)
+        XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)
+
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+
+        controller.stopPresenting()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
+        XCTAssertFalse(controller.barStack.isHidden)
+        XCTAssertEqual(controller.webview.url?.fragment, "page=2")
+        XCTAssertNotEqual(controller.view.backgroundColor, .black)
+    }
+
+    func testOnlyAPresentationOffersPresent() throws {
+        openDocument()
+
+        XCTAssertFalse(menuTitles().contains(NSLocalizedString("menu_present", comment: "")))
+    }
+
+    private func menuTitles() -> [String] {
+        (controller.menuSections() as? [UIMenu] ?? []).flatMap { $0.children.map(\.title) }
+    }
+
     /// Closes the document and opens the same file in a new reader.
     private func reopen(where condition: String) throws {
         let closed = expectation(description: "closed")

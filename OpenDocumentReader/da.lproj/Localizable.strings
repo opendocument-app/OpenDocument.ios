@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Der er ingen privatlivsvalg for reklamer, hvor du er.";
+"menu_present" = "Præsenter";
+"present_end" = "Afslut præsentationen";

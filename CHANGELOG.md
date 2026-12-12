@@ -19,6 +19,7 @@ Rules:
 
 - The App Store's event cards can open the app.
 - Documents open where you left them.
+- Presentations play as a slide show.
 
 ### Changed
 

@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "お住まいの地域では、広告のプライバシーについて選ぶ項目はありません。";
+"menu_present" = "プレゼンテーション";
+"present_end" = "プレゼンテーションを終了";

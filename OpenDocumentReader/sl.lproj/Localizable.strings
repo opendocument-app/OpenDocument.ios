@@ -273,3 +273,5 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Kjer ste, ni nastavitev zasebnosti oglasov, med katerimi bi izbirali.";
+"menu_present" = "Predstavi";
+"present_end" = "Končaj predstavitev";
