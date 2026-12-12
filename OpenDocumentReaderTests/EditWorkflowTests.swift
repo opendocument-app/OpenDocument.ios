@@ -1107,7 +1107,7 @@ class EditWorkflowTests: XCTestCase {
         let present = NSLocalizedString("menu_present", comment: "")
         XCTAssertTrue(menuTitles().contains(present))
 
-        controller.present()
+        controller.startPresenting()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
         XCTAssertTrue(controller.barStack.isHidden)
         XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)

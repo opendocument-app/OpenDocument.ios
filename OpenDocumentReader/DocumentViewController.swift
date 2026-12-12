@@ -533,7 +533,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether a trial screen may go over the document: it has rendered, is not edited, and nothing
     /// else is over it.
     var isReadyForTrialScreen: Bool {
-        hasRenderedDocument && !isEditingDocument && document?.edit != true && presentedViewController == nil
+        hasRenderedDocument && !isEditingDocument && document?.edit != true && !isPresenting
+            && presentedViewController == nil
             && !isBeingPresented && !isBeingDismissed && viewIfLoaded?.window != nil
     }
 
@@ -618,11 +619,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         ])
     }
 
-    /// As large as fits under the banner, in the slide's shape.
-    private func makePresentingConstraints(ratio: CGFloat) -> [NSLayoutConstraint] {
+    private lazy var presentingArea: UILayoutGuide = {
         let area = UILayoutGuide()
         view.addLayoutGuide(area)
+        return area
+    }()
 
+    /// As large as fits under the banner, in the slide's shape.
+    private func makePresentingConstraints(ratio: CGFloat) -> [NSLayoutConstraint] {
+        let area = presentingArea
         let fill = [
             webview.widthAnchor.constraint(equalTo: area.widthAnchor),
             webview.heightAnchor.constraint(equalTo: area.heightAnchor),
@@ -772,7 +777,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     // MARK: - one page at a time
 
     /// The slides one at a time, in landscape: the bar, the strip and the search go.
-    func present() {
+    func startPresenting() {
         guard let document, !isPresenting else { return }
 
         AnalyticsManager.shared.report("menu_present")
@@ -788,6 +793,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         showPresenting(false)
         renderAgainAtPage { document.singlePage = false }
+        trialScreenMayBeDue()
     }
 
     private func showPresenting(_ presenting: Bool) {
@@ -800,10 +806,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         barStack.isHidden = presenting
         stopPresentingButton.isHidden = !presenting
+        // an edge swipe turns the slide back, not the page's history
+        webview.allowsBackForwardNavigationGestures = !presenting
         view.backgroundColor = presenting ? .black : readingBackground
 
         setNeedsStatusBarAppearanceUpdate()
         setNeedsUpdateOfHomeIndicatorAutoHidden()
+        presentingViewController?.setNeedsUpdateOfHomeIndicatorAutoHidden()
         if #available(iOS 16.0, *) {
             setNeedsUpdateOfSupportedInterfaceOrientations()
             presentingViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
@@ -812,6 +821,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             } else if UIDevice.current.orientation.isPortrait {
                 view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
             }
+        } else {
+            UIViewController.attemptRotationToDeviceOrientation()
         }
     }
 
@@ -1719,7 +1730,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 UIAction(
                     title: NSLocalizedString("menu_present", comment: ""),
                     image: UIImage(systemName: "play.rectangle")
-                ) { [weak self] _ in self?.present() })
+                ) { [weak self] _ in self?.startPresenting() })
         }
         reading.append(
             UIAction(

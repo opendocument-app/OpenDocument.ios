@@ -19,7 +19,7 @@ Rules:
 
 - The App Store's event cards can open the app.
 - Documents open where you left them.
-- Present shows a presentation as a slide show, in landscape. Tap a side or swipe to turn the slide.
+- Presentations play as a slide show.
 
 ### Changed
 
