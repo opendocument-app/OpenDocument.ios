@@ -68,7 +68,7 @@
 
 "house_ad_source_short" = "Open source";
 "house_ad_source_headline" = "Open source a zdarma";
-"house_ad_source_subline" = "Platí to verze Pro — a ruší reklamy";
+"house_ad_source_subline" = "Vývoj platí verze Pro — a odstraní reklamy";
 
 /* Buttons on the house ad */
 "house_ad_cta_go_pro" = "Přejít na Pro";
@@ -120,7 +120,7 @@
 "read_aloud_previous" = "Předchozí";
 
 /* The marks a PDF takes */
-"mark_pdf" = "Označit tento PDF";
+"mark_pdf" = "Označit toto PDF";
 "mark_highlight" = "Zvýraznit";
 "mark_underline" = "Podtrhnout";
 "mark_strike_out" = "Přeškrtnout";
@@ -138,11 +138,11 @@
 "color_custom" = "Jiná barva…";
 
 /* Why an edit was not taken */
-"edit_refused_formula" = "Tato buňka obsahuje vzorec a zůstává beze změny.";
+"edit_refused_formula" = "Tato buňka obsahuje vzorec a zůstane beze změny.";
 "edit_refused_formula_input" = "Zadávání vzorců zatím není podporováno.";
 "edit_refused_array" = "Tato buňka je součástí maticového vzorce a zůstane beze změny.";
 "edit_refused_formula_invalid" = "Tento vzorec není platný.";
-"edit_refused_rich" = "Tato buňka obsahuje víc než prostý text a zůstává beze změny.";
+"edit_refused_rich" = "Tato buňka obsahuje víc než prostý text a zůstane beze změny.";
 "edit_refused_generic" = "Tato úprava tu není možná.";
 "edit_refused_new_line" = "Zalomení řádku uvnitř odstavce nelze uložit. Stiskněte Enter pro nový odstavec.";
 "edit_refused_read_only" = "Tento dokument nelze upravovat.";
@@ -242,7 +242,7 @@
 "landing_pagination_title" = "Zobrazit okraje stránky";
 "landing_pagination_body" = "Zachová boční okraje tištěné stránky, místo aby dokument vyplnil celou obrazovku.";
 "menu_privacy_options" = "Nastavení soukromí u reklam";
-"privacy_options_unavailable" = "Nastavení ochrany soukromí u reklam teď není k dispozici. Zkuste to později.";
+"privacy_options_unavailable" = "Nastavení soukromí u reklam teď není k dispozici. Zkuste to později.";
 
 /* Read aloud: the strip's close button and the line saying where reading is */
 "read_aloud_done" = "Hotovo";
@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Předplaťte si teď a funkce Pro vám po zkušební době zůstanou. Roční předplatné začne běžet dnes.";
+"trial_pass_line" = "Pokud si chcete funkce Pro ponechat i po bezplatných dnech, můžete si je teď předplatit. Roční předplatné začne běžet dnes.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Zkušební verze Pro skončila";
-"trial_end_body" = "Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.";
+"trial_end_title" = "Bezplatné dny s Pro skončily";
+"trial_end_body" = "Nic se vám neúčtuje. Aplikace zůstává zdarma a její vývoj platí reklamy nebo nákup.";
 "trial_choose_ads" = "Podpořit nás reklamami";
 "trial_ads_note" = "Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.";
 

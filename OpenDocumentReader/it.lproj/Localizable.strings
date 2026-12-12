@@ -67,8 +67,8 @@
 "house_ad_adfree_subline" = "ODR Pro, un acquisto una tantum";
 
 "house_ad_source_short" = "Open source";
-"house_ad_source_headline" = "Open source, e resta gratuito";
-"house_ad_source_subline" = "Pro lo sostiene e toglie la pubblicità";
+"house_ad_source_headline" = "Open source e sempre gratuita";
+"house_ad_source_subline" = "Pro la finanzia e toglie la pubblicità";
 
 /* Buttons on the house ad */
 "house_ad_cta_go_pro" = "Passa a Pro";
@@ -138,15 +138,15 @@
 "color_custom" = "Altro colore…";
 
 /* Why an edit was not taken */
-"edit_refused_formula" = "Quella cella contiene una formula e resta com’è.";
+"edit_refused_formula" = "Questa cella contiene una formula e resta com’è.";
 "edit_refused_formula_input" = "Digitare una formula non è ancora supportato.";
-"edit_refused_array" = "Quella cella fa parte di una formula matrice e resta com’è.";
+"edit_refused_array" = "Questa cella fa parte di una formula di matrice e resta com’è.";
 "edit_refused_formula_invalid" = "Questa formula non è valida.";
-"edit_refused_rich" = "Quella cella contiene più di testo semplice e resta com’è.";
+"edit_refused_rich" = "Questa cella contiene più di testo semplice e resta com’è.";
 "edit_refused_generic" = "Questa modifica non è possibile qui.";
 "edit_refused_new_line" = "Un’interruzione di riga dentro un paragrafo non può essere salvata. Premi Invio per un nuovo paragrafo.";
 "edit_refused_read_only" = "Questo documento non può essere modificato.";
-"edit_refused_range" = "Una modifica non può passare sopra un’immagine o una tabella.";
+"edit_refused_range" = "Una modifica non può estendersi su un’immagine o una tabella.";
 "edit_refused_sheet_cut" = "Questo foglio è troppo grande per essere mostrato per intero. Si può modificare solo la parte mostrata.";
 
 /* What Pro adds, shown in the Lite app */
@@ -263,16 +263,16 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Abbonati ora per mantenere Pro dopo la prova. Il tuo anno inizia oggi.";
+"trial_pass_line" = "Se vuoi mantenere Pro dopo i giorni gratis, puoi abbonarti ora. Il tuo anno inizia oggi.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "La tua prova di Pro è terminata";
-"trial_end_body" = "L'app resta gratuita. La pubblicità o un acquisto ne finanziano lo sviluppo.";
+"trial_end_title" = "I tuoi giorni di Pro gratis sono finiti";
+"trial_end_body" = "Non ti viene addebitato nulla. L'app resta gratuita, e la pubblicità o un acquisto ne finanziano lo sviluppo.";
 "trial_choose_ads" = "Sostienici con la pubblicità";
 "trial_ads_note" = "Gratis. Un piccolo banner, mai a schermo intero. Gli annunci provengono da Google e dai suoi partner, che potrebbero chiederti il consenso subito dopo.";
 
 /* Ad privacy choices tapped where Google has no form to show */
-"privacy_options_none" = "Dove ti trovi non ci sono scelte sulla privacy della pubblicità da fare.";
+"privacy_options_none" = "Nel tuo Paese non ci sono opzioni sulla privacy della pubblicità.";
 "menu_present" = "Presenta";
 "present_end" = "Termina la presentazione";
 "menu_page_by_page" = "Pagina per pagina";

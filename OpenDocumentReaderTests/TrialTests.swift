@@ -242,8 +242,8 @@ final class TrialTests: XCTestCase {
     }
 
     func testTheCounterTakesThePluralRules() {
-        XCTAssertEqual(Trial.counter(days: 1), "Pro trial: 1 day left")
-        XCTAssertEqual(Trial.counter(days: 5), "Pro trial: 5 days left")
+        XCTAssertEqual(Trial.counter(days: 1), "Free Pro: 1 day left")
+        XCTAssertEqual(Trial.counter(days: 5), "Free Pro: 5 days left")
         XCTAssertEqual(Trial.badge(days: 1), "Pro · 1 day")
         XCTAssertEqual(Trial.badge(days: 7), "Pro · 7 days")
     }

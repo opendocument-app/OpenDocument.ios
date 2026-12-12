@@ -5,7 +5,7 @@
 "ok" = "OK";
 
 /*  */
-"alert_unsaved_changes" = "Есть несохраненные изменения";
+"alert_unsaved_changes" = "Есть несохранённые изменения";
 
 /*  */
 "alert_save_now" = "Сохранить их?";
@@ -29,13 +29,13 @@
 "cancel" = "Отмена";
 
 /*  */
-"toast_edit_status_saved" = "Документ сохранен";
+"toast_edit_status_saved" = "Документ сохранён";
 
 /*  */
 "toast_error_save_failed" = "Не удалось сохранить файл. Напишите нам на support@opendocument.app";
 
 /*  */
-"toast_error_password_protected" = "Документ защищен паролем";
+"toast_error_password_protected" = "Документ защищён паролем";
 
 /*  */
 "back_to_documents" = "Вернуться к документам";
@@ -87,12 +87,12 @@
 "toast_error_illegal_file_reopen" = "Формат файла не поддерживается. Попробуйте открыть его в другом приложении.";
 
 /* The editing tools under the bar, read by VoiceOver */
-"edit_bold" = "Жирный";
+"edit_bold" = "Полужирный";
 "edit_italic" = "Курсив";
 "edit_underline" = "Подчёркнутый";
 "edit_strikethrough" = "Зачёркнутый";
 "edit_text_color" = "Цвет текста";
-"edit_highlight" = "Выделение";
+"edit_highlight" = "Выделение цветом";
 "edit_font_size" = "Размер текста";
 "edit_fill" = "Цвет заливки";
 "edit_align" = "Выравнивание";
@@ -138,15 +138,15 @@
 "color_custom" = "Другой цвет…";
 
 /* Why an edit was not taken */
-"edit_refused_formula" = "В этой ячейке формула, она остаётся как есть.";
+"edit_refused_formula" = "В этой ячейке формула, и она останется без изменений.";
 "edit_refused_formula_input" = "Ввод формул пока не поддерживается.";
 "edit_refused_array" = "Эта ячейка входит в формулу массива и остаётся без изменений.";
 "edit_refused_formula_invalid" = "Эта формула недопустима.";
-"edit_refused_rich" = "В этой ячейке не только простой текст, она остаётся как есть.";
+"edit_refused_rich" = "В этой ячейке не только простой текст, и она останется без изменений.";
 "edit_refused_generic" = "Такое изменение здесь невозможно.";
 "edit_refused_new_line" = "Перенос строки внутри абзаца нельзя сохранить. Нажмите Ввод, чтобы начать новый абзац.";
 "edit_refused_read_only" = "Этот документ нельзя редактировать.";
-"edit_refused_range" = "Изменение не может проходить через картинку или таблицу.";
+"edit_refused_range" = "Правка не может охватывать изображение или таблицу.";
 "edit_refused_sheet_cut" = "Этот лист слишком большой, чтобы показать его целиком. Изменить можно только показанную часть.";
 
 /* What Pro adds, shown in the Lite app */
@@ -157,7 +157,7 @@
 "not_now" = "Не сейчас";
 
 /* Shown when the marking tools come up on a PDF */
-"mark_hint" = "Выделите текст, затем инструмент, чтобы пометить его.";
+"mark_hint" = "Выделите текст, затем выберите инструмент, чтобы его отметить.";
 
 /* The badge in front of the tools that are Pro's, in the Lite app */
 "tool_pro_badge" = "Pro";
@@ -218,7 +218,7 @@
 "menu_share" = "Поделиться";
 "menu_cloud_print" = "Печать";
 "menu_fullscreen" = "Полноэкранный режим";
-"menu_page_borders" = "Показать границы страниц";
+"menu_page_borders" = "Показывать границы страниц";
 "menu_documents_light" = "Оставить документы светлыми";
 
 /* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
@@ -263,11 +263,11 @@
 "tool_pro_description" = "%@, Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "Подпишитесь сейчас, чтобы сохранить Pro после пробного периода. Ваш год начнётся сегодня.";
+"trial_pass_line" = "Если хотите сохранить Pro, когда закончатся бесплатные дни, можно подписаться сейчас. Ваш год начнётся сегодня.";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Пробный период Pro закончился";
-"trial_end_body" = "Приложение остаётся бесплатным. Его разработку оплачивают реклама или покупка.";
+"trial_end_title" = "Бесплатные дни Pro закончились";
+"trial_end_body" = "С вас ничего не списывается. Приложение остаётся бесплатным, а его разработку оплачивают реклама или покупка.";
 "trial_choose_ads" = "Поддержать рекламой";
 "trial_ads_note" = "Бесплатно. Один небольшой баннер, никогда не на весь экран. Рекламу показывают Google и его партнёры, которые могут затем запросить ваше согласие.";
 

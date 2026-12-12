@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Teste do Pro: falta %d dia</string>
+			<string>Pro grátis: falta %d dia</string>
 			<key>other</key>
-			<string>Teste do Pro: faltam %d dias</string>
+			<string>Pro grátis: faltam %d dias</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

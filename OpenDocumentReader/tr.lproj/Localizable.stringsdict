@@ -13,9 +13,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d formül hücresi, düzenlemenizin eskittiği bir sonuç gösteriyor. Kaydetmek onu mümkün olduğunda yeniden hesaplar.</string>
+			<string>%d formül hücresi, düzenlemeniz nedeniyle güncelliğini yitirmiş bir sonuç gösteriyor. Kaydettiğinizde, mümkün olan yerlerde yeniden hesaplanır.</string>
 			<key>other</key>
-			<string>%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetmek onları mümkün olduğunda yeniden hesaplar.</string>
+			<string>%d formül hücresi, düzenlemeniz nedeniyle güncelliğini yitirmiş sonuçlar gösteriyor. Kaydettiğinizde bunlar, mümkün olan yerlerde yeniden hesaplanır.</string>
 		</dict>
 	</dict>
 	<key>edit_cells_stale_lite</key>
@@ -29,9 +29,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d formül hücresi, düzenlemenizin eskittiği bir sonuç gösteriyor. Kaydetmek onu mümkün olduğunda yeniden hesaplar. Canlı toplamlar Pro'da.</string>
+			<string>%d formül hücresi, düzenlemeniz nedeniyle güncelliğini yitirmiş bir sonuç gösteriyor. Kaydettiğinizde, mümkün olan yerlerde yeniden hesaplanır. Pro'da toplamlar anında güncellenir.</string>
 			<key>other</key>
-			<string>%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetmek onları mümkün olduğunda yeniden hesaplar. Canlı toplamlar Pro'da.</string>
+			<string>%d formül hücresi, düzenlemeniz nedeniyle güncelliğini yitirmiş sonuçlar gösteriyor. Kaydettiğinizde bunlar, mümkün olan yerlerde yeniden hesaplanır. Pro'da toplamlar anında güncellenir.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Pro denemesi: %d gün kaldı</string>
+			<string>Ücretsiz Pro: %d gün kaldı</string>
 			<key>other</key>
-			<string>Pro denemesi: %d gün kaldı</string>
+			<string>Ücretsiz Pro: %d gün kaldı</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

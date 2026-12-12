@@ -29,9 +29,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d celda con fórmula muestra un resultado que su edición dejó desactualizado. Al guardar, se vuelve a calcular donde es posible. Los totales en vivo están en Pro.</string>
+			<string>%d celda con fórmula muestra un resultado que su edición dejó desactualizado. Al guardar, se vuelve a calcular donde es posible. Con Pro, los totales se actualizan al instante.</string>
 			<key>other</key>
-			<string>%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde es posible. Los totales en vivo están en Pro.</string>
+			<string>%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde es posible. Con Pro, los totales se actualizan al instante.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Prueba de Pro: queda %d día</string>
+			<string>Pro gratis: queda %d día</string>
 			<key>other</key>
-			<string>Prueba de Pro: quedan %d días</string>
+			<string>Pro gratis: quedan %d días</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

@@ -13,13 +13,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d buňka se vzorcem ukazuje výsledek, který vaše úprava učinila zastaralým. Uložení ji znovu spočítá, kde to jde.</string>
+			<string>%d buňka se vzorcem ukazuje výsledek, který po vaší úpravě už neplatí. Uložení ji znovu spočítá, kde to jde.</string>
 			<key>few</key>
-			<string>%d buňky se vzorcem ukazují výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde.</string>
+			<string>%d buňky se vzorcem ukazují výsledky, které po vaší úpravě už neplatí. Uložení je znovu spočítá, kde to jde.</string>
 			<key>many</key>
-			<string>%d buňky se vzorcem ukazují výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde.</string>
+			<string>%d buňky se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Uložení je znovu spočítá, kde to jde.</string>
 			<key>other</key>
-			<string>%d buněk se vzorcem ukazuje výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde.</string>
+			<string>%d buněk se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Uložení je znovu spočítá, kde to jde.</string>
 		</dict>
 	</dict>
 	<key>edit_cells_stale_lite</key>
@@ -33,13 +33,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d buňka se vzorcem ukazuje výsledek, který vaše úprava učinila zastaralým. Uložení ji znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
+			<string>%d buňka se vzorcem ukazuje výsledek, který po vaší úpravě už neplatí. Uložení ji znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
 			<key>few</key>
-			<string>%d buňky se vzorcem ukazují výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
+			<string>%d buňky se vzorcem ukazují výsledky, které po vaší úpravě už neplatí. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
 			<key>many</key>
-			<string>%d buňky se vzorcem ukazují výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
+			<string>%d buňky se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
 			<key>other</key>
-			<string>%d buněk se vzorcem ukazuje výsledky, které vaše úprava učinila zastaralými. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
+			<string>%d buněk se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Uložení je znovu spočítá, kde to jde. Živé součty jsou v Pro.</string>
 		</dict>
 	</dict>
 	<key>trial_counter</key>
@@ -53,11 +53,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>Zkušební verze Pro: zbývá %d den</string>
+			<string>Pro zdarma: ještě %d den</string>
 			<key>few</key>
-			<string>Zkušební verze Pro: zbývají %d dny</string>
+			<string>Pro zdarma: ještě %d dny</string>
+			<key>many</key>
+			<string>Pro zdarma: ještě %d dne</string>
 			<key>other</key>
-			<string>Zkušební verze Pro: zbývá %d dní</string>
+			<string>Pro zdarma: ještě %d dní</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>
@@ -74,6 +76,8 @@
 			<string>Pro · %d den</string>
 			<key>few</key>
 			<string>Pro · %d dny</string>
+			<key>many</key>
+			<string>Pro · %d dne</string>
 			<key>other</key>
 			<string>Pro · %d dní</string>
 		</dict>

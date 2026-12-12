@@ -5,10 +5,10 @@
 "ok" = "好";
 
 /*  */
-"alert_unsaved_changes" = "您有尚未存储的更改";
+"alert_unsaved_changes" = "您有尚未保存的更改";
 
 /*  */
-"alert_save_now" = "要现在存储吗？";
+"alert_save_now" = "要现在保存吗？";
 
 /*  */
 "yes" = "是";
@@ -17,10 +17,10 @@
 "no" = "否";
 
 /*  */
-"menu_edit" = "编辑文稿";
+"menu_edit" = "编辑文档";
 
 /*  */
-"action_edit_save" = "存储";
+"action_edit_save" = "保存";
 
 /*  */
 "menu_discard_changes" = "放弃更改";
@@ -29,16 +29,16 @@
 "cancel" = "取消";
 
 /*  */
-"toast_edit_status_saved" = "文稿已存储";
+"toast_edit_status_saved" = "文档已保存";
 
 /*  */
-"toast_error_save_failed" = "无法存储文件，请联系 support@opendocument.app";
+"toast_error_save_failed" = "无法保存文件，请联系 support@opendocument.app";
 
 /*  */
-"toast_error_password_protected" = "此文稿受密码保护";
+"toast_error_password_protected" = "此文档受密码保护";
 
 /*  */
-"back_to_documents" = "返回文稿列表";
+"back_to_documents" = "返回文档列表";
 
 /*  */
 "loading" = "正在载入";
@@ -64,7 +64,7 @@
 
 "house_ad_adfree_short" = "无广告阅读";
 "house_ad_adfree_headline" = "无广告阅读";
-"house_ad_adfree_subline" = "ODR Pro，一次购买";
+"house_ad_adfree_subline" = "ODR Pro，一次性购买";
 
 "house_ad_source_short" = "开源";
 "house_ad_source_headline" = "开源，始终免费";
@@ -92,7 +92,7 @@
 "edit_underline" = "下划线";
 "edit_strikethrough" = "删除线";
 "edit_text_color" = "文字颜色";
-"edit_highlight" = "高亮";
+"edit_highlight" = "突出显示";
 "edit_font_size" = "文字大小";
 "edit_fill" = "填充颜色";
 "edit_align" = "对齐";
@@ -121,11 +121,11 @@
 
 /* The marks a PDF takes */
 "mark_pdf" = "标注此 PDF";
-"mark_highlight" = "高亮";
+"mark_highlight" = "突出显示";
 "mark_underline" = "下划线";
 "mark_strike_out" = "删除线";
 "mark_squiggly" = "波浪线";
-"mark_draw" = "绘制";
+"mark_draw" = "绘图";
 
 /* The colors the menus offer */
 "color_black" = "黑色";
@@ -134,7 +134,7 @@
 "color_green" = "绿色";
 "color_yellow" = "黄色";
 "color_pink" = "粉色";
-"color_none" = "无高亮";
+"color_none" = "无突出显示";
 "color_custom" = "其他颜色…";
 
 /* Why an edit was not taken */
@@ -154,7 +154,7 @@
 "pro_feature_formatting" = "粗体、斜体、颜色、文字大小以及新建或合并段落都是 Pro 功能。突出显示可免费使用。";
 "pro_feature_pdf" = "在 PDF 上添加下划线、删除线和绘图都是 Pro 功能。突出显示可免费使用。";
 "pro_feature_sheet" = "粗体、斜体、颜色、文字大小、对齐、公式以及插入或删除行和列都是 Pro 功能。填充可免费使用。";
-"not_now" = "暂不";
+"not_now" = "以后再说";
 
 /* Shown when the marking tools come up on a PDF */
 "mark_hint" = "先选择文本，再选择工具即可标注。";
@@ -227,7 +227,7 @@
 "whats_new_done" = "完成";
 "whats_new_page" = "第 %1$d 页，共 %2$d 页";
 "whats_new_tools_title" = "编辑工具完整显示在屏幕上";
-"whats_new_tools_body" = "粗体、斜体和下划线不会再被滚出屏幕。点按 Aa 可使用删除线、文字大小和对齐。";
+"whats_new_tools_body" = "粗体、斜体和下划线不会再被滚出屏幕。轻点 Aa 可使用删除线、文字大小和对齐。";
 "whats_new_new_title" = "新建文档";
 "whats_new_new_body" = "在文件浏览器中使用“创建文稿”，即可新建文本文档、电子表格或演示文稿。";
 "whats_new_read_body" = "可通过菜单从当前位置开始朗读文档，并逐词标出正在朗读的内容。";
@@ -253,9 +253,9 @@
 "tts_status_failed" = "无法使用朗读功能。";
 
 /* The free app's 7-day Pro trial. The start screen shows once */
-"trial_start_title" = "免费试用 Pro 7 天";
+"trial_start_title" = "免费使用 Pro 7 天";
 "trial_start_body" = "7 天内可使用所有编辑工具，且没有广告。无需付款，无需注册。";
-"trial_start_after" = "试用结束后，本应用仍可免费使用。广告或购买将资助应用的开发。";
+"trial_start_after" = "7 天后，本应用仍可免费使用。广告或购买将资助应用的开发。";
 "trial_privacy" = "您阅读和编辑的内容不会被跟踪。您的文档绝不会离开您的设备。";
 "trial_got_it" = "知道了";
 
@@ -263,16 +263,16 @@
 "tool_pro_description" = "%@，Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "立即订阅，试用结束后可继续使用 Pro。一年订阅期从今天开始计算。";
+"trial_pass_line" = "如果您想在免费期结束后继续使用 Pro，可以现在订阅。一年订阅期从今天开始计算。";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "您的 Pro 试用已结束";
-"trial_end_body" = "本应用仍可免费使用。广告或购买将资助应用的开发。";
+"trial_end_title" = "您的 Pro 免费使用期已结束";
+"trial_end_body" = "不会收取任何费用。本应用仍可免费使用，广告或购买将资助应用的开发。";
 "trial_choose_ads" = "通过广告支持我们";
 "trial_ads_note" = "免费。只有一个小横幅，绝不会全屏显示。广告由 Google 及其合作伙伴提供，他们接下来可能会征求您的同意。";
 
 /* Ad privacy choices tapped where Google has no form to show */
-"privacy_options_none" = "你所在的地区没有需要选择的广告隐私设置。";
+"privacy_options_none" = "您所在的地区没有需要选择的广告隐私设置。";
 "menu_present" = "演示";
 "present_end" = "结束演示";
 "menu_page_by_page" = "逐页显示";

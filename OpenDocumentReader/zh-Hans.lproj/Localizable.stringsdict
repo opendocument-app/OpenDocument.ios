@@ -41,7 +41,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>Pro 试用：剩余 %d 天</string>
+			<string>免费使用 Pro：剩余 %d 天</string>
 		</dict>
 	</dict>
 	<key>tool_pro_badge_trial</key>

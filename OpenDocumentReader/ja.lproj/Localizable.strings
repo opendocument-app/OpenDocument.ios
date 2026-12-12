@@ -113,14 +113,14 @@
 "edit_frame_prompt" = "タップしてテキストを追加";
 
 /* Reading a document aloud */
-"menu_read_aloud" = "読み上げる";
+"menu_read_aloud" = "読み上げ";
 "read_aloud_play" = "再生";
 "read_aloud_pause" = "一時停止";
 "read_aloud_next" = "次へ";
 "read_aloud_previous" = "前へ";
 
 /* The marks a PDF takes */
-"mark_pdf" = "このPDFにマークを付ける";
+"mark_pdf" = "この PDF にマークを付ける";
 "mark_highlight" = "ハイライト";
 "mark_underline" = "下線";
 "mark_strike_out" = "取り消し線";
@@ -144,8 +144,8 @@
 "edit_refused_formula_invalid" = "その数式は正しくありません。";
 "edit_refused_rich" = "そのセルには書式付きの内容が入っているため、そのままになります。";
 "edit_refused_generic" = "この編集はここではできません。";
-"edit_refused_new_line" = "段落内の改行は保存できません。新しい段落にはReturnキーを押してください。";
-"edit_refused_read_only" = "この書類は編集できません。";
+"edit_refused_new_line" = "段落内の改行は保存できません。新しい段落には Return キーを押してください。";
+"edit_refused_read_only" = "このドキュメントは編集できません。";
 "edit_refused_range" = "画像や表をまたぐ編集はできません。";
 "edit_refused_sheet_cut" = "このシートは大きすぎてすべてを表示できません。編集できるのは表示されている部分だけです。";
 
@@ -154,7 +154,7 @@
 "pro_feature_formatting" = "太字、斜体、色、文字サイズ、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。";
 "pro_feature_pdf" = "PDF への下線、取り消し線、描画は Pro の機能です。ハイライトは無料で使えます。";
 "pro_feature_sheet" = "太字、斜体、色、文字サイズ、配置、数式、行や列の挿入・削除は Pro の機能です。塗りつぶしは無料で使えます。";
-"not_now" = "あとで";
+"not_now" = "今はしない";
 
 /* Shown when the marking tools come up on a PDF */
 "mark_hint" = "テキストを選択してから、ツールを選ぶとマークを付けられます。";
@@ -229,7 +229,7 @@
 "whats_new_tools_title" = "画面に収まる編集ツール";
 "whats_new_tools_body" = "太字、斜体、下線がスクロールで隠れなくなりました。Aa から取り消し線、文字サイズ、配置を使えます。";
 "whats_new_new_title" = "ドキュメントの新規作成";
-"whats_new_new_body" = "ファイルブラウザの「書類を作成」から、テキストドキュメント、スプレッドシート、プレゼンテーションを新しく作成できます。";
+"whats_new_new_body" = "ファイルブラウザの「書類を作成」から、テキスト文書、スプレッドシート、プレゼンテーションを新しく作成できます。";
 "whats_new_read_body" = "メニューから、今読んでいる位置以降のドキュメントを読み上げられます。読み上げ中の単語はハイライト表示されます。";
 
 /* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
@@ -254,7 +254,7 @@
 
 /* The free app's 7-day Pro trial. The start screen shows once */
 "trial_start_title" = "Pro を 7 日間無料で";
-"trial_start_body" = "7 日間、すべての編集ツールを広告なしで使えます。支払いも登録も不要です。";
+"trial_start_body" = "7 日間、すべての編集ツールを広告なしで使えます。支払いもアカウント登録も不要です。";
 "trial_start_after" = "その後もアプリは無料のままです。開発は広告またはご購入によって支えられています。";
 "trial_privacy" = "読んだり編集したりした内容が追跡されることはありません。ドキュメントがデバイスの外に出ることもありません。";
 "trial_got_it" = "OK";
@@ -263,19 +263,19 @@
 "tool_pro_description" = "%@、Pro";
 
 /* The purchase sheet during the trial, above pass_why */
-"trial_pass_line" = "お試し期間後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。";
+"trial_pass_line" = "無料期間の終了後も Pro を使い続けたい場合は、今すぐ登録することもできます。1 年間は今日から始まります。";
 
 /* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
-"trial_end_title" = "Pro のお試し期間が終了しました";
-"trial_end_body" = "アプリは無料のままです。開発は広告またはご購入によって支えられています。";
+"trial_end_title" = "Pro の無料期間が終了しました";
+"trial_end_body" = "料金は一切かかりません。アプリは無料のままで、開発は広告またはご購入によって支えられています。";
 "trial_choose_ads" = "広告で応援する";
 "trial_ads_note" = "無料です。小さなバナーが 1 つだけで、全画面広告は表示されません。広告は Google とそのパートナーから配信され、このあと同意を求められることがあります。";
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "お住まいの地域では、広告のプライバシーについて選ぶ項目はありません。";
-"menu_present" = "プレゼンテーション";
-"present_end" = "プレゼンテーションを終了";
-"menu_page_by_page" = "1ページずつ";
+"menu_present" = "スライドショー";
+"present_end" = "スライドショーを終了";
+"menu_page_by_page" = "1 ページずつ";
 "tool_group_slides" = "スライド";
 "tool_add_slide" = "このスライドの後に追加";
 "tool_delete_slide" = "スライドを削除";
