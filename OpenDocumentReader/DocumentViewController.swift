@@ -800,7 +800,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         isPresenting = presenting
 
         NSLayoutConstraint.deactivate(presenting ? readingConstraints : presentingConstraints)
-        let ratio = document?.pageSize.map { $0.width / $0.height } ?? 16 / 9
+        let ratio = document?.pageSize.flatMap { $0.width > 0 && $0.height > 0 ? $0.width / $0.height : nil } ?? 16 / 9
         presentingConstraints = presenting ? makePresentingConstraints(ratio: ratio) : []
         NSLayoutConstraint.activate(presenting ? presentingConstraints : readingConstraints)
 
@@ -941,7 +941,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func leaveEdit() {
         guard hasUnsavedEdits else {
             // the pass came during the edit, and the Pro tools need a new render
-            keepPlace()
+            if renderWhenEditEnds {
+                keepPlace()
+            }
             document?.endEdit(renderingAgain: renderWhenEditEnds)
 
             return
@@ -952,7 +954,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             save: {
                 self.saveContent { success in
                     guard success else { return }
-                    self.keepPlace()
+                    if rendersAgain {
+                        self.keepPlace()
+                    }
                     self.document?.endEdit(renderingAgain: rendersAgain)
                 }
             },
