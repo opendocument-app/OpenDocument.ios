@@ -571,6 +571,28 @@ class EditWorkflowTests: XCTestCase {
             where: "document.querySelectorAll('x-s').length > 0 && !document.querySelector('.odr-page-outer')")
     }
 
+    /// A new render is blank until its pages are laid out, so the old page stays over it until then.
+    func testRenderingAgainKeepsTheOldPageUntilTheNewOneIsLaidOut() throws {
+        openDocument()
+        defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
+        waitForPage(where: "document.querySelectorAll('.odr-page-outer').length > 0")
+        XCTAssertFalse(controller.isPageCovered)
+
+        ReadingSettings.pageBorders = false
+        XCTAssertTrue(controller.isPageCovered)
+        waitUntil { !self.controller.isPageCovered }
+        XCTAssertEqual(evaluate("!document.querySelector('.odr-page-outer')") as? Bool, true)
+
+        ReadingSettings.pageBorders = true
+        XCTAssertTrue(controller.isPageCovered)
+        waitUntil { !self.controller.isPageCovered }
+        XCTAssertEqual(
+            evaluate(
+                "document.querySelectorAll('.odr-page-outer').length > 0"
+                    + " && !document.querySelector('[data-odr-pagination=true]:not(.odr-pagination-shown)')")
+                as? Bool, true)
+    }
+
     /// The highlight's bar and the size follow the selection; the text colour's bar keeps the
     /// colour a tap applies.
     func testTheSelectionColorsAndSizeReachTheTools() throws {
@@ -1134,8 +1156,11 @@ class EditWorkflowTests: XCTestCase {
         let present = NSLocalizedString("menu_present", comment: "")
         XCTAssertTrue(menuTitles().contains(present))
 
+        // black over the slide's frame until the slide is drawn, not the column squeezed into it
         controller.startPresenting()
+        XCTAssertTrue(controller.isPageCovered)
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        waitUntil { !self.controller.isPageCovered }
         waitForPage(where: Self.pageSpansTheView)
         XCTAssertTrue(controller.barStack.isHidden)
         XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)
@@ -1146,7 +1171,9 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "odr.getPage() === 1")
 
         controller.stopPresenting()
+        XCTAssertTrue(controller.isPageCovered)
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
+        waitUntil { !self.controller.isPageCovered }
         XCTAssertFalse(controller.barStack.isHidden)
         XCTAssertEqual(controller.webview.url?.fragment, "page=2")
         XCTAssertNotEqual(controller.view.backgroundColor, .black)
