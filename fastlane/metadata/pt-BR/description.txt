@@ -20,7 +20,7 @@ DOCUMENTOS SEMPRE COM VOCÊ, ONDE VOCÊ QUISER
 
 Além disso, o leitor de documentos procura abrir da melhor forma possível vários outros formatos de arquivo:
 - Portable Document Format (PDF)
-- Arquivos compactados: ZIP
+- Arquivos compactados: ZIP, RAR, TAR, GZIP
 - Imagens: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG etc
 - Vídeos: MP4, WEBM etc
 - Áudio: MP3, OGG etc

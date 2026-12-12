@@ -1,0 +1,4 @@
+- Os documentos abrem onde você parou, e os PDFs podem ser lidos uma página por vez
+- As apresentações são exibidas como apresentação de slides
+- Arquivos compactados RAR, tar e gzip abrem como uma lista dos arquivos que contêm
+- Documentos antigos do OpenOffice.org mostram todo o conteúdo, e mais PDFs danificados podem ser abertos

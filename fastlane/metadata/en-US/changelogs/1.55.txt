@@ -1,0 +1,4 @@
+- Documents open where you left them, and PDFs can be read one page at a time
+- Presentations play as a slide show
+- RAR, tar and gzip archives open as a list of their files
+- Old OpenOffice.org documents show all their content, and more damaged PDFs open

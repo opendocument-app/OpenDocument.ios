@@ -1,0 +1,4 @@
+- Les documents s'ouvrent là où vous les aviez laissés, et les PDF peuvent se lire page par page
+- Les présentations se lancent en diaporama
+- Les archives RAR, tar et gzip s'ouvrent sur la liste de leurs fichiers
+- Les anciens documents OpenOffice.org affichent tout leur contenu, et davantage de PDF endommagés s'ouvrent

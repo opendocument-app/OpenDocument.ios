@@ -1,0 +1,4 @@
+- Dokumenty otwierają się w miejscu, w którym je zostawiono, a pliki PDF można czytać strona po stronie
+- Prezentacje można wyświetlić jako pokaz slajdów
+- Archiwa RAR, tar i gzip otwierają się jako lista zawartych w nich plików
+- Stare dokumenty OpenOffice.org wyświetlają się w całości, a otwiera się też więcej uszkodzonych plików PDF

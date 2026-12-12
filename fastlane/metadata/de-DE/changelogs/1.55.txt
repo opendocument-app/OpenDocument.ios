@@ -1,0 +1,4 @@
+- Dokumente öffnen sich dort, wo Sie aufgehört haben, und PDFs lassen sich Seite für Seite lesen
+- Präsentationen laufen als Diashow
+- RAR-, tar- und gzip-Archive öffnen sich als Liste ihrer Dateien
+- Alte OpenOffice.org-Dokumente zeigen ihren ganzen Inhalt, und weitere beschädigte PDFs lassen sich jetzt öffnen

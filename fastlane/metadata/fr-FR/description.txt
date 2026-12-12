@@ -20,7 +20,7 @@ VOS DOCUMENTS AVEC VOUS - OÙ QUE VOUS SOYEZ
 
 Par ailleurs, la visionneuse de documents a pour objectif de prendre en charge au mieux de nombreux autres formats de fichiers :
 - Portable Document Format (PDF)
-- Archives : ZIP
+- Archives : ZIP, RAR, TAR, GZIP
 - Images : JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc
 - Vidéos : MP4, WEBM, etc
 - Audio : MP3, OGG, etc

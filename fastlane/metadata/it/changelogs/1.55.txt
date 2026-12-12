@@ -1,0 +1,4 @@
+- I documenti si riaprono dove li avevi lasciati, e i PDF si possono leggere una pagina alla volta
+- Le presentazioni partono come proiezione di diapositive
+- Gli archivi RAR, tar e gzip si aprono come elenco dei file che contengono
+- I vecchi documenti OpenOffice.org mostrano tutto il loro contenuto, e si aprono più PDF danneggiati

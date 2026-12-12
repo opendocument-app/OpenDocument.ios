@@ -1,0 +1,4 @@
+- Dokument öppnas där du slutade, och PDF-filer kan läsas en sida i taget
+- Presentationer spelas upp som bildspel
+- RAR-, tar- och gzip-arkiv öppnas som en lista över filerna
+- Gamla OpenOffice.org-dokument visas med allt innehåll, och fler skadade PDF-filer kan öppnas

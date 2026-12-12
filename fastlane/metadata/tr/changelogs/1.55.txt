@@ -1,0 +1,4 @@
+- Belgeler kaldığınız yerden açılıyor, PDF'ler de sayfa sayfa okunabiliyor
+- Sunumlar slayt gösterisi olarak oynatılıyor
+- RAR, tar ve gzip arşivleri içlerindeki dosyaların listesi olarak açılıyor
+- Eski OpenOffice.org belgeleri tüm içerikleriyle görünüyor, bozuk PDF'lerin de daha çoğu açılıyor

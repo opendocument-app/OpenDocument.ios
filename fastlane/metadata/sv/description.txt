@@ -20,7 +20,7 @@ DOKUMENTEN MED DIG – VAR DU ÄN ÄR
 
 Dessutom stöder dokumentläsaren så många andra filformat som möjligt:
 - Portable Document Format (PDF)
-- Arkiv: ZIP
+- Arkiv: ZIP, RAR, TAR, GZIP
 - Bilder: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG med flera
 - Video: MP4, WEBM med flera
 - Ljud: MP3, OGG med flera
