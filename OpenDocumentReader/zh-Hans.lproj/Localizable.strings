@@ -273,3 +273,4 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "你所在的地区没有需要选择的广告隐私设置。";
+"menu_present" = "演示";

@@ -14,7 +14,7 @@ import WebKit
 // taken from: https://developer.apple.com/documentation/uikit/view_controllers/building_a_document_browser-based_app
 class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDelegate,
     SKStoreProductViewControllerDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler,
-    UIColorPickerViewControllerDelegate
+    UIColorPickerViewControllerDelegate, UIGestureRecognizerDelegate
 {
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
@@ -183,6 +183,24 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private var isFullscreen = false
 
+    /// A presentation shown one slide at a time, in landscape and without the bar - see ``present()``.
+    private(set) var isPresenting = false
+    /// The web view's place while reading, and while presenting: the slide's shape, centred.
+    private var readingConstraints: [NSLayoutConstraint] = []
+    private var presentingConstraints: [NSLayoutConstraint] = []
+    private lazy var readingBackground = view.backgroundColor
+    /// The way out of a slide show, which has no bar.
+    private lazy var stopPresentingButton: UIButton = {
+        let button = UIButton(type: .close)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isHidden = true
+        button.addTarget(self, action: #selector(stopPresenting), for: .touchUpInside)
+
+        return button
+    }()
+    /// Taps on the sides and sideways swipes, which turn a page shown on its own.
+    private var pageTurnGestures: [UIGestureRecognizer] = []
+
     /// Where the reader left this document last time, until its first page loads.
     private var positionToRestore: ReadingPosition?
     /// How far down to scroll once the page's height settles.
@@ -224,6 +242,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         setUpEditToolBar()
         barStack.insertArrangedSubview(readAloud.bar, at: 2)
         setUpPageMessages()
+        setUpPageTurning()
 
         setVCconstraints()
         hideSearchBar()
@@ -397,6 +416,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if let documentNavigation, navigation === documentNavigation {
             hasRenderedDocument = true
             restorePendingScroll()
+            if isPresenting {
+                run(Self.bareSlidesScript)
+            }
 
             stageScreenshot()
 
@@ -573,10 +595,44 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         pageTabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor).isActive = true
         pageTabBarHeight.isActive = true
 
-        webview.topAnchor.constraint(equalTo: pageTabBar.bottomAnchor).isActive = true
-        webview.leadingAnchor.constraint(equalTo: view.leadingAnchor).isActive = true
-        webview.trailingAnchor.constraint(equalTo: view.trailingAnchor).isActive = true
-        webview.bottomAnchor.constraint(equalTo: view.bottomAnchor).isActive = true
+        readingConstraints = [
+            webview.topAnchor.constraint(equalTo: pageTabBar.bottomAnchor),
+            webview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ]
+        NSLayoutConstraint.activate(readingConstraints)
+
+        view.addSubview(stopPresentingButton)
+        NSLayoutConstraint.activate([
+            stopPresentingButton.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor, constant: 8),
+            stopPresentingButton.leadingAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
+        ])
+    }
+
+    /// As large as fits under the banner, in the slide's shape.
+    private func makePresentingConstraints(ratio: CGFloat) -> [NSLayoutConstraint] {
+        let area = UILayoutGuide()
+        view.addLayoutGuide(area)
+
+        let fill = [
+            webview.widthAnchor.constraint(equalTo: area.widthAnchor),
+            webview.heightAnchor.constraint(equalTo: area.heightAnchor),
+        ]
+        fill.forEach { $0.priority = .defaultHigh }
+
+        return fill + [
+            area.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor),
+            area.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            area.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            area.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            webview.centerXAnchor.constraint(equalTo: area.centerXAnchor),
+            webview.centerYAnchor.constraint(equalTo: area.centerYAnchor),
+            webview.widthAnchor.constraint(lessThanOrEqualTo: area.widthAnchor),
+            webview.heightAnchor.constraint(lessThanOrEqualTo: area.heightAnchor),
+            webview.widthAnchor.constraint(equalTo: webview.heightAnchor, multiplier: ratio),
+        ]
     }
 
     /// The paid app and the pass have no ad and no house ad either, so the slot collapses.
@@ -691,7 +747,140 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     override var prefersStatusBarHidden: Bool {
-        return isFullscreen
+        return isFullscreen || isPresenting
+    }
+
+    override var prefersHomeIndicatorAutoHidden: Bool { isPresenting }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        isPresenting ? .landscape : super.supportedInterfaceOrientations
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        guard isPresenting else { return nil }
+
+        return [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(stopPresenting))]
+    }
+
+    // MARK: - one page at a time
+
+    /// The slides one at a time, in landscape: the bar, the strip and the search go.
+    func present() {
+        guard let document, !isPresenting else { return }
+
+        AnalyticsManager.shared.report("menu_present")
+
+        readAloud.stop()
+        hideSearchBar()
+        showPresenting(true)
+        renderAgainAtPage { document.singlePage = true }
+    }
+
+    @objc func stopPresenting() {
+        guard let document, isPresenting else { return }
+
+        showPresenting(false)
+        renderAgainAtPage { document.singlePage = false }
+    }
+
+    private func showPresenting(_ presenting: Bool) {
+        isPresenting = presenting
+
+        NSLayoutConstraint.deactivate(presenting ? readingConstraints : presentingConstraints)
+        let ratio = document?.pageSize.map { $0.width / $0.height } ?? 16 / 9
+        presentingConstraints = presenting ? makePresentingConstraints(ratio: ratio) : []
+        NSLayoutConstraint.activate(presenting ? presentingConstraints : readingConstraints)
+
+        barStack.isHidden = presenting
+        stopPresentingButton.isHidden = !presenting
+        view.backgroundColor = presenting ? .black : readingBackground
+
+        setNeedsStatusBarAppearanceUpdate()
+        setNeedsUpdateOfHomeIndicatorAutoHidden()
+        if #available(iOS 16.0, *) {
+            setNeedsUpdateOfSupportedInterfaceOrientations()
+            if presenting {
+                view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape))
+            }
+        }
+    }
+
+    /// Renders the document again after `change`, at the page on screen: a scroll position in one
+    /// layout means nothing in the other.
+    private func renderAgainAtPage(_ change: @escaping () -> Void) {
+        webview.evaluateJavaScript("window.odr && odr.getPage ? odr.getPage() : null") { [weak self] page, _ in
+            guard let self, let document = self.document else { return }
+
+            self.positionToRestore = ReadingPosition(tab: document.page, page: page as? Int, fraction: 0)
+            change()
+            document.reload()
+        }
+    }
+
+    /// Each slide edge to edge on black, without the column's gaps and shadows.
+    private static let bareSlidesScript = """
+        (function () {
+            var style = document.createElement('style');
+            style.textContent = 'html,body{background:#000!important}'
+                + '.odr-pages{padding:0!important;gap:0!important}'
+                + '.odr-page-outer{margin:0!important;box-shadow:none!important}';
+            document.head.appendChild(style);
+        })()
+        """
+
+    private func setUpPageTurning() {
+        let tap = UITapGestureRecognizer(target: self, action: #selector(pageTapped(_:)))
+        let next = UISwipeGestureRecognizer(target: self, action: #selector(pageSwiped(_:)))
+        next.direction = .left
+        let previous = UISwipeGestureRecognizer(target: self, action: #selector(pageSwiped(_:)))
+        previous.direction = .right
+
+        pageTurnGestures = [tap, next, previous]
+        for gesture in pageTurnGestures {
+            gesture.delegate = self
+            webview.addGestureRecognizer(gesture)
+        }
+    }
+
+    /// A page shown on its own, not edited and not zoomed in: a zoomed page pans instead.
+    private var turnsPages: Bool {
+        let scrollView = webview.scrollView
+
+        return document?.singlePage == true && !isEditingDocument
+            && scrollView.zoomScale <= scrollView.minimumZoomScale + 0.01
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        !pageTurnGestures.contains(gestureRecognizer) || turnsPages
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        pageTurnGestures.contains(gestureRecognizer)
+    }
+
+    /// The left third goes back, the right third on; the middle is the page's own.
+    @objc private func pageTapped(_ gesture: UITapGestureRecognizer) {
+        let x = gesture.location(in: webview).x
+        let third = webview.bounds.width / 3
+
+        if x < third {
+            turnPage(by: -1)
+        } else if x > 2 * third {
+            turnPage(by: 1)
+        }
+    }
+
+    /// A swipe to the left brings the next page in from the right.
+    @objc private func pageSwiped(_ gesture: UISwipeGestureRecognizer) {
+        turnPage(by: gesture.direction == .left ? 1 : -1)
+    }
+
+    /// Past either end the page stays.
+    func turnPage(by offset: Int) {
+        run("window.odr && odr.setPage && odr.setPage(odr.getPage() + \(offset))")
     }
 
     func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
@@ -1514,6 +1703,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     AnalyticsManager.shared.report("menu_tts")
                     self?.readAloud.start()
                 })
+        }
+        if document?.isPresentation == true, !isEditingDocument {
+            reading.append(
+                UIAction(
+                    title: NSLocalizedString("menu_present", comment: ""),
+                    image: UIImage(systemName: "play.rectangle")
+                ) { [weak self] _ in self?.present() })
         }
         reading.append(
             UIAction(

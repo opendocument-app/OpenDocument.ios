@@ -94,6 +94,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var hasText = false
     /// Whether the file is a text document, which page borders change. A pdf's pages are its own.
     @objc private(set) var takesPageBorders = false
+    /// Whether the file is a presentation.
+    @objc private(set) var isPresentation = false
     /// Whether the open document has edits that a failed save did not write.
     @objc private(set) var hasUnwrittenEdits = false
 
@@ -122,7 +124,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         into outputPath: String,
         with password: String?,
         editable: Bool,
-        scope: HtmlEditingScope
+        scope: HtmlEditingScope,
+        singlePage: Bool = false
     ) throws {
         lock.lock()
         defer { lock.unlock() }
@@ -135,6 +138,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pdfFile = nil
         isArchive = false
         takesPageBorders = false
+        isPresentation = false
         pageSize = .zero
         isPrintablePdf = false
         hasText = false
@@ -178,6 +182,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // a text document shows as separate pages, unless the reader turned the borders off
         config.textDocumentMargin = ReadingSettings.pageBorders
         config.textDocumentPagination = ReadingSettings.pageBorders
+        config.pageLayout = singlePage ? .single : .continuous
         // follows the phone, unless documents are kept light; a pdf stays light
         config.colorScheme = ReadingSettings.keepsDocumentsLight ? .light : .system
         // served with the pages rather than inlined as base64
@@ -261,6 +266,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
         takesPageBorders = documentType == .text && !file.isPdfFile
+        isPresentation = documentType == .presentation
 
         isArchive = file.isArchiveFile
         pageNames = views.map(\.name)

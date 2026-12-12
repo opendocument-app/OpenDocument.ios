@@ -273,3 +273,4 @@
 
 /* Ad privacy choices tapped where Google has no form to show */
 "privacy_options_none" = "Donde está no hay opciones de privacidad de los anuncios que elegir.";
+"menu_present" = "Presentar";
