@@ -126,6 +126,7 @@ def boot(simulator: str, attempts: int = 3) -> None:
     """Boots the simulator and stops its push service. On CI a simulator of a just
     downloaded iOS can shut down again right after bootstatus says it is up, so it
     has to stay up for a while before it counts as booted."""
+    fresh = state(simulator) != "Booted"
     for attempt in range(1, attempts + 1):
         subprocess.run(["xcrun", "simctl", "boot", simulator], capture_output=True)
         subprocess.run(["xcrun", "simctl", "bootstatus", simulator, "-b"], stdout=subprocess.DEVNULL)
@@ -138,25 +139,26 @@ def boot(simulator: str, attempts: int = 3) -> None:
         time.sleep(15)
     else:
         raise SystemExit("error: the simulator does not stay booted")
-    stop_push_service(simulator)
+    stop_push_service(simulator, 120 if fresh else 0)
     run("xcrun", "simctl", "status_bar", simulator, "override", *STATUS_BAR)
 
 
-def stop_push_service(simulator: str, timeout: float = 120) -> None:
+def stop_push_service(simulator: str, timeout: float) -> None:
     """Without a network the push service retries without end and starves the app
     (see the Fastfile). It starts a while after the boot, and stopping it before
-    then stops nothing, so this waits for it."""
+    then stops nothing, so this waits for it up to `timeout` seconds."""
     deadline = time.time() + timeout
-    while time.time() < deadline:
+    while True:
         services = subprocess.run(["xcrun", "simctl", "spawn", simulator, "launchctl", "list"],
                                   capture_output=True, text=True).stdout
         if any(line.split()[-1:] == ["com.apple.apsd"] and not line.startswith("-")
                for line in services.splitlines()):
             break
+        if time.time() >= deadline:
+            if timeout:
+                print("warning: the push service never started", file=sys.stderr)
+            return
         time.sleep(2)
-    else:
-        print("warning: the push service never started", file=sys.stderr)
-        return
     stopped = subprocess.run(["xcrun", "simctl", "spawn", simulator, "launchctl", "bootout",
                               "system/com.apple.apsd"], capture_output=True, text=True)
     if stopped.returncode:
@@ -200,6 +202,7 @@ def record(devices: list[str], out: Path, ios: str | None = None, attempts: int 
 
     simulator = udid(devices, ios)
     # a CI simulator now and then stalls a walk at a step that passes the next time
+    attempts = max(1, attempts)
     for attempt in range(1, attempts + 1):
         boot(simulator)
         failed = walk(simulator, out)
@@ -208,8 +211,9 @@ def record(devices: list[str], out: Path, ios: str | None = None, attempts: int 
         print(f"error: the walk through the app failed, try {attempt} of {attempts}; "
               "the recording shows where", file=sys.stderr, flush=True)
         if attempt < attempts:
-            # the next walk starts from a clean install, without what this one made
+            # the next walk starts from a clean install and a fresh boot
             subprocess.run(["xcrun", "simctl", "uninstall", simulator, APP], capture_output=True)
+            subprocess.run(["xcrun", "simctl", "shutdown", simulator], capture_output=True)
     return failed
 
 

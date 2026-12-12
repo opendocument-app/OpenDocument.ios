@@ -1,5 +1,6 @@
 require "base64"
 require "json"
+require "open3"
 require "fileutils"
 require "shellwords"
 require "tmpdir"
@@ -145,13 +146,33 @@ def quiet_test_simulator
 
   udid = phone["udid"]
   UI.message("testing on #{phone['name']} (#{udid})")
-  sh("xcrun", "simctl", "boot", udid) unless phone["state"] == "Booted"
+  fresh = phone["state"] != "Booted"
+  sh("xcrun", "simctl", "boot", udid) if fresh
   sh("xcrun", "simctl", "bootstatus", udid, "-b")
+  stop_push_service(udid, fresh ? 120 : 0)
+
+  udid
+end
+
+# The push service starts a while after the boot, and stopping it before then
+# stops nothing: so it is waited for, up to timeout seconds.
+def stop_push_service(udid, timeout)
+  deadline = Time.now + timeout
+  until push_service_running?(udid)
+    if Time.now >= deadline
+      UI.important("the push service never started") if timeout.positive?
+      return
+    end
+    sleep(2)
+  end
   sh("xcrun", "simctl", "spawn", udid, "launchctl", "bootout", "system/com.apple.apsd") do |status, output|
     UI.important("could not stop the push service: #{output}") unless status.success?
   end
+end
 
-  udid
+def push_service_running?(udid)
+  services, = Open3.capture2("xcrun", "simctl", "spawn", udid, "launchctl", "list")
+  services.lines.any? { |line| line.split.last == "com.apple.apsd" && !line.start_with?("-") }
 end
 
 # ODR_SCREENSHOT_IOS, or else the newest iOS installed. The release run pins an
