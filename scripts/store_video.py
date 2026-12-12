@@ -108,22 +108,65 @@ def udid(devices: list[str], ios: str | None = None) -> str:
     raise SystemExit(f"no simulator called any of {devices}" + (f" on iOS {ios}" if ios else ""))
 
 
-def record(devices: list[str], out: Path, ios: str | None = None) -> int:
-    # absolute: the test runs elsewhere, and writes its steps here
-    out = out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    for stale in ("recording.mov", "steps.json", "started.txt"):
-        (out / stale).unlink(missing_ok=True)
+# the ODR Screenshots scheme builds the Pro app
+APP = "at.tomtasche.reader"
 
-    simulator = udid(devices, ios)
-    subprocess.run(["xcrun", "simctl", "boot", simulator], capture_output=True)
-    run("xcrun", "simctl", "bootstatus", simulator, "-b", stdout=subprocess.DEVNULL)
-    # without a network the push service retries without end and starves the app (see the Fastfile)
+
+def state(simulator: str) -> str:
+    listing = json.loads(subprocess.run(["xcrun", "simctl", "list", "devices", "-j"],
+                                        check=True, capture_output=True, text=True).stdout)["devices"]
+    for devices in listing.values():
+        for device in devices:
+            if device["udid"] == simulator:
+                return device["state"]
+    return "missing"
+
+
+def boot(simulator: str, attempts: int = 3) -> None:
+    """Boots the simulator and stops its push service. On CI a simulator of a just
+    downloaded iOS can shut down again right after bootstatus says it is up, so it
+    has to stay up for a while before it counts as booted."""
+    for attempt in range(1, attempts + 1):
+        subprocess.run(["xcrun", "simctl", "boot", simulator], capture_output=True)
+        subprocess.run(["xcrun", "simctl", "bootstatus", simulator, "-b"], stdout=subprocess.DEVNULL)
+        time.sleep(10)
+        if state(simulator) == "Booted":
+            break
+        print(f"warning: the simulator shut down after booting, try {attempt} of {attempts}",
+              file=sys.stderr, flush=True)
+        subprocess.run(["xcrun", "simctl", "shutdown", simulator], capture_output=True)
+        time.sleep(15)
+    else:
+        raise SystemExit("error: the simulator does not stay booted")
+    stop_push_service(simulator)
+    run("xcrun", "simctl", "status_bar", simulator, "override", *STATUS_BAR)
+
+
+def stop_push_service(simulator: str, timeout: float = 120) -> None:
+    """Without a network the push service retries without end and starves the app
+    (see the Fastfile). It starts a while after the boot, and stopping it before
+    then stops nothing, so this waits for it."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        services = subprocess.run(["xcrun", "simctl", "spawn", simulator, "launchctl", "list"],
+                                  capture_output=True, text=True).stdout
+        if any(line.split()[-1:] == ["com.apple.apsd"] and not line.startswith("-")
+               for line in services.splitlines()):
+            break
+        time.sleep(2)
+    else:
+        print("warning: the push service never started", file=sys.stderr)
+        return
     stopped = subprocess.run(["xcrun", "simctl", "spawn", simulator, "launchctl", "bootout",
                               "system/com.apple.apsd"], capture_output=True, text=True)
     if stopped.returncode:
         print(f"warning: could not stop the push service: {stopped.stderr.strip()}", file=sys.stderr)
-    run("xcrun", "simctl", "status_bar", simulator, "override", *STATUS_BAR)
+
+
+def walk(simulator: str, out: Path) -> int:
+    """Records one walk through the app, and returns the test's exit code."""
+    for stale in ("recording.mov", "steps.json", "started.txt"):
+        (out / stale).unlink(missing_ok=True)
 
     recorder = subprocess.Popen(
         ["xcrun", "simctl", "io", simulator, "recordVideo", "--codec=h264", "--force",
@@ -147,10 +190,27 @@ def record(devices: list[str], out: Path, ios: str | None = None) -> int:
 
     recorder.send_signal(signal.SIGINT)
     recorder.wait(timeout=120)
-
-    if test.returncode:
-        print("error: the walk through the app failed; the recording shows where", file=sys.stderr)
     return test.returncode
+
+
+def record(devices: list[str], out: Path, ios: str | None = None, attempts: int = 2) -> int:
+    # absolute: the test runs elsewhere, and writes its steps here
+    out = out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+
+    simulator = udid(devices, ios)
+    # a CI simulator now and then stalls a walk at a step that passes the next time
+    for attempt in range(1, attempts + 1):
+        boot(simulator)
+        failed = walk(simulator, out)
+        if not failed:
+            return 0
+        print(f"error: the walk through the app failed, try {attempt} of {attempts}; "
+              "the recording shows where", file=sys.stderr, flush=True)
+        if attempt < attempts:
+            # the next walk starts from a clean install, without what this one made
+            subprocess.run(["xcrun", "simctl", "uninstall", simulator, APP], capture_output=True)
+    return failed
 
 
 def ffmpeg() -> str:
@@ -305,6 +365,7 @@ def main() -> int:
                                 "default iPhone 18 Pro Max")
     recording.add_argument("--ios", help="the iOS to record on, such as 26.5; default the newest")
     recording.add_argument("--out", type=Path, default=ROOT / "build" / "preview" / "iphone")
+    recording.add_argument("--attempts", type=int, default=2, help="walks to try before giving up")
     composing = commands.add_parser("compose")
     composing.add_argument("--recording", type=Path, default=ROOT / "build" / "preview" / "iphone")
     composing.add_argument("--frames", type=Path, required=True, help="storeframe video's --out")
@@ -317,7 +378,7 @@ def main() -> int:
         lite_frames(args.source)
         return 0
     if args.command == "record":
-        return record(args.device or ["iPhone 18 Pro Max"], args.out, args.ios)
+        return record(args.device or ["iPhone 18 Pro Max"], args.out, args.ios, args.attempts)
     return compose(args.recording, args.frames, args.out)
 
 
