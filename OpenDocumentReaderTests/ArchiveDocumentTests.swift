@@ -3,7 +3,7 @@ import XCTest
 
 @testable import OpenDocumentReader
 
-/// A zip that is only a zip: odrcore lists what is inside it, and the listing's
+/// An archive that is only an archive: odrcore lists what is inside it, and the listing's
 /// links have to lead somewhere.
 class ArchiveDocumentTests: XCTestCase {
     private let temporaryDirectory = NSTemporaryDirectory()
@@ -46,6 +46,24 @@ class ArchiveDocumentTests: XCTestCase {
             documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
 
         XCTAssertEqual(wrapper.pageNames, ["files"])
+    }
+
+    /// A gzipped tar lists its files as a zip does.
+    func testATarballTranslatesIntoItsListing() throws {
+        let wrapper = CoreWrapper()
+
+        try wrapper.translate(
+            try copyFixture(ofType: "tgz").path, into: temporaryDirectory, with: nil, editable: false,
+            scope: .document)
+
+        XCTAssertEqual(wrapper.pageNames, ["files"])
+
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let html = try XCTUnwrap(String(data: data, encoding: .utf8))
+
+        for name in ["notes.txt", "holiday/photo.jpg", "holiday/second.jpg"] {
+            XCTAssertTrue(html.contains(name), html)
+        }
     }
 
     /// Nothing in a zip is editable, whatever the file inside it is.
