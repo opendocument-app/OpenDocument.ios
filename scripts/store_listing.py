@@ -6,6 +6,7 @@ import argparse
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -269,6 +270,13 @@ def main(argv=None):
         what = f"the {args.app} listing and notes" if args.app else "the notes"
         print(f"staged {what} of {len(texts)} locales for {version} in {args.stage}")
     else:
+        # each app's whole listing, as the listing job stages it
+        for app in APPS:
+            with tempfile.TemporaryDirectory() as scratch:
+                try:
+                    stage(texts, scratch, app=app)
+                except (OSError, ValueError) as reason:
+                    return fail(f"{app}: {reason}")
         print(f"{version} has store copy in all {len(texts)} locales: {', '.join(texts)}")
 
     return 0
