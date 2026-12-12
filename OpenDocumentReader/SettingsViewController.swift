@@ -144,7 +144,7 @@ final class SettingsViewController: UITableViewController {
         case .tracking:
             onTracking?(self)
         case .whatsNew:
-            navigationController?.pushViewController(WhatsNewViewController(fromSettings: true), animated: true)
+            navigationController?.pushViewController(WhatsNewViewController(onRequest: true), animated: true)
         case .support:
             AnalyticsManager.shared.report("settings_support")
             dismiss(animated: true) { [onSupport] in onSupport?() }

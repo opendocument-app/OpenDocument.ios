@@ -284,3 +284,6 @@
 "slide_layout_title" = "Макет нового слайда";
 "pro_feature_slides" = "Полужирный, курсив, цвета, размер текста, создание и объединение абзацев, а также добавление, удаление и перемещение слайдов — функции Pro. Выделение цветом доступно бесплатно.";
 "edit_refused_last_slide" = "В презентации должен быть хотя бы один слайд.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Приложение обновлено";
+"whats_new_hint_see" = "Что нового";

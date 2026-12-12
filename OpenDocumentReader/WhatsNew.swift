@@ -7,6 +7,7 @@ enum WhatsNew {
     static let number = 1
 
     private static let seenKey = "whats_new_seen"
+    private static let hintedKey = "whats_new_hinted"
 
     /// At every launch, after the opened count: a new install has nothing to catch up on, and
     /// stores ``number``. An update from before this screen stored nothing, and is due.
@@ -25,11 +26,21 @@ enum WhatsNew {
     static func markSeen(defaults: UserDefaults = .standard) {
         defaults.set(number, forKey: seenKey)
     }
+
+    /// Whether the hint over a document from another app is due: once per ``number``. The pages
+    /// stay due after it, for a launch from the icon.
+    static func isHintDue(defaults: UserDefaults = .standard) -> Bool {
+        isDue(defaults: defaults) && defaults.integer(forKey: hintedKey) < number
+    }
+
+    static func markHinted(defaults: UserDefaults = .standard) {
+        defaults.set(number, forKey: hintedKey)
+    }
 }
 
 /// The pages after an update: one change each, Next in the same place on every page, and Done on
-/// the last. No close and no skip, and a swipe down does not close it. From Settings the same
-/// pages come with the navigation bar's back button.
+/// the last. No close and no skip, and a swipe down does not close it. Asked for, from Settings or
+/// the hint over a document, the same pages come with a way back.
 final class WhatsNewViewController: UIViewController {
 
     private struct Page {
@@ -55,7 +66,7 @@ final class WhatsNewViewController: UIViewController {
             symbols: ["backward.end", "pause", "forward.end", "speaker.wave.2"]),
     ]
 
-    private let fromSettings: Bool
+    private let onRequest: Bool
     private var page = 0
 
     private let art = UIStackView()
@@ -64,14 +75,15 @@ final class WhatsNewViewController: UIViewController {
     private let dots = UIPageControl()
     private let nextButton = UIButton(configuration: .filled())
 
-    /// The pages by themselves after an update; `fromSettings` pushes them with a back button.
-    init(fromSettings: Bool) {
-        self.fromSettings = fromSettings
+    /// The pages by themselves after an update; `onRequest` shows them in a navigation controller,
+    /// pushed or presented, with a way back.
+    init(onRequest: Bool) {
+        self.onRequest = onRequest
 
         super.init(nibName: nil, bundle: nil)
 
         title = NSLocalizedString("whats_new", comment: "")
-        if !fromSettings {
+        if !onRequest {
             modalPresentationStyle = .fullScreen
             isModalInPresentation = true
         }
@@ -85,7 +97,7 @@ final class WhatsNewViewController: UIViewController {
     static func presentIfDue(from host: UIViewController) -> Bool {
         guard WhatsNew.isDue() else { return false }
 
-        host.present(WhatsNewViewController(fromSettings: false), animated: true)
+        host.present(WhatsNewViewController(onRequest: false), animated: true)
 
         return true
     }
@@ -101,7 +113,7 @@ final class WhatsNewViewController: UIViewController {
         label.font = .preferredFont(forTextStyle: .subheadline).withTraits(.traitBold)
         label.textColor = .secondaryLabel
         label.adjustsFontForContentSizeCategory = true
-        label.isHidden = fromSettings
+        label.isHidden = onRequest
 
         art.axis = .horizontal
         art.spacing = 14
@@ -209,11 +221,19 @@ final class WhatsNewViewController: UIViewController {
         }
 
         WhatsNew.markSeen()
-        if fromSettings {
+        if onRequest, navigationController?.viewControllers.first !== self {
             navigationController?.popViewController(animated: true)
         } else {
             dismiss(animated: true)
         }
+    }
+
+    /// The pages over `host`, asked for: Close or Done goes back to it.
+    static func presentOnRequest(from host: UIViewController) {
+        let pages = WhatsNewViewController(onRequest: true)
+        pages.navigationItem.leftBarButtonItem = UIBarButtonItem(
+            systemItem: .close, primaryAction: UIAction { [weak pages] _ in pages?.dismiss(animated: true) })
+        host.present(UINavigationController(rootViewController: pages), animated: true)
     }
 
     /// For the tests: the page shown, and what its button says.

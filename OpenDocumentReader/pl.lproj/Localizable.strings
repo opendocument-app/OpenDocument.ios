@@ -284,3 +284,6 @@
 "slide_layout_title" = "Układ nowego slajdu";
 "pro_feature_slides" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, nowe lub połączone akapity oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.";
 "edit_refused_last_slide" = "Prezentacja musi mieć co najmniej jeden slajd.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Aplikacja została zaktualizowana";
+"whats_new_hint_see" = "Zobacz, co nowego";

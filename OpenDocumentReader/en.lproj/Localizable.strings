@@ -285,3 +285,6 @@
 "slide_layout_title" = "Layout of the new slide";
 "pro_feature_slides" = "Bold, italic, colors, text size, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.";
 "edit_refused_last_slide" = "A presentation needs at least one slide.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "The app was updated";
+"whats_new_hint_see" = "See what's new";

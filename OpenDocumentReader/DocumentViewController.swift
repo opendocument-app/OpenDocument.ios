@@ -131,6 +131,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether the edit starts as soon as the page is up: a document New just made.
     var editsWhenShown = false
 
+    /// Whether another app handed the document over, which gets the hint at What's new.
+    var openedFromAnotherApp = false
+
+    /// The hint at What's new while it is up.
+    private(set) weak var whatsNewHint: UIButton?
+
     /// Whether the selection shows a highlight, or in a sheet a fill, as the
     /// page last said.
     private var selectionHasHighlight = false
@@ -540,6 +546,56 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private func trialScreenMayBeDue() {
         (presentingViewController as? DocumentBrowserViewController)?.showTrialScreenIfDue()
+        // a trial screen or a consent form goes first, and the hint waits for the next document
+        showWhatsNewHintIfDue()
+    }
+
+    /// A hint over a document from another app points at What's new, once per release.
+    private func showWhatsNewHintIfDue() {
+        guard openedFromAnotherApp, isReadyForTrialScreen, ScreenshotMode.screen == nil,
+            !Trial.shared.isScreenPending, !AdPrivacy.isBusy, !AdPrivacy.askedThisLaunch, WhatsNew.isHintDue()
+        else { return }
+
+        WhatsNew.markHinted()
+        AnalyticsManager.shared.report("whats_new_hint")
+
+        var configuration = UIButton.Configuration.filled()
+        configuration.cornerStyle = .capsule
+        configuration.title = NSLocalizedString("whats_new_hint_see", comment: "")
+        configuration.subtitle = NSLocalizedString("whats_new_hint", comment: "")
+        configuration.titleAlignment = .center
+        let hint = UIButton(configuration: configuration)
+        hint.accessibilityIdentifier = "whats-new-hint"
+        hint.addAction(
+            UIAction { [weak self, weak hint] _ in
+                hint?.removeFromSuperview()
+                guard let self, self.presentedViewController == nil, !self.isEditingDocument else { return }
+
+                AnalyticsManager.shared.report("whats_new_hint_open")
+                // this launch's screen: no rating prompt after it
+                DocumentBrowserViewController.whatsNewShown = true
+                WhatsNewViewController.presentOnRequest(from: self)
+            }, for: .primaryActionTriggered)
+
+        hint.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(hint)
+        NSLayoutConstraint.activate([
+            hint.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            hint.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            hint.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
+        ])
+        hint.titleLabel?.numberOfLines = 0
+        whatsNewHint = hint
+
+        // VoiceOver reads it out and keeps it until it is used
+        guard !UIAccessibility.isVoiceOverRunning else {
+            UIAccessibility.post(notification: .layoutChanged, argument: hint)
+
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak hint] in
+            UIView.animate(withDuration: 0.3, animations: { hint?.alpha = 0 }) { _ in hint?.removeFromSuperview() }
+        }
     }
 
     /// The banner's size follows the orientation; the consent behind it does not.
@@ -784,6 +840,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         readAloud.stop()
         hideSearchBar()
+        whatsNewHint?.removeFromSuperview()
         showPresenting(true)
         renderAgainAtPage { document.singlePage = true }
     }
@@ -2343,6 +2400,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     func documentEditingStarted(_ doc: Document) {
+        whatsNewHint?.removeFromSuperview()
         readAloud.stop()
         isEditingDocument = true
         beginEditSession()
