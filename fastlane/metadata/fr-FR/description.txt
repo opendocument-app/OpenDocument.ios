@@ -18,7 +18,7 @@ LA VISIONNEUSE DE DOCUMENTS TOUT-EN-UN
 
 VOS DOCUMENTS AVEC VOUS - OÙ QUE VOUS SOYEZ
 
-Par ailleurs, la visionneuse de documents a pour objectif de prendre en charge au mieux de nombreux autres formats de fichiers :
+La visionneuse prend aussi en charge de nombreux autres formats :
 - Portable Document Format (PDF)
 - Archives : ZIP, RAR, TAR, GZIP
 - Images : JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc
