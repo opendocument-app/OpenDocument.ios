@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "O app foi atualizado";
 "whats_new_hint_see" = "Ver novidades";
+"action_unavailable" = "Indisponível";
+"edit_refused_encrypted" = "Ainda não é possível editar documentos protegidos por senha.";

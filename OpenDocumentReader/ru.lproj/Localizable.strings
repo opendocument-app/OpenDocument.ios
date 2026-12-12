@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Приложение обновлено";
 "whats_new_hint_see" = "Что нового";
+"action_unavailable" = "Недоступно";
+"edit_refused_encrypted" = "Документы, защищённые паролем, пока нельзя редактировать.";

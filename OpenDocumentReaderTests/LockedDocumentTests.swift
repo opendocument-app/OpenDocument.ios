@@ -23,15 +23,14 @@ class LockedDocumentTests: XCTestCase {
 
     /// Out of the read-only test bundle, and away from the temporary directory
     /// translating uses for its cache and output.
-    private func copyFixture() throws -> URL {
+    private func copyFixture(_ name: String = "test-encrypted", ofType pathExtension: String = "doc") throws -> URL {
         let documentsURL = try FileManager.default.url(
             for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
 
-        let url = documentsURL.appendingPathComponent("locked.doc")
+        let url = documentsURL.appendingPathComponent("locked." + pathExtension)
         try? FileManager.default.removeItem(at: url)
 
-        let bundlePath = try XCTUnwrap(
-            Bundle(for: Self.self).path(forResource: "test-encrypted", ofType: "doc"))
+        let bundlePath = try XCTUnwrap(Bundle(for: Self.self).path(forResource: name, ofType: pathExtension))
         try FileManager.default.copyItem(at: URL(fileURLWithPath: bundlePath), to: url)
 
         return url
@@ -83,6 +82,42 @@ class LockedDocumentTests: XCTestCase {
             [NSLocalizedString("cancel", comment: ""), NSLocalizedString("ok", comment: "")])
         XCTAssertNotNil(controller.document, "the reader let go of the document")
     }
+
+    /// odrcore edits an odt, but cannot save one it holds decrypted with its
+    /// password: Edit stays, dimmed, and only says why.
+    func testAPasswordProtectedOdtOpensButDoesNotEdit() throws {
+        let wrapper = CoreWrapper()
+
+        try wrapper.translate(
+            try copyFixture("test-password", ofType: "odt").path, into: temporaryDirectory,
+            with: odtPassword, editable: true, scope: .document)
+
+        XCTAssertFalse(wrapper.isEditable)
+        XCTAssertTrue(wrapper.isLockedByPassword)
+    }
+
+    func testEditOverAPasswordProtectedOdtSaysWhy() throws {
+        try present(try copyFixture("test-password", ofType: "odt"))
+        document.password = odtPassword
+
+        let opened = expectation(description: "opened")
+        document.open { _ in opened.fulfill() }
+        wait(for: [opened], timeout: 60)
+        waitForPage(where: "document.body.innerText.length > 0")
+
+        XCTAssertTrue(controller.canEdit)
+        XCTAssertEqual(
+            controller.editButton.accessibilityValue, NSLocalizedString("action_unavailable", comment: ""))
+
+        controller.editDocument()
+
+        let toast = try XCTUnwrap(waitForAlert())
+        XCTAssertEqual(toast.message, NSLocalizedString("edit_refused_encrypted", comment: ""))
+        XCTAssertFalse(document.edit)
+    }
+
+    /// The password of the droid's `password-test.odt`.
+    private let odtPassword = "passwort"
 
     private func waitForAlert() -> UIAlertController? {
         let deadline = Date().addingTimeInterval(30)

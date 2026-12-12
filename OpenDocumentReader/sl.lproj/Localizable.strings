@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikacija je posodobljena";
 "whats_new_hint_see" = "Oglejte si novosti";
+"action_unavailable" = "Ni na voljo";
+"edit_refused_encrypted" = "Dokumentov, zaščitenih z geslom, še ni mogoče urejati.";

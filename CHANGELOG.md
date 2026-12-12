@@ -24,6 +24,7 @@ Rules:
 - Add, delete and move slides while editing a presentation.
 - A document opened from another app after an update points at What's new.
 - RAR, tar and gzip archives open as a list of their files.
+- A password-protected document shows Edit dimmed. A tap says that such documents cannot be edited yet.
 
 ### Changed
 

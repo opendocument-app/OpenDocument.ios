@@ -287,3 +287,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Nuashonraíodh an aip";
 "whats_new_hint_see" = "Féach cad atá nua";
+"action_unavailable" = "Níl ar fáil";
+"edit_refused_encrypted" = "Ní féidir cáipéisí atá cosanta le focal faire a chur in eagar fós.";

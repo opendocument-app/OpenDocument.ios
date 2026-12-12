@@ -288,3 +288,5 @@
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "The app was updated";
 "whats_new_hint_see" = "See what's new";
+"action_unavailable" = "Unavailable";
+"edit_refused_encrypted" = "Password-protected documents cannot be edited yet.";

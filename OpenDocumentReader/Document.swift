@@ -87,6 +87,8 @@ class Document: UIDocument {
     public var isArchive = false
     /// Whether the menu should offer to edit this one - see `CoreWrapper.isEditable`.
     public var isEditable = false
+    /// Whether Edit only says why it does not edit - see `CoreWrapper.isLockedByPassword`.
+    public var isLockedByPassword = false
     /// Whether this is a pdf that takes marks - see `CoreWrapper.isAnnotatable`.
     public var isAnnotatable = false
     /// Whether this is plain text - see `CoreWrapper.isPlainText`.
@@ -121,6 +123,7 @@ class Document: UIDocument {
         isArchive = false
         isEditable = false
         isAnnotatable = false
+        isLockedByPassword = false
         isPlainText = false
         pageSize = nil
         isPrintablePdf = false
@@ -160,6 +163,7 @@ class Document: UIDocument {
         isArchive = coreWrapper.isArchive
         isEditable = coreWrapper.isEditable
         isAnnotatable = coreWrapper.isAnnotatable
+        isLockedByPassword = coreWrapper.isLockedByPassword
         isPlainText = coreWrapper.isPlainText
         pageSize = coreWrapper.pageSize == .zero ? nil : coreWrapper.pageSize
         isPrintablePdf = coreWrapper.isPrintablePdf
