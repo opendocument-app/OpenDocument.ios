@@ -437,6 +437,16 @@ jobs:
           set -o pipefail
           bundle exec fastlane ios ${{ matrix.lane }} 2>&1 | tee listing.log
 
+      # Even after a failed upload: a rerun of deliver leaves sets shuffled.
+      - name: put ${{ matrix.app }}'s screenshots in order
+        if: ${{ !cancelled() }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          ODR_VERSION: ${{ steps.version.outputs.version }}
+        run: bundle exec fastlane ios orderScreenshots app:${{ matrix.app }}
+
       # Fail if deliver reports duplicate uploads or a truncated screenshot set.
       - name: the screenshots went up once each
         run: |

@@ -42,6 +42,9 @@ jobs:
         with:
           xcode-version: ${{ env.xcode_version }}
 
+      - name: test the screenshot order
+        run: ruby fastlane/test/screenshot_order_test.rb
+
       - name: run tests
         run: bundle exec fastlane tests
 
