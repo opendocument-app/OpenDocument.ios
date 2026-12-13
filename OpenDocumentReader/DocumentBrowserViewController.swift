@@ -60,8 +60,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     /// Back from a document that was read: the moment to ask for a rating. One screen by itself
     /// per launch, so not after a consent form, a trial screen or What's new, nor while one is due.
+    /// Never in a screenshot run, where the prompt would cover the browser.
     func askForReviewIfEarned() {
-        guard !Self.whatsNewShown, !whatsNewWaitsForConsent, !Trial.shared.isScreenPending,
+        guard ScreenshotMode.screen == nil, !Self.whatsNewShown, !whatsNewWaitsForConsent, !Trial.shared.isScreenPending,
             !AdPrivacy.askedThisLaunch, !AdPrivacy.isBusy, presentedViewController == nil, !isOpeningDocument
         else { return }
 
