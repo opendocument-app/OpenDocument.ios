@@ -14,7 +14,7 @@ HEPSİ BİR ARADA BELGE OKUYUCU
 *dikkatiniz dağılmasın diye belgelerinizi tam ekranda okuyun
 *belgelerinizdeki metni seçin ve kopyalayın
 *internet bağlantısı olmadan da belgelerinizin keyfini çıkarın - tamamen çevrimdışı çalışır
-*belgelerinizi Metin Okuma (Text-To-Speech) teknolojisiyle sesli dinleyin
+*belgelerinizi sesli dinleyin
 
 BELGELERİNİZ YANINIZDA - NEREDE OLURSANIZ OLUN
 
