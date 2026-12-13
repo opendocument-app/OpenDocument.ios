@@ -8,6 +8,9 @@ require "tmpdir"
 # deliver, whose upload_to_app_store this ends in
 require "deliver"
 
+# relative to fastlane/, where this file is read
+require File.expand_path("screenshot_order")
+
 # Wait for App Store Connect to list uploaded screenshots without resending them.
 # Patch via class_eval because Fastlane evaluates this file in its own namespace.
 LOOKS = 7
@@ -83,6 +86,11 @@ SCREENSHOT_DEVICES = {
   "iphone" => ["iPhone 18 Pro Max", "iPhone 17 Pro Max", "iPhone 16 Pro Max", "iPhone 15 Pro Max"],
   "ipad" => ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)", "iPad Pro (12.9-inch) (6th generation)"],
 }.freeze
+
+# What every locale's listing holds: an iPhone and an iPad set, each of the
+# screens in store_screenshots.py SCREENS.
+SETS_PER_LOCALE = 2
+SHOTS_PER_SET = 6
 
 # The App Store preview videos app_previews.yml makes, by the store's slot for
 # them: 886x1920 and 1200x1600. One per device, in English.
@@ -266,6 +274,12 @@ platform :ios do
   desc "Put the ad supported app's preview videos on ODR_VERSION, replacing those there"
   lane :uploadPreviewsLite do
     upload_previews(APPS[:lite])
+  end
+
+  desc "Put every screenshot set of the version being prepared in file name order, then check it. dry_run:true only reports"
+  lane :orderScreenshots do |options|
+    app = APPS.fetch(options[:app].to_s.to_sym) { UI.user_error!("no such app: #{options[:app]}. One of #{APPS.keys.join(', ')}.") }
+    order_screenshots(app.merge(dry_run: options[:dry_run].to_s == "true"))
   end
 
   desc "Take the App Store screenshots of both devices, in every locale the app is translated into"
@@ -547,6 +561,57 @@ platform :ios do
           results.each { |device, state, id| out.puts("| #{options[:name]} | #{device} | #{state} | `#{id}` |") }
         end
       end
+    ensure
+      FileUtils.remove_entry(File.dirname(key_path), true)
+    end
+  end
+
+  # deliver can leave a set shuffled when the store fails mid-upload and a rerun
+  # syncs it again. Fails when a set is short or still out of order.
+  private_lane :order_screenshots do |options|
+    version = ENV["ODR_VERSION"].to_s.strip
+    UI.user_error!("no version to order: set ODR_VERSION (e.g. ODR_VERSION=1.55)") if version.empty?
+
+    key_path = api_key_file
+    begin
+      Spaceship::ConnectAPI.auth(key_id: ENV.fetch("ASC_KEY_ID"), issuer_id: ENV.fetch("ASC_ISSUER_ID"), filepath: key_path)
+      app = Spaceship::ConnectAPI::App.find(options[:app_identifier])
+      UI.user_error!("App Store Connect has no app #{options[:app_identifier]}") unless app
+
+      prepared = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+      unless prepared&.app_version_state == Spaceship::ConnectAPI::AppStoreVersion::AppVersionState::PREPARE_FOR_SUBMISSION &&
+             prepared.version_string == version
+        UI.user_error!("#{options[:name]} has #{prepared&.version_string || 'no version'} (#{prepared&.app_version_state}) being prepared, not #{version}")
+      end
+      localizations = prepared.get_app_store_version_localizations
+
+      localizations.each do |localization|
+        localization.get_app_screenshot_sets.each do |set|
+          shots = set.app_screenshots || []
+          next if shots.map(&:id) == ScreenshotOrder.ordered(shots)
+
+          if options[:dry_run]
+            UI.important("#{localization.locale} #{set.screenshot_display_type} is out of order: #{shots.map(&:file_name).join(', ')}")
+          else
+            UI.message("reordering #{localization.locale} #{set.screenshot_display_type}")
+            set.reorder_screenshots(app_screenshot_ids: ScreenshotOrder.ordered(shots))
+          end
+        end
+      end
+
+      # read again, as the store now has it
+      problems = localizations.flat_map do |localization|
+        sets = localization.get_app_screenshot_sets
+        short = sets.size == SETS_PER_LOCALE ? [] : ["#{localization.locale}: #{sets.size} screenshot sets, not #{SETS_PER_LOCALE}"]
+        short + sets.flat_map do |set|
+          ScreenshotOrder.problems(set.app_screenshots || [], SHOTS_PER_SET)
+                         .map { |problem| "#{localization.locale} #{set.screenshot_display_type}: #{problem}" }
+        end
+      end
+
+      problems.each { |problem| UI.error(problem) }
+      UI.user_error!("#{options[:name]} #{version}: #{problems.size} screenshot problem(s) - look at those sets before submitting") unless problems.empty?
+      UI.success("every #{options[:name]} #{version} screenshot set is whole and in order")
     ensure
       FileUtils.remove_entry(File.dirname(key_path), true)
     end

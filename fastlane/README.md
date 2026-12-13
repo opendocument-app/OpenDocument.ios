@@ -79,6 +79,14 @@ Put the paid app's preview videos on ODR_VERSION, replacing those there
 
 Put the ad supported app's preview videos on ODR_VERSION, replacing those there
 
+### ios orderScreenshots
+
+```sh
+[bundle exec] fastlane ios orderScreenshots
+```
+
+Put every screenshot set of the version being prepared in file name order, then check it. dry_run:true only reports
+
 ### ios screenshots
 
 ```sh
