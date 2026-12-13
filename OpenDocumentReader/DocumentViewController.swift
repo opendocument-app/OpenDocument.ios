@@ -2016,6 +2016,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         guard let document, !isEditingDocument, document.result != nil else { return }
 
         keepPlace()
+        // borders bring and drop a text document's pages, so its place is how far down, not a page
+        if document.takesPageBorders {
+            positionToRestore?.page = nil
+        }
         switchPage(to: document.page, reloading: true)
     }
 
@@ -2332,14 +2336,21 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         return scrollView.contentSize.height + insets.top + insets.bottom - scrollView.bounds.height
     }
 
-    /// Scrolls to `fractionToRestore` once the page's height has settled: odrcore lays the page
-    /// out in parts after it has loaded.
+    /// Scrolls to `fractionToRestore` once the page's height has settled, and again until the place
+    /// holds: odrcore lays the page out in parts after it has loaded, and holds a paginated page at
+    /// its top while its first pages are fitted.
     private func restorePendingScroll(lastHeight: CGFloat = -1, attempt: Int = 0) {
         guard let fraction = fractionToRestore else { return }
 
         let scrollView = webview.scrollView
         let scrollable = scrollableHeight
-        if scrollable <= 0 || scrollable != lastHeight, attempt < 20 {
+        let target = CGPoint(
+            x: scrollView.contentOffset.x, y: fraction * scrollable - scrollView.adjustedContentInset.top)
+        let heightSettled = scrollable > 0 && scrollable == lastHeight
+        if !heightSettled || abs(scrollView.contentOffset.y - target.y) > 1, attempt < 20 {
+            if heightSettled {
+                scrollView.setContentOffset(target, animated: false)
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 self?.restorePendingScroll(lastHeight: scrollable, attempt: attempt + 1)
             }
@@ -2351,11 +2362,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         defer { uncoverIfSettled() }
         guard scrollable > 0 else { return }
 
-        scrollView.setContentOffset(
-            CGPoint(
-                x: scrollView.contentOffset.x,
-                y: fraction * scrollable - scrollView.adjustedContentInset.top),
-            animated: false)
+        scrollView.setContentOffset(target, animated: false)
     }
 
     /// Where the reader is in odrcore's page on screen. Nil while it is still on its way back to
