@@ -593,6 +593,33 @@ class EditWorkflowTests: XCTestCase {
                 as? Bool, true)
     }
 
+    /// Page borders on or off, the document comes back where the reader was, not at its top.
+    func testTogglingPageBordersKeepsThePlace() throws {
+        documentURL = try copyFixture(named: "test-long", ofType: "odt")
+        try present(documentURL)
+        openDocument()
+        defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
+        waitForPage(where: "document.querySelectorAll('.odr-page-outer').length > 3")
+        waitUntil { !self.controller.isPageCovered }
+
+        for borders in [false, true] {
+            waitForTheHeightToSettle()
+            scrollHalfway()
+            waitForTheHeightToSettle()
+            // the hash follows the page a moment later
+            _ = XCTWaiter.wait(for: [expectation(description: "the hash")], timeout: 1)
+            let place = try XCTUnwrap(controller.currentPosition).fraction
+            XCTAssertGreaterThan(place, 0.2)
+
+            ReadingSettings.pageBorders = borders
+            waitUntil { !self.controller.isPageCovered }
+            waitForTheHeightToSettle()
+
+            let fraction = try XCTUnwrap(controller.currentPosition).fraction
+            XCTAssertEqual(fraction, place, accuracy: 0.1, "borders \(borders)")
+        }
+    }
+
     /// The highlight's bar and the size follow the selection; the text colour's bar keeps the
     /// colour a tap applies.
     func testTheSelectionColorsAndSizeReachTheTools() throws {
@@ -1133,6 +1160,13 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertEqual(document.page, 1)
         XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+    }
+
+    private func scrollHalfway() {
+        let scrollView = controller.webview.scrollView
+        let insets = scrollView.adjustedContentInset
+        let scrollable = scrollView.contentSize.height + insets.top + insets.bottom - scrollView.bounds.height
+        scrollView.setContentOffset(CGPoint(x: 0, y: scrollable / 2 - insets.top), animated: false)
     }
 
     /// The page lays itself out in parts after it loads.

@@ -13,6 +13,12 @@ Rules:
   `Unreleased`.
 - Add the date and the compare link once the version tag exists.
 
+## [Unreleased]
+
+### Fixed
+
+- Turning page borders on or off keeps your place in the document.
+
 ## [1.55]
 
 ### Added
