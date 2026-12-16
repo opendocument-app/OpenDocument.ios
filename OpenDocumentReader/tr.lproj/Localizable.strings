@@ -313,6 +313,9 @@
 "sign_new" = "Yeni imza çiz";
 "sign_clear" = "Temizle";
 "sign_hint" = "İmzanın yerine dokunun.";
+"sign_keep_document" = "Yalnızca bu belgede kullan";
+"sign_keep_device" = "Yalnızca bu aygıtta sakla";
+"sign_keep_backups" = "Sakla, iCloud gibi yedeklere de ekle";
 "tool_group_pages" = "Sayfalar";
 "page_rotate" = "Sayfayı döndür";
 "page_add" = "Sonrasına boş sayfa ekle";

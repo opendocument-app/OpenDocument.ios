@@ -313,6 +313,9 @@
 "sign_new" = "Dessiner une nouvelle signature";
 "sign_clear" = "Effacer";
 "sign_hint" = "Touchez l’endroit où placer la signature.";
+"sign_keep_document" = "Utiliser seulement dans ce document";
+"sign_keep_device" = "Garder sur cet appareil uniquement";
+"sign_keep_backups" = "Garder, aussi dans les sauvegardes comme iCloud";
 "tool_group_pages" = "Pages";
 "page_rotate" = "Faire pivoter la page";
 "page_add" = "Ajouter une page vide après celle-ci";

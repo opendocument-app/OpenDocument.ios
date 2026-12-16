@@ -313,6 +313,9 @@
 "sign_new" = "Narysuj nowy podpis";
 "sign_clear" = "Wyczyść";
 "sign_hint" = "Dotknij miejsca, w którym ma być podpis.";
+"sign_keep_document" = "Użyj tylko w tym dokumencie";
+"sign_keep_device" = "Zachowaj tylko na tym urządzeniu";
+"sign_keep_backups" = "Zachowaj, także w kopiach zapasowych, np. iCloud";
 "tool_group_pages" = "Strony";
 "page_rotate" = "Obróć stronę";
 "page_add" = "Dodaj pustą stronę po bieżącej";

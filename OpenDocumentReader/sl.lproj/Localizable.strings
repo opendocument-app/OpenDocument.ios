@@ -313,6 +313,9 @@
 "sign_new" = "Nariši nov podpis";
 "sign_clear" = "Počisti";
 "sign_hint" = "Tapnite mesto za podpis.";
+"sign_keep_document" = "Uporabi samo v tem dokumentu";
+"sign_keep_device" = "Ohrani samo v tej napravi";
+"sign_keep_backups" = "Ohrani, tudi v varnostnih kopijah, kot je iCloud";
 "tool_group_pages" = "Strani";
 "page_rotate" = "Zasukaj stran";
 "page_add" = "Dodaj prazno stran za to";
