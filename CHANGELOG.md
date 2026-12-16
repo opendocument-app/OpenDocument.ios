@@ -31,8 +31,8 @@ Rules:
 
 ### Fixed
 
-- Turning page borders on or off keeps your place in the document.
-- Long text documents with page borders open where you left them.
+- Documents open at the line you left, however long they are.
+- Page borders, page by page and the text size keep your place in the document.
 
 ## [1.55]
 
