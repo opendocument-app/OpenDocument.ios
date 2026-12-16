@@ -15,6 +15,8 @@ Rules:
 
 ## [Unreleased]
 
+## [1.56]
+
 ### Added
 
 - Lists, tables, pictures, comments, superscript and subscript while editing.
@@ -28,6 +30,7 @@ Rules:
 
 - The engine is odrcore 7.16.0, up from 7.14.0.
 - Slide shows start without loading the presentation again.
+- Large old Office files (`.doc`, `.xls`, `.ppt`) open much faster.
 
 ### Fixed
 

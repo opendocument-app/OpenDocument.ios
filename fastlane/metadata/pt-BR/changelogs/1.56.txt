@@ -1,0 +1,4 @@
+- Aumente ou diminua o texto dos documentos
+- Leia documentos de texto uma página por vez
+- Os documentos abrem na linha em que você parou, por mais longos que sejam
+- Arquivos antigos e grandes do Word, Excel e PowerPoint abrem muito mais rápido

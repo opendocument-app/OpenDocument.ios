@@ -1,0 +1,4 @@
+- Den Text eines Dokuments vergrößern oder verkleinern
+- Textdokumente Seite für Seite lesen
+- Dokumente öffnen sich bei der Zeile, bei der Sie aufgehört haben, egal wie lang sie sind
+- Große alte Word-, Excel- und PowerPoint-Dateien öffnen sich viel schneller

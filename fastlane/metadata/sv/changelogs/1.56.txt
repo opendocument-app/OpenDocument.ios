@@ -1,0 +1,4 @@
+- Gör texten i ett dokument större eller mindre
+- Läs textdokument en sida i taget
+- Dokument öppnas på raden där du slutade, hur långa de än är
+- Stora, gamla Word-, Excel- och PowerPoint-filer öppnas mycket snabbare
