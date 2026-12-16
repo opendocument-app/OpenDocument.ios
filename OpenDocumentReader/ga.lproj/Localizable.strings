@@ -313,6 +313,9 @@
 "sign_new" = "Tarraing síniú nua";
 "sign_clear" = "Glan";
 "sign_hint" = "Tapáil an áit a rachaidh an síniú.";
+"sign_keep_document" = "Úsáid sa doiciméad seo amháin";
+"sign_keep_device" = "Coinnigh ar an ngléas seo amháin";
+"sign_keep_backups" = "Coinnigh, i gcúltacaí ar nós iCloud freisin";
 "tool_group_pages" = "Leathanaigh";
 "page_rotate" = "Rothlaigh an leathanach";
 "page_add" = "Cuir leathanach folamh isteach i ndiaidh an chinn seo";

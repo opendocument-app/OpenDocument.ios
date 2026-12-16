@@ -313,6 +313,9 @@
 "sign_new" = "新しい署名を描く";
 "sign_clear" = "消去";
 "sign_hint" = "署名を入れる場所をタップしてください。";
+"sign_keep_document" = "この書類でのみ使用";
+"sign_keep_device" = "このデバイスにのみ保存";
+"sign_keep_backups" = "保存し、iCloudなどのバックアップにも含める";
 "tool_group_pages" = "ページ";
 "page_rotate" = "ページを回転";
 "page_add" = "このページの後に空白ページを追加";

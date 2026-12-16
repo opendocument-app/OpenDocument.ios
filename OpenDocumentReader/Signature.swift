@@ -1,8 +1,28 @@
 import UIKit
 
-/// The reader's signature: strokes of `x, y` pairs, as the page's stamp takes them. It stays on
-/// the device, in a file that is locked with it.
+/// The reader's signature: strokes of `x, y` pairs, as the page's stamp takes them. The reader
+/// chooses whether it is kept; a kept one is in a file that is locked with the device.
 enum Signature {
+
+    enum Keeping: String, CaseIterable {
+        case documentOnly, device, backups
+
+        var label: String {
+            switch self {
+            case .documentOnly: return NSLocalizedString("sign_keep_document", comment: "")
+            case .device: return NSLocalizedString("sign_keep_device", comment: "")
+            case .backups: return NSLocalizedString("sign_keep_backups", comment: "")
+            }
+        }
+    }
+
+    static let keepingKey = "signature_keeping"
+
+    /// On this device alone unless the reader says otherwise.
+    static var keeping: Keeping {
+        get { UserDefaults.standard.string(forKey: keepingKey).flatMap(Keeping.init) ?? .device }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: keepingKey) }
+    }
 
     static var file: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -17,20 +37,48 @@ enum Signature {
         return strokes
     }
 
+    /// Keeps `strokes` as ``keeping`` says, in place of the one before. When that fails none is kept:
+    /// neither the replaced one nor one that backups would take against the reader's choice.
     static func save(_ strokes: [[Double]]) throws {
-        try FileManager.default.createDirectory(
-            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(strokes).write(to: file, options: [.atomic, .completeFileProtection])
+        guard keeping != .documentOnly else {
+            try remove()
+
+            return
+        }
+
+        do {
+            try FileManager.default.createDirectory(
+                at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(strokes).write(to: file, options: [.atomic, .completeFileProtection])
+
+            // each write makes a new file, which backups take
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = keeping != .backups
+            var file = file
+            try file.setResourceValues(values)
+        } catch {
+            try? remove()
+
+            throw error
+        }
+    }
+
+    private static func remove() throws {
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+
+        try FileManager.default.removeItem(at: file)
     }
 }
 
 /// A sheet to sign on with a finger or a pencil. Done hands over the strokes, and needs some.
 final class SignatureViewController: UIViewController {
 
+    private let onKeepingChange: () -> Void
     private let onDone: ([[Double]]) -> Void
     let pad = SignaturePad()
 
-    init(onDone: @escaping ([[Double]]) -> Void) {
+    init(onKeepingChange: @escaping () -> Void, onDone: @escaping ([[Double]]) -> Void) {
+        self.onKeepingChange = onKeepingChange
         self.onDone = onDone
 
         super.init(nibName: nil, bundle: nil)
@@ -71,6 +119,8 @@ final class SignatureViewController: UIViewController {
 
         pad.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(pad)
+        let keepingButton = makeKeepingButton()
+        view.addSubview(keepingButton)
         let margins = view.layoutMarginsGuide
         // as wide as there is room, in the shape of a signature
         let width = pad.widthAnchor.constraint(equalTo: margins.widthAnchor)
@@ -79,10 +129,39 @@ final class SignatureViewController: UIViewController {
             width,
             pad.widthAnchor.constraint(lessThanOrEqualTo: margins.widthAnchor),
             pad.heightAnchor.constraint(equalTo: pad.widthAnchor, multiplier: 0.5),
-            pad.heightAnchor.constraint(lessThanOrEqualTo: margins.heightAnchor, constant: -32),
             pad.centerXAnchor.constraint(equalTo: margins.centerXAnchor),
             pad.topAnchor.constraint(equalTo: margins.topAnchor, constant: 16),
+            keepingButton.topAnchor.constraint(equalTo: pad.bottomAnchor, constant: 12),
+            keepingButton.centerXAnchor.constraint(equalTo: margins.centerXAnchor),
+            keepingButton.widthAnchor.constraint(lessThanOrEqualTo: margins.widthAnchor),
+            keepingButton.bottomAnchor.constraint(lessThanOrEqualTo: margins.bottomAnchor, constant: -8),
         ])
+    }
+
+    /// Where the signature is kept. A choice counts at once, for one kept already too.
+    private func makeKeepingButton() -> UIButton {
+        var configuration = UIButton.Configuration.plain()
+        configuration.titleAlignment = .center
+        let button = UIButton(configuration: configuration)
+        button.menu = UIMenu(
+            options: .singleSelection,
+            children: Signature.Keeping.allCases.map { keeping in
+                UIAction(title: keeping.label, state: keeping == Signature.keeping ? .on : .off) {
+                    [weak self] _ in self?.choose(keeping)
+                }
+            })
+        button.showsMenuAsPrimaryAction = true
+        button.changesSelectionAsPrimaryAction = true
+        button.translatesAutoresizingMaskIntoConstraints = false
+        // the pad gives way on a low screen
+        button.setContentCompressionResistancePriority(.required, for: .vertical)
+
+        return button
+    }
+
+    func choose(_ keeping: Signature.Keeping) {
+        Signature.keeping = keeping
+        onKeepingChange()
     }
 }
 
