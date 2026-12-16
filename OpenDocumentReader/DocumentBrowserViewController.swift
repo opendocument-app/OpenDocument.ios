@@ -55,14 +55,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         showTrialScreenIfDue()
 
-        _ = showWhatsNewIfDue()
+        showWhatsNewIfDue()
     }
 
     /// Back from a document that was read: the moment to ask for a rating. One screen by itself
     /// per launch, so not after a consent form, a trial screen or What's new, nor while one is due.
     /// Never in a screenshot run, where the prompt would cover the browser.
     func askForReviewIfEarned() {
-        guard ScreenshotMode.screen == nil, !Self.whatsNewShown, !whatsNewWaitsForConsent,
+        guard ScreenshotMode.screen == nil, !whatsNewWaitsForConsent,
             !Trial.shared.isScreenPending,
             !AdPrivacy.askedThisLaunch, !AdPrivacy.isBusy, presentedViewController == nil, !isOpeningDocument
         else { return }
@@ -70,17 +70,15 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         StoreReviewHelper.askIfEarned()
     }
 
-    /// Whether What's new may still show at this launch, which it does only from the icon, and
-    /// whether it did: then nothing else asks for the rest of the launch.
+    /// Whether What's new may still show at this launch, which it does only from the icon.
     private static var whatsNewWaiting = true
-    static var whatsNewShown = false
     private var whatsNewWaitsForConsent = false
 
     /// What's new over the browser, at the first sight of it in a launch from the icon. A
     /// document, a consent form or a trial screen goes first, and the pages wait for the next
     /// launch.
-    private func showWhatsNewIfDue() -> Bool {
-        guard Self.whatsNewWaiting, ScreenshotMode.screen == nil else { return Self.whatsNewShown }
+    private func showWhatsNewIfDue() {
+        guard Self.whatsNewWaiting, ScreenshotMode.screen == nil else { return }
 
         // the consent update runs at every launch with ads: after it, unless a form or the tracking
         // prompt came up, which is this launch's screen
@@ -90,21 +88,19 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                 AdPrivacy.whenIdle { [weak self] in
                     guard let self else { return }
                     self.whatsNewWaitsForConsent = false
-                    _ = self.showWhatsNewIfDue()
+                    self.showWhatsNewIfDue()
                 }
             }
 
-            return true
+            return
         }
         Self.whatsNewWaiting = false
 
         guard !isOpeningDocument, presentedViewController == nil, !AdPrivacy.askedThisLaunch,
             !Trial.shared.isScreenPending
-        else { return false }
+        else { return }
 
-        Self.whatsNewShown = WhatsNewViewController.presentIfDue(from: self)
-
-        return Self.whatsNewShown
+        WhatsNewViewController.presentIfDue(from: self)
     }
 
     /// Stage each screenshot once, even if the browser reappears.
@@ -239,8 +235,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         Self.documentRequested || openingReader != nil
     }
 
-    /// Whether ads were held when the trial was last heard of.
-    private var heldAds = Trial.shared.holdsAds
+    /// Whether ads were on when the trial or the pass was last heard of.
+    private var showedAds = Features.showsAds
 
     /// The App Store answered, the trial was read again, or a purchase ended.
     @objc private func trialChanged() {
@@ -251,12 +247,12 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             sheet.dismiss(animated: true)
         }
 
-        // ads are on now, and with them the consent update the trial held back. It waits for the
-        // consent form the choice brings, if one is up
-        if heldAds, !Trial.shared.holdsAds {
+        // ads are on now, and with them the consent update the trial or the pass held back. It
+        // waits for the consent form the choice brings, if one is up
+        if !showedAds {
             refreshConsent()
         }
-        heldAds = Trial.shared.holdsAds
+        showedAds = Features.showsAds
 
         updateBarButtons()
 
@@ -366,15 +362,15 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     // MARK: - Privacy
 
-    /// Asks Google whether consent is due. During the trial nothing is asked until Settings' row is
+    /// Asks Google whether consent is due. Without ads nothing is asked until Settings' row is
     /// tapped.
     private func refreshConsent() {
-        guard Features.withAds, !Trial.shared.holdsAds else { return }
+        guard Features.showsAds else { return }
 
         AdPrivacy.refresh { _ in }
     }
 
-    /// The consent form's choices, from Settings. During the trial Google is asked first, the tap
+    /// The consent form's choices, from Settings. Without ads Google is asked first, the tap
     /// being the reason.
     private func showAdPrivacyChoices(from host: UIViewController) {
         let present = {
@@ -385,7 +381,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             }
         }
 
-        guard Trial.shared.holdsAds else {
+        if Features.showsAds {
             present()
 
             return
@@ -445,6 +441,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     // MARK: - New
 
+    private var pendingCreation: NewDocumentMove?
+
     /// The sheet that picks what to make. Locked, the entry offers Pro and makes nothing, as a
     /// locked edit tool does.
     func documentBrowser(
@@ -473,7 +471,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
             AnalyticsManager.shared.report("new_document", parameters: ["type": "\(type.rawValue)"])
             do {
-                importHandler(try NewDocumentSheet.create(type, named: kind.label), .move)
+                let source = try NewDocumentSheet.create(type, named: kind.label)
+                self?.pendingCreation = NewDocumentMove(source)
+                importHandler(source, .move)
             } catch {
                 CrashManager.shared.log(error)
                 importHandler(nil, .none)
@@ -488,6 +488,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         _ controller: UIDocumentBrowserViewController, didImportDocumentAt sourceURL: URL,
         toDestinationURL destinationURL: URL
     ) {
+        pendingCreation = nil
         presentDocument(at: destinationURL, editing: true)
     }
 
@@ -500,44 +501,15 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         // iOS can lose track of a file it has just moved in, right after a save in the folder, and
         // call the move failed: the new document is there all the same
-        if let created = Self.movedNewDocument(from: documentURL) {
+        let move = pendingCreation
+        pendingCreation = nil
+        if let created = move?.destination(from: documentURL) {
             presentDocument(at: created, editing: true)
 
             return
         }
 
         showGenericError()
-    }
-
-    /// Where New's file went, if the browser moved it out of its temporary folder into this app's
-    /// own: the newest file there, in any folder, of its name or of its name with a number the
-    /// browser added.
-    private static func movedNewDocument(from source: URL) -> URL? {
-        // its folder still exists; on a device /var is a link to /private/var
-        let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path + "/"
-        guard source.deletingLastPathComponent().resolvingSymlinksInPath().path.hasPrefix(temporary),
-            !FileManager.default.fileExists(atPath: source.path),
-            let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-            // hidden ones skipped, so never one in the trash
-            let files = FileManager.default.enumerator(
-                at: folder, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles])
-        else { return nil }
-
-        let name = NSRegularExpression.escapedPattern(for: source.deletingPathExtension().lastPathComponent)
-        let ext = NSRegularExpression.escapedPattern(for: source.pathExtension)
-        let pattern = "^\(name)( \\d+)?\\.\(ext)$"
-        let recent = Date().addingTimeInterval(-60)
-
-        var newest: (url: URL, created: Date)?
-        for case let file as URL in files
-        where file.lastPathComponent.range(of: pattern, options: .regularExpression) != nil {
-            guard let created = try? file.resourceValues(forKeys: [.creationDateKey]).creationDate,
-                created > recent, created > newest?.created ?? .distantPast
-            else { continue }
-            newest = (file, created)
-        }
-
-        return newest?.url
     }
 
     func showGenericError() {
@@ -584,15 +556,26 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
-
-        // a new document starts with the trial as it stands now
         Self.documentRequested = false
+        // A file handed over by another app can arrive during an edit. Opening the next
+        // document replaces the current page service, so wait for the reader to close first.
+        if let presented = presentedViewController {
+            let resume: () -> Void = { [weak self] in
+                self?.presentDocument(at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp)
+            }
+            if let reader = presented as? DocumentViewController {
+                reader.requestClose(then: resume)
+            } else {
+                presented.dismiss(animated: false, completion: resume)
+            }
+
+            return
+        }
+
+        CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
         Trial.shared.refresh(notifying: false)
 
         let storyBoard = UIStoryboard(name: "Main", bundle: nil)
-
-        presentedViewController?.dismiss(animated: false, completion: nil)
 
         guard
             let documentViewController =

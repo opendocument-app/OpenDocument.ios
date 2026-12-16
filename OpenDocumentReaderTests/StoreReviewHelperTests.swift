@@ -24,6 +24,24 @@ final class StoreReviewHelperTests: XCTestCase {
         StoreReviewHelper.isEarned(defaults: defaults, now: start.addingTimeInterval(days * day), version: version)
     }
 
+    func testTheTrialAndWhatsNewDeferReviewsForTheRestOfTheLaunch() {
+        let before = StoreReviewHelper.deferredThisLaunch
+        defer { StoreReviewHelper.deferredThisLaunch = before }
+
+        let screens: [UIViewController] = [
+            PassViewController(mode: .trialStart), PassViewController(mode: .trialEnd),
+            WhatsNewViewController(onRequest: true), WhatsNewViewController(onRequest: false),
+        ]
+        for screen in screens {
+            StoreReviewHelper.deferredThisLaunch = false
+            screen.beginAppearanceTransition(true, animated: false)
+            screen.endAppearanceTransition()
+            screen.beginAppearanceTransition(false, animated: false)
+            screen.endAppearanceTransition()
+            XCTAssertTrue(StoreReviewHelper.deferredThisLaunch)
+        }
+    }
+
     func testTheThirdDocumentReadEarnsTheFirstAsk() {
         read(2)
         XCTAssertFalse(earned())

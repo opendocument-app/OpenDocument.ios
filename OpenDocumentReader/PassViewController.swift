@@ -107,6 +107,12 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         }
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        if isTrialScreen { StoreReviewHelper.deferredThisLaunch = true }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -175,10 +181,7 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     }
 
     private static var privacyLine: String {
-        NSLocalizedString(
-            "trial_privacy",
-            value: "What you read and edit is not tracked. Your documents never leave your device.",
-            comment: "")
+        NSLocalizedString("trial_privacy", comment: "")
     }
 
     /// The pass. During the trial the title is the counter, and a line says what subscribing keeps.
@@ -199,11 +202,7 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
             rows.append(body(feature.message))
         }
         if trialDays != nil {
-            rows.append(
-                body(
-                    NSLocalizedString(
-                        "trial_pass_line", value: "Subscribe now to keep Pro after the trial. Your year starts today.",
-                        comment: "")))
+            rows.append(body(NSLocalizedString("trial_pass_line", comment: "")))
         }
 
         var notNow = UIButton.Configuration.plain()
@@ -221,21 +220,15 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     /// What the trial gives, and that the app stays free after it.
     private func trialStartRows() -> [UIView] {
         var gotIt = UIButton.Configuration.filled()
-        gotIt.title = NSLocalizedString("trial_got_it", value: "Got it", comment: "")
+        gotIt.title = NSLocalizedString("trial_got_it", comment: "")
         gotIt.buttonSize = .large
         let gotItButton = UIButton(configuration: gotIt)
         gotItButton.addTarget(self, action: #selector(gotItTapped), for: .touchUpInside)
 
         return [
-            header(NSLocalizedString("trial_start_title", value: "7 days of Pro, free", comment: "")),
-            body(
-                NSLocalizedString(
-                    "trial_start_body", value: "All editing tools and no ads for 7 days. No payment, no sign-up.",
-                    comment: "")),
-            body(
-                NSLocalizedString(
-                    "trial_start_after",
-                    value: "After that the app stays free. Ads or a purchase pay for its development.", comment: "")),
+            header(NSLocalizedString("trial_start_title", comment: "")),
+            body(NSLocalizedString("trial_start_body", comment: "")),
+            body(NSLocalizedString("trial_start_after", comment: "")),
             body(Self.privacyLine, color: .secondaryLabel),
             gotItButton,
         ]
@@ -244,27 +237,20 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
     /// The purchase sheet with "Support us with ads" in place of "Not now".
     private func trialEndRows() -> [UIView] {
         var ads = UIButton.Configuration.bordered()
-        ads.title = NSLocalizedString("trial_choose_ads", value: "Support us with ads", comment: "")
+        ads.title = NSLocalizedString("trial_choose_ads", comment: "")
         ads.buttonSize = .large
         let button = UIButton(configuration: ads)
         button.addTarget(self, action: #selector(chooseAdsTapped), for: .touchUpInside)
         adsButton = button
 
         return [
-            header(NSLocalizedString("trial_end_title", value: "Your Pro trial is over", comment: "")),
-            body(
-                NSLocalizedString(
-                    "trial_end_body", value: "The app stays free. Ads or a purchase pay for its development.",
-                    comment: "")),
+            header(NSLocalizedString("trial_end_title", comment: "")),
+            body(NSLocalizedString("trial_end_body", comment: "")),
             body(Self.privacyLine, color: .secondaryLabel),
         ] + buyRows() + [
             button,
             label(
-                NSLocalizedString(
-                    "trial_ads_note",
-                    value:
-                        "Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.",
-                    comment: ""),
+                NSLocalizedString("trial_ads_note", comment: ""),
                 font: .preferredFont(forTextStyle: .footnote), color: .secondaryLabel, centered: true),
             linkRow(),
         ]

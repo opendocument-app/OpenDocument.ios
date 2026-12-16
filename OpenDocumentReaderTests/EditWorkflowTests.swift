@@ -175,6 +175,16 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(controller.readAloud.bar.isHidden)
         XCTAssertFalse(controller.readAloud.isPlaying)
 
+        let previous = try XCTUnwrap(controller.readAloud.bar.arrangedSubviews[2] as? UIButton)
+        XCTAssertFalse(previous.isEnabled)
+        XCTAssertFalse(next.isEnabled)
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+
+        controller.readAloud.playButton.sendActions(for: .touchUpInside)
+        waitForPage(where: "odr.readAloud.current() !== null")
+        XCTAssertTrue(previous.isEnabled)
+        XCTAssertTrue(next.isEnabled)
+
         let done = try XCTUnwrap(controller.readAloud.bar.arrangedSubviews[0] as? UIButton)
         done.sendActions(for: .touchUpInside)
         XCTAssertTrue(controller.readAloud.bar.isHidden)
@@ -212,6 +222,28 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertTrue(document.edit)
         XCTAssertTrue(controller.saveButton.isEnabled)
+        XCTAssertTrue((evaluate("document.body.textContent") as? String ?? "").contains(Self.editedText))
+    }
+
+    func testOpeningAnotherDocumentWaitsForUnsavedEdits() throws {
+        let browser = DocumentBrowserViewController(forOpening: nil)
+        window.rootViewController = browser
+        let presented = expectation(description: "reader presented")
+        browser.present(controller, animated: false) { presented.fulfill() }
+        wait(for: [presented], timeout: 10)
+
+        openDocument()
+        controller.editDocument()
+        waitForEditablePage()
+        typeIntoTheFirstRun()
+        waitUntil { self.controller.saveButton.isEnabled }
+
+        browser.presentDocument(at: try copyFixture(ofType: "pdf"), fromAnotherApp: true)
+
+        let alert = try XCTUnwrap(controller.presentedViewController as? UIAlertController)
+        XCTAssertEqual(alert.title, NSLocalizedString("alert_unsaved_changes", comment: ""))
+        XCTAssertTrue(alert.actions.contains { $0.style == .cancel })
+        XCTAssertTrue(controller.document === document)
         XCTAssertTrue((evaluate("document.body.textContent") as? String ?? "").contains(Self.editedText))
     }
 
@@ -302,14 +334,17 @@ class EditWorkflowTests: XCTestCase {
     /// With nothing to lose the pen only turns the mode off, and the page stays.
     func testThePenLeavesAnUnchangedEditAtOnce() throws {
         openDocument()
+        XCTAssertTrue(controller.webview.allowsBackForwardNavigationGestures)
 
         controller.toggleEdit(controller.editButton)
         waitForEditablePage()
+        XCTAssertFalse(controller.webview.allowsBackForwardNavigationGestures)
 
         controller.toggleEdit(controller.editButton)
         waitForPage(where: "document.querySelectorAll('[contenteditable=\"true\"]').length === 0")
 
         XCTAssertFalse(document.edit)
+        XCTAssertTrue(controller.webview.allowsBackForwardNavigationGestures)
         XCTAssertFalse(controller.editButton.isSelected)
         XCTAssertFalse(barContains(controller.saveButton))
         XCTAssertFalse(barContains(controller.undoButton))
@@ -1508,6 +1543,18 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "odr.getPage() === 2")
     }
 
+    func testUnlockingProKeepsThePageInView() throws {
+        try openTheLongPdf()
+        _ = evaluate("odr.setPage(2)")
+        waitUntil { self.place()?.page == 2 }
+        let oldPage = document.result
+
+        NotificationCenter.default.post(name: Pass.didUnlock, object: nil)
+
+        waitUntil { self.document.result != oldPage && self.controller.webview.url?.fragment == "page=3" }
+        waitForPage(where: "odr.getPage() === 2")
+    }
+
     func testAReopenedDocumentScrollsBackWithinItsFirstPage() throws {
         try openTheLongPdf()
         waitForTheHeightToSettle()
@@ -1774,6 +1821,8 @@ class EditWorkflowTests: XCTestCase {
         controller.togglePageByPage()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
         waitForPage(where: Self.pageSpansTheView)
+        waitUntil { !self.controller.isPageCovered }
+        XCTAssertFalse(controller.webview.allowsBackForwardNavigationGestures)
         controller.turnPage(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 
@@ -1810,10 +1859,11 @@ class EditWorkflowTests: XCTestCase {
     /// After an update, a document from another app points at What's new, and only once.
     func testADocumentFromAnotherAppPointsAtWhatsNew() throws {
         let seen = UserDefaults.standard.object(forKey: "whats_new_seen")
+        let deferred = StoreReviewHelper.deferredThisLaunch
         defer {
             UserDefaults.standard.set(seen, forKey: "whats_new_seen")
             UserDefaults.standard.removeObject(forKey: "whats_new_hinted")
-            DocumentBrowserViewController.whatsNewShown = false
+            StoreReviewHelper.deferredThisLaunch = deferred
         }
         UserDefaults.standard.set(0, forKey: "whats_new_seen")
 

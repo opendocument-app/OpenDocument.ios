@@ -34,6 +34,12 @@ Rules:
 - Documents open at the line you left, however long they are.
 - Page borders, page by page and the text size keep your place in the document.
 - A print waits for the pictures and fonts of the document.
+- Opening another document asks about unsaved edits. An edge swipe cannot leave an edit.
+- If iOS reports a failed move, New follows the file it created even after a rename.
+- Read aloud disables Previous and Next when reading ends.
+- Unlocking Pro keeps the current page and stops pending banner retries.
+- A rating request waits for another launch after the free Pro screens or What's new.
+- Store previews keep continuous motion. A failed screenshot run no longer blocks listing text.
 
 ## [1.55]
 

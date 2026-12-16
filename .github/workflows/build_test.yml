@@ -46,6 +46,9 @@ jobs:
         with:
           xcode-version: ${{ env.xcode_version }}
 
+      - name: test the preview cuts
+        run: python3 -m unittest discover -s scripts
+
       - name: test the screenshot order
         run: ruby fastlane/test/screenshot_order_test.rb
 

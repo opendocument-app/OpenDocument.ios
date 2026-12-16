@@ -80,13 +80,16 @@ Security blocks plain HTTP.
   files show no strip. A CSV file shows only the row and column tools.
 - A tap uses a tool. A long press opens its colours. Do not add chevrons.
 - The magnifier is hidden during an edit.
-- A PDF tool is armed by the page (`odr.annotation.press`), and the app never
-  disarms it.
+- A PDF tool is armed by the page (`odr.annotation.press`). Leaving markup
+  or replacing a signature clears the current tool.
 - A save reads `odr.editing.getOperations()` or
   `odr.annotation.getAnnotations()`. odrcore writes the file next to the open
   one and then moves it into place. The page stays. Only a PDF, or a sheet with
   formulas to compute, is rendered again.
 - The page talks to the app through one `WKScriptMessageHandler`.
+- Back and an incoming file both ask about unsaved edits. Wait for the
+  reader to close before translating another document, because the page
+  server replaces the previous document when it connects the next one.
 
 ## Search
 
@@ -161,6 +164,9 @@ Common cases:
   are kept.
 - Preview videos without a release: run `app_previews.yml` by hand. It makes
   the `app-previews` artifact and uploads nothing.
+- If screenshot capture or validation fails, the listing still uploads
+  the text after both binaries upload. It leaves the existing pictures
+  in place. Use `screenshots_from_run` with a complete set to replace them.
 - A `listing` job says the screenshots are not listed: they are up. App Store
   Connect was slow. Look, then re-run the job if a locale is short.
 

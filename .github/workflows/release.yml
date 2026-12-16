@@ -383,12 +383,11 @@ jobs:
   # Upload editable listing metadata independently of the binary.
   listing:
     needs: [upload, screenshot-set]
-    # !cancelled() rather than success(), or naming a run to repair - which
-    # skips both of those jobs - would skip this one behind them
+    # After a successful upload, a failed or skipped screenshot set leaves the
+    # store's pictures alone. A repair uses a previous run and skips both jobs.
     if: >-
       ${{ !cancelled() && !inputs.dry_run
-      && (inputs.screenshots_from_run != ''
-      || (needs.upload.result == 'success' && needs['screenshot-set'].result == 'success')) }}
+      && (inputs.screenshots_from_run != '' || needs.upload.result == 'success') }}
     runs-on: ubuntu-24.04
     # to read the artifact off the run being repaired, which is not this one
     permissions:
@@ -418,6 +417,8 @@ jobs:
 
       # Use the same screenshots for both apps, from the specified run when repairing a listing.
       - name: fetch the screenshots
+        id: pictures
+        if: ${{ inputs.screenshots_from_run != '' || needs['screenshot-set'].result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           name: framed
@@ -439,7 +440,7 @@ jobs:
 
       # Even after a failed upload: a rerun of deliver leaves sets shuffled.
       - name: put ${{ matrix.app }}'s screenshots in order
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.pictures.outcome == 'success' }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -449,6 +450,7 @@ jobs:
 
       # Fail if deliver reports duplicate uploads or a truncated screenshot set.
       - name: the screenshots went up once each
+        if: ${{ steps.pictures.outcome == 'success' }}
         run: |
           set -euo pipefail
           if grep -q "Failed to upload all screenshots" listing.log; then

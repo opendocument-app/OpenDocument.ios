@@ -19,7 +19,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 {
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
-    private var hasStartedAds = false
     /// The slot's height from the storyboard, which ``hideBannerSlot()`` zeroes.
     private var bannerSlotShownHeight: CGFloat = 0
     /// Whether the document has been put on screen, which the Pro trial's screens wait for.
@@ -83,6 +82,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         didSet {
             updateEditButtonRole()
             updateToolBar()
+            updateHistoryGestures()
 
             if !isEditingDocument {
                 editToolBar.layout = nil
@@ -94,7 +94,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     lazy var undoButton: UIBarButtonItem = makeEditButton(
         symbol: "arrow.uturn.backward", label: "edit_undo", action: #selector(undoTapped(_:)))
 
-    /// Puts it back. Not over a pdf - see ``updateToolBar()``.
+    /// Puts it back.
     lazy var redoButton: UIBarButtonItem = makeEditButton(
         symbol: "arrow.uturn.forward", label: "edit_redo", action: #selector(redoTapped(_:)))
 
@@ -172,13 +172,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// layout chain, so the slot keeps its height and nothing below it moves.
     private let houseAdView = HouseAdView()
 
-    private lazy var adSlot: AdSlot = {
-        let slot = AdSlot()
-        slot.onNoAd = { [weak self] in self?.showHouseAd() }
-        slot.onAd = { [weak self] in self?.houseAdView.isHidden = true }
-
-        return slot
-    }()
+    private var adSlot: AdSlot?
 
     /// The place of the selected hit and the number of hits, below the search bar.
     let searchCountLabel = UILabel()
@@ -248,8 +242,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         pageTabBar.addTarget(self, action: #selector(pageSelected(sender:)), for: .valueChanged)
         webview.navigationDelegate = self
         webview.uiDelegate = self
-        // the way back out of a file opened from a zip's listing
-        webview.allowsBackForwardNavigationGestures = true
+        updateHistoryGestures()
 
         searchBar.delegate = self
         searchBar.showsCancelButton = true
@@ -286,7 +279,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         NotificationCenter.default.addObserver(
             self, selector: #selector(trialChanged), name: Trial.didChange, object: nil)
         NotificationCenter.default.addObserver(
-            self, selector: #selector(readingSettingsChanged), name: ReadingSettings.didChange, object: nil)
+            self, selector: #selector(reloadWhileReading), name: ReadingSettings.didChange, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(rememberPosition), name: UIApplication.willResignActiveNotification,
             object: nil)
@@ -423,17 +416,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         updateEditButton()
         updateSearchButton()
 
-        // the edit goes on in a page rendered again
-        if let documentNavigation, navigation === documentNavigation, resumesEditAfterLoad {
-            resumesEditAfterLoad = false
-
-            if document?.edit == true {
-                beginEditSession()
-            }
-        }
-
-        // Signal screenshot readiness only after the document navigation finishes.
         if let documentNavigation, navigation === documentNavigation {
+            if resumesEditAfterLoad {
+                resumesEditAfterLoad = false
+                if document?.edit == true { beginEditSession() }
+            }
+
             hasRenderedDocument = true
             // rendered while presenting: the show uncovers the page itself
             if isPresenting {
@@ -534,15 +522,17 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The banner, and the consent form in front of it where no answer is on file. Once per
     /// reader: this runs again on every reappearance, and after "Support us with ads".
     func startAds() {
-        guard Features.showsAds, !hasStartedAds else {
-            return
-        }
-        hasStartedAds = true
+        guard Features.showsAds, adSlot == nil else { return }
+
+        let slot = AdSlot()
+        slot.onNoAd = { [weak self] in self?.showHouseAd() }
+        slot.onAd = { [weak self] in self?.houseAdView.isHidden = true }
+        adSlot = slot
 
         bannerSlot.isHidden = false
         bannerSlotHeight.constant = bannerSlotShownHeight
 
-        adSlot.start(in: bannerSlot, from: self)
+        slot.start(in: bannerSlot, from: self)
     }
 
     /// Whether a trial screen may go over the document: it has rendered, is not edited, and nothing
@@ -581,8 +571,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 guard let self, self.presentedViewController == nil, !self.isEditingDocument else { return }
 
                 AnalyticsManager.shared.report("whats_new_hint_open")
-                // this launch's screen: no rating prompt after it
-                DocumentBrowserViewController.whatsNewShown = true
                 WhatsNewViewController.presentOnRequest(from: self)
             }, for: .primaryActionTriggered)
 
@@ -617,7 +605,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // afterwards, not alongside: the slot only has its new width once the rotation settled
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            self?.adSlot.resize()
+            self?.adSlot?.resize()
         }
     }
 
@@ -692,6 +680,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// The paid app and the pass have no ad and no house ad either, so the slot collapses.
     private func hideBannerSlot() {
+        // A pass can arrive while a banner is waiting to retry. Release its timer and view.
+        adSlot = nil
+        bannerSlot.subviews.forEach { $0.removeFromSuperview() }
         houseAdView.isHidden = true
         bannerSlot.isHidden = true
         bannerSlotHeight.constant = 0.0
@@ -876,8 +867,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         barStack.isHidden = presenting
         stopPresentingButton.isHidden = !presenting
-        // an edge swipe turns the slide back, not the page's history
-        webview.allowsBackForwardNavigationGestures = !presenting
+        updateHistoryGestures()
         view.backgroundColor = presenting ? .black : readingBackground
 
         setNeedsStatusBarAppearanceUpdate()
@@ -925,6 +915,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         ReadingSettings.textScale = scale
         run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
+    }
+
+    /// A swipe can go back to an archive listing. In an edit it would bypass the save
+    /// prompt, and in a slide show or page-by-page view it competes with page turns.
+    private func updateHistoryGestures() {
+        webview.allowsBackForwardNavigationGestures =
+            !isEditingDocument && !isPresenting && document?.isSinglePage != true
     }
 
     private func setUpPageTurning() {
@@ -1156,10 +1153,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         switch type {
         case "ready":
-            // the page of a render before this one may still say so
-            if url.path == document?.result?.path {
-                goToPlace()
-            }
+            goToPlace()
 
         case "editChange":
             hasUnsavedEdits = detail["dirty"] as? Bool ?? false || document?.hasUnwrittenEdits == true
@@ -1894,8 +1888,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let editing = document?.edit ?? false
         if editing {
             renderWhenEditEnds = true
-        } else if document?.result != nil {
-            document?.reload()
+        } else {
+            reloadWhileReading()
         }
 
         let key: String
@@ -2127,28 +2121,36 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     @IBAction func returnToDocuments(_ sender: Any) {
-        guard let doc = document else {
-            closeCurrentDocument()
+        requestClose()
+    }
+
+    /// Back and opening another document share the same choice. Cancel or a failed save
+    /// keeps this document open and never starts the next one.
+    func requestClose(then finish: (() -> Void)? = nil) {
+        if let sheet = presentedViewController {
+            sheet.dismiss(animated: false) { [weak self] in self?.requestClose(then: finish) }
 
             return
         }
 
-        if doc.edit, hasUnsavedEdits {
-            confirmLeavingEdits(
-                save: {
-                    self.saveContent { success in
-                        if success { self.closeCurrentDocument() }
-                    }
-                },
-                discard: { self.closeCurrentDocument() })
-        } else {
-            closeCurrentDocument()
+        guard document?.edit == true, hasUnsavedEdits else {
+            closeCurrentDocument(then: finish)
+
+            return
         }
+
+        confirmLeavingEdits(
+            save: {
+                self.saveContent { success in
+                    if success { self.closeCurrentDocument(then: finish) }
+                }
+            },
+            discard: { self.closeCurrentDocument(then: finish) })
     }
 
     /// Close and release the document before dismissing the reader, so
     /// viewDidDisappear does not close it a second time.
-    func closeCurrentDocument(then finish: (() -> Void)? = nil) {
+    private func closeCurrentDocument(then finish: (() -> Void)? = nil) {
         rememberPosition()
         document?.close()
         document = nil
@@ -2289,7 +2291,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Smaller and larger, side by side. The menu stays up, as one step is seldom enough.
     private func textScaleMenu() -> UIMenu {
-        let step = { (title: String, symbol: String, larger: Bool) -> UIAction in
+        func step(_ title: String, _ symbol: String, _ larger: Bool) -> UIAction {
             let action = UIAction(
                 title: NSLocalizedString(title, comment: ""), image: UIImage(systemName: symbol)
             ) { [weak self] _ in self?.changeTextScale(larger: larger) }
@@ -2333,8 +2335,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         present(share, animated: true)
     }
 
-    /// The menu or Settings changed how documents look: this one is rendered again, while read.
-    @objc private func readingSettingsChanged() {
+    /// The look or editing scope changed. Keep the page in view across the new render.
+    @objc private func reloadWhileReading() {
         guard let document, !isEditingDocument, document.result != nil else { return }
 
         // before the place is known, so the old page is what stays on screen

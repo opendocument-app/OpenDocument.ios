@@ -94,12 +94,16 @@ final class WhatsNewViewController: UIViewController {
     }
 
     /// Shows the pages over `host` once they are due.
-    static func presentIfDue(from host: UIViewController) -> Bool {
-        guard WhatsNew.isDue() else { return false }
+    static func presentIfDue(from host: UIViewController) {
+        guard WhatsNew.isDue() else { return }
 
         host.present(WhatsNewViewController(onRequest: false), animated: true)
+    }
 
-        return true
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        StoreReviewHelper.deferredThisLaunch = true
     }
 
     override func viewDidLoad() {

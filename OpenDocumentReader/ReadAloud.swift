@@ -15,6 +15,8 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     enum Status: String {
         case initializing, reading, paused, finished, failed
 
+        var hasSession: Bool { self != .finished && self != .failed }
+
         var text: String {
             NSLocalizedString("tts_status_\(rawValue)", comment: "")
         }
@@ -24,10 +26,16 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     let bar = UIStackView()
     let playButton = UIButton(type: .system)
     private let statusLabel = UILabel()
+    private let previous = UIButton(type: .system)
+    private let next = UIButton(type: .system)
 
     private(set) var status = Status.initializing {
         didSet {
             statusLabel.text = status.text
+            isPlaying = status == .initializing || status == .reading
+            // At the end odrcore has dropped the session. Only Play can start another one.
+            previous.isEnabled = status.hasSession
+            next.isEnabled = status.hasSession
         }
     }
 
@@ -77,7 +85,6 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         statusLabel.numberOfLines = 2
         statusLabel.accessibilityTraits = .updatesFrequently
 
-        let previous = UIButton(type: .system)
         previous.setImage(UIImage(systemName: "backward.end.fill"), for: .normal)
         previous.accessibilityLabel = NSLocalizedString("read_aloud_previous", comment: "")
         previous.addAction(UIAction { [weak self] _ in self?.skip("previous()") }, for: .touchUpInside)
@@ -88,7 +95,6 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
                 self.isPlaying ? self.pause() : self.play()
             }, for: .touchUpInside)
 
-        let next = UIButton(type: .system)
         next.setImage(UIImage(systemName: "forward.end.fill"), for: .normal)
         next.accessibilityLabel = NSLocalizedString("read_aloud_next", comment: "")
         next.addAction(UIAction { [weak self] _ in self?.skip("next()") }, for: .touchUpInside)
@@ -112,12 +118,10 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
 
         bar.isHidden = false
-        isPlaying = true
         status = .initializing
 
         call("start('selection', { continuous: true })") { [weak self] started in
             if !started {
-                self?.isPlaying = false
                 self?.status = .failed
             }
         }
@@ -143,7 +147,6 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         // nothing left: the bar stays, and says so
         guard let id = detail["id"] as? String, let text = detail["text"] as? String else {
-            isPlaying = false
             status = .finished
 
             return
@@ -172,13 +175,12 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private func play() {
-        guard status != .finished, status != .failed else {
+        guard status.hasSession else {
             start()
 
             return
         }
 
-        isPlaying = true
         status = .reading
         speech.async { [synthesizer] in _ = synthesizer.continueSpeaking() }
         waiting.forEach(speak)
@@ -193,14 +195,14 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
     private func pause() {
         guard isPlaying else { return }
 
-        isPlaying = false
         status = .paused
         speech.async { [synthesizer] in _ = synthesizer.pauseSpeaking(at: .immediate) }
     }
 
     private func skip(_ script: String) {
+        guard status.hasSession else { return }
+
         silence()
-        isPlaying = true
         status = .reading
         call(script)
     }

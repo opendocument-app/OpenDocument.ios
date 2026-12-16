@@ -57,9 +57,12 @@ enum StoreReviewHelper {
         defaults.set(version, forKey: UserDefaultsKeys.askedVersion)
     }
 
+    /// A trial screen or What's new already asked for attention, even if it has since closed.
+    static var deferredThisLaunch = false
+
     /// The caller makes sure nothing else is on screen or due.
     static func askIfEarned() {
-        guard isEarned(),
+        guard !deferredThisLaunch, isEarned(),
             let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive })
                 as? UIWindowScene
         else { return }
