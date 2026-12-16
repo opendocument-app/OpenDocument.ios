@@ -313,6 +313,9 @@
 "sign_new" = "Nakreslit nový podpis";
 "sign_clear" = "Vymazat";
 "sign_hint" = "Klepněte na místo, kam patří podpis.";
+"sign_keep_document" = "Použít jen v tomto dokumentu";
+"sign_keep_device" = "Uchovat jen v tomto zařízení";
+"sign_keep_backups" = "Uchovat, i v zálohách, jako je iCloud";
 "tool_group_pages" = "Stránky";
 "page_rotate" = "Otočit stránku";
 "page_add" = "Přidat prázdnou stránku za tuto";

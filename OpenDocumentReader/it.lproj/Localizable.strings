@@ -313,6 +313,9 @@
 "sign_new" = "Disegna una nuova firma";
 "sign_clear" = "Cancella";
 "sign_hint" = "Tocca il punto in cui va la firma.";
+"sign_keep_document" = "Usa solo in questo documento";
+"sign_keep_device" = "Conserva solo su questo dispositivo";
+"sign_keep_backups" = "Conserva, anche nei backup come iCloud";
 "tool_group_pages" = "Pagine";
 "page_rotate" = "Ruota pagina";
 "page_add" = "Aggiungi pagina vuota dopo questa";

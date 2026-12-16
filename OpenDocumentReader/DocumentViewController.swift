@@ -219,9 +219,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether the page is on its way to that place.
     private var isGoingToPlace = false
 
+    /// The signature in use here, which holds for this document even if it is not kept.
+    private var signature: [[Double]]?
+
     public var document: Document? {
         didSet {
             document?.delegate = self
+            if document !== oldValue {
+                signature = nil
+            }
 
             // set before the document opens, so its first render is at the reader's place
             if let document, document !== oldValue, let position = ReadingPositions.position(of: document.fileURL) {
@@ -1687,7 +1693,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Arms the signature, which the next tap on the page places; without one yet, asks for it.
     private func pressSignature() {
-        guard let strokes = Signature.load() else {
+        signature = signature ?? Signature.load()
+        guard let strokes = signature else {
             drawSignature()
 
             return
@@ -1719,17 +1726,27 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func drawSignature() {
         guard presentedViewController == nil else { return }
 
-        let pad = SignatureViewController { [weak self] strokes in self?.signed(strokes) }
+        signature = signature ?? Signature.load()
+        let pad = SignatureViewController(
+            onKeepingChange: { [weak self] in self?.keepSignature() },
+            onDone: { [weak self] strokes in self?.signed(strokes) })
         present(UINavigationController(rootViewController: pad), animated: true)
     }
 
-    /// Keeps the new signature and arms it right away: it was drawn to be placed.
-    func signed(_ strokes: [[Double]]) {
+    private func keepSignature() {
+        guard let signature else { return }
+
         do {
-            try Signature.save(strokes)
+            try Signature.save(signature)
         } catch {
             CrashManager.shared.log(error)
         }
+    }
+
+    /// Takes the new signature and arms it right away: it was drawn to be placed, kept or not.
+    func signed(_ strokes: [[Double]]) {
+        signature = strokes
+        keepSignature()
 
         let arm = { [weak self] in
             self?.run("odr.annotation.setTool(null)")
