@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Fonctionnalité Pro";
-"pro_feature_formatting" = "Le gras, l'italique, les couleurs, la taille du texte ainsi que la création ou la fusion de paragraphes sont des fonctionnalités Pro. Le surligneur est gratuit.";
-"pro_feature_pdf" = "Souligner, barrer et dessiner sur un PDF sont des fonctionnalités Pro. Le surligneur est gratuit.";
+"pro_feature_formatting" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, les tableaux, les commentaires ainsi que la création ou la fusion de paragraphes sont des fonctionnalités Pro. Le surligneur est gratuit.";
+"pro_feature_pdf" = "Souligner, barrer, dessiner et signer sur un PDF, ainsi que faire pivoter, déplacer, ajouter ou supprimer des pages, sont des fonctionnalités Pro. Le surligneur est gratuit.";
 "pro_feature_sheet" = "Le gras, l'italique, les couleurs, la taille du texte, l'alignement, les formules ainsi que l'insertion ou la suppression de lignes et de colonnes sont des fonctionnalités Pro. Le remplissage est gratuit.";
 "not_now" = "Pas maintenant";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Monter la diapositive";
 "tool_move_slide_later" = "Descendre la diapositive";
 "slide_layout_title" = "Mise en page de la nouvelle diapositive";
-"pro_feature_slides" = "Le gras, l'italique, les couleurs, la taille du texte, la création ou la fusion de paragraphes ainsi que l'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.";
+"pro_feature_slides" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, la création ou la fusion de paragraphes ainsi que l'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.";
 "edit_refused_last_slide" = "Une présentation doit contenir au moins une diapositive.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "L'application a été mise à jour";
 "whats_new_hint_see" = "Voir les nouveautés";
 "action_unavailable" = "Indisponible";
 "edit_refused_encrypted" = "Les documents protégés par mot de passe ne peuvent pas encore être modifiés.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Exposant";
+"edit_subscript" = "Indice";
+"edit_bullets" = "Puces";
+"edit_numbering" = "Numérotation";
+"edit_indent" = "Augmenter le niveau de liste";
+"edit_outdent" = "Réduire le niveau de liste";
+"tool_group_lists" = "Listes";
+"tool_group_insert" = "Insérer";
+"edit_insert_picture" = "Insérer une image";
+"edit_insert_comment" = "Insérer un commentaire";
+"edit_insert_table" = "Insérer un tableau";
+"edit_delete_table" = "Supprimer le tableau";
+"comment_text" = "Commentaire";
+"comment_author" = "Votre nom";
+"picture_failed" = "Impossible d’ajouter l’image.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Signature";
+"sign_title" = "Dessinez votre signature";
+"sign_new" = "Dessiner une nouvelle signature";
+"sign_clear" = "Effacer";
+"sign_hint" = "Touchez l’endroit où placer la signature.";
+"sign_keep_document" = "Utiliser seulement dans ce document";
+"sign_keep_device" = "Garder sur cet appareil uniquement";
+"sign_keep_backups" = "Garder, aussi dans les sauvegardes comme iCloud";
+"tool_group_pages" = "Pages";
+"page_rotate" = "Faire pivoter la page";
+"page_add" = "Ajouter une page vide après celle-ci";
+"page_delete" = "Supprimer la page";
+"page_move_earlier" = "Monter la page";
+"page_move_later" = "Descendre la page";
+"edit_refused_last_page" = "Un PDF doit conserver au moins une de ses propres pages.";

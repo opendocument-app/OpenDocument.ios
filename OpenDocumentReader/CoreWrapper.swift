@@ -96,13 +96,13 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var isPrintablePdf = false
     /// Whether the file has text to read aloud, which an image has not.
     @objc private(set) var hasText = false
-    /// Whether the file is a text document, which page borders change. A pdf's pages are its own.
-    @objc private(set) var takesPageBorders = false
+    /// Whether the file is a text document: page borders and the text size change how it reads.
+    @objc private(set) var isTextDocument = false
     /// Whether the file is a presentation.
     @objc private(set) var isPresentation = false
     /// Whether the file is a pdf.
     @objc private(set) var isPdf = false
-    /// Whether the pages show one at a time: asked for, or a pdf read page by page.
+    /// Whether the pages show one at a time - see `ReadingSettings.pdfPageByPage`.
     @objc private(set) var isSinglePage = false
     /// Whether the open document has edits that a failed save did not write.
     @objc private(set) var hasUnwrittenEdits = false
@@ -132,8 +132,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         into outputPath: String,
         with password: String?,
         editable: Bool,
-        scope: HtmlEditingScope,
-        singlePage: Bool = false
+        scope: HtmlEditingScope
     ) throws {
         lock.lock()
         defer { lock.unlock() }
@@ -146,7 +145,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pdfFile = nil
         isArchive = false
         isLockedByPassword = false
-        takesPageBorders = false
+        isTextDocument = false
         isPresentation = false
         isPdf = false
         isSinglePage = false
@@ -190,13 +189,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // resource paths are resolved relative to an output directory, and in
         // server mode there is none — odrcore rejects the combination
         config.relativeResourcePaths = false
-        // a text document shows as separate pages, unless the reader turned the borders off
-        config.textDocumentMargin = ReadingSettings.pageBorders
-        config.textDocumentPagination = ReadingSettings.pageBorders
-        let onePageAtATime = singlePage || (file.isPdfFile && ReadingSettings.pdfPageByPage)
-        config.pageLayout = onePageAtATime ? .single : .continuous
-        // a page at a time fills the view, without the column's gaps, margins and shadows
-        config.pageBorders = !onePageAtATime
+        config.textScale = ReadingSettings.textScale
         // follows the phone, unless documents are kept light; a pdf stays light
         config.colorScheme = ReadingSettings.keepsDocumentsLight ? .light : .system
         // served with the pages rather than inlined as base64
@@ -231,6 +224,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         var openedPdfFile: PdfFile?
         var openedPageSize: CGSize?
         var lockedByPassword = false
+        let onePageAtATime: Bool
         let service: HtmlService
 
         if let document = try Self.document(of: file) {
@@ -241,6 +235,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             lockedByPassword = encrypted && document.isEditable && !document.isSavable
             openedPageSize = Self.pageSize(of: document)
             config.editable = editable && openedDocument != nil
+            onePageAtATime = documentType == .text && ReadingSettings.textPageByPage
+            Self.layOutPages(config, onePageAtATime: onePageAtATime)
             service = try HtmlTranslator.translate(document: document, config: config)
         } else {
             // `.unknown` keeps the single view each of these has -
@@ -257,6 +253,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
                 openedPdfFile = pdf
             }
             config.editable = editable && (openedTextFile != nil || openedPdfFile != nil)
+            onePageAtATime = file.isPdfFile && ReadingSettings.pdfPageByPage
+            Self.layOutPages(config, onePageAtATime: onePageAtATime)
 
             service = try HtmlTranslator.translate(file: file, config: config)
         }
@@ -282,7 +280,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pageSize = openedPageSize ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
-        takesPageBorders = documentType == .text && !file.isPdfFile
+        isTextDocument = documentType == .text && !file.isPdfFile
         isPresentation = documentType == .presentation
         isPdf = file.isPdfFile
         isSinglePage = onePageAtATime
@@ -292,14 +290,27 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pageURLs = views.map { base.appendingPathComponent($0.path) }
     }
 
-    /// The document behind the file. A csv is a one-sheet spreadsheet, but an
-    /// encoding odrcore cannot decode leaves it only the text view.
+    /// One page at a time fills the view, without the column's gaps, margins and shadows. A text
+    /// document shows as pages for it, and otherwise unless the reader turned the borders off.
+    private static func layOutPages(_ config: HtmlConfig, onePageAtATime: Bool) {
+        config.pageLayout = onePageAtATime ? .single : .continuous
+        config.pageBorders = !onePageAtATime
+        config.textDocumentMargin = onePageAtATime || ReadingSettings.pageBorders
+        config.textDocumentPagination = onePageAtATime || ReadingSettings.pageBorders
+        config.textDocumentPageBorders = !onePageAtATime
+    }
+
+    /// The document behind the file. A csv is a one-sheet spreadsheet and a markdown file a text
+    /// document, but an encoding odrcore cannot decode leaves them only the text view.
     private static func document(of file: DecodedFile) throws -> OdrCoreObjC.Document? {
         if file.isDocumentFile {
             return try file.asDocumentFile().document()
         }
         if file.isCsvFile {
             return try? file.asCsvFile().document()
+        }
+        if file.isMarkdownFile {
+            return try? file.asMarkdownFile().document()
         }
         return nil
     }

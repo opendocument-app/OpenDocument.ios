@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro の機能";
-"pro_feature_formatting" = "太字、斜体、色、文字サイズ、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。";
-"pro_feature_pdf" = "PDF への下線、取り消し線、描画は Pro の機能です。ハイライトは無料で使えます。";
+"pro_feature_formatting" = "太字、斜体、色、文字サイズ、リスト、画像、表、コメント、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。";
+"pro_feature_pdf" = "PDF への下線、取り消し線、描画、署名、ページの回転・移動・追加・削除は Pro の機能です。ハイライトは無料で使えます。";
 "pro_feature_sheet" = "太字、斜体、色、文字サイズ、配置、数式、行や列の挿入・削除は Pro の機能です。塗りつぶしは無料で使えます。";
 "not_now" = "今はしない";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "スライドを前へ移動";
 "tool_move_slide_later" = "スライドを後ろへ移動";
 "slide_layout_title" = "新しいスライドのレイアウト";
-"pro_feature_slides" = "太字、斜体、色、文字サイズ、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。";
+"pro_feature_slides" = "太字、斜体、色、文字サイズ、リスト、画像、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。";
 "edit_refused_last_slide" = "プレゼンテーションには少なくとも 1 枚のスライドが必要です。";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "アプリがアップデートされました";
 "whats_new_hint_see" = "新機能を見る";
 "action_unavailable" = "利用できません";
 "edit_refused_encrypted" = "パスワードで保護されたドキュメントの編集にはまだ対応していません。";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "上付き";
+"edit_subscript" = "下付き";
+"edit_bullets" = "箇条書き";
+"edit_numbering" = "番号付きリスト";
+"edit_indent" = "インデントを増やす";
+"edit_outdent" = "インデントを減らす";
+"tool_group_lists" = "リスト";
+"tool_group_insert" = "挿入";
+"edit_insert_picture" = "画像を挿入";
+"edit_insert_comment" = "コメントを挿入";
+"edit_insert_table" = "表を挿入";
+"edit_delete_table" = "表を削除";
+"comment_text" = "コメント";
+"comment_author" = "名前";
+"picture_failed" = "画像を追加できませんでした。";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "署名";
+"sign_title" = "署名を描いてください";
+"sign_new" = "新しい署名を描く";
+"sign_clear" = "消去";
+"sign_hint" = "署名を入れる場所をタップしてください。";
+"sign_keep_document" = "この書類でのみ使用";
+"sign_keep_device" = "このデバイスにのみ保存";
+"sign_keep_backups" = "保存し、iCloudなどのバックアップにも含める";
+"tool_group_pages" = "ページ";
+"page_rotate" = "ページを回転";
+"page_add" = "このページの後に空白ページを追加";
+"page_delete" = "ページを削除";
+"page_move_earlier" = "ページを前へ移動";
+"page_move_later" = "ページを後ろへ移動";
+"edit_refused_last_page" = "PDF には元のページが少なくとも 1 ページ必要です。";

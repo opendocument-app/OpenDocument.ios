@@ -15,9 +15,24 @@ Rules:
 
 ## [Unreleased]
 
+### Added
+
+- Lists, tables, pictures, comments, superscript and subscript while editing.
+- Sign a PDF, and rotate, move, add and delete its pages.
+- Choose whether your signature is kept, and whether backups include it.
+- Edit Markdown files.
+- Make the text of a document larger or smaller.
+- Page by page also shows text documents one page at a time.
+
+### Changed
+
+- The engine is odrcore 7.15.1, up from 7.14.0.
+- Slide shows start without loading the presentation again.
+
 ### Fixed
 
 - Turning page borders on or off keeps your place in the document.
+- Long text documents with page borders open where you left them.
 
 ## [1.55]
 

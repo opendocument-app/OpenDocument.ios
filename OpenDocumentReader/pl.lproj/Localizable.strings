@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funkcja Pro";
-"pro_feature_formatting" = "Pogrubienie, kursywa, kolory, rozmiar tekstu oraz nowe lub połączone akapity to funkcje Pro. Wyróżnianie jest bezpłatne.";
-"pro_feature_pdf" = "Podkreślenie, przekreślenie i rysowanie w pliku PDF to funkcje Pro. Wyróżnianie jest bezpłatne.";
+"pro_feature_formatting" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, tabele, komentarze oraz nowe lub połączone akapity to funkcje Pro. Wyróżnianie jest bezpłatne.";
+"pro_feature_pdf" = "Podkreślenie, przekreślenie, rysowanie i podpisywanie w pliku PDF oraz obracanie, przenoszenie, dodawanie i usuwanie stron to funkcje Pro. Wyróżnianie jest bezpłatne.";
 "pro_feature_sheet" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, wyrównanie, formuły oraz wstawianie i usuwanie wierszy i kolumn to funkcje Pro. Wypełnienie jest bezpłatne.";
 "not_now" = "Nie teraz";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Przenieś slajd wyżej";
 "tool_move_slide_later" = "Przenieś slajd niżej";
 "slide_layout_title" = "Układ nowego slajdu";
-"pro_feature_slides" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, nowe lub połączone akapity oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.";
+"pro_feature_slides" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, nowe lub połączone akapity oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.";
 "edit_refused_last_slide" = "Prezentacja musi mieć co najmniej jeden slajd.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikacja została zaktualizowana";
 "whats_new_hint_see" = "Zobacz, co nowego";
 "action_unavailable" = "Niedostępne";
 "edit_refused_encrypted" = "Dokumentów chronionych hasłem nie można jeszcze edytować.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Indeks górny";
+"edit_subscript" = "Indeks dolny";
+"edit_bullets" = "Punktory";
+"edit_numbering" = "Numeracja";
+"edit_indent" = "Zwiększ poziom listy";
+"edit_outdent" = "Zmniejsz poziom listy";
+"tool_group_lists" = "Listy";
+"tool_group_insert" = "Wstaw";
+"edit_insert_picture" = "Wstaw obraz";
+"edit_insert_comment" = "Wstaw komentarz";
+"edit_insert_table" = "Wstaw tabelę";
+"edit_delete_table" = "Usuń tabelę";
+"comment_text" = "Komentarz";
+"comment_author" = "Imię i nazwisko";
+"picture_failed" = "Nie udało się dodać obrazu.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Podpis";
+"sign_title" = "Narysuj swój podpis";
+"sign_new" = "Narysuj nowy podpis";
+"sign_clear" = "Wyczyść";
+"sign_hint" = "Dotknij miejsca, w którym ma być podpis.";
+"sign_keep_document" = "Użyj tylko w tym dokumencie";
+"sign_keep_device" = "Zachowaj tylko na tym urządzeniu";
+"sign_keep_backups" = "Zachowaj, także w kopiach zapasowych, np. iCloud";
+"tool_group_pages" = "Strony";
+"page_rotate" = "Obróć stronę";
+"page_add" = "Dodaj pustą stronę po bieżącej";
+"page_delete" = "Usuń stronę";
+"page_move_earlier" = "Przenieś stronę wyżej";
+"page_move_later" = "Przenieś stronę niżej";
+"edit_refused_last_page" = "Plik PDF musi zachować co najmniej jedną własną stronę.";

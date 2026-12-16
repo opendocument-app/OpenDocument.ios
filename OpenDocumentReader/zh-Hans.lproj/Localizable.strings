@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro 功能";
-"pro_feature_formatting" = "粗体、斜体、颜色、文字大小以及新建或合并段落都是 Pro 功能。突出显示可免费使用。";
-"pro_feature_pdf" = "在 PDF 上添加下划线、删除线和绘图都是 Pro 功能。突出显示可免费使用。";
+"pro_feature_formatting" = "粗体、斜体、颜色、文字大小、列表、图片、表格、批注以及新建或合并段落都是 Pro 功能。突出显示可免费使用。";
+"pro_feature_pdf" = "在 PDF 上添加下划线、删除线、绘图和签名，以及旋转、移动、添加或删除页面都是 Pro 功能。突出显示可免费使用。";
 "pro_feature_sheet" = "粗体、斜体、颜色、文字大小、对齐、公式以及插入或删除行和列都是 Pro 功能。填充可免费使用。";
 "not_now" = "以后再说";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "上移幻灯片";
 "tool_move_slide_later" = "下移幻灯片";
 "slide_layout_title" = "新幻灯片的版式";
-"pro_feature_slides" = "粗体、斜体、颜色、文字大小、新建或合并段落以及添加、删除或移动幻灯片都是 Pro 功能。突出显示可免费使用。";
+"pro_feature_slides" = "粗体、斜体、颜色、文字大小、列表、图片、新建或合并段落以及添加、删除或移动幻灯片都是 Pro 功能。突出显示可免费使用。";
 "edit_refused_last_slide" = "演示文稿至少需要一张幻灯片。";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "本应用已更新";
 "whats_new_hint_see" = "查看新功能";
 "action_unavailable" = "不可用";
 "edit_refused_encrypted" = "尚不支持编辑受密码保护的文档。";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "上标";
+"edit_subscript" = "下标";
+"edit_bullets" = "项目符号";
+"edit_numbering" = "编号";
+"edit_indent" = "增加列表级别";
+"edit_outdent" = "降低列表级别";
+"tool_group_lists" = "列表";
+"tool_group_insert" = "插入";
+"edit_insert_picture" = "插入图片";
+"edit_insert_comment" = "插入批注";
+"edit_insert_table" = "插入表格";
+"edit_delete_table" = "删除表格";
+"comment_text" = "批注";
+"comment_author" = "您的姓名";
+"picture_failed" = "无法添加图片。";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "签名";
+"sign_title" = "绘制您的签名";
+"sign_new" = "绘制新签名";
+"sign_clear" = "清除";
+"sign_hint" = "点按要放置签名的位置。";
+"sign_keep_document" = "仅在此文稿中使用";
+"sign_keep_device" = "仅保存在此设备上";
+"sign_keep_backups" = "保存，并包含在 iCloud 等备份中";
+"tool_group_pages" = "页面";
+"page_rotate" = "旋转页面";
+"page_add" = "在此页后添加空白页";
+"page_delete" = "删除页面";
+"page_move_earlier" = "上移页面";
+"page_move_later" = "下移页面";
+"edit_refused_last_page" = "PDF 至少需要保留一个原有页面。";

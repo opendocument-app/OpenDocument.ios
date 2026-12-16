@@ -5,6 +5,7 @@ Abstract:
 A view controller for displaying and editing documents.
 */
 
+import PhotosUI
 import StoreKit
 import UIKit
 import UIKit.UIPrinter
@@ -14,7 +15,7 @@ import WebKit
 // taken from: https://developer.apple.com/documentation/uikit/view_controllers/building_a_document_browser-based_app
 class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDelegate,
     SKStoreProductViewControllerDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler,
-    UIColorPickerViewControllerDelegate, UIGestureRecognizerDelegate
+    UIColorPickerViewControllerDelegate, UIGestureRecognizerDelegate, PHPickerViewControllerDelegate
 {
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
@@ -189,14 +190,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     private var isFullscreen = false
 
-    /// A presentation shown one slide at a time, in landscape and without the bar - see ``present()``.
+    /// The slide show runs, in landscape and without the bar - see ``startPresenting()``.
     private(set) var isPresenting = false
-    /// The web view's place while reading, and while presenting: the slide's shape, centred.
+    /// The web view's place while reading, and while presenting: all there is under the banner.
     private var readingConstraints: [NSLayoutConstraint] = []
     private var presentingConstraints: [NSLayoutConstraint] = []
     private var readingBackground: UIColor?
-    /// The page's colour while reading, which covers the web view on the way back from presenting.
-    private var readingPageColor: UIColor?
     /// The way out of a slide show, which has no bar.
     private lazy var stopPresentingButton: UIButton = {
         let button = UIButton(type: .system)
@@ -220,9 +219,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// How far down to scroll once the page's height settles.
     private var fractionToRestore: Double?
 
+    /// The signature in use here, which holds for this document even if it is not kept.
+    private var signature: [[Double]]?
+
     public var document: Document? {
         didSet {
             document?.delegate = self
+            if document !== oldValue {
+                signature = nil
+            }
 
             // set before the document opens, so its first render is at the reader's place
             if let document, document !== oldValue, let position = ReadingPositions.position(of: document.fileURL) {
@@ -432,10 +437,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if let documentNavigation, navigation === documentNavigation {
             hasRenderedDocument = true
             restorePendingScroll()
-            if isPresenting {
-                run(Self.bareSlidesScript)
+            if document?.isTextDocument == true {
+                run(Self.printedTextScript)
             }
-            uncoverWhenPainted(navigation)
+            // rendered while presenting: the show uncovers the page itself
+            if isPresenting {
+                startSlideShow()
+            } else {
+                uncoverWhenPainted(navigation)
+            }
 
             stageScreenshot()
 
@@ -670,6 +680,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             webview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
         NSLayoutConstraint.activate(readingConstraints)
+        presentingConstraints = [
+            webview.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor),
+            webview.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            webview.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            webview.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+        ]
 
         view.addSubview(stopPresentingButton)
         NSLayoutConstraint.activate([
@@ -677,34 +693,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             stopPresentingButton.leadingAnchor.constraint(
                 equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
         ])
-    }
-
-    private lazy var presentingArea: UILayoutGuide = {
-        let area = UILayoutGuide()
-        view.addLayoutGuide(area)
-        return area
-    }()
-
-    /// As large as fits under the banner, in the slide's shape.
-    private func makePresentingConstraints(ratio: CGFloat) -> [NSLayoutConstraint] {
-        let area = presentingArea
-        let fill = [
-            webview.widthAnchor.constraint(equalTo: area.widthAnchor),
-            webview.heightAnchor.constraint(equalTo: area.heightAnchor),
-        ]
-        fill.forEach { $0.priority = .defaultHigh }
-
-        return fill + [
-            area.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor),
-            area.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            area.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            area.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            webview.centerXAnchor.constraint(equalTo: area.centerXAnchor),
-            webview.centerYAnchor.constraint(equalTo: area.centerYAnchor),
-            webview.widthAnchor.constraint(lessThanOrEqualTo: area.widthAnchor),
-            webview.heightAnchor.constraint(lessThanOrEqualTo: area.heightAnchor),
-            webview.widthAnchor.constraint(equalTo: webview.heightAnchor, multiplier: ratio),
-        ]
     }
 
     /// The paid app and the pass have no ad and no house ad either, so the slot collapses.
@@ -836,36 +824,72 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - one page at a time
 
-    /// The slides one at a time, in landscape: the bar, the strip and the search go.
+    /// The page plays the slides with their transitions and builds, in landscape: the bar, the
+    /// strip and the search go.
     func startPresenting() {
-        guard let document, !isPresenting else { return }
+        guard document != nil, !isPresenting else { return }
 
         AnalyticsManager.shared.report("menu_present")
 
         readAloud.stop()
         hideSearchBar()
         whatsNewHint?.removeFromSuperview()
-        readingPageColor = webview.underPageBackgroundColor
         coverPage(with: .black)
         showPresenting(true)
-        renderAgainAtPage { document.singlePage = true }
+        // the show fills the window, not the part a zoomed page shows
+        webview.scrollView.setZoomScale(webview.scrollView.minimumZoomScale, animated: false)
+        startSlideShow()
     }
 
-    @objc func stopPresenting() {
-        guard let document, isPresenting else { return }
+    /// Starts at the slide on screen, and uncovers the page once the show says it runs. A page
+    /// still loading has no show yet, and starts one when it is there.
+    private func startSlideShow() {
+        webview.evaluateJavaScript("window.odr && odr.presentation ? odr.presentation.start() : null") {
+            [weak self] started, _ in
+            if started as? Bool == false {
+                self?.stopPresenting()
+            }
+        }
+    }
 
-        coverPage(with: readingPageColor ?? readingBackground)
+    /// Stops at the slide shown last, and goes back to it once the view has its own shape again.
+    private static let stopSlideShowScript = """
+        (function () {
+            var state = window.odr && odr.presentation && odr.presentation.state();
+            if (!state) { return; }
+            odr.presentation.stop();
+            function back() { odr.setPage(state.slide); }
+            back();
+            addEventListener('resize', back);
+            setTimeout(function () { removeEventListener('resize', back); }, 1000);
+        })()
+        """
+
+    /// The page stays at the slide shown last.
+    @objc func stopPresenting() {
+        guard document != nil, isPresenting else { return }
+
         showPresenting(false)
-        renderAgainAtPage { document.singlePage = false }
+        run(Self.stopSlideShowScript)
+        uncoverPage()
         trialScreenMayBeDue()
+    }
+
+    /// The show started, moved on, or ended by itself, as Escape does in the page.
+    private func slideShowChanged(isRunning: Bool) {
+        guard isPresenting else { return }
+
+        if isRunning {
+            uncoverPage()
+        } else {
+            stopPresenting()
+        }
     }
 
     private func showPresenting(_ presenting: Bool) {
         isPresenting = presenting
 
         NSLayoutConstraint.deactivate(presenting ? readingConstraints : presentingConstraints)
-        let ratio = document?.pageSize.flatMap { $0.width > 0 && $0.height > 0 ? $0.width / $0.height : nil } ?? 16 / 9
-        presentingConstraints = presenting ? makePresentingConstraints(ratio: ratio) : []
         NSLayoutConstraint.activate(presenting ? presentingConstraints : readingConstraints)
 
         barStack.isHidden = presenting
@@ -890,31 +914,67 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// A pdf one page at a time, or in one column again - see ``ReadingSettings/pdfPageByPage``.
+    /// A pdf or a text document one page at a time, or in one column again - see
+    /// ``ReadingSettings/pdfPageByPage``.
     func togglePageByPage() {
         AnalyticsManager.shared.report("menu_page_by_page")
 
         let pageByPage = document?.isSinglePage != true
-        renderAgainAtPage { ReadingSettings.pdfPageByPage = pageByPage }
+        let isPdf = document?.isPdf == true
+        renderAgainAtPage {
+            if isPdf {
+                ReadingSettings.pdfPageByPage = pageByPage
+            } else {
+                ReadingSettings.textPageByPage = pageByPage
+            }
+        }
+    }
+
+    /// The text of a text document a step larger or smaller, in the page as it is. Past either end
+    /// nothing happens.
+    func changeTextScale(larger: Bool) {
+        let current = ReadingSettings.textScale
+        let scales = ReadingSettings.textScales
+        guard let scale = larger ? scales.first(where: { $0 > current }) : scales.last(where: { $0 < current })
+        else { return }
+
+        AnalyticsManager.shared.report(larger ? "menu_text_larger" : "menu_text_smaller")
+
+        ReadingSettings.textScale = scale
+        run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
     }
 
     /// Renders the document again after `change`, at the page on screen: a scroll position in one
     /// layout means nothing in the other.
     private func renderAgainAtPage(_ change: @escaping () -> Void) {
-        webview.evaluateJavaScript("window.odr && odr.getPage ? odr.getPage() : null") { [weak self] page, _ in
+        webview.evaluateJavaScript(Self.placeScript) { [weak self] place, _ in
             guard let self, let document = self.document else { return }
 
-            self.positionToRestore = ReadingPosition(tab: document.page, page: page as? Int, fraction: 0)
+            let place = place as? [String: Any]
+            self.positionToRestore = ReadingPosition(
+                tab: document.page, page: place?["page"] as? Int, fraction: place?["fraction"] as? Double ?? 0)
             change()
             document.reload()
         }
     }
 
-    /// The slide on black, as an audience sees it. The core already drops its borders.
-    private static let bareSlidesScript = """
+    /// The page shown, and how far down the text the top of it is.
+    private static let placeScript = """
+        (function () {
+            if (!window.odr || !odr.getPage) { return null; }
+            var blocks = document.querySelectorAll('.odr-pagination-original x-p');
+            var shown = document.querySelector('.odr-page-current .odr-pagination-body x-p[data-odr-source-id]');
+            var id = shown && shown.getAttribute('data-odr-source-id');
+            var at = [].findIndex.call(blocks, function (block) { return block.getAttribute('data-odr-id') === id; });
+            return { page: odr.getPage(), fraction: at > 0 ? at / blocks.length : 0 };
+        })()
+        """
+
+    /// Paper takes the text at the document's own size, whatever size it is read at.
+    private static let printedTextScript = """
         (function () {
             var style = document.createElement('style');
-            style.textContent = 'html,body{background:#000!important}';
+            style.textContent = '@media print{[data-odr-pagination]{--odr-text-scale:1!important}}';
             document.head.appendChild(style);
         })()
         """
@@ -933,16 +993,19 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// A page shown on its own, not edited and not zoomed in: a zoomed page pans instead.
-    private var turnsPages: Bool {
+    /// A page shown on its own and not zoomed in: a zoomed page pans instead. While a text document
+    /// is edited, a tap sets the caret and only a swipe turns the page; on a pdf both belong to the
+    /// marks.
+    private func turnsPages(by gesture: UIGestureRecognizer) -> Bool {
         let scrollView = webview.scrollView
+        let isFree = !isEditingDocument || (gesture is UISwipeGestureRecognizer && !canMark)
 
-        return document?.isSinglePage == true && !isEditingDocument
+        return document?.isSinglePage == true && isFree
             && scrollView.zoomScale <= scrollView.minimumZoomScale + 0.01
     }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        !pageTurnGestures.contains(gestureRecognizer) || turnsPages
+        !pageTurnGestures.contains(gestureRecognizer) || turnsPages(by: gestureRecognizer)
     }
 
     func gestureRecognizer(
@@ -1102,7 +1165,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         editToolBar.onTap = { [weak self] tool in self?.editToolTapped(tool) }
         editToolBar.onBadgeTap = { [weak self] in self?.proBadgeTapped() }
         editToolBar.onChoice = { [weak self] tool, choice in self?.editToolChose(tool, choice) }
-        editToolBar.onPalette = { [weak self] tool, source in self?.showPalette(for: tool, from: source) }
+        editToolBar.onPalette = { [weak self] tool, source in self?.toolHeld(tool, from: source) }
 
         barStack.insertArrangedSubview(editToolBar, at: 1)
     }
@@ -1155,6 +1218,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "readAloud":
             readAloud.receive(detail)
 
+        case "presentationChange":
+            slideShowChanged(isRunning: detail["running"] as? Bool ?? false)
+
+        case "annotationToolChange":
+            // a signature disarms itself once it is placed
+            showArmedMarker(detail["tool"] as? String)
+
         case "editRefused":
             editRefused(reason: detail["reason"] as? String ?? "", inSheet: detail["sheet"] != nil)
 
@@ -1179,6 +1249,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             editToolBar.setFontSize(
                 (style["size"] as? String).map { $0.hasSuffix("pt") ? String($0.dropLast(2)) : $0 })
             editToolBar.setAlignment((style["align"] as? String).flatMap(EditToolBar.Alignment.init(rawValue:)))
+            editToolBar.setPressed(.raised, style["position"] as? String == "super")
+            editToolBar.setPressed(.lowered, style["position"] as? String == "sub")
+            editToolBar.setPressed(.bullets, style["list"] as? String == "unordered")
+            editToolBar.setPressed(.numbering, style["list"] as? String == "ordered")
+            editToolBar.setListLevel(style["level"] as? Int)
 
         default:
             break
@@ -1211,7 +1286,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         let script = """
             odr.editing.enable();
-            typeof odr.sheet !== 'object' ? 'text'
+            typeof odr.sheet !== 'object'
+                ? (document.body.hasAttribute('data-odr-formats') ? 'markdown' : 'text')
                 : odr.editing.supports('format') ? 'sheet' : 'values'
             """
 
@@ -1224,6 +1300,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 switch kind as? String {
                 case "sheet": self.editToolBar.layout = .sheet
                 case "values": self.editToolBar.layout = .values
+                case "markdown": self.editToolBar.layout = .markdown
                 default: self.editToolBar.layout = self.document?.isPresentation == true ? .presentation : .text
                 }
             }
@@ -1259,14 +1336,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if Features.advancedEditing {
                 showUnlockedEditing()
             } else {
-                offerPro(canMark ? .pdf : isSheetLayout || !tool.structures.isEmpty ? .sheet : textFeature)
+                offerPro(canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
             }
 
             return
         }
 
         switch tool {
-        case .bold, .italic, .underline, .strikethrough:
+        case .bold, .italic, .underline, .strikethrough, .raised, .lowered, .bullets, .numbering:
             run("odr.editing.toggle('\(tool.pageName ?? "")')")
         case .textColor:
             run("odr.editing.format({ color: '\(editToolBar.color(of: .textColor).hexString)' })")
@@ -1277,6 +1354,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             )
         case .markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw:
             pressMarker(tool, recolor: false)
+        case .outdent, .indent:
+            guard let level = editToolBar.listLevel else { break }
+            run("odr.editing.format({ level: \(level + (tool == .indent ? 1 : -1)) })")
+        case .picture:
+            pickPicture()
+        case .comment:
+            askForComment()
+        case .sign:
+            pressSignature()
         default:
             break
         }
@@ -1309,6 +1395,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func setHighlightColor(_ color: UIColor) {
         editToolBar.setColor(.highlight, color)
         editToolBar.setColor(.fill, color)
+    }
+
+    /// What a tool holds besides its tap.
+    private func toolHeld(_ tool: EditToolBar.Tool, from source: UIView) {
+        if tool == .sign {
+            drawSignature()
+        } else {
+            showPalette(for: tool, from: source)
+        }
     }
 
     /// The palette from the colour tool that was held. The page's own colours join once it has
@@ -1376,7 +1471,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             }
             pressMarker(tool, recolor: true)
         case (_, .structure(let structure)):
-            run(structure.script)
+            run(editToolBar.layout == .text ? structure.textTableScript : structure.script)
+        case (_, .table(let edit)):
+            run(edit == .add ? "odr.editing.insertTable({ rows: 3, columns: 3 })" : "odr.editing.removeTable()")
+        case (_, .page(let edit)):
+            editPage(edit)
         case (_, .slide(let edit)):
             editSlide(edit)
         case (_, .customColor):
@@ -1431,6 +1530,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "range": key = "edit_refused_range"
         case "sheetCut": key = "edit_refused_sheet_cut"
         case "lastSlide": key = "edit_refused_last_slide"
+        case "lastPage": key = "edit_refused_last_page"
         default: key = "edit_refused_generic"
         }
 
@@ -1574,6 +1674,236 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
         var i = all.indexOf(p);
         """
+
+    // MARK: - a pdf's pages
+
+    /// Turns, moves or deletes the page on screen, or adds an empty one behind it. Undo takes it
+    /// back, as it does a mark.
+    private func editPage(_ edit: EditToolBar.PageEdit) {
+        AnalyticsManager.shared.report("edit_page_\(edit)")
+
+        let body: String
+        switch edit {
+        case .rotate: body = "return a.rotatePage(i);"
+        case .add: body = "var done = a.insertPage(i + 1); odr.setPage(i + 1); return done;"
+        case .delete: body = "return a.removePage(i) || 'only';"
+        case .earlier, .later:
+            body = """
+                var to = i + (\(edit == .earlier ? -1 : 1));
+                if (to < 0 || to >= a.getPages().length) return false;
+                var done = a.movePage(i, to);
+                odr.setPage(to);
+                return done;
+                """
+        }
+
+        webview.evaluateJavaScript(
+            "(function () { var a = odr.annotation, i = odr.getPage(); if (i === null) return false; \(body) })()"
+        ) { [weak self] result, error in
+            if let error {
+                CrashManager.shared.log(error)
+            }
+            if result as? String == "only" {
+                self?.editRefused(reason: "lastPage", inSheet: false)
+            }
+        }
+    }
+
+    // MARK: - the signature
+
+    /// Arms the signature, which the next tap on the page places; without one yet, asks for it.
+    private func pressSignature() {
+        signature = signature ?? Signature.load()
+        guard let strokes = signature else {
+            drawSignature()
+
+            return
+        }
+
+        // a selection left from marking is no place for a signature
+        let script = """
+            getSelection().removeAllRanges();
+            odr.annotation.setStamp({ strokes: strokes });
+            return odr.annotation.press('stamp', { color: \(UIColor(hex: "#191c1e").deviceRGB), width: 1.5 });
+            """
+        webview.callAsyncJavaScript(script, arguments: ["strokes": strokes], in: nil, in: .page) {
+            [weak self] result in
+            guard let self else { return }
+
+            switch result {
+            case .success(let armed):
+                self.showArmedMarker(armed as? String)
+                if armed as? String == EditToolBar.Tool.sign.pageName {
+                    self.showToast(
+                        controller: self, message: NSLocalizedString("sign_hint", comment: ""), seconds: 2)
+                }
+            case .failure(let error):
+                CrashManager.shared.log(error)
+            }
+        }
+    }
+
+    private func drawSignature() {
+        guard presentedViewController == nil else { return }
+
+        signature = signature ?? Signature.load()
+        let pad = SignatureViewController(
+            onKeepingChange: { [weak self] in self?.keepSignature() },
+            onDone: { [weak self] strokes in self?.signed(strokes) })
+        present(UINavigationController(rootViewController: pad), animated: true)
+    }
+
+    private func keepSignature() {
+        guard let signature else { return }
+
+        do {
+            try Signature.save(signature)
+        } catch {
+            CrashManager.shared.log(error)
+        }
+    }
+
+    /// Takes the new signature and arms it right away: it was drawn to be placed, kept or not.
+    func signed(_ strokes: [[Double]]) {
+        signature = strokes
+        keepSignature()
+
+        let arm = { [weak self] in
+            self?.run("odr.annotation.setTool(null)")
+            self?.pressSignature()
+        }
+        if presentedViewController == nil {
+            arm()
+        } else {
+            dismiss(animated: true, completion: arm)
+        }
+    }
+
+    // MARK: - pictures and comments
+
+    /// Where an insert goes: the selection as it is now, which a sheet over the page can take away.
+    private static let keepSelectionScript = """
+        (function () {
+            var s = getSelection();
+            window.odrAppRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
+        })()
+        """
+
+    /// The kept selection, put back if the page lost it.
+    private static let restoreSelectionScript = """
+        if (window.odrAppRange && !getSelection().rangeCount) {
+            getSelection().addRange(window.odrAppRange);
+        }
+        window.odrAppRange = null;
+
+        """
+
+    /// The system's picker, which hands over the one picture and needs no permission.
+    private func pickPicture() {
+        guard presentedViewController == nil else { return }
+
+        run(Self.keepSelectionScript)
+
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .images
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+
+        guard let provider = results.first?.itemProvider else { return }
+
+        provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] data, _ in
+            let picture = data.flatMap(InsertedPicture.init(data:))
+            DispatchQueue.main.async {
+                guard let self, self.isEditingDocument else { return }
+
+                if let picture {
+                    self.insertPicture(picture)
+                } else {
+                    self.showToast(
+                        controller: self, message: NSLocalizedString("picture_failed", comment: ""), seconds: 2)
+                }
+            }
+        }
+    }
+
+    /// At the caret, or in the middle of the current slide - see ``currentSlideScript``.
+    func insertPicture(_ picture: InsertedPicture) {
+        AnalyticsManager.shared.report("edit_insert_picture")
+
+        let size = picture.size(on: document?.pageSize)
+        let arguments: [String: Any] = [
+            "picture": [
+                "data": picture.data.base64EncodedString(), "type": picture.type,
+                "width": String(format: "%.2fpt", size.width), "height": String(format: "%.2fpt", size.height),
+            ]
+        ]
+        let slide =
+            document?.isPresentation == true
+            ? "\(Self.currentSlideScript)\nif (i < 0) return false; picture.page = i;\n" : ""
+        insert("\(slide)return odr.editing.insertImage(picture);", arguments: arguments)
+    }
+
+    private func askForComment() {
+        guard presentedViewController == nil else { return }
+
+        run(Self.keepSelectionScript)
+
+        let alert = UIAlertController(
+            title: EditToolBar.Tool.comment.label, message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.placeholder = NSLocalizedString("comment_text", comment: "")
+            field.autocapitalizationType = .sentences
+        }
+        alert.addTextField { field in
+            field.placeholder = NSLocalizedString("comment_author", comment: "")
+            field.text = UserDefaults.standard.string(forKey: Self.commentAuthorKey)
+            field.textContentType = .name
+        }
+        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
+        alert.addAction(
+            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default) {
+                [weak self, weak alert] _ in
+                self?.insertComment(alert?.textFields?[0].text ?? "", author: alert?.textFields?[1].text ?? "")
+            })
+        present(alert, animated: true)
+    }
+
+    /// The name on the last comment, offered for the next.
+    private static let commentAuthorKey = "comment_author"
+
+    func insertComment(_ text: String, author: String) {
+        // the page takes one line
+        let line = { (text: String) in
+            text.components(separatedBy: .newlines).joined(separator: " ")
+                .replacingOccurrences(of: "\t", with: " ").trimmingCharacters(in: .whitespaces)
+        }
+        let text = line(text)
+        let author = line(author)
+        guard !text.isEmpty else { return }
+
+        AnalyticsManager.shared.report("edit_insert_comment")
+        UserDefaults.standard.set(author, forKey: Self.commentAuthorKey)
+
+        insert(
+            "return odr.editing.insertComment({ text: text, author: author });",
+            arguments: ["text": text, "author": author])
+    }
+
+    /// Runs `body` with the selection there was before the sheet. A refusal comes as a message.
+    private func insert(_ body: String, arguments: [String: Any]) {
+        webview.callAsyncJavaScript(
+            Self.restoreSelectionScript + body, arguments: arguments, in: nil, in: .page
+        ) { result in
+            if case .failure(let error) = result {
+                CrashManager.shared.log(error)
+            }
+        }
+    }
 
     /// A sheet or a csv: the gate names the tools of a sheet.
     private var isSheetLayout: Bool {
@@ -1931,13 +2261,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // a new render drops an edit, so the look changes while reading
         var look: [UIMenuElement] = []
         if !isEditingDocument {
-            if document?.takesPageBorders == true {
+            // a page on its own has no borders to show
+            if document?.isTextDocument == true, document?.isSinglePage != true {
                 look.append(
                     lookToggle("menu_page_borders", isOn: ReadingSettings.pageBorders) {
                         ReadingSettings.pageBorders.toggle()
                     })
             }
-            if document?.isPdf == true {
+            if document?.isPdf == true || document?.isTextDocument == true {
                 look.append(
                     lookToggle("menu_page_by_page", isOn: document?.isSinglePage == true) { [weak self] in
                         self?.togglePageByPage()
@@ -1954,6 +2285,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         var sections: [UIMenuElement] = [file]
         for group in [reading, look] where !group.isEmpty {
             sections.append(UIMenu(options: .displayInline, children: group))
+        }
+        if document?.isTextDocument == true, !isEditingDocument {
+            sections.append(textScaleMenu())
         }
 
         // saving is the button in the bar; discarding is here
@@ -1990,6 +2324,31 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         return sections
     }
 
+    /// Smaller and larger, side by side. The menu stays up, as one step is seldom enough.
+    private func textScaleMenu() -> UIMenu {
+        let step = { (title: String, symbol: String, larger: Bool) -> UIAction in
+            let action = UIAction(
+                title: NSLocalizedString(title, comment: ""), image: UIImage(systemName: symbol)
+            ) { [weak self] _ in self?.changeTextScale(larger: larger) }
+            if #available(iOS 16.0, *) {
+                action.attributes.insert(.keepsMenuPresented)
+            }
+
+            return action
+        }
+        let menu = UIMenu(
+            options: .displayInline,
+            children: [
+                step("tool_size_smaller", "textformat.size.smaller", false),
+                step("tool_size_larger", "textformat.size.larger", true),
+            ])
+        if #available(iOS 16.0, *) {
+            menu.preferredElementSize = .medium
+        }
+
+        return menu
+    }
+
     /// A checkmark row, without an icon: the mark is what it shows.
     private func lookToggle(_ title: String, isOn: Bool, toggle: @escaping () -> Void) -> UIAction {
         let action = UIAction(title: NSLocalizedString(title, comment: "")) { _ in
@@ -2016,10 +2375,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         guard let document, !isEditingDocument, document.result != nil else { return }
 
         keepPlace()
-        // borders bring and drop a text document's pages, so its place is how far down, not a page
-        if document.takesPageBorders {
-            positionToRestore?.page = nil
-        }
         switchPage(to: document.page, reloading: true)
     }
 
@@ -2191,7 +2546,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // only the first page loaded goes back to where the reader was
         let restoring = positionToRestore
         positionToRestore = nil
-        let page = restoring?.pageToOpen
+        // the pages of a text column are laid out as it scrolls: one further down is not there yet
+        let page = doc.isTextDocument && !doc.isSinglePage ? nil : restoring?.pageToOpen
         fractionToRestore = page == nil ? restoring?.fraction : nil
 
         // the system gets the first go, with odrcore's page kept in reserve
@@ -2337,9 +2693,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// Scrolls to `fractionToRestore` once the page's height has settled, and again until the place
-    /// holds: odrcore lays the page out in parts after it has loaded, and holds a paginated page at
-    /// its top while its first pages are fitted.
-    private func restorePendingScroll(lastHeight: CGFloat = -1, attempt: Int = 0) {
+    /// holds: odrcore lays the page out in parts after it has loaded, and goes back to its top for
+    /// half a second after each change of zoom, unless the reader scrolls.
+    private func restorePendingScroll(lastHeight: CGFloat = -1, attempt: Int = 0, held: Int = 0) {
         guard let fraction = fractionToRestore else { return }
 
         let scrollView = webview.scrollView
@@ -2347,22 +2703,25 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let target = CGPoint(
             x: scrollView.contentOffset.x, y: fraction * scrollable - scrollView.adjustedContentInset.top)
         let heightSettled = scrollable > 0 && scrollable == lastHeight
-        if !heightSettled || abs(scrollView.contentOffset.y - target.y) > 1, attempt < 20 {
-            if heightSettled {
-                scrollView.setContentOffset(target, animated: false)
+        let isThere = heightSettled && abs(scrollView.contentOffset.y - target.y) <= 1
+        if held < 3, attempt < 30 {
+            if heightSettled, !isThere {
+                webview.evaluateJavaScript("window.dispatchEvent(new Event('wheel')); 0") { [weak self] _, _ in
+                    guard self?.fractionToRestore != nil else { return }
+
+                    scrollView.setContentOffset(target, animated: false)
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
-                self?.restorePendingScroll(lastHeight: scrollable, attempt: attempt + 1)
+                self?.restorePendingScroll(
+                    lastHeight: scrollable, attempt: attempt + 1, held: isThere ? held + 1 : 0)
             }
 
             return
         }
 
         fractionToRestore = nil
-        defer { uncoverIfSettled() }
-        guard scrollable > 0 else { return }
-
-        scrollView.setContentOffset(target, animated: false)
+        uncoverIfSettled()
     }
 
     /// Where the reader is in odrcore's page on screen. Nil while it is still on its way back to

@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funció Pro";
-"pro_feature_formatting" = "La negreta, la cursiva, els colors, la mida del text i els paràgrafs nous o units són funcions Pro. El ressaltador és gratuït.";
-"pro_feature_pdf" = "Subratllar, ratllar i dibuixar en un PDF són funcions Pro. El ressaltador és gratuït.";
+"pro_feature_formatting" = "La negreta, la cursiva, els colors, la mida del text, les llistes, les imatges, les taules, els comentaris i els paràgrafs nous o units són funcions Pro. El ressaltador és gratuït.";
+"pro_feature_pdf" = "Subratllar, ratllar, dibuixar i signar en un PDF, i girar, moure, afegir o suprimir pàgines, són funcions Pro. El ressaltador és gratuït.";
 "pro_feature_sheet" = "La negreta, la cursiva, els colors, la mida del text, l'alineació, les fórmules i inserir o suprimir files i columnes són funcions Pro. L'emplenament és gratuït.";
 "not_now" = "Ara no";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Mou la diapositiva amunt";
 "tool_move_slide_later" = "Mou la diapositiva avall";
 "slide_layout_title" = "Disseny de la diapositiva nova";
-"pro_feature_slides" = "La negreta, la cursiva, els colors, la mida del text, els paràgrafs nous o units i afegir, suprimir o moure diapositives són funcions Pro. El ressaltador és gratuït.";
+"pro_feature_slides" = "La negreta, la cursiva, els colors, la mida del text, les llistes, les imatges, els paràgrafs nous o units i afegir, suprimir o moure diapositives són funcions Pro. El ressaltador és gratuït.";
 "edit_refused_last_slide" = "Una presentació necessita com a mínim una diapositiva.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "S'ha actualitzat l'aplicació";
 "whats_new_hint_see" = "Mostra les novetats";
 "action_unavailable" = "No disponible";
 "edit_refused_encrypted" = "Encara no es poden editar els documents protegits amb contrasenya.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Superíndex";
+"edit_subscript" = "Subíndex";
+"edit_bullets" = "Pics";
+"edit_numbering" = "Numeració";
+"edit_indent" = "Augmenta el nivell de la llista";
+"edit_outdent" = "Redueix el nivell de la llista";
+"tool_group_lists" = "Llistes";
+"tool_group_insert" = "Insereix";
+"edit_insert_picture" = "Insereix una imatge";
+"edit_insert_comment" = "Insereix un comentari";
+"edit_insert_table" = "Insereix una taula";
+"edit_delete_table" = "Suprimeix la taula";
+"comment_text" = "Comentari";
+"comment_author" = "El vostre nom";
+"picture_failed" = "No s'ha pogut afegir la imatge.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Signatura";
+"sign_title" = "Dibuixeu la vostra signatura";
+"sign_new" = "Dibuixa una signatura nova";
+"sign_clear" = "Esborra";
+"sign_hint" = "Toqueu on ha d'anar la signatura.";
+"sign_keep_document" = "Utilitza-la només en aquest document";
+"sign_keep_device" = "Conserva-la només en aquest dispositiu";
+"sign_keep_backups" = "Conserva-la, també en còpies de seguretat com iCloud";
+"tool_group_pages" = "Pàgines";
+"page_rotate" = "Gira la pàgina";
+"page_add" = "Afegeix una pàgina buida després d'aquesta";
+"page_delete" = "Suprimeix la pàgina";
+"page_move_earlier" = "Mou la pàgina amunt";
+"page_move_later" = "Mou la pàgina avall";
+"edit_refused_last_page" = "Un PDF necessita com a mínim una de les seves pàgines.";

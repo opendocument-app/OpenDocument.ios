@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funkcija Pro";
-"pro_feature_formatting" = "Krepko, ležeče, barve, velikost besedila ter novi ali združeni odstavki so funkcije Pro. Označevanje je brezplačno.";
-"pro_feature_pdf" = "Podčrtovanje, prečrtovanje in risanje po PDF-ju so funkcije Pro. Označevanje je brezplačno.";
+"pro_feature_formatting" = "Krepko, ležeče, barve, velikost besedila, seznami, slike, tabele, komentarji ter novi ali združeni odstavki so funkcije Pro. Označevanje je brezplačno.";
+"pro_feature_pdf" = "Podčrtovanje, prečrtovanje, risanje in podpisovanje v PDF-ju ter sukanje, premikanje, dodajanje in brisanje strani so funkcije Pro. Označevanje je brezplačno.";
 "pro_feature_sheet" = "Krepko, ležeče, barve, velikost besedila, poravnava, formule ter vstavljanje in brisanje vrstic in stolpcev so funkcije Pro. Polnilo je brezplačno.";
 "not_now" = "Ne zdaj";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Premakni diapozitiv gor";
 "tool_move_slide_later" = "Premakni diapozitiv dol";
 "slide_layout_title" = "Postavitev novega diapozitiva";
-"pro_feature_slides" = "Krepko, ležeče, barve, velikost besedila, novi ali združeni odstavki ter dodajanje, brisanje in premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.";
+"pro_feature_slides" = "Krepko, ležeče, barve, velikost besedila, seznami, slike, novi ali združeni odstavki ter dodajanje, brisanje in premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.";
 "edit_refused_last_slide" = "Predstavitev mora imeti vsaj en diapozitiv.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikacija je posodobljena";
 "whats_new_hint_see" = "Oglejte si novosti";
 "action_unavailable" = "Ni na voljo";
 "edit_refused_encrypted" = "Dokumentov, zaščitenih z geslom, še ni mogoče urejati.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Nadpisano";
+"edit_subscript" = "Podpisano";
+"edit_bullets" = "Označeni seznam";
+"edit_numbering" = "Oštevilčeni seznam";
+"edit_indent" = "Povečaj raven seznama";
+"edit_outdent" = "Zmanjšaj raven seznama";
+"tool_group_lists" = "Seznami";
+"tool_group_insert" = "Vstavi";
+"edit_insert_picture" = "Vstavi sliko";
+"edit_insert_comment" = "Vstavi komentar";
+"edit_insert_table" = "Vstavi tabelo";
+"edit_delete_table" = "Izbriši tabelo";
+"comment_text" = "Komentar";
+"comment_author" = "Vaše ime";
+"picture_failed" = "Slike ni bilo mogoče dodati.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Podpis";
+"sign_title" = "Narišite svoj podpis";
+"sign_new" = "Nariši nov podpis";
+"sign_clear" = "Počisti";
+"sign_hint" = "Tapnite mesto za podpis.";
+"sign_keep_document" = "Uporabi samo v tem dokumentu";
+"sign_keep_device" = "Ohrani samo v tej napravi";
+"sign_keep_backups" = "Ohrani, tudi v varnostnih kopijah, kot je iCloud";
+"tool_group_pages" = "Strani";
+"page_rotate" = "Zasukaj stran";
+"page_add" = "Dodaj prazno stran za to";
+"page_delete" = "Izbriši stran";
+"page_move_earlier" = "Premakni stran gor";
+"page_move_later" = "Premakni stran dol";
+"edit_refused_last_page" = "PDF mora imeti vsaj eno svojo stran.";

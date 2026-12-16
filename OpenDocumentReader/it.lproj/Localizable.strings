@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funzione Pro";
-"pro_feature_formatting" = "Grassetto, corsivo, colori, dimensione del testo e paragrafi nuovi o uniti sono funzioni Pro. L'evidenziatore è gratuito.";
-"pro_feature_pdf" = "Sottolineatura, barratura e disegno su un PDF sono funzioni Pro. L'evidenziatore è gratuito.";
+"pro_feature_formatting" = "Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, tabelle, commenti e paragrafi nuovi o uniti sono funzioni Pro. L'evidenziatore è gratuito.";
+"pro_feature_pdf" = "Sottolineare, barrare, disegnare e firmare su un PDF, oltre a ruotare, spostare, aggiungere o eliminare pagine, sono funzioni Pro. L'evidenziatore è gratuito.";
 "pro_feature_sheet" = "Grassetto, corsivo, colori, dimensione del testo, allineamento, formule e l'inserimento o l'eliminazione di righe e colonne sono funzioni Pro. Il riempimento è gratuito.";
 "not_now" = "Non ora";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Sposta diapositiva su";
 "tool_move_slide_later" = "Sposta diapositiva giù";
 "slide_layout_title" = "Layout della nuova diapositiva";
-"pro_feature_slides" = "Grassetto, corsivo, colori, dimensione del testo, paragrafi nuovi o uniti e l'aggiunta, l'eliminazione o lo spostamento di diapositive sono funzioni Pro. L'evidenziatore è gratuito.";
+"pro_feature_slides" = "Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, paragrafi nuovi o uniti e l'aggiunta, l'eliminazione o lo spostamento di diapositive sono funzioni Pro. L'evidenziatore è gratuito.";
 "edit_refused_last_slide" = "Una presentazione deve avere almeno una diapositiva.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "L'app è stata aggiornata";
 "whats_new_hint_see" = "Scopri le novità";
 "action_unavailable" = "Non disponibile";
 "edit_refused_encrypted" = "I documenti protetti da password non possono ancora essere modificati.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Apice";
+"edit_subscript" = "Pedice";
+"edit_bullets" = "Elenco puntato";
+"edit_numbering" = "Elenco numerato";
+"edit_indent" = "Aumenta livello elenco";
+"edit_outdent" = "Riduci livello elenco";
+"tool_group_lists" = "Elenchi";
+"tool_group_insert" = "Inserisci";
+"edit_insert_picture" = "Inserisci immagine";
+"edit_insert_comment" = "Inserisci commento";
+"edit_insert_table" = "Inserisci tabella";
+"edit_delete_table" = "Elimina tabella";
+"comment_text" = "Commento";
+"comment_author" = "Il tuo nome";
+"picture_failed" = "Impossibile aggiungere l'immagine.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Firma";
+"sign_title" = "Disegna la tua firma";
+"sign_new" = "Disegna una nuova firma";
+"sign_clear" = "Cancella";
+"sign_hint" = "Tocca il punto in cui va la firma.";
+"sign_keep_document" = "Usa solo in questo documento";
+"sign_keep_device" = "Conserva solo su questo dispositivo";
+"sign_keep_backups" = "Conserva, anche nei backup come iCloud";
+"tool_group_pages" = "Pagine";
+"page_rotate" = "Ruota pagina";
+"page_add" = "Aggiungi pagina vuota dopo questa";
+"page_delete" = "Elimina pagina";
+"page_move_earlier" = "Sposta pagina su";
+"page_move_later" = "Sposta pagina giù";
+"edit_refused_last_page" = "Un PDF deve avere almeno una delle sue pagine.";

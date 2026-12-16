@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Función Pro";
-"pro_feature_formatting" = "La negrita, la cursiva, los colores, el tamaño del texto y crear o unir párrafos son funciones Pro. El resaltador es gratuito.";
-"pro_feature_pdf" = "Subrayar, tachar y dibujar en un PDF son funciones Pro. El resaltador es gratuito.";
+"pro_feature_formatting" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, las tablas, los comentarios y crear o unir párrafos son funciones Pro. El resaltador es gratuito.";
+"pro_feature_pdf" = "Subrayar, tachar, dibujar y firmar en un PDF, así como girar, mover, añadir o eliminar páginas, son funciones Pro. El resaltador es gratuito.";
 "pro_feature_sheet" = "La negrita, la cursiva, los colores, el tamaño del texto, la alineación, las fórmulas y la inserción o eliminación de filas y columnas son funciones Pro. El relleno es gratuito.";
 "not_now" = "Ahora no";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Subir diapositiva";
 "tool_move_slide_later" = "Bajar diapositiva";
 "slide_layout_title" = "Diseño de la nueva diapositiva";
-"pro_feature_slides" = "La negrita, la cursiva, los colores, el tamaño del texto, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.";
+"pro_feature_slides" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.";
 "edit_refused_last_slide" = "Una presentación necesita al menos una diapositiva.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "La aplicación se ha actualizado";
 "whats_new_hint_see" = "Ver novedades";
 "action_unavailable" = "No disponible";
 "edit_refused_encrypted" = "Todavía no se pueden editar documentos protegidos con contraseña.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Superíndice";
+"edit_subscript" = "Subíndice";
+"edit_bullets" = "Viñetas";
+"edit_numbering" = "Numeración";
+"edit_indent" = "Aumentar nivel de lista";
+"edit_outdent" = "Reducir nivel de lista";
+"tool_group_lists" = "Listas";
+"tool_group_insert" = "Insertar";
+"edit_insert_picture" = "Insertar imagen";
+"edit_insert_comment" = "Insertar comentario";
+"edit_insert_table" = "Insertar tabla";
+"edit_delete_table" = "Eliminar tabla";
+"comment_text" = "Comentario";
+"comment_author" = "Su nombre";
+"picture_failed" = "No se pudo añadir la imagen.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Firma";
+"sign_title" = "Dibuje su firma";
+"sign_new" = "Dibujar una firma nueva";
+"sign_clear" = "Borrar";
+"sign_hint" = "Toque donde va la firma.";
+"sign_keep_document" = "Usar solo en este documento";
+"sign_keep_device" = "Guardar solo en este dispositivo";
+"sign_keep_backups" = "Guardar, también en copias de seguridad como iCloud";
+"tool_group_pages" = "Páginas";
+"page_rotate" = "Girar página";
+"page_add" = "Añadir página vacía después de esta";
+"page_delete" = "Eliminar página";
+"page_move_earlier" = "Subir página";
+"page_move_later" = "Bajar página";
+"edit_refused_last_page" = "Un PDF necesita al menos una de sus propias páginas.";

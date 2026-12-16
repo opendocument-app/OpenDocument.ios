@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funkce Pro";
-"pro_feature_formatting" = "Tučné písmo, kurzíva, barvy, velikost textu a nové nebo spojené odstavce jsou funkce Pro. Zvýrazňovač je zdarma.";
-"pro_feature_pdf" = "Podtržení, přeškrtnutí a kreslení v PDF jsou funkce Pro. Zvýrazňovač je zdarma.";
+"pro_feature_formatting" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, tabulky, komentáře a nové nebo spojené odstavce jsou funkce Pro. Zvýrazňovač je zdarma.";
+"pro_feature_pdf" = "Podtržení, přeškrtnutí, kreslení a podepisování v PDF a otáčení, přesouvání, přidávání nebo odstraňování stránek jsou funkce Pro. Zvýrazňovač je zdarma.";
 "pro_feature_sheet" = "Tučné písmo, kurzíva, barvy, velikost textu, zarovnání, vzorce a vkládání nebo odstraňování řádků a sloupců jsou funkce Pro. Výplň je zdarma.";
 "not_now" = "Teď ne";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Posunout snímek výš";
 "tool_move_slide_later" = "Posunout snímek níž";
 "slide_layout_title" = "Rozložení nového snímku";
-"pro_feature_slides" = "Tučné písmo, kurzíva, barvy, velikost textu, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.";
+"pro_feature_slides" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.";
 "edit_refused_last_slide" = "Prezentace musí mít alespoň jeden snímek.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikace byla aktualizována";
 "whats_new_hint_see" = "Zobrazit novinky";
 "action_unavailable" = "Nedostupné";
 "edit_refused_encrypted" = "Dokumenty chráněné heslem zatím nelze upravovat.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Horní index";
+"edit_subscript" = "Dolní index";
+"edit_bullets" = "Odrážky";
+"edit_numbering" = "Číslování";
+"edit_indent" = "Zvýšit úroveň seznamu";
+"edit_outdent" = "Snížit úroveň seznamu";
+"tool_group_lists" = "Seznamy";
+"tool_group_insert" = "Vložit";
+"edit_insert_picture" = "Vložit obrázek";
+"edit_insert_comment" = "Vložit komentář";
+"edit_insert_table" = "Vložit tabulku";
+"edit_delete_table" = "Odstranit tabulku";
+"comment_text" = "Komentář";
+"comment_author" = "Vaše jméno";
+"picture_failed" = "Obrázek se nepodařilo přidat.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Podpis";
+"sign_title" = "Nakreslete svůj podpis";
+"sign_new" = "Nakreslit nový podpis";
+"sign_clear" = "Vymazat";
+"sign_hint" = "Klepněte na místo, kam patří podpis.";
+"sign_keep_document" = "Použít jen v tomto dokumentu";
+"sign_keep_device" = "Uchovat jen v tomto zařízení";
+"sign_keep_backups" = "Uchovat, i v zálohách, jako je iCloud";
+"tool_group_pages" = "Stránky";
+"page_rotate" = "Otočit stránku";
+"page_add" = "Přidat prázdnou stránku za tuto";
+"page_delete" = "Odstranit stránku";
+"page_move_earlier" = "Posunout stránku výš";
+"page_move_later" = "Posunout stránku níž";
+"edit_refused_last_page" = "PDF musí mít alespoň jednu vlastní stránku.";

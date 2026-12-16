@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro-funktion";
-"pro_feature_formatting" = "Fed, kursiv, farver, tekststørrelse samt nye eller sammenlagte afsnit er Pro-funktioner. Fremhævning er gratis.";
-"pro_feature_pdf" = "Understregning, gennemstregning og tegning på en PDF er Pro-funktioner. Fremhævning er gratis.";
+"pro_feature_formatting" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, tabeller, kommentarer samt nye eller sammenlagte afsnit er Pro-funktioner. Fremhævning er gratis.";
+"pro_feature_pdf" = "Understregning, gennemstregning, tegning og underskrift på en PDF samt rotation, flytning, tilføjelse og sletning af sider er Pro-funktioner. Fremhævning er gratis.";
 "pro_feature_sheet" = "Fed, kursiv, farver, tekststørrelse, justering, formler samt indsættelse og sletning af rækker og kolonner er Pro-funktioner. Fyld er gratis.";
 "not_now" = "Ikke nu";
 
@@ -282,10 +282,44 @@
 "tool_move_slide_earlier" = "Flyt dias op";
 "tool_move_slide_later" = "Flyt dias ned";
 "slide_layout_title" = "Layout til det nye dias";
-"pro_feature_slides" = "Fed, kursiv, farver, tekststørrelse, nye eller sammenlagte afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.";
+"pro_feature_slides" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, nye eller sammenlagte afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.";
 "edit_refused_last_slide" = "En præsentation skal have mindst ét dias.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Appen er blevet opdateret";
 "whats_new_hint_see" = "Se nyheder";
 "action_unavailable" = "Ikke tilgængelig";
 "edit_refused_encrypted" = "Dokumenter med adgangskode kan endnu ikke redigeres.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Hævet skrift";
+"edit_subscript" = "Sænket skrift";
+"edit_bullets" = "Punktopstilling";
+"edit_numbering" = "Nummerering";
+"edit_indent" = "Forøg listeniveau";
+"edit_outdent" = "Formindsk listeniveau";
+"tool_group_lists" = "Lister";
+"tool_group_insert" = "Indsæt";
+"edit_insert_picture" = "Indsæt billede";
+"edit_insert_comment" = "Indsæt kommentar";
+"edit_insert_table" = "Indsæt tabel";
+"edit_delete_table" = "Slet tabel";
+"comment_text" = "Kommentar";
+"comment_author" = "Dit navn";
+"picture_failed" = "Billedet kunne ikke tilføjes.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Underskrift";
+"sign_title" = "Tegn din underskrift";
+"sign_new" = "Tegn en ny underskrift";
+"sign_clear" = "Ryd";
+"sign_hint" = "Tryk, hvor underskriften skal være.";
+"sign_keep_document" = "Brug kun i dette dokument";
+"sign_keep_device" = "Behold kun på denne enhed";
+"sign_keep_backups" = "Behold, også i sikkerhedskopier som iCloud";
+"tool_group_pages" = "Sider";
+"page_rotate" = "Roter side";
+"page_add" = "Tilføj tom side efter denne";
+"page_delete" = "Slet side";
+"page_move_earlier" = "Flyt side op";
+"page_move_later" = "Flyt side ned";
+"edit_refused_last_page" = "En PDF skal have mindst én af sine egne sider.";
