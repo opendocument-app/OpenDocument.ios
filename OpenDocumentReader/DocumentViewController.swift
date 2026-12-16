@@ -429,9 +429,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // Signal screenshot readiness only after the document navigation finishes.
         if let documentNavigation, navigation === documentNavigation {
             hasRenderedDocument = true
-            if document?.isTextDocument == true {
-                run(Self.printedTextScript)
-            }
             // rendered while presenting: the show uncovers the page itself
             if isPresenting {
                 startSlideShow()
@@ -936,15 +933,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         ReadingSettings.textScale = scale
         run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
     }
-
-    /// Paper takes the text at the document's own size, whatever size it is read at.
-    private static let printedTextScript = """
-        (function () {
-            var style = document.createElement('style');
-            style.textContent = '@media print{[data-odr-pagination]{--odr-text-scale:1!important}}';
-            document.head.appendChild(style);
-        })()
-        """
 
     private func setUpPageTurning() {
         let tap = UITapGestureRecognizer(target: self, action: #selector(pageTapped(_:)))
@@ -2430,19 +2418,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if let document, document.isPrintablePdf, !hasUnsavedEdits {
             presentPrint()
         } else {
-            // a part that has not loaded prints as empty space
-            loadAllChunks { [weak self] in self?.presentPrint() }
+            preparePrint { [weak self] in self?.presentPrint() }
         }
     }
 
-    /// Loads every part of the page that loads as the reader comes near, and
-    /// calls `then` once they are in, or one failed.
-    func loadAllChunks(then: @escaping () -> Void) {
-        let script = """
-            if (typeof odr === 'object' && odr.chunks) {
-                await odr.chunks.loadAll();
-            }
-            """
+    /// Loads every part of the page with its fonts and pictures, which would print as empty space,
+    /// and calls `then` once they are in, or after half a minute.
+    func preparePrint(then: @escaping () -> Void) {
+        let script = "if (window.odr && odr.preparePrint) { await odr.preparePrint(); }"
 
         webview.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { result in
             if case .failure(let error) = result {
@@ -2464,17 +2447,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         printController.printingItem = nil
         printController.printFormatter = nil
 
-        let pageSize: CGSize?
-        // the file has no unsaved marks, and prints at its own page size
+        // the file has no unsaved marks
         if let document, document.isPrintablePdf, !hasUnsavedEdits {
             printController.printingItem = document.fileURL
-            pageSize = PrintPaper.firstPageSize(ofPDFAt: document.fileURL)
         } else {
             printController.printFormatter = webview.viewPrintFormatter()
-            pageSize = document?.pageSize
         }
 
-        paperChooser = pageSize.map { PaperChooser(pageSize: $0) }
+        paperChooser = document?.pageSize.map { PaperChooser(pageSize: $0) }
         if let paperChooser {
             printInfo.orientation = paperChooser.orientation
         }
