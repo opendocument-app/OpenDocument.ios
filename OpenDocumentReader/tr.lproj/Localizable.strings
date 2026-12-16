@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro özelliği";
-"pro_feature_formatting" = "Kalın, italik, renkler, metin boyutu ve paragraf ekleme ya da birleştirme Pro özellikleridir. Vurgulayıcı ücretsizdir.";
-"pro_feature_pdf" = "PDF üzerinde altını çizme, üstünü çizme ve çizim yapma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
+"pro_feature_formatting" = "Kalın, italik, renkler, metin boyutu, listeler, resimler, tablolar, yorumlar ve paragraf ekleme ya da birleştirme Pro özellikleridir. Vurgulayıcı ücretsizdir.";
+"pro_feature_pdf" = "PDF üzerinde altını çizme, üstünü çizme, çizim yapma ve imzalama ile sayfa döndürme, taşıma, ekleme veya silme Pro özellikleridir. Vurgulayıcı ücretsizdir.";
 "pro_feature_sheet" = "Kalın, italik, renkler, metin boyutu, hizalama, formüller ve satır ya da sütun ekleme veya silme Pro özellikleridir. Dolgu ücretsizdir.";
 "not_now" = "Şimdi değil";
 
@@ -282,10 +282,41 @@
 "tool_move_slide_earlier" = "Slaytı yukarı taşı";
 "tool_move_slide_later" = "Slaytı aşağı taşı";
 "slide_layout_title" = "Yeni slaytın düzeni";
-"pro_feature_slides" = "Kalın, italik, renkler, metin boyutu, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
+"pro_feature_slides" = "Kalın, italik, renkler, metin boyutu, listeler, resimler, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
 "edit_refused_last_slide" = "Bir sunuda en az bir slayt olmalıdır.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Uygulama güncellendi";
 "whats_new_hint_see" = "Yenilikleri gör";
 "action_unavailable" = "Kullanılamıyor";
 "edit_refused_encrypted" = "Parola korumalı belgeler henüz düzenlenemiyor.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Üst simge";
+"edit_subscript" = "Alt simge";
+"edit_bullets" = "Madde işaretleri";
+"edit_numbering" = "Numaralandırma";
+"edit_indent" = "Liste düzeyini artır";
+"edit_outdent" = "Liste düzeyini azalt";
+"tool_group_lists" = "Listeler";
+"tool_group_insert" = "Ekle";
+"edit_insert_picture" = "Resim ekle";
+"edit_insert_comment" = "Yorum ekle";
+"edit_insert_table" = "Tablo ekle";
+"edit_delete_table" = "Tabloyu sil";
+"comment_text" = "Yorum";
+"comment_author" = "Adınız";
+"picture_failed" = "Resim eklenemedi.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "İmza";
+"sign_title" = "İmzanızı çizin";
+"sign_new" = "Yeni imza çiz";
+"sign_clear" = "Temizle";
+"sign_hint" = "İmzanın yerine dokunun.";
+"tool_group_pages" = "Sayfalar";
+"page_rotate" = "Sayfayı döndür";
+"page_add" = "Sonrasına boş sayfa ekle";
+"page_delete" = "Sayfayı sil";
+"page_move_earlier" = "Sayfayı yukarı taşı";
+"page_move_later" = "Sayfayı aşağı taşı";
+"edit_refused_last_page" = "Bir PDF'de kendi sayfalarından en az biri kalmalıdır.";

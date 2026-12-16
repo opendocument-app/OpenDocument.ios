@@ -3,7 +3,8 @@ import UIKit
 /// Formatting and PDF tools, in one order on every platform: the two colours, bold, italic and
 /// underline, then the rest. A phone puts the rest behind Aa, and a sheet's rows and columns
 /// behind Table; a group swaps the strip for its tools, and ‹ swaps back. A strip wide enough
-/// shows every group in one row. Tap to apply; long-press a colour tool for the palette.
+/// opens the groups out in one row, all but the least used. Tap to apply; long-press a colour
+/// tool for the palette.
 /// Locked tools offer Pro, while highlighting stays available. The free app marks the Pro tools
 /// with a dot, during the Pro trial too.
 final class EditToolBar: UIView {
@@ -12,9 +13,13 @@ final class EditToolBar: UIView {
     enum Tool: CaseIterable {
         case bold, italic, underline, strikethrough
         case textColor, highlight, fill, fontSize, align
+        case raised, lowered
+        case bullets, numbering, outdent, indent
+        case picture, comment, table
         case rows, columns
         case slides
         case markHighlight, markUnderline, markStrikeOut, markSquiggly, markDraw
+        case sign, pages
 
         var symbol: String {
             switch self {
@@ -27,6 +32,15 @@ final class EditToolBar: UIView {
             case .fill: return "paintbrush"
             case .fontSize: return "textformat.size"
             case .align: return Alignment.left.symbol
+            case .raised: return "textformat.superscript"
+            case .lowered: return "textformat.subscript"
+            case .bullets: return "list.bullet"
+            case .numbering: return "list.number"
+            case .outdent: return "decrease.indent"
+            case .indent: return "increase.indent"
+            case .picture: return "photo"
+            case .comment: return "text.bubble"
+            case .table: return "tablecells.badge.ellipsis"
             case .rows: return "rectangle.split.1x2"
             case .columns: return "rectangle.split.2x1"
             case .slides: return "rectangle.stack"
@@ -35,6 +49,8 @@ final class EditToolBar: UIView {
             // not in the system set, so it is drawn - see ``squigglyImage``
             case .markSquiggly: return "squiggly"
             case .markDraw: return "scribble.variable"
+            case .sign: return "signature"
+            case .pages: return "doc.on.doc"
             }
         }
 
@@ -54,6 +70,15 @@ final class EditToolBar: UIView {
             case .fill: return NSLocalizedString("edit_fill", comment: "")
             case .fontSize: return NSLocalizedString("edit_font_size", comment: "")
             case .align: return NSLocalizedString("edit_align", comment: "")
+            case .raised: return NSLocalizedString("edit_superscript", comment: "")
+            case .lowered: return NSLocalizedString("edit_subscript", comment: "")
+            case .bullets: return NSLocalizedString("edit_bullets", comment: "")
+            case .numbering: return NSLocalizedString("edit_numbering", comment: "")
+            case .outdent: return NSLocalizedString("edit_outdent", comment: "")
+            case .indent: return NSLocalizedString("edit_indent", comment: "")
+            case .picture: return NSLocalizedString("edit_insert_picture", comment: "")
+            case .comment: return NSLocalizedString("edit_insert_comment", comment: "")
+            case .table: return NSLocalizedString("tool_group_table", comment: "")
             case .rows: return NSLocalizedString("edit_rows", comment: "")
             case .columns: return NSLocalizedString("edit_columns", comment: "")
             case .slides: return NSLocalizedString("tool_group_slides", comment: "")
@@ -62,6 +87,8 @@ final class EditToolBar: UIView {
             case .markStrikeOut: return NSLocalizedString("mark_strike_out", comment: "")
             case .markSquiggly: return NSLocalizedString("mark_squiggly", comment: "")
             case .markDraw: return NSLocalizedString("mark_draw", comment: "")
+            case .sign: return NSLocalizedString("mark_sign", comment: "")
+            case .pages: return NSLocalizedString("tool_group_pages", comment: "")
             }
         }
 
@@ -73,11 +100,16 @@ final class EditToolBar: UIView {
             case .italic: return "italic"
             case .underline: return "underline"
             case .strikethrough: return "strikethrough"
+            case .raised: return "superscript"
+            case .lowered: return "subscript"
+            case .bullets: return "unorderedList"
+            case .numbering: return "orderedList"
             case .markHighlight: return "highlight"
             case .markUnderline: return "underline"
             case .markStrikeOut: return "strikeOut"
             case .markSquiggly: return "squiggly"
             case .markDraw: return "ink"
+            case .sign: return "stamp"
             default: return nil
             }
         }
@@ -133,6 +165,8 @@ final class EditToolBar: UIView {
         case text
         /// a presentation, whose slides are added, deleted and moved too
         case presentation
+        /// a text that keeps only bold, italic, strikethrough and lists, as markdown does
+        case markdown
         /// a spreadsheet, whose cells take a style
         case sheet
         /// a sheet whose cells take no style, such as a csv
@@ -144,9 +178,11 @@ final class EditToolBar: UIView {
         var tools: [Tool] {
             switch self {
             case .text:
-                return [.highlight, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align]
+                return Layout.styles + Layout.lists + [.picture, .comment, .table, .rows, .columns]
             case .presentation:
-                return Layout.text.tools + [.slides]
+                return Layout.styles + Layout.lists + [.slides, .picture]
+            case .markdown:
+                return [.bold, .italic, .strikethrough] + Layout.lists
             case .sheet:
                 return [
                     .fill, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align, .rows,
@@ -155,9 +191,16 @@ final class EditToolBar: UIView {
             case .values:
                 return [.rows, .columns]
             case .pdf:
-                return [.markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw]
+                return Layout.marks + [.sign, .pages]
             }
         }
+
+        private static let styles: [Tool] = [
+            .highlight, .textColor, .bold, .italic, .underline, .strikethrough, .fontSize, .align, .raised,
+            .lowered,
+        ]
+        static let lists: [Tool] = [.bullets, .numbering, .outdent, .indent]
+        static let marks: [Tool] = [.markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw]
 
         /// What the alignment buttons offer: a cell cannot be justified.
         var alignments: [Alignment] {
@@ -167,16 +210,25 @@ final class EditToolBar: UIView {
 
     /// Tools the phone puts behind one button.
     enum Group {
-        /// Aa: strikethrough, text size and alignment
+        /// Aa: strikethrough, text size and alignment, and a raised or lowered text
         case text
-        /// rows and columns
+        /// bullets, numbers and their level
+        case lists
+        /// a picture, a comment, and the way to ``table``
+        case insert
+        /// rows and columns; in a text document the table itself too
         case table
         /// adding, deleting and moving slides
         case slides
+        /// turning, moving, adding and deleting a pdf's pages
+        case pages
 
         var label: String {
             switch self {
             case .text: return NSLocalizedString("tool_group_text", comment: "")
+            case .lists: return NSLocalizedString("tool_group_lists", comment: "")
+            case .insert: return NSLocalizedString("tool_group_insert", comment: "")
+            case .pages: return NSLocalizedString("tool_group_pages", comment: "")
             case .table: return NSLocalizedString("tool_group_table", comment: "")
             case .slides: return NSLocalizedString("tool_group_slides", comment: "")
             }
@@ -212,7 +264,19 @@ final class EditToolBar: UIView {
         case insertRowsAbove, insertRowsBelow, deleteRows
         case insertColumnsLeft, insertColumnsRight, deleteColumns
 
-        /// The call to `odr.editing` that does it.
+        /// The call to `odr.editing` that does it to the table the caret is in, in a text document.
+        var textTableScript: String {
+            switch self {
+            case .insertRowsAbove: return "odr.editing.insertTableRow()"
+            case .insertRowsBelow: return "odr.editing.insertTableRow({ after: true })"
+            case .deleteRows: return "odr.editing.removeTableRow()"
+            case .insertColumnsLeft: return "odr.editing.insertTableColumn()"
+            case .insertColumnsRight: return "odr.editing.insertTableColumn({ after: true })"
+            case .deleteColumns: return "odr.editing.removeTableColumn()"
+            }
+        }
+
+        /// The call to `odr.editing` that does it to a sheet.
         var script: String {
             switch self {
             case .insertRowsAbove: return "odr.editing.insertRows('above')"
@@ -277,6 +341,46 @@ final class EditToolBar: UIView {
         }
     }
 
+    /// What a text document's table tool does: a new table at the caret, or the one around it gone.
+    enum TableEdit: CaseIterable {
+        case add, delete
+
+        var symbol: String {
+            self == .add ? "plus" : "trash.square"
+        }
+
+        var label: String {
+            self == .add
+                ? NSLocalizedString("edit_insert_table", comment: "")
+                : NSLocalizedString("edit_delete_table", comment: "")
+        }
+    }
+
+    /// What a page tool does to the pdf's page on screen.
+    enum PageEdit: CaseIterable {
+        case rotate, add, delete, earlier, later
+
+        var symbol: String {
+            switch self {
+            case .rotate: return "rotate.right"
+            case .add: return "doc.badge.plus"
+            case .delete: return "trash"
+            case .earlier: return "arrow.up"
+            case .later: return "arrow.down"
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .rotate: return NSLocalizedString("page_rotate", comment: "")
+            case .add: return NSLocalizedString("page_add", comment: "")
+            case .delete: return NSLocalizedString("page_delete", comment: "")
+            case .earlier: return NSLocalizedString("page_move_earlier", comment: "")
+            case .later: return NSLocalizedString("page_move_later", comment: "")
+            }
+        }
+    }
+
     /// A pick the strip passes on.
     enum Choice {
         /// `#rrggbb`, or nil for no highlight
@@ -288,6 +392,8 @@ final class EditToolBar: UIView {
         case align(Alignment)
         case structure(Structure)
         case slide(SlideEdit)
+        case table(TableEdit)
+        case page(PageEdit)
     }
 
     /// One button of the strip.
@@ -296,6 +402,8 @@ final class EditToolBar: UIView {
         case align(Alignment)
         case structure(Structure)
         case slide(SlideEdit)
+        case table(TableEdit)
+        case page(PageEdit)
         case group(Group)
         case back
         /// the wide strip's text size stepper, either side of the size
@@ -354,7 +462,7 @@ final class EditToolBar: UIView {
     var onTap: ((Tool) -> Void)?
     var onChoice: ((Tool, Choice) -> Void)?
 
-    /// A long press on a colour tool: the palette opens from that button.
+    /// A long press on a tool with more to it: a colour tool's palette, or another signature.
     var onPalette: ((Tool, UIView) -> Void)?
 
     /// The Pro capsule in front of a marked strip was tapped.
@@ -382,6 +490,9 @@ final class EditToolBar: UIView {
     /// The alignment of the selection, or nil where the paragraphs or the
     /// cells disagree.
     private var selectionAlignment: Alignment?
+
+    /// The list level of the selection, from 0; nil outside a list, which has no level to change.
+    private(set) var listLevel: Int?
 
     /// What the selection shows on, so a rebuilt strip shows it too.
     private var pressed: Set<Tool> = []
@@ -456,7 +567,7 @@ final class EditToolBar: UIView {
     private var fitsWide: Bool {
         guard let layout else { return false }
 
-        let items = items(for: layout, wide: true)
+        let items = items(for: layout, wide: true, group: nil)
         let dividers = items.filter { $0 == .divider }.count
         let width =
             CGFloat(items.count - dividers) * (Self.toolWidth + Self.spacing)
@@ -467,38 +578,54 @@ final class EditToolBar: UIView {
 
     /// The buttons for `layout`: everything in one row where `wide`, else the quick tools and a
     /// button per group, or the open group's tools.
-    private func items(for layout: Layout, wide: Bool) -> [Item] {
+    private func items(for layout: Layout, wide: Bool, group: Group?) -> [Item] {
         let alignments = layout.alignments.map(Item.align)
         let structures = Structure.allCases.map(Item.structure)
 
         switch layout {
         case .pdf:
+            guard group == .pages else { return (Layout.marks + [.sign]).map(Item.tool) + [.group(.pages)] }
+
+            return [.back] + PageEdit.allCases.map(Item.page)
+        case .markdown:
             return layout.tools.map(Item.tool)
         case .values:
             return structures
         case .text, .sheet, .presentation:
             let sheet = layout == .sheet
+            let script: [Item] = sheet ? [] : [.tool(.raised), .tool(.lowered)]
+            switch group {
+            case .lists: return [.back] + Layout.lists.map(Item.tool)
+            case .insert: return [.back, .tool(.picture), .tool(.comment), .group(.table)]
+            case .table where layout == .text:
+                return [.back, .table(.add)] + structures + [.table(.delete)]
+            case .text where wide: return [.back] + script
+            default: break
+            }
             let quick: [Item] = [
                 .tool(sheet ? .fill : .highlight), .tool(.textColor), .tool(.bold), .tool(.italic), .tool(.underline),
             ]
             // the document's own group: a sheet's rows and columns, a presentation's slides
-            let own: (group: Group, items: [Item])?
+            let own: (group: Group, items: [Item])
             switch layout {
             case .sheet: own = (.table, structures)
-            case .presentation: own = (.slides, SlideEdit.allCases.map(Item.slide))
-            default: own = nil
+            case .presentation: own = (.slides, SlideEdit.allCases.map(Item.slide) + [.tool(.picture)])
+            default: own = (.insert, [.group(.insert)])
             }
+            let lists: [Item] = sheet ? [] : [.group(.lists)]
 
-            // colours | B I U S | size and alignment | the document's own, as on Android
+            // colours | B I U S | size and alignment | the groups a row has no room for, and the
+            // document's own
             if wide {
                 return Array(quick[..<2]) + [.divider] + quick[2...] + [.tool(.strikethrough), .divider]
-                    + [.smaller, .tool(.fontSize), .larger] + alignments + (own.map { [.divider] + $0.items } ?? [])
+                    + [.smaller, .tool(.fontSize), .larger] + alignments + [.divider]
+                    + (sheet ? [] : [.group(.text)]) + lists + own.items
             }
 
             switch group {
-            case nil: return quick + [.group(.text)] + (own.map { [.group($0.group)] } ?? [])
-            case .text: return [.back, .tool(.strikethrough), .tool(.fontSize)] + alignments
-            case .table, .slides: return [.back] + (own?.items ?? [])
+            case .text: return [.back, .tool(.strikethrough), .tool(.fontSize)] + alignments + script
+            case .table, .slides: return [.back] + own.items
+            default: return quick + [.group(.text)] + lists + [.group(own.group)]
             }
         }
     }
@@ -539,8 +666,10 @@ final class EditToolBar: UIView {
         }
 
         isHidden = false
+        let wasWide = isWide
         isWide = fitsWide
-        if isWide {
+        // a group the row now opens out, or holds in another shape
+        if isWide != wasWide {
             group = nil
         }
 
@@ -551,7 +680,7 @@ final class EditToolBar: UIView {
             stack.addArrangedSubview(makeBadge())
         }
 
-        for item in items(for: layout, wide: isWide) {
+        for item in items(for: layout, wide: isWide, group: group) {
             if item == .divider {
                 stack.addArrangedSubview(makeDivider())
                 continue
@@ -651,6 +780,8 @@ final class EditToolBar: UIView {
         case .align: return .align
         case .structure(let structure): return structure.tool
         case .slide: return .slides
+        case .table: return .table
+        case .page: return .pages
         case .smaller, .larger: return .fontSize
         case .group, .back, .divider: return nil
         }
@@ -662,6 +793,8 @@ final class EditToolBar: UIView {
         case .align(let alignment): return alignment.label
         case .structure(let structure): return structure.label
         case .slide(let edit): return edit.label
+        case .table(let edit): return edit.label
+        case .page(let edit): return edit.label
         case .group(let group): return group.label
         case .back: return NSLocalizedString("tool_group_back", comment: "")
         case .smaller: return NSLocalizedString("tool_size_smaller", comment: "")
@@ -676,6 +809,11 @@ final class EditToolBar: UIView {
         case .align(let alignment): return UIImage(systemName: alignment.symbol)
         case .structure(let structure): return UIImage(systemName: structure.symbol)
         case .slide(let edit): return UIImage(systemName: edit.symbol)
+        case .table(let edit): return UIImage(systemName: edit.symbol)
+        case .page(let edit): return UIImage(systemName: edit.symbol)
+        case .group(.lists): return UIImage(systemName: Tool.bullets.symbol)
+        case .group(.insert): return UIImage(systemName: "plus")
+        case .group(.pages): return UIImage(systemName: Tool.pages.symbol)
         case .group(.table): return UIImage(systemName: "tablecells")
         case .group(.slides): return UIImage(systemName: Tool.slides.symbol)
         case .back: return UIImage(systemName: "chevron.backward")
@@ -691,9 +829,9 @@ final class EditToolBar: UIView {
         case .align(let alignment): return alignment.symbol
         case .structure(let structure): return "\(structure)"
         case .slide(let edit): return "slide-\(edit)"
-        case .group(.text): return "group-text"
-        case .group(.table): return "group-table"
-        case .group(.slides): return "group-slides"
+        case .table(let edit): return "table-\(edit)"
+        case .page(let edit): return "page-\(edit)"
+        case .group(let group): return "group-\(group)"
         case .back: return "back"
         case .smaller: return "smaller"
         case .larger: return "larger"
@@ -756,7 +894,8 @@ final class EditToolBar: UIView {
             configuration?.background.backgroundColor = button.isSelected ? button.tintColor : .clear
             button.configuration = configuration
 
-            let color = button.isSelected ? UIColor.white : button.tintColor
+            let color: UIColor =
+                button.isSelected ? .white : button.isEnabled ? button.tintColor : .tertiaryLabel
             (glyph as? UIImageView)?.tintColor = color
             (glyph as? UILabel)?.textColor = color
         }
@@ -832,6 +971,10 @@ final class EditToolBar: UIView {
             action = { [weak self] in self?.onChoice?(structure.tool, .structure(structure)) }
         case .slide(let edit):
             action = { [weak self] in self?.onChoice?(.slides, .slide(edit)) }
+        case .table(let edit):
+            action = { [weak self] in self?.onChoice?(.table, .table(edit)) }
+        case .page(let edit):
+            action = { [weak self] in self?.onChoice?(.pages, .page(edit)) }
         case .group(let group):
             action = { [weak self] in self?.open(group) }
         case .back:
@@ -845,14 +988,16 @@ final class EditToolBar: UIView {
         }
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
 
-        guard case .tool(let tool) = item, tool.showsColor else { return }
+        guard case .tool(let tool) = item, tool.showsColor || tool == .sign else { return }
 
         button.addGestureRecognizer(
-            UILongPressGestureRecognizer(target: self, action: #selector(colorToolHeld(_:))))
+            UILongPressGestureRecognizer(target: self, action: #selector(toolHeld(_:))))
 
-        // VoiceOver has no long press, so the palette is offered as an action
+        // VoiceOver has no long press, so what it opens is offered as an action
         button.accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: NSLocalizedString("color_palette", comment: "")) {
+            UIAccessibilityCustomAction(
+                name: NSLocalizedString(tool == .sign ? "sign_new" : "color_palette", comment: "")
+            ) {
                 [weak self, weak button] _ in
                 guard let button else { return false }
                 self?.onPalette?(tool, button)
@@ -862,7 +1007,7 @@ final class EditToolBar: UIView {
         ]
     }
 
-    @objc private func colorToolHeld(_ press: UILongPressGestureRecognizer) {
+    @objc private func toolHeld(_ press: UILongPressGestureRecognizer) {
         guard press.state == .began, let button = press.view,
             case .tool(let tool) = buttons.first(where: { $0.value === button })?.key
         else { return }
@@ -988,6 +1133,10 @@ final class EditToolBar: UIView {
             }
         }
 
+        // a dimmed tool stays enabled: its tap offers Pro
+        buttons[.tool(.outdent)]?.isEnabled = isPro(.outdent) || (listLevel ?? 0) > 0
+        buttons[.tool(.indent)]?.isEnabled = isPro(.indent) || listLevel != nil
+
         // the size shows under the size button, which is a plain number where it opens the list
         sizeCaption?.text = selectionSize
         if let button = buttons[.tool(.fontSize)] {
@@ -1025,6 +1174,12 @@ final class EditToolBar: UIView {
     /// Marks the selection's alignment, or none where the paragraphs or the cells disagree.
     func setAlignment(_ alignment: Alignment?) {
         selectionAlignment = alignment
+        showSelection()
+    }
+
+    /// The level a tap on indent or outdent starts from; nil outside a list.
+    func setListLevel(_ level: Int?) {
+        listLevel = level
         showSelection()
     }
 

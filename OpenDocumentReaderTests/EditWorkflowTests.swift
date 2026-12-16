@@ -23,13 +23,19 @@ class EditWorkflowTests: XCTestCase {
     override func setUpWithError() throws {
         // every test opens its document at the top
         UserDefaults.standard.removeObject(forKey: "reading_positions")
-        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
+        Self.forgetTheLook()
         documentURL = try copyFixture(ofType: "odt")
         try present(documentURL)
     }
 
+    private static func forgetTheLook() {
+        for key in ["pdf_page_by_page", "text_page_by_page", "text_scale"] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
     override func tearDown() {
-        UserDefaults.standard.removeObject(forKey: "pdf_page_by_page")
+        Self.forgetTheLook()
         // an open document loads again when the next test changes its file
         if !document.documentState.contains(.closed) {
             let closed = expectation(description: "closed")
@@ -821,7 +827,7 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(tools.opensPalette(.fill))
 
         tools.layout = .pdf
-        for mark in EditToolBar.Layout.pdf.tools {
+        for mark in EditToolBar.Layout.marks {
             XCTAssertTrue(tools.opensPalette(mark), "\(mark) carries a colour")
         }
     }
@@ -960,6 +966,234 @@ class EditWorkflowTests: XCTestCase {
         // an incremental update: the marks are written after the file as it was
         XCTAssertGreaterThan(try fileSize(), sizeBefore)
         XCTAssertNoThrow(try reopenedText())
+    }
+
+    // MARK: - lists, inserts and tables
+
+    /// Opens the fixture for editing with the caret in its first paragraph.
+    private func editWithTheCaretInTheText() {
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+        waitForTools()
+        selectTheFirstRun()
+        _ = evaluate("getSelection().collapseToStart()")
+    }
+
+    private func save() {
+        let saved = expectation(description: "saved")
+        controller.saveContent { success in
+            XCTAssertTrue(success)
+            saved.fulfill()
+        }
+        wait(for: [saved], timeout: Self.patience)
+    }
+
+    func testTheListToolsMakeAListAndMoveItsLevel() throws {
+        editWithTheCaretInTheText()
+        XCTAssertNil(controller.editToolBar.listLevel)
+
+        controller.editToolBar.onTap?(.bullets)
+        waitUntil { self.controller.editToolBar.listLevel == 0 }
+        // typed on, the text stays in the item
+        input("insertText", "A")
+        input("insertText", "B")
+        waitForPage(where: "document.querySelector('.odr-list:not([hidden] *)').textContent.indexOf('AB') > 0")
+        input("insertParagraph")
+        waitForPage(where: "odr.editing.getOperations().indexOf('splitParagraph') > 0")
+        controller.editToolBar.onTap?(.indent)
+        waitUntil { self.controller.editToolBar.listLevel == 1 }
+        controller.editToolBar.onTap?(.outdent)
+        waitUntil { self.controller.editToolBar.listLevel == 0 }
+
+        save()
+        XCTAssertTrue(try reopenedText().contains("odr-list-marker"))
+    }
+
+    func testTheTextTableToolsMakeATableAndAddARow() throws {
+        editWithTheCaretInTheText()
+        let rows = "document.querySelectorAll('tr:not([hidden] *)').length"
+
+        controller.editToolBar.onChoice?(.table, .table(.add))
+        waitForPage(where: "\(rows) === 3")
+        controller.editToolBar.onChoice?(.rows, .structure(.insertRowsBelow))
+        waitForPage(where: "\(rows) === 4")
+        controller.editToolBar.onChoice?(.columns, .structure(.deleteColumns))
+        waitForPage(where: "document.querySelectorAll('td:not([hidden] *)').length === 8")
+
+        save()
+        XCTAssertEqual(try reopenedText().components(separatedBy: "<td").count, 9)
+
+        controller.editToolBar.onChoice?(.table, .table(.delete))
+        waitForPage(where: "\(rows) === 0")
+    }
+
+    func testAPictureAndACommentGoIntoTheText() throws {
+        editWithTheCaretInTheText()
+        let picture = try XCTUnwrap(InsertedPicture(data: Self.picture(width: 300, height: 100).pngData() ?? Data()))
+
+        defer { UserDefaults.standard.removeObject(forKey: "comment_author") }
+        // a comment on a selection leaves the selected text alone
+        let run = "document.querySelectorAll('\(Self.shownRun)')[2]"
+        let word = try XCTUnwrap(evaluate("\(run).textContent.slice(0, 5)") as? String)
+        _ = evaluate("getSelection().setBaseAndExtent(\(run).firstChild, 0, \(run).firstChild, 5)")
+        controller.insertComment("Please check\nthis", author: "Ada")
+        waitForPage(where: "document.querySelectorAll('.odr-pagination-body x-annotation').length === 1")
+        controller.insertPicture(picture)
+        waitForPage(where: "document.querySelectorAll('.odr-pagination-body img').length === 1")
+
+        save()
+        let text = try reopenedText()
+        XCTAssertTrue(text.contains("<img"))
+        XCTAssertTrue(text.contains("Please check this"))
+        XCTAssertTrue(text.contains("Ada"))
+        XCTAssertTrue(text.contains(word))
+    }
+
+    func testAPictureGoesOntoTheSlide() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        let pictures = "document.querySelectorAll('.odr-pages > [data-odr-page] img').length"
+        let before = try XCTUnwrap(evaluate(pictures) as? Int)
+
+        controller.insertPicture(
+            try XCTUnwrap(InsertedPicture(data: Self.picture(width: 300, height: 100).pngData() ?? Data())))
+
+        waitForPage(where: "\(pictures) === \(before + 1)")
+        save()
+    }
+
+    /// Markdown keeps bold, italic, strikethrough and lists, so the strip offers no more.
+    func testMarkdownOffersOnlyWhatItKeeps() throws {
+        documentURL = documentURL.deletingPathExtension().appendingPathExtension("md")
+        try Data("# Title\n\nSome text\n".utf8).write(to: documentURL)
+        defer { try? FileManager.default.removeItem(at: documentURL) }
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        XCTAssertEqual(controller.editToolBar.layout, .markdown)
+        XCTAssertTrue(controller.editToolBar.shows(.bullets))
+        XCTAssertFalse(controller.editToolBar.shows(.textColor))
+
+        typeIntoTheFirstRun()
+        save()
+        XCTAssertTrue(try String(contentsOf: documentURL, encoding: .utf8).contains(Self.editedText))
+    }
+
+    private static func picture(width: CGFloat, height: CGFloat) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+
+        return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
+    }
+
+    /// PNG stays as it is; a photo is written anew, smaller, and fits on the page.
+    func testAPictureIsMadeReadyForTheDocument() throws {
+        let png = try XCTUnwrap(Self.picture(width: 40, height: 20).pngData())
+        let kept = try XCTUnwrap(InsertedPicture(data: png))
+        XCTAssertEqual(kept.data, png)
+        XCTAssertEqual(kept.type, "image/png")
+        XCTAssertEqual(kept.size(on: nil), CGSize(width: 30, height: 15))
+
+        let photo = try XCTUnwrap(Self.picture(width: 4000, height: 3000).jpegData(compressionQuality: 0.9))
+        let small = try XCTUnwrap(InsertedPicture(data: photo))
+        XCTAssertEqual(small.type, "image/jpeg")
+        XCTAssertEqual(small.pixels, CGSize(width: 2400, height: 1800))
+        XCTAssertLessThanOrEqual(small.size(on: CGSize(width: 500, height: 800)).width, 300)
+
+        XCTAssertNil(InsertedPicture(data: Data("no picture".utf8)))
+    }
+
+    // MARK: - signing a pdf, and its pages
+
+    func testASignatureIsDrawnOnceAndPlacedWithATap() throws {
+        try? FileManager.default.removeItem(at: Signature.file)
+        defer { try? FileManager.default.removeItem(at: Signature.file) }
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+
+        controller.editToolBar.onTap?(.sign)
+        waitUntil { self.controller.presentedViewController is UINavigationController }
+        let sheet = try XCTUnwrap(controller.presentedViewController as? UINavigationController)
+        let drawing = try XCTUnwrap(sheet.viewControllers.first as? SignatureViewController)
+        drawing.loadViewIfNeeded()
+        let pad = drawing.pad
+        XCTAssertEqual(drawing.navigationItem.rightBarButtonItems?.first?.isEnabled, false)
+        pad.begin(at: CGPoint(x: 10, y: 40))
+        pad.move(to: CGPoint(x: 90, y: 10))
+        XCTAssertEqual(drawing.navigationItem.rightBarButtonItems?.first?.isEnabled, true)
+
+        controller.signed(pad.strokes)
+        waitUntil { self.controller.editToolBar.isPressed(.sign) }
+        XCTAssertEqual(Signature.load(), pad.strokes)
+
+        _ = evaluate(
+            """
+            (function () {
+                var page = document.querySelector('[data-odr-space]');
+                page.setPointerCapture = function () {};
+                var box = page.getBoundingClientRect();
+                ['pointerdown', 'pointerup'].forEach(function (type) {
+                    page.dispatchEvent(new PointerEvent(type, {
+                        pointerId: 1, isPrimary: true, bubbles: true, cancelable: true,
+                        clientX: box.left + 100, clientY: box.top + 100
+                    }));
+                });
+            })()
+            """)
+        waitForPage(where: "odr.annotation.list().length === 1")
+        // placed once, it is put down again
+        waitUntil { !self.controller.editToolBar.isPressed(.sign) && self.controller.saveButton.isEnabled }
+
+        waitUntil { self.controller.presentedViewController == nil }
+        save()
+        XCTAssertEqual(PDFDocument(url: documentURL)?.page(at: 0)?.annotations.count, 1)
+    }
+
+    func testThePageToolsChangeThePdfsPages() throws {
+        try openTheLongPdf()
+        let before = try XCTUnwrap(PDFDocument(url: documentURL)).pageCount
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        controller.editToolBar.onChoice?(.pages, .page(.rotate))
+        waitForPage(where: "odr.annotation.getPages()[0].rotate === 90")
+        aMenuLater()
+        controller.editToolBar.onChoice?(.pages, .page(.later))
+        waitForPage(where: "odr.annotation.getPages()[1].page === 0 && odr.getPage() === 1")
+        aMenuLater()
+        controller.editToolBar.onChoice?(.pages, .page(.add))
+        waitForPage(where: "odr.annotation.getPages()[2].blank === true && odr.getPage() === 2")
+        aMenuLater()
+        controller.editToolBar.onChoice?(.pages, .page(.delete))
+        waitForPage(where: "odr.annotation.getPages().length === \(before)")
+        _ = evaluate("odr.setPage(0)")
+        waitForPage(where: "odr.getPage() === 0")
+        aMenuLater()
+        controller.editToolBar.onChoice?(.pages, .page(.delete))
+        waitForPage(where: "odr.annotation.getPages().length === \(before - 1)")
+
+        waitUntil { self.controller.presentedViewController == nil }
+        save()
+        let saved = try XCTUnwrap(PDFDocument(url: documentURL))
+        XCTAssertEqual(saved.pageCount, before - 1)
+        XCTAssertEqual(saved.page(at: 0)?.rotation, 90)
+    }
+
+    /// No one opens the menu again sooner. odrcore holds the page where it was for half a second
+    /// after a change of zoom, as when a page turns.
+    private func aMenuLater() {
+        RunLoop.current.run(until: Date() + 0.8)
     }
 
     // MARK: - the save
@@ -1190,31 +1424,91 @@ class EditWorkflowTests: XCTestCase {
         let present = NSLocalizedString("menu_present", comment: "")
         XCTAssertTrue(menuTitles().contains(present))
 
-        // black over the slide's frame until the slide is drawn, not the column squeezed into it
+        // black until the first slide is drawn, not the column in the wrong shape
         controller.startPresenting()
         XCTAssertTrue(controller.isPageCovered)
-        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        XCTAssertEqual(controller.pageCoverColor, .black)
+        waitForPage(where: "odr.presentation.state() !== null && odr.presentation.state().slide === 0")
         waitUntil { !self.controller.isPageCovered }
-        waitForPage(where: Self.pageSpansTheView)
         XCTAssertTrue(controller.barStack.isHidden)
         XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)
+        waitForPage(where: Self.slideFitsTheView)
 
-        controller.turnPage(by: 1)
-        waitForPage(where: "odr.getPage() === 1")
-        controller.turnPage(by: 1)
-        waitForPage(where: "odr.getPage() === 1")
+        _ = evaluate("while (odr.presentation.state().slide === 0 && odr.presentation.next()) {}")
+        _ = evaluate("odr.presentation.next()")
+        waitForPage(where: "odr.presentation.state().slide === 1")
 
         controller.stopPresenting()
-        XCTAssertTrue(controller.isPageCovered)
-        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
+        waitForPage(where: "odr.presentation.state() === null")
         waitUntil { !self.controller.isPageCovered }
         XCTAssertFalse(controller.barStack.isHidden)
-        XCTAssertEqual(controller.webview.url?.fragment, "page=2")
         XCTAssertNotEqual(controller.view.backgroundColor, .black)
     }
 
-    /// Present while the page is still covered by a picture of the column: black over the slide's frame.
-    func testPresentingWhileRenderingAgainCoversTheSlideWithBlack() throws {
+    /// The view turns on its side for the show and back after it.
+    func testPresentEndsAtTheSlideShownInALongDeck() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        for count in 3...10 {
+            controller.insertSlide(layout: 0)
+            waitForPage(where: "document.querySelectorAll('.odr-page').length === \(count)")
+        }
+        save()
+        controller.leaveEdit()
+        _ = evaluate("odr.setPage(5)")
+        waitForPage(where: "odr.getPage() === 5")
+
+        let upright = window.frame
+        controller.startPresenting()
+        window.frame = CGRect(x: 0, y: 0, width: upright.height, height: upright.width)
+        waitForPage(where: "odr.presentation.state() !== null && odr.presentation.state().slide === 5")
+        _ = evaluate("odr.presentation.next()")
+        waitForPage(where: "odr.presentation.state().slide === 6")
+        controller.stopPresenting()
+        window.frame = upright
+        waitForPage(where: "odr.presentation.state() === null && innerWidth < innerHeight && odr.getPage() === 6")
+    }
+
+    /// A text column lays its pages out as it scrolls, so it opens by how far down, not by page.
+    func testALongTextOpensWhereItWasLeft() throws {
+        documentURL = try copyFixture(named: "test-long", ofType: "odt")
+        try present(documentURL)
+        openDocument()
+        waitForTheHeightToSettle()
+        scrollHalfway()
+        waitForTheHeightToSettle()
+        waitUntil { (self.controller.currentPosition?.fraction ?? 0) > 0.1 }
+        let left = try XCTUnwrap(controller.currentPosition?.fraction)
+        controller.rememberPosition()
+
+        try reopen(where: "document.querySelectorAll('x-s').length > 0")
+        waitUntil { abs((self.controller.currentPosition?.fraction ?? 0) - left) < 0.1 }
+    }
+
+    /// The shown slide reaches two sides of the window and leaves none of itself out.
+    private static let slideFitsTheView =
+        "(function(){var r = document.querySelector('.odr-presentation').firstChild.getBoundingClientRect();"
+        + "return r.width > 1 && r.width < innerWidth + 1 && r.height < innerHeight + 1"
+        + " && (Math.abs(r.width - innerWidth) < 1 || Math.abs(r.height - innerHeight) < 1)})()"
+
+    /// Escape ends the show in the page, and the reader with it.
+    func testTheShowEndedInThePageBringsTheReaderBack() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+
+        controller.startPresenting()
+        waitForPage(where: "odr.presentation.state() !== null")
+        _ = evaluate("odr.presentation.stop()")
+
+        waitUntil { !self.controller.isPresenting && !self.controller.barStack.isHidden }
+    }
+
+    /// Present while the page is rendered again: the show starts in the new page, black until then.
+    func testPresentingWhileRenderingAgainStartsInTheNewPage() throws {
         documentURL = try copyFixture(ofType: "odp")
         try present(documentURL)
         openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
@@ -1226,12 +1520,53 @@ class EditWorkflowTests: XCTestCase {
 
         controller.startPresenting()
         XCTAssertEqual(controller.pageCoverColor, .black)
-        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        waitForPage(where: "odr.presentation.state() !== null")
         waitUntil { !self.controller.isPageCovered }
+        XCTAssertTrue(controller.isPresenting)
 
         controller.stopPresenting()
-        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
         waitUntil { !self.controller.isPageCovered }
+    }
+
+    /// A text document reads one page at a time too, apart from the setting for PDFs.
+    func testATextDocumentReadsPageByPage() throws {
+        documentURL = try copyFixture(named: "test-long", ofType: "odt")
+        try present(documentURL)
+        openDocument()
+        XCTAssertTrue(menuTitles().contains(NSLocalizedString("menu_page_by_page", comment: "")))
+
+        controller.togglePageByPage()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
+        waitForPage(where: "document.querySelector('.odr-page-current') !== null")
+        XCTAssertFalse(menuTitles().contains(NSLocalizedString("menu_page_borders", comment: "")))
+        XCTAssertFalse(ReadingSettings.pdfPageByPage)
+        controller.turnPage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+
+        controller.togglePageByPage()
+        waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
+        waitUntil { (self.controller.currentPosition?.fraction ?? 0) > 0.05 }
+    }
+
+    /// The text grows in the page as it is, opens at that size again, and prints at its own.
+    func testTheTextSizeIsKeptForTheNextDocumentButNotForPrint() throws {
+        openDocument(where: "document.querySelectorAll('\(Self.shownRun)').length > 0")
+        XCTAssertTrue(menuTitles().contains(NSLocalizedString("tool_size_larger", comment: "")))
+        // the largest text, as WebKit draws none smaller than 9 px and the page is zoomed out
+        let size = """
+            Math.max.apply(null, [].map.call(document.querySelectorAll('\(Self.shownRun)'), function (run) {
+                return parseFloat(getComputedStyle(run).fontSize);
+            }))
+            """
+        let doubled = 14.0 * 4 / 3 * 2
+        let pages = PDFDocument(data: printedPdf())?.pageCount
+
+        while ReadingSettings.textScale < 2 { controller.changeTextScale(larger: true) }
+        waitForPage(where: "Math.abs(\(size) - \(doubled)) < 0.1")
+        XCTAssertEqual(PDFDocument(data: printedPdf())?.pageCount, pages)
+
+        try reopen(where: "document.querySelectorAll('\(Self.shownRun)').length > 0")
+        waitForPage(where: "odr.getTextScale() === 2 && Math.abs(\(size) - \(doubled)) < 0.1")
     }
 
     func testAPdfReadPageByPageTurnsItsPagesAndGoesBackToTheColumnThere() throws {

@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro-Funktion";
-"pro_feature_formatting" = "Fett, kursiv, Farben, Textgröße sowie neue oder verbundene Absätze sind Pro-Funktionen. Der Textmarker ist kostenlos.";
-"pro_feature_pdf" = "Unterstreichen, Durchstreichen und Zeichnen in einem PDF sind Pro-Funktionen. Der Textmarker ist kostenlos.";
+"pro_feature_formatting" = "Fett, kursiv, Farben, Textgröße, Listen, Bilder, Tabellen, Kommentare sowie neue oder verbundene Absätze sind Pro-Funktionen. Der Textmarker ist kostenlos.";
+"pro_feature_pdf" = "Unterstreichen, Durchstreichen, Zeichnen und Unterschreiben in einem PDF sowie das Drehen, Verschieben, Hinzufügen oder Löschen von Seiten sind Pro-Funktionen. Der Textmarker ist kostenlos.";
 "pro_feature_sheet" = "Fett, kursiv, Farben, Textgröße, Ausrichtung, Formeln sowie das Einfügen oder Löschen von Zeilen und Spalten sind Pro-Funktionen. Die Füllfarbe ist kostenlos.";
 "not_now" = "Nicht jetzt";
 
@@ -282,10 +282,41 @@
 "tool_move_slide_earlier" = "Folie nach oben verschieben";
 "tool_move_slide_later" = "Folie nach unten verschieben";
 "slide_layout_title" = "Layout der neuen Folie";
-"pro_feature_slides" = "Fett, kursiv, Farben, Textgröße, neue oder verbundene Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.";
+"pro_feature_slides" = "Fett, kursiv, Farben, Textgröße, Listen, Bilder, neue oder verbundene Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.";
 "edit_refused_last_slide" = "Eine Präsentation braucht mindestens eine Folie.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Die App wurde aktualisiert";
 "whats_new_hint_see" = "Neuigkeiten ansehen";
 "action_unavailable" = "Nicht verfügbar";
 "edit_refused_encrypted" = "Passwortgeschützte Dokumente können noch nicht bearbeitet werden.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Hochgestellt";
+"edit_subscript" = "Tiefgestellt";
+"edit_bullets" = "Aufzählung";
+"edit_numbering" = "Nummerierung";
+"edit_indent" = "Listenebene erhöhen";
+"edit_outdent" = "Listenebene verringern";
+"tool_group_lists" = "Listen";
+"tool_group_insert" = "Einfügen";
+"edit_insert_picture" = "Bild einfügen";
+"edit_insert_comment" = "Kommentar einfügen";
+"edit_insert_table" = "Tabelle einfügen";
+"edit_delete_table" = "Tabelle löschen";
+"comment_text" = "Kommentar";
+"comment_author" = "Ihr Name";
+"picture_failed" = "Das Bild konnte nicht eingefügt werden.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Unterschrift";
+"sign_title" = "Unterschrift zeichnen";
+"sign_new" = "Neue Unterschrift zeichnen";
+"sign_clear" = "Leeren";
+"sign_hint" = "Tippen Sie auf die Stelle für die Unterschrift.";
+"tool_group_pages" = "Seiten";
+"page_rotate" = "Seite drehen";
+"page_add" = "Leere Seite nach dieser einfügen";
+"page_delete" = "Seite löschen";
+"page_move_earlier" = "Seite nach oben verschieben";
+"page_move_later" = "Seite nach unten verschieben";
+"edit_refused_last_page" = "Ein PDF braucht mindestens eine seiner eigenen Seiten.";

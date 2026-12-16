@@ -152,8 +152,8 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro feature";
-"pro_feature_formatting" = "Bold, italic, colors, text size, and new or joined paragraphs are Pro features. The highlighter is free.";
-"pro_feature_pdf" = "Underline, strikethrough and drawing on a PDF are Pro features. The highlighter is free.";
+"pro_feature_formatting" = "Bold, italic, colors, text size, lists, pictures, tables, comments, and new or joined paragraphs are Pro features. The highlighter is free.";
+"pro_feature_pdf" = "Underline, strikethrough, drawing, signing, and turning, moving, adding or deleting pages of a PDF are Pro features. The highlighter is free.";
 "pro_feature_sheet" = "Bold, italic, colors, text size, alignment, formulas, and inserting or deleting rows and columns are Pro features. The fill is free.";
 "not_now" = "Not now";
 
@@ -283,10 +283,41 @@
 "tool_move_slide_earlier" = "Move slide up";
 "tool_move_slide_later" = "Move slide down";
 "slide_layout_title" = "Layout of the new slide";
-"pro_feature_slides" = "Bold, italic, colors, text size, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.";
+"pro_feature_slides" = "Bold, italic, colors, text size, lists, pictures, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.";
 "edit_refused_last_slide" = "A presentation needs at least one slide.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "The app was updated";
 "whats_new_hint_see" = "See what's new";
 "action_unavailable" = "Unavailable";
 "edit_refused_encrypted" = "Password-protected documents cannot be edited yet.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Superscript";
+"edit_subscript" = "Subscript";
+"edit_bullets" = "Bullets";
+"edit_numbering" = "Numbering";
+"edit_indent" = "Increase list level";
+"edit_outdent" = "Decrease list level";
+"tool_group_lists" = "Lists";
+"tool_group_insert" = "Insert";
+"edit_insert_picture" = "Insert picture";
+"edit_insert_comment" = "Insert comment";
+"edit_insert_table" = "Insert table";
+"edit_delete_table" = "Delete table";
+"comment_text" = "Comment";
+"comment_author" = "Your name";
+"picture_failed" = "The picture could not be added.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Signature";
+"sign_title" = "Draw your signature";
+"sign_new" = "Draw a new signature";
+"sign_clear" = "Clear";
+"sign_hint" = "Tap where the signature goes.";
+"tool_group_pages" = "Pages";
+"page_rotate" = "Rotate page";
+"page_add" = "Add empty page after this one";
+"page_delete" = "Delete page";
+"page_move_earlier" = "Move page up";
+"page_move_later" = "Move page down";
+"edit_refused_last_page" = "A PDF needs at least one of its own pages.";

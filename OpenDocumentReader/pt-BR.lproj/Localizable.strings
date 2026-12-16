@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Recurso Pro";
-"pro_feature_formatting" = "Negrito, itálico, cores, tamanho do texto e parágrafos novos ou unidos são recursos Pro. O marca-texto é grátis.";
-"pro_feature_pdf" = "Sublinhar, tachar e desenhar em um PDF são recursos Pro. O marca-texto é grátis.";
+"pro_feature_formatting" = "Negrito, itálico, cores, tamanho do texto, listas, imagens, tabelas, comentários e parágrafos novos ou unidos são recursos Pro. O marca-texto é grátis.";
+"pro_feature_pdf" = "Sublinhar, tachar, desenhar e assinar em um PDF, além de girar, mover, adicionar ou excluir páginas, são recursos Pro. O marca-texto é grátis.";
 "pro_feature_sheet" = "Negrito, itálico, cores, tamanho do texto, alinhamento, fórmulas e inserir ou excluir linhas e colunas são recursos Pro. O preenchimento é grátis.";
 "not_now" = "Agora não";
 
@@ -282,10 +282,41 @@
 "tool_move_slide_earlier" = "Mover slide para cima";
 "tool_move_slide_later" = "Mover slide para baixo";
 "slide_layout_title" = "Layout do novo slide";
-"pro_feature_slides" = "Negrito, itálico, cores, tamanho do texto, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.";
+"pro_feature_slides" = "Negrito, itálico, cores, tamanho do texto, listas, imagens, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.";
 "edit_refused_last_slide" = "Uma apresentação precisa de pelo menos um slide.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "O app foi atualizado";
 "whats_new_hint_see" = "Ver novidades";
 "action_unavailable" = "Indisponível";
 "edit_refused_encrypted" = "Ainda não é possível editar documentos protegidos por senha.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Sobrescrito";
+"edit_subscript" = "Subscrito";
+"edit_bullets" = "Marcadores";
+"edit_numbering" = "Numeração";
+"edit_indent" = "Aumentar nível da lista";
+"edit_outdent" = "Diminuir nível da lista";
+"tool_group_lists" = "Listas";
+"tool_group_insert" = "Inserir";
+"edit_insert_picture" = "Inserir imagem";
+"edit_insert_comment" = "Inserir comentário";
+"edit_insert_table" = "Inserir tabela";
+"edit_delete_table" = "Excluir tabela";
+"comment_text" = "Comentário";
+"comment_author" = "Seu nome";
+"picture_failed" = "Não foi possível adicionar a imagem.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Assinatura";
+"sign_title" = "Desenhe sua assinatura";
+"sign_new" = "Desenhar uma nova assinatura";
+"sign_clear" = "Limpar";
+"sign_hint" = "Toque onde a assinatura deve ficar.";
+"tool_group_pages" = "Páginas";
+"page_rotate" = "Girar página";
+"page_add" = "Adicionar página vazia após esta";
+"page_delete" = "Excluir página";
+"page_move_earlier" = "Mover página para cima";
+"page_move_later" = "Mover página para baixo";
+"edit_refused_last_page" = "Um PDF precisa de pelo menos uma de suas próprias páginas.";

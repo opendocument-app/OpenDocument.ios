@@ -151,8 +151,8 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Gné Pro";
-"pro_feature_formatting" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus ailt nua nó chumaiscthe. Tá an t-aibhsitheoir saor in aisce.";
-"pro_feature_pdf" = "Is gnéithe Pro iad líne faoi, líne tríd agus líníocht ar PDF. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_formatting" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, táblaí, nótaí tráchta, agus ailt nua nó chumaiscthe. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_pdf" = "Is gnéithe Pro iad líne faoi, líne tríd, líníocht agus síniú ar PDF, agus leathanaigh a rothlú, a bhogadh, a chur leis nó a scriosadh. Tá an t-aibhsitheoir saor in aisce.";
 "pro_feature_sheet" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailíniú, foirmlí, agus rónna agus colúin a ionsá nó a scriosadh. Tá an líonadh saor in aisce.";
 "not_now" = "Ní anois";
 
@@ -282,10 +282,41 @@
 "tool_move_slide_earlier" = "Bog an sleamhnán suas";
 "tool_move_slide_later" = "Bog an sleamhnán síos";
 "slide_layout_title" = "Leagan amach an tsleamhnáin nua";
-"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailt nua nó chumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, ailt nua nó chumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
 "edit_refused_last_slide" = "Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Nuashonraíodh an aip";
 "whats_new_hint_see" = "Féach cad atá nua";
 "action_unavailable" = "Níl ar fáil";
 "edit_refused_encrypted" = "Ní féidir cáipéisí atá cosanta le focal faire a chur in eagar fós.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Forscript";
+"edit_subscript" = "Foscript";
+"edit_bullets" = "Urchair";
+"edit_numbering" = "Uimhriú";
+"edit_indent" = "Méadaigh leibhéal an liosta";
+"edit_outdent" = "Laghdaigh leibhéal an liosta";
+"tool_group_lists" = "Liostaí";
+"tool_group_insert" = "Ionsáigh";
+"edit_insert_picture" = "Ionsáigh pictiúr";
+"edit_insert_comment" = "Ionsáigh nóta tráchta";
+"edit_insert_table" = "Ionsáigh tábla";
+"edit_delete_table" = "Scrios an tábla";
+"comment_text" = "Nóta tráchta";
+"comment_author" = "D'ainm";
+"picture_failed" = "Níorbh fhéidir an pictiúr a chur leis.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Síniú";
+"sign_title" = "Tarraing do shíniú";
+"sign_new" = "Tarraing síniú nua";
+"sign_clear" = "Glan";
+"sign_hint" = "Tapáil an áit a rachaidh an síniú.";
+"tool_group_pages" = "Leathanaigh";
+"page_rotate" = "Rothlaigh an leathanach";
+"page_add" = "Cuir leathanach folamh isteach i ndiaidh an chinn seo";
+"page_delete" = "Scrios an leathanach";
+"page_move_earlier" = "Bog an leathanach suas";
+"page_move_later" = "Bog an leathanach síos";
+"edit_refused_last_page" = "Teastaíonn ceann amháin ar a laghad dá leathanaigh féin ó PDF.";
