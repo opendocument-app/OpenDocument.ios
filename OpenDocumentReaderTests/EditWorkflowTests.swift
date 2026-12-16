@@ -1116,8 +1116,8 @@ class EditWorkflowTests: XCTestCase {
     // MARK: - signing a pdf, and its pages
 
     func testASignatureIsDrawnOnceAndPlacedWithATap() throws {
-        try? FileManager.default.removeItem(at: Signature.file)
-        defer { try? FileManager.default.removeItem(at: Signature.file) }
+        forgetTheSignature()
+        defer { forgetTheSignature() }
         try openTheLongPdf()
         controller.toggleEdit(controller.editButton)
         waitForTools()
@@ -1159,6 +1159,80 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { self.controller.presentedViewController == nil }
         save()
         XCTAssertEqual(PDFDocument(url: documentURL)?.page(at: 0)?.annotations.count, 1)
+    }
+
+    func testASignatureIsKeptAsChosen() throws {
+        forgetTheSignature()
+        defer { forgetTheSignature() }
+        let strokes = [[10.0, 40, 90, 10]]
+        func isExcludedFromBackup() throws -> Bool? {
+            try Signature.file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+        }
+
+        // on this device alone, before anything is chosen, and after a second write too
+        try Signature.save(strokes)
+        try Signature.save(strokes)
+        XCTAssertEqual(Signature.load(), strokes)
+        XCTAssertEqual(try isExcludedFromBackup(), true)
+
+        Signature.keeping = .backups
+        try Signature.save(strokes)
+        XCTAssertEqual(try isExcludedFromBackup(), false)
+
+        Signature.keeping = .documentOnly
+        try Signature.save(strokes)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Signature.file.path))
+    }
+
+    func testASignatureThatIsNotKeptIsStillPlaced() throws {
+        forgetTheSignature()
+        defer { forgetTheSignature() }
+        Signature.keeping = .documentOnly
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+
+        let strokes = [[10.0, 40, 90, 10]]
+        controller.signed(strokes)
+        waitUntil { self.controller.editToolBar.isPressed(.sign) }
+        XCTAssertNil(Signature.load())
+
+        // a new choice counts for the signature in use, without drawing it again
+        // the hint where to tap is up for a moment, and nothing opens over it
+        waitUntil {
+            self.controller.editToolBar.onPalette?(.sign, self.controller.editToolBar)
+            return self.controller.presentedViewController is UINavigationController
+        }
+        let sheet = try XCTUnwrap(controller.presentedViewController as? UINavigationController)
+        let drawing = try XCTUnwrap(sheet.viewControllers.first as? SignatureViewController)
+        drawing.choose(.device)
+        XCTAssertEqual(Signature.load(), strokes)
+        drawing.choose(.documentOnly)
+        XCTAssertNil(Signature.load())
+    }
+
+    /// A folder in the file's place makes the write fail, as a full disk does.
+    func testASignatureThatCannotBeSavedIsStillPlaced() throws {
+        forgetTheSignature()
+        defer { forgetTheSignature() }
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+        try FileManager.default.createDirectory(
+            at: Signature.file.appendingPathComponent("full"), withIntermediateDirectories: true)
+
+        controller.signed([[10.0, 40, 90, 10]])
+        waitUntil { self.controller.editToolBar.isPressed(.sign) }
+        // the hint where to tap may be up, but no empty pad
+        XCTAssertFalse(controller.presentedViewController is UINavigationController)
+        XCTAssertNil(Signature.load())
+    }
+
+    private func forgetTheSignature() {
+        try? FileManager.default.removeItem(at: Signature.file)
+        UserDefaults.standard.removeObject(forKey: Signature.keepingKey)
     }
 
     func testThePageToolsChangeThePdfsPages() throws {

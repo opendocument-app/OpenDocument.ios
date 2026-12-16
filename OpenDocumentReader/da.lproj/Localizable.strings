@@ -313,6 +313,9 @@
 "sign_new" = "Tegn en ny underskrift";
 "sign_clear" = "Ryd";
 "sign_hint" = "Tryk, hvor underskriften skal være.";
+"sign_keep_document" = "Brug kun i dette dokument";
+"sign_keep_device" = "Behold kun på denne enhed";
+"sign_keep_backups" = "Behold, også i sikkerhedskopier som iCloud";
 "tool_group_pages" = "Sider";
 "page_rotate" = "Roter side";
 "page_add" = "Tilføj tom side efter denne";

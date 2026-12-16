@@ -314,6 +314,9 @@
 "sign_new" = "Draw a new signature";
 "sign_clear" = "Clear";
 "sign_hint" = "Tap where the signature goes.";
+"sign_keep_document" = "Use only in this document";
+"sign_keep_device" = "Keep on this device only";
+"sign_keep_backups" = "Keep, also in backups such as iCloud";
 "tool_group_pages" = "Pages";
 "page_rotate" = "Rotate page";
 "page_add" = "Add empty page after this one";

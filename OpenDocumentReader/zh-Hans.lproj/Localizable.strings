@@ -313,6 +313,9 @@
 "sign_new" = "绘制新签名";
 "sign_clear" = "清除";
 "sign_hint" = "点按要放置签名的位置。";
+"sign_keep_document" = "仅在此文稿中使用";
+"sign_keep_device" = "仅保存在此设备上";
+"sign_keep_backups" = "保存，并包含在 iCloud 等备份中";
 "tool_group_pages" = "页面";
 "page_rotate" = "旋转页面";
 "page_add" = "在此页后添加空白页";
