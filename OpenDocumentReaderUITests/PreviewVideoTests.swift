@@ -90,11 +90,14 @@ final class PreviewVideoTests: XCTestCase {
         step("bold")
 
         // 8-12 s: Aa opens strikethrough, size and alignment; Center
-        // an iPad has room for every tool, so no Aa to open
-        tapIfThere(app.buttons["edit-tool-group-text"])
+        // an iPad has room for Center in the row, and its Aa holds other tools
+        let center = app.buttons["edit-tool-text.aligncenter"]
+        if !center.exists {
+            tapIfThere(app.buttons["edit-tool-group-text"])
+        }
         settle(1)
         step("aa")
-        tap(app.buttons["edit-tool-text.aligncenter"], "Center")
+        tap(center, "Center")
         settle(1.2)
         // on the zoomed page a centered line runs past the edge: bring it back, as a reader would
         let overhang = line.frame.maxX - (app.frame.maxX - 12)
