@@ -579,8 +579,8 @@ platform :ios do
       UI.user_error!("App Store Connect has no app #{options[:app_identifier]}") unless app
 
       prepared = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
-      unless prepared&.app_version_state == Spaceship::ConnectAPI::AppStoreVersion::AppVersionState::PREPARE_FOR_SUBMISSION &&
-             prepared.version_string == version
+      # any state that can be edited: a rejected version is repaired with this too
+      unless prepared&.version_string == version
         UI.user_error!("#{options[:name]} has #{prepared&.version_string || 'no version'} (#{prepared&.app_version_state}) being prepared, not #{version}")
       end
       localizations = prepared.get_app_store_version_localizations
