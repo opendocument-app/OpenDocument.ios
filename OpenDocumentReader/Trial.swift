@@ -245,9 +245,9 @@ final class Trial {
 
     // MARK: - the counter's words
 
-    /// "Pro trial: 5 days left", in the reader's menu, on the purchase sheet and for VoiceOver.
+    /// "Free Pro: 5 days left", in the reader's menu, on the purchase sheet and for VoiceOver.
     static func counter(days: Int) -> String {
-        plural("trial_counter", fallback: "Pro trial: %d days left", days)
+        plural("trial_counter", fallback: "Free Pro: %d days left", days)
     }
 
     /// "Pro · 5 days", the edit strip's capsule.

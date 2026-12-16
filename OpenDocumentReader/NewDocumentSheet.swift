@@ -177,3 +177,31 @@ final class NewDocumentSheet: UIViewController, UIAdaptivePresentationController
         finished(nil, nil)
     }
 }
+
+/// UIKit can report a failed import even after moving the new document. Follow that file across
+/// the move, including any rename, without guessing from the names of other documents.
+struct NewDocumentMove {
+    private let source: URL
+    private let reference: CFURL
+
+    init?(_ source: URL) {
+        // Keep the reference as CFURL. Bridging to Swift URL turns it back into the original path.
+        guard let reference = CFURLCreateFileReferenceURL(nil, source as CFURL, nil) else { return nil }
+
+        self.source = source
+        self.reference = reference.takeRetainedValue()
+    }
+
+    func destination(from original: URL) -> URL? {
+        guard original.standardizedFileURL == source.standardizedFileURL,
+            let path = CFURLCreateFilePathURL(nil, reference, nil)?.takeRetainedValue(),
+            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        else { return nil }
+
+        let file = path as URL
+        let root = documents.resolvingSymlinksInPath().path
+        guard file.path.hasPrefix(root + "/"), !file.path.dropFirst(root.count).contains("/.") else { return nil }
+
+        return file
+    }
+}

@@ -154,6 +154,7 @@ final class ConsentManager {
                 }
 
                 DispatchQueue.main.async {
+                    if formError == nil { self.askedThisLaunch = true }
                     completion(formError == nil)
                     done()
                 }
