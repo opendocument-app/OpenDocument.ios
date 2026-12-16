@@ -523,6 +523,8 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onChoice?(.slides, .slide(.delete))
         waitForPage(where: "\(count) === 1")
         controller.editToolBar.onChoice?(.slides, .slide(.delete))
+        waitForTheToast("edit_refused_last_slide")
+        XCTAssertEqual(evaluate(count) as? Int, 1)
         controller.insertSlide(layout: 0)
         waitForPage(where: "\(count) === 2")
         waitUntil { self.controller.saveButton.isEnabled }
@@ -1261,6 +1263,28 @@ class EditWorkflowTests: XCTestCase {
         let saved = try XCTUnwrap(PDFDocument(url: documentURL))
         XCTAssertEqual(saved.pageCount, before - 1)
         XCTAssertEqual(saved.page(at: 0)?.rotation, 90)
+    }
+
+    /// The message of a refused edit, until it goes.
+    private func waitForTheToast(_ key: String) {
+        let message = NSLocalizedString(key, comment: "")
+        waitUntil { (self.controller.presentedViewController as? UIAlertController)?.message == message }
+        waitUntil { self.controller.presentedViewController == nil }
+    }
+
+    func testTheOnlyPageOfAPdfCannotBeDeleted() throws {
+        documentURL = try copyFixture(ofType: "pdf")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+        while evaluate("odr.annotation.getPages().length") as? Int ?? 0 > 1 {
+            _ = evaluate("odr.annotation.removePage(0)")
+        }
+
+        controller.editToolBar.onChoice?(.pages, .page(.delete))
+        waitForTheToast("edit_refused_last_page")
     }
 
     /// No one opens the menu again sooner. odrcore holds the page where it was for half a second

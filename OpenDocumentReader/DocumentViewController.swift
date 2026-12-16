@@ -847,25 +847,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// Stops at the slide shown last, and goes back to it once the view has its own shape again.
-    private static let stopSlideShowScript = """
-        (function () {
-            var state = window.odr && odr.presentation && odr.presentation.state();
-            if (!state) { return; }
-            odr.presentation.stop();
-            function back() { odr.setPage(state.slide); }
-            back();
-            addEventListener('resize', back);
-            setTimeout(function () { removeEventListener('resize', back); }, 1000);
-        })()
-        """
-
     /// The page stays at the slide shown last.
     @objc func stopPresenting() {
         guard document != nil, isPresenting else { return }
 
         showPresenting(false)
-        run(Self.stopSlideShowScript)
+        run("window.odr && odr.presentation && odr.presentation.stop()")
         uncoverPage()
         trialScreenMayBeDue()
     }
@@ -1196,6 +1183,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "editRefused":
             editRefused(reason: detail["reason"] as? String ?? "", inSheet: detail["sheet"] != nil)
 
+        case "annotationRefused":
+            editRefused(reason: detail["reason"] as? String ?? "", inSheet: false)
+
         case "selectionChange":
             let style = detail
             editToolBar.setPressed(.bold, style["bold"] as? Bool ?? false)
@@ -1250,30 +1240,28 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
-        let isPlainText = document?.isPlainText == true
-
         let script = """
             odr.editing.enable();
-            typeof odr.sheet !== 'object'
-                ? (document.body.hasAttribute('data-odr-formats') ? 'markdown' : 'text')
-                : odr.editing.supports('format') ? 'sheet' : 'values'
+            (function (page) { return { sheets: page.sheets, formats: page.editing.formats }; })(odr.getCapabilities())
             """
 
-        webview.evaluateJavaScript(script) { [weak self] kind, _ in
+        webview.evaluateJavaScript(script) { [weak self] page, _ in
             guard let self, self.isEditingDocument else { return }
 
-            if isPlainText {
-                self.editToolBar.layout = nil
-            } else {
-                switch kind as? String {
-                case "sheet": self.editToolBar.layout = .sheet
-                case "values": self.editToolBar.layout = .values
-                case "markdown": self.editToolBar.layout = .markdown
-                default: self.editToolBar.layout = self.document?.isPresentation == true ? .presentation : .text
-                }
-            }
+            let page = page as? [String: Any]
+            self.editToolBar.layout = self.editLayout(
+                hasSheets: page?["sheets"] as? Bool == true, formats: page?["formats"] as? [String] ?? [])
             self.editSessionReady()
         }
+    }
+
+    /// The tools for what the page takes. Markdown keeps bold, but no colour.
+    private func editLayout(hasSheets: Bool, formats: [String]) -> EditToolBar.Layout? {
+        if document?.isPlainText == true { return nil }
+        if hasSheets { return formats.isEmpty ? .values : .sheet }
+        if document?.isPresentation == true { return .presentation }
+
+        return formats.contains("color") ? .text : .markdown
     }
 
     /// Whether the current page's editing tools are ready.
@@ -1497,8 +1485,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "readOnly": key = "edit_refused_read_only"
         case "range": key = "edit_refused_range"
         case "sheetCut": key = "edit_refused_sheet_cut"
-        case "lastSlide": key = "edit_refused_last_slide"
-        case "lastPage": key = "edit_refused_last_page"
+        case "lastPage":
+            key = document?.isPresentation == true ? "edit_refused_last_slide" : "edit_refused_last_page"
         default: key = "edit_refused_generic"
         }
 
@@ -1560,22 +1548,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 self.addSlide(layouts: (names as? [Any] ?? []).map { "\($0)" })
             }
         case .delete:
-            runSlideEdit("if (all.length < 2) return 'only'; return odr.editing.removeSlide({ page: i });") {
-                [weak self] result in
-                if result as? String == "only" {
-                    self?.editRefused(reason: "lastSlide", inSheet: false)
-                }
-            }
-        case .earlier, .later:
-            let by = edit == .earlier ? -1 : 1
-            runSlideEdit(
-                """
-                var to = i + (\(by));
-                if (to < 0 || to >= all.length) return false;
-                var moved = odr.editing.moveSlide({ page: i, index: to });
-                p.scrollIntoView({ block: 'nearest' });
-                return moved;
-                """)
+            runSlideEdit("odr.editing.removeSlide({ page: i });")
+        case .earlier:
+            runSlideEdit("if (i > 0) { odr.editing.moveSlide({ page: i, by: -1 }); }")
+        case .later:
+            runSlideEdit("if (i < all.length - 1) { odr.editing.moveSlide({ page: i, by: 1 }); }")
         }
     }
 
@@ -1604,24 +1581,17 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     func insertSlide(layout: Int) {
-        runSlideEdit("return odr.editing.insertSlide({ layout: \(layout), index: i + 1 });")
+        runSlideEdit("odr.editing.insertSlide({ layout: \(layout), index: i + 1 });")
     }
 
-    /// Runs `body` with `all`, `p` and `i` of the current slide in scope; nothing without one.
-    private func runSlideEdit(_ body: String, then finish: ((Any?) -> Void)? = nil) {
-        let script =
-            "(function () { if (!(window.odr && odr.editing)) return false; \(Self.currentSlideScript) if (i < 0) return false; \(body) })()"
-        webview.evaluateJavaScript(script) { result, error in
-            if let error {
-                CrashManager.shared.log(error)
-            }
-            finish?(result)
-        }
+    /// Runs `body` with the current slide's index `i` among `all`; nothing without one.
+    private func runSlideEdit(_ body: String) {
+        run("(function () { \(Self.currentSlideScript) if (i >= 0) { \(body) } })()")
     }
 
     /// The slide a slide tool acts on: the one holding the selection while it is on screen, else
-    /// the one across the middle of the screen. The page's own default keeps a selection that was
-    /// scrolled away from, which would delete a slide the reader cannot see.
+    /// the one across the middle of the screen. The page's own default is the
+    /// one at the top, which would delete a slide that is all but scrolled away.
     private static let currentSlideScript = """
         var all = Array.prototype.slice.call(document.querySelectorAll('.odr-pages > [data-odr-page]'));
         var v = window.visualViewport;
@@ -1652,29 +1622,19 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         let body: String
         switch edit {
-        case .rotate: body = "return a.rotatePage(i);"
-        case .add: body = "var done = a.insertPage(i + 1); odr.setPage(i + 1); return done;"
-        case .delete: body = "return a.removePage(i) || 'only';"
+        case .rotate: body = "a.rotatePage(i);"
+        case .add: body = "a.insertPage(i + 1); odr.setPage(i + 1);"
+        case .delete: body = "a.removePage(i);"
         case .earlier, .later:
             body = """
                 var to = i + (\(edit == .earlier ? -1 : 1));
-                if (to < 0 || to >= a.getPages().length) return false;
-                var done = a.movePage(i, to);
+                if (to < 0 || to >= a.getPages().length) return;
+                a.movePage(i, to);
                 odr.setPage(to);
-                return done;
                 """
         }
 
-        webview.evaluateJavaScript(
-            "(function () { var a = odr.annotation, i = odr.getPage(); if (i === null) return false; \(body) })()"
-        ) { [weak self] result, error in
-            if let error {
-                CrashManager.shared.log(error)
-            }
-            if result as? String == "only" {
-                self?.editRefused(reason: "lastPage", inSheet: false)
-            }
-        }
+        run("(function () { var a = odr.annotation, i = odr.getPage(); if (i === null) return; \(body) })()")
     }
 
     // MARK: - the signature
