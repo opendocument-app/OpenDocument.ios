@@ -941,12 +941,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// A page shown on its own and not zoomed in: a zoomed page pans instead. While a text document
-    /// is edited, a tap sets the caret and only a swipe turns the page; on a pdf both belong to the
-    /// marks.
+    /// A page shown on its own and not zoomed in: a zoomed page pans instead. During an edit a tap
+    /// sets the caret or a mark, and only a swipe turns the page - see ``swipePage(by:)``.
     private func turnsPages(by gesture: UIGestureRecognizer) -> Bool {
         let scrollView = webview.scrollView
-        let isFree = !isEditingDocument || (gesture is UISwipeGestureRecognizer && !canMark)
+        let isFree = !isEditingDocument || gesture is UISwipeGestureRecognizer
 
         return document?.isSinglePage == true && isFree
             && scrollView.zoomScale <= scrollView.minimumZoomScale + 0.01
@@ -977,7 +976,25 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// A swipe to the left brings the next page in from the right.
     @objc private func pageSwiped(_ gesture: UISwipeGestureRecognizer) {
-        turnPage(by: gesture.direction == .left ? 1 : -1)
+        swipePage(by: gesture.direction == .left ? 1 : -1)
+    }
+
+    /// During an edit a drag may also be the handle of a selection or the stroke of an armed
+    /// marker, and the page stays for both.
+    func swipePage(by offset: Int) {
+        guard isEditingDocument else {
+            turnPage(by: offset)
+
+            return
+        }
+
+        run(
+            """
+            (function () {
+                if (!getSelection().isCollapsed || (odr.annotation && odr.annotation.getTool())) { return; }
+                odr.setPage(odr.getPage() + \(offset));
+            })()
+            """)
     }
 
     /// Past either end the page stays.
@@ -1615,6 +1632,24 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - a pdf's pages
 
+    /// The index `i` of the page a page tool acts on, null without pages. The page's own answer is
+    /// the one at the top, even a last strip of it; once less than half of that shows, it is the
+    /// page that shows the most.
+    private static let currentPageScript = """
+        var all = document.getElementsByClassName('odr-page'), i = odr.getPage();
+        var v = window.visualViewport;
+        var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;
+        function shown(e) {
+            var r = e.getBoundingClientRect();
+            return Math.max(0, Math.min(r.bottom, top + height) - Math.max(r.top, top));
+        }
+        if (i !== null && all[i] && shown(all[i]) < Math.min(all[i].getBoundingClientRect().height, height) / 2) {
+            for (var n = 0; n < all.length; ++n) {
+                if (shown(all[n]) > shown(all[i])) { i = n; }
+            }
+        }
+        """
+
     /// Turns, moves or deletes the page on screen, or adds an empty one behind it. Undo takes it
     /// back, as it does a mark.
     private func editPage(_ edit: EditToolBar.PageEdit) {
@@ -1634,7 +1669,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 """
         }
 
-        run("(function () { var a = odr.annotation, i = odr.getPage(); if (i === null) return; \(body) })()")
+        run("(function () { var a = odr.annotation; \(Self.currentPageScript) if (i === null) return; \(body) })()")
     }
 
     // MARK: - the signature

@@ -1265,6 +1265,53 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(saved.page(at: 0)?.rotation, 90)
     }
 
+    /// A last strip of the page before is still the current one to odrcore.
+    func testThePageToolsTakeThePageInView() throws {
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+        aMenuLater()
+
+        _ = evaluate("scrollBy(0, document.getElementsByClassName('odr-page')[1].getBoundingClientRect().top - 30)")
+        aMenuLater()
+        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 0)
+
+        controller.editToolBar.onChoice?(.pages, .page(.delete))
+        waitForPage(where: "odr.annotation.getPages()[1].page === 2")
+        XCTAssertEqual(evaluate("odr.annotation.getPages()[0].page") as? Int, 0)
+    }
+
+    func testASwipeTurnsThePageOfAPdfInAnEditUnlessItMarksOrSelects() throws {
+        ReadingSettings.pdfPageByPage = true
+        defer { ReadingSettings.pdfPageByPage = false }
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+
+        let gestures = controller.webview.gestureRecognizers ?? []
+        let swipe = try XCTUnwrap(
+            gestures.first { $0 is UISwipeGestureRecognizer && $0.delegate === self.controller })
+        XCTAssertTrue(controller.gestureRecognizerShouldBegin(swipe))
+        controller.swipePage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+
+        _ = evaluate("odr.annotation.setTool('ink')")
+        controller.swipePage(by: 1)
+        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 1)
+        _ = evaluate("odr.annotation.setTool(null)")
+
+        _ = evaluate("getSelection().selectAllChildren(document.getElementsByClassName('odr-page')[1])")
+        XCTAssertEqual(evaluate("getSelection().isCollapsed") as? Bool, false)
+        controller.swipePage(by: 1)
+        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 1)
+
+        _ = evaluate("getSelection().removeAllRanges()")
+        controller.swipePage(by: -1)
+        waitForPage(where: "odr.getPage() === 0")
+    }
+
     /// The message of a refused edit, until it goes.
     private func waitForTheToast(_ key: String) {
         let message = NSLocalizedString(key, comment: "")
