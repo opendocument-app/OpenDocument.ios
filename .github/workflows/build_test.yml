@@ -26,6 +26,10 @@ env:
   # the runner image only ships the iOS platform bundle for its default Xcode;
   # older ones fail in ibtool with "iOS 26.0 Platform Not Installed"
   xcode_version: "27.2"
+  # a busy runner takes longer to list the project's settings than fastlane's
+  # 3 seconds, and no test runs then. As release.yml
+  FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
+  FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "3"
 
 jobs:
   test:
