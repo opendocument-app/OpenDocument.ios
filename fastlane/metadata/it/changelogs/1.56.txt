@@ -1,0 +1,4 @@
+- Ingrandisci o riduci il testo di un documento
+- Leggi i documenti di testo una pagina alla volta
+- I documenti si aprono alla riga in cui li avevi lasciati, per quanto lunghi siano
+- I vecchi file Word, Excel e PowerPoint di grandi dimensioni si aprono molto più velocemente

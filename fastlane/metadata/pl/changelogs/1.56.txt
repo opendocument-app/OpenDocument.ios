@@ -1,0 +1,4 @@
+- Powiększaj lub zmniejszaj tekst dokumentu
+- Czytaj dokumenty tekstowe strona po stronie
+- Dokumenty otwierają się na wierszu, na którym przerwano czytanie, niezależnie od ich długości
+- Duże, stare pliki Word, Excel i PowerPoint otwierają się znacznie szybciej

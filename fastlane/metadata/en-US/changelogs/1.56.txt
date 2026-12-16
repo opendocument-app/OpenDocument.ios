@@ -1,0 +1,4 @@
+- Make the text of a document larger or smaller
+- Read text documents one page at a time
+- Documents open at the line you left, however long they are
+- Large old Word, Excel and PowerPoint files open much faster

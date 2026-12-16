@@ -1,0 +1,4 @@
+- Aumente o reduzca el tamaño del texto de los documentos
+- Lea los documentos de texto página a página
+- Los documentos se abren en la línea donde los dejó, por largos que sean
+- Los archivos antiguos y grandes de Word, Excel y PowerPoint se abren mucho más rápido

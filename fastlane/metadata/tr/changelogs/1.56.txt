@@ -1,0 +1,4 @@
+- Belgelerdeki metni büyütün veya küçültün
+- Metin belgelerini sayfa sayfa okuyun
+- Belgeler ne kadar uzun olursa olsun kaldığınız satırdan açılıyor
+- Büyük, eski Word, Excel ve PowerPoint dosyaları çok daha hızlı açılıyor

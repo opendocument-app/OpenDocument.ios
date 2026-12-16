@@ -1,0 +1,4 @@
+- Agrandissez ou réduisez le texte d'un document
+- Lisez vos documents texte page par page
+- Les documents s'ouvrent à la ligne où vous les aviez laissés, quelle que soit leur longueur
+- Les anciens fichiers Word, Excel et PowerPoint volumineux s'ouvrent beaucoup plus vite
