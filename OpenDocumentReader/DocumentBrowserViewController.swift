@@ -235,8 +235,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         Self.documentRequested || openingReader != nil
     }
 
-    /// Whether ads were held when the trial was last heard of.
-    private var heldAds = Trial.shared.holdsAds
+    /// Whether ads were on when the trial or the pass was last heard of.
+    private var showedAds = Features.showsAds
 
     /// The App Store answered, the trial was read again, or a purchase ended.
     @objc private func trialChanged() {
@@ -247,12 +247,12 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             sheet.dismiss(animated: true)
         }
 
-        // ads are on now, and with them the consent update the trial held back. It waits for the
-        // consent form the choice brings, if one is up
-        if heldAds, !Trial.shared.holdsAds {
+        // ads are on now, and with them the consent update the trial or the pass held back. It
+        // waits for the consent form the choice brings, if one is up
+        if !showedAds {
             refreshConsent()
         }
-        heldAds = Trial.shared.holdsAds
+        showedAds = Features.showsAds
 
         updateBarButtons()
 

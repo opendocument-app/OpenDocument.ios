@@ -88,4 +88,25 @@ final class NewDocumentTests: XCTestCase {
         try manager.removeItem(at: hidden)
         XCTAssertNil(move.destination(from: source))
     }
+
+    /// On a device the app's folders are in /var, a link to /private/var, as /tmp is one here.
+    func testFailedImportFollowsTheFileThroughALinkedFolder() throws {
+        let manager = FileManager.default
+        let name = UUID().uuidString
+        let folder = URL(fileURLWithPath: "/tmp/\(name)", isDirectory: true)
+        let documents = folder.appendingPathComponent("Documents", isDirectory: true)
+        try manager.createDirectory(at: documents, withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("New.odt")
+        try Data("new".utf8).write(to: source)
+        let move = try XCTUnwrap(NewDocumentMove(source))
+
+        let moved = documents.appendingPathComponent("New 2.odt")
+        try manager.moveItem(at: source, to: moved)
+
+        for original in [source, URL(fileURLWithPath: "/private/tmp/\(name)/New.odt")] {
+            XCTAssertEqual(
+                move.destination(from: original, in: documents)?.path, moved.resolvingSymlinksInPath().path)
+        }
+    }
 }

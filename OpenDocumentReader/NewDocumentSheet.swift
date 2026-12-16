@@ -192,16 +192,24 @@ struct NewDocumentMove {
         self.reference = reference.takeRetainedValue()
     }
 
-    func destination(from original: URL) -> URL? {
-        guard original.standardizedFileURL == source.standardizedFileURL,
-            let path = CFURLCreateFilePathURL(nil, reference, nil)?.takeRetainedValue(),
-            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+    func destination(
+        from original: URL,
+        in documents: URL? = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+    ) -> URL? {
+        guard Self.resolved(original) == Self.resolved(source),
+            let path = CFURLCreateFilePathURL(nil, reference, nil)?.takeRetainedValue(), let documents
         else { return nil }
 
-        let file = path as URL
+        // on a device the reference says /private/var, and a resolved url /var
+        let file = (path as URL).resolvingSymlinksInPath()
         let root = documents.resolvingSymlinksInPath().path
         guard file.path.hasPrefix(root + "/"), !file.path.dropFirst(root.count).contains("/.") else { return nil }
 
         return file
+    }
+
+    /// By its folder, which still exists once the file has moved: only what exists is resolved.
+    private static func resolved(_ url: URL) -> String {
+        url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(url.lastPathComponent).path
     }
 }
