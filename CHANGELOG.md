@@ -26,7 +26,7 @@ Rules:
 
 ### Changed
 
-- The engine is odrcore 7.15.1, up from 7.14.0.
+- The engine is odrcore 7.16.0, up from 7.14.0.
 - Slide shows start without loading the presentation again.
 
 ### Fixed
