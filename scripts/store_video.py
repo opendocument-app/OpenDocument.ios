@@ -312,26 +312,22 @@ def changing(recording: Path, begin: float, span: float) -> list[float]:
 def moving(changes: list[float], span: float, hold: float) -> list[tuple[float, float]]:
     """The parts of a beat to keep, as (start, end): all of it but stills, which
     are cut to hold."""
-    kept, cursor = [], 0.0
+    kept = []
+    start = previous = 0.0
     for change in changes + [span]:
-        if change - cursor > hold + 0.2:
-            # the still after cursor: keep hold of it, then a moment before the next change
-            kept.append((cursor, cursor + hold))
-            cursor = change - 0.1
-    kept.append((cursor, span))
-    # join what touches
-    joined = [kept[0]]
-    for start, end in kept[1:]:
-        if start <= joined[-1][1] + 1e-3:
-            joined[-1] = (joined[-1][0], end)
-        else:
-            joined.append((start, end))
-    return [(start, end) for start, end in joined if end - start > 0.02]
+        # A still is the gap between consecutive changes. A long uninterrupted
+        # sequence of motion can span many holds without containing a still.
+        if change - previous > hold + 0.2:
+            kept.append((start, previous + hold))
+            start = change - 0.1
+        previous = change
+    kept.append((start, span))
+    return kept
 
 
 def without(kept: list[tuple[float, float]], skipped: tuple[float, float] | None) -> list[tuple[float, float]]:
     """The kept parts less the skipped one."""
-    if not skipped:
+    if not skipped or skipped[0] >= skipped[1]:
         return kept
     cut_start, cut_end = skipped
     trimmed = []
