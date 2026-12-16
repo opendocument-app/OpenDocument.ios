@@ -33,6 +33,7 @@ Rules:
 
 - Documents open at the line you left, however long they are.
 - Page borders, page by page and the text size keep your place in the document.
+- A print waits for the pictures and fonts of the document.
 
 ## [1.55]
 

@@ -130,7 +130,7 @@ class EditWorkflowTests: XCTestCase {
         try openTheLongPdf()
 
         let loaded = expectation(description: "loaded")
-        controller.loadAllChunks { loaded.fulfill() }
+        controller.preparePrint { loaded.fulfill() }
         wait(for: [loaded], timeout: Self.patience)
 
         XCTAssertEqual(evaluate("document.querySelectorAll('[data-odr-chunk-src]').length") as? Int, 0)

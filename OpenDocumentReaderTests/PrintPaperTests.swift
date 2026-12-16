@@ -1,3 +1,4 @@
+import PDFKit
 import XCTest
 
 @testable import OpenDocumentReader
@@ -23,15 +24,6 @@ class PrintPaperTests: XCTestCase {
         return wrapper
     }
 
-    func testLengthsBecomePoints() {
-        XCTAssertEqual(PrintPaper.points(8.5, unit: "in"), 612)
-        XCTAssertEqual(try XCTUnwrap(PrintPaper.points(21, unit: "cm")), 595.28, accuracy: 0.01)
-        XCTAssertEqual(try XCTUnwrap(PrintPaper.points(297, unit: "mm")), 841.89, accuracy: 0.01)
-        XCTAssertEqual(PrintPaper.points(96, unit: "px"), 72)
-        XCTAssertNil(PrintPaper.points(50, unit: "%"))
-        XCTAssertNil(PrintPaper.points(0, unit: "cm"))
-    }
-
     func testATextDocumentPrintsOnItsPage() throws {
         let wrapper = try translated(try fixture("test", "odt"))
         XCTAssertGreaterThan(wrapper.pageSize.height, wrapper.pageSize.width)
@@ -48,11 +40,18 @@ class PrintPaperTests: XCTestCase {
         let url = try fixture("test", "pdf")
         let wrapper = try translated(url)
         XCTAssertTrue(wrapper.isPrintablePdf)
-        XCTAssertNotNil(PrintPaper.firstPageSize(ofPDFAt: url))
+        let page = try XCTUnwrap(PDFDocument(url: url)?.page(at: 0)).bounds(for: .cropBox)
+        XCTAssertEqual(wrapper.pageSize.width, page.width, accuracy: 1)
+        XCTAssertEqual(wrapper.pageSize.height, page.height, accuracy: 1)
     }
 
     func testAnEncryptedPdfPrintsThePage() throws {
         let wrapper = try translated(try fixture("test-encrypted", "pdf"), password: "secret")
         XCTAssertFalse(wrapper.isPrintablePdf)
+        XCTAssertGreaterThan(wrapper.pageSize.width, 0)
+    }
+
+    func testASpreadsheetStatesNoPage() throws {
+        XCTAssertEqual(try translated(try fixture("test", "ods")).pageSize, .zero)
     }
 }

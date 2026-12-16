@@ -90,7 +90,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
 
     /// Whether the file is plain text, which takes typing but no formatting.
     @objc var isPlainText: Bool { lock.withLock { textFile != nil } }
-    /// The page size the document is laid out for, in points; zero where it has none.
+    /// The size of the first page, in points; zero where it has none.
     @objc private(set) var pageSize: CGSize = .zero
     /// Whether the file is a pdf the print system can read as it is.
     @objc private(set) var isPrintablePdf = false
@@ -222,7 +222,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         let openedDocument: OdrCoreObjC.Document?
         var openedTextFile: TextFile?
         var openedPdfFile: PdfFile?
-        var openedPageSize: CGSize?
         var lockedByPassword = false
         let onePageAtATime: Bool
         let service: HtmlService
@@ -233,7 +232,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             // back would otherwise offer Edit and fail at the save
             openedDocument = document.isEditable && document.isSavable ? document : nil
             lockedByPassword = encrypted && document.isEditable && !document.isSavable
-            openedPageSize = Self.pageSize(of: document)
             config.editable = editable && openedDocument != nil
             onePageAtATime = documentType == .text && ReadingSettings.textPageByPage
             Self.layOutPages(config, onePageAtATime: onePageAtATime)
@@ -277,7 +275,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
         isLockedByPassword = lockedByPassword
-        pageSize = openedPageSize ?? .zero
+        pageSize = views[0].pageSize.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
         isTextDocument = documentType == .text && !file.isPdfFile
@@ -313,24 +311,6 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             return try? file.asMarkdownFile().document()
         }
         return nil
-    }
-
-    /// The first page's: a presentation has one size, and a drawing seldom more.
-    private static func pageSize(of document: OdrCoreObjC.Document) -> CGSize? {
-        guard let root = try? document.rootElement() else {
-            return nil
-        }
-        let layout: PageLayout?
-        switch document.documentType {
-        case .text: layout = (root as? TextRoot)?.pageLayout
-        case .presentation: layout = (root.firstChild as? Slide)?.pageLayout
-        case .drawing: layout = (root.firstChild as? OdrCoreObjC.Page)?.pageLayout
-        default: layout = nil
-        }
-        guard let layout else {
-            return nil
-        }
-        return PrintPaper.size(width: layout.width, height: layout.height)
     }
 
     /// The script the page hands its edits back through: the editor's log for
