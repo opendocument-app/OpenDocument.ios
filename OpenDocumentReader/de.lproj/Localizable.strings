@@ -313,6 +313,9 @@
 "sign_new" = "Neue Unterschrift zeichnen";
 "sign_clear" = "Leeren";
 "sign_hint" = "Tippen Sie auf die Stelle für die Unterschrift.";
+"sign_keep_document" = "Nur in diesem Dokument verwenden";
+"sign_keep_device" = "Nur auf diesem Gerät behalten";
+"sign_keep_backups" = "Behalten, auch in Backups wie iCloud";
 "tool_group_pages" = "Seiten";
 "page_rotate" = "Seite drehen";
 "page_add" = "Leere Seite nach dieser einfügen";

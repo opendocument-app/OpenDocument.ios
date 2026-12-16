@@ -313,6 +313,9 @@
 "sign_new" = "Dibuixa una signatura nova";
 "sign_clear" = "Esborra";
 "sign_hint" = "Toqueu on ha d'anar la signatura.";
+"sign_keep_document" = "Utilitza-la només en aquest document";
+"sign_keep_device" = "Conserva-la només en aquest dispositiu";
+"sign_keep_backups" = "Conserva-la, també en còpies de seguretat com iCloud";
 "tool_group_pages" = "Pàgines";
 "page_rotate" = "Gira la pàgina";
 "page_add" = "Afegeix una pàgina buida després d'aquesta";
