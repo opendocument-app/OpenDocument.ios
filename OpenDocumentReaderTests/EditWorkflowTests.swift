@@ -612,17 +612,16 @@ class EditWorkflowTests: XCTestCase {
             waitForTheHeightToSettle()
             scrollHalfway()
             waitForTheHeightToSettle()
-            // the hash follows the page a moment later
-            _ = XCTWaiter.wait(for: [expectation(description: "the hash")], timeout: 1)
-            let place = try XCTUnwrap(controller.currentPosition).fraction
-            XCTAssertGreaterThan(place, 0.2)
+            waitUntil { (self.place()?.text ?? 0) > 1000 }
+            let left = try XCTUnwrap(place()?.text)
 
             ReadingSettings.pageBorders = borders
             waitUntil { !self.controller.isPageCovered }
             waitForTheHeightToSettle()
 
-            let fraction = try XCTUnwrap(controller.currentPosition).fraction
-            XCTAssertEqual(fraction, place, accuracy: 0.1, "borders \(borders)")
+            // the line keeps its height on screen, so one under a page's margin has text above it now
+            XCTAssertEqual(try XCTUnwrap(place()?.text), left, accuracy: 1000, "borders \(borders)")
+            XCTAssertGreaterThan(controller.webview.scrollView.contentOffset.y, 500)
         }
     }
 
@@ -1355,9 +1354,8 @@ class EditWorkflowTests: XCTestCase {
     func testAReopenedPdfOpensAtThePageItWasLeftAt() throws {
         try openTheLongPdf()
         _ = evaluate("odr.setPage(2)")
-        // the hash follows the page a moment later
-        waitUntil { self.controller.currentPosition?.page == 2 }
-        controller.rememberPosition()
+        waitUntil { self.place()?.page == 2 }
+        remember()
 
         try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
 
@@ -1371,14 +1369,17 @@ class EditWorkflowTests: XCTestCase {
         let scrollView = controller.webview.scrollView
         let top = -scrollView.adjustedContentInset.top
         scrollView.setContentOffset(CGPoint(x: 0, y: top + 200), animated: false)
-        waitUntil { self.controller.currentPosition.map { $0.fraction > 0 && $0.pageToOpen == nil } == true }
-        controller.rememberPosition()
+        waitUntil { (self.place()?.y ?? 0) > 0.05 }
+        remember()
 
-        let saved = try XCTUnwrap(ReadingPositions.position(of: documentURL)).fraction
+        let saved = try XCTUnwrap(ReadingPositions.position(of: documentURL)).place
+        XCTAssertEqual(saved.page, 0)
 
         try reopen(where: "document.querySelectorAll('[data-odr-space]').length > 0")
 
-        waitUntil { self.controller.currentPosition.map { abs($0.fraction - saved) < 0.01 } == true }
+        waitForTheHeightToSettle()
+        XCTAssertEqual(try XCTUnwrap(place()?.y), try XCTUnwrap(saved.y), accuracy: 0.01)
+        XCTAssertEqual(scrolledDown(), 200, accuracy: 20)
     }
 
     func testAReopenedSpreadsheetOpensAtTheSheetItWasLeftAt() throws {
@@ -1387,13 +1388,41 @@ class EditWorkflowTests: XCTestCase {
         openDocument(where: "document.querySelectorAll('td').length > 0")
         controller.pageTabBar.selectedIndex = 1
         controller.pageSelected(sender: controller.pageTabBar)
-        waitUntil { self.controller.currentPosition?.tab == 1 }
-        controller.rememberPosition()
+        waitForPage(where: "document.querySelectorAll('td').length > 0 && odr.getPosition() !== null")
+        waitUntil { self.controller.webview.url == self.document.result }
+        remember()
+        XCTAssertEqual(ReadingPositions.position(of: documentURL)?.tab, 1)
 
         try reopen(where: "document.querySelectorAll('td').length > 0")
 
         XCTAssertEqual(document.page, 1)
         XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+    }
+
+    /// Where the page says the reader is.
+    private func place() -> ReadingPosition.Place? {
+        let answered = expectation(description: "the place")
+        var place: ReadingPosition.Place?
+        controller.readPosition {
+            place = $0?.place
+            answered.fulfill()
+        }
+        wait(for: [answered], timeout: Self.patience)
+
+        return place
+    }
+
+    /// The page answers each call in turn, so the place is kept once this returns.
+    private func remember() {
+        controller.rememberPosition()
+        evaluate("0")
+    }
+
+    /// How far down the page is scrolled.
+    private func scrolledDown() -> CGFloat {
+        let scrollView = controller.webview.scrollView
+
+        return scrollView.contentOffset.y + scrollView.adjustedContentInset.top
     }
 
     private func scrollHalfway() {
@@ -1480,12 +1509,30 @@ class EditWorkflowTests: XCTestCase {
         waitForTheHeightToSettle()
         scrollHalfway()
         waitForTheHeightToSettle()
-        waitUntil { (self.controller.currentPosition?.fraction ?? 0) > 0.1 }
-        let left = try XCTUnwrap(controller.currentPosition?.fraction)
-        controller.rememberPosition()
+        waitUntil { (self.place()?.text ?? 0) > 1000 }
+        let left = try XCTUnwrap(place()?.text)
+        remember()
 
         try reopen(where: "document.querySelectorAll('x-s').length > 0")
-        waitUntil { abs((self.controller.currentPosition?.fraction ?? 0) - left) < 0.1 }
+        waitUntil { self.scrolledDown() > 500 }
+        waitForTheHeightToSettle()
+        // a few lines apart where the pages break elsewhere this time
+        XCTAssertEqual(try XCTUnwrap(place()?.text), left, accuracy: 1000)
+    }
+
+    /// A place kept by 1.55, which was a page or how far down.
+    func testAPlaceKeptByAnOlderVersionStillOpens() throws {
+        documentURL = try copyFixture(named: "test-long", ofType: "pdf")
+        let path =
+            "~/"
+            + documentURL.resolvingSymlinksInPath().path.dropFirst(
+                URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path.count + 1)
+        let old = [["path": path, "position": ["tab": 0, "page": 2, "fraction": 0.4]]]
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: old), forKey: "reading_positions")
+
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+        waitForPage(where: "odr.getPage() === 2")
     }
 
     /// The shown slide reaches two sides of the window and leaves none of itself out.
@@ -1543,9 +1590,15 @@ class EditWorkflowTests: XCTestCase {
         controller.turnPage(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 
+        let left = try XCTUnwrap(place()?.text)
+        XCTAssertGreaterThan(left, 1000)
+
         controller.togglePageByPage()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
-        waitUntil { (self.controller.currentPosition?.fraction ?? 0) > 0.05 }
+        waitUntil { !self.controller.isPageCovered }
+        // not the page's number: where the pages break moves a little as the fonts load
+        XCTAssertEqual(try XCTUnwrap(place()?.text), left, accuracy: 1000)
+        XCTAssertGreaterThan(scrolledDown(), 200)
     }
 
     /// The text grows in the page as it is, opens at that size again, and prints at its own.

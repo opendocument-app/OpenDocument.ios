@@ -14,18 +14,34 @@ class ReadingPositionTests: XCTestCase {
         super.tearDown()
     }
 
-    func testThePageComesFromTheHashOneBased() {
-        XCTAssertEqual(ReadingPosition.page(ofFragment: "page=3"), 2)
-        XCTAssertEqual(ReadingPosition.page(ofFragment: "a=1&page=12&b=2"), 11)
-        XCTAssertNil(ReadingPosition.page(ofFragment: "page=0"))
-        XCTAssertNil(ReadingPosition.page(ofFragment: "subpage=3"))
-        XCTAssertNil(ReadingPosition.page(ofFragment: nil))
+    func testOnlyAPagePastTheFirstIsOpenedAt() {
+        XCTAssertEqual(ReadingPosition.Place(page: 4, y: 0.5).pageToOpen, 4)
+        XCTAssertNil(ReadingPosition.Place(page: 0, y: 0.5).pageToOpen)
+        XCTAssertNil(ReadingPosition.Place(text: 400).pageToOpen)
     }
 
-    func testOnlyAPagePastTheFirstIsOpenedAt() {
-        XCTAssertEqual(ReadingPosition(tab: 0, page: 4, fraction: 0.5).pageToOpen, 4)
-        XCTAssertNil(ReadingPosition(tab: 0, page: 0, fraction: 0.5).pageToOpen)
-        XCTAssertNil(ReadingPosition(tab: 0, page: nil, fraction: 0.5).pageToOpen)
+    func testTheTopNeedsNoWayBack() {
+        XCTAssertTrue(ReadingPosition.Place(page: 0, x: -0.1, y: -0.02).isTop)
+        XCTAssertTrue(ReadingPosition.Place(text: 0, y: 0).isTop)
+        XCTAssertFalse(ReadingPosition.Place(page: 0, y: 0.1).isTop)
+        XCTAssertFalse(ReadingPosition.Place(text: 12, y: -3).isTop)
+    }
+
+    func testThePagesAnswerIsTakenAndHandedBack() throws {
+        let place = try XCTUnwrap(ReadingPosition.Place(["text": 120, "y": 0.5]))
+
+        XCTAssertEqual(place, ReadingPosition.Place(text: 120, y: 0.5))
+        XCTAssertEqual(place.forThePage as NSDictionary, ["text": 120, "y": 0.5])
+        XCTAssertNil(ReadingPosition.Place(["y": 0.5]))
+    }
+
+    func testThePlacesOfOlderVersionsAreRead() throws {
+        let read = { (json: String) in try JSONDecoder().decode(ReadingPosition.self, from: Data(json.utf8)) }
+
+        XCTAssertEqual(
+            try read(#"{"tab":1,"page":3,"fraction":0.2}"#), ReadingPosition(tab: 1, place: .init(page: 3)))
+        XCTAssertEqual(
+            try read(#"{"tab":0,"fraction":0.25}"#), ReadingPosition(tab: 0, place: .init(page: 0, y: 0.25)))
     }
 
     func testTheUrlOpensAtThePage() throws {
@@ -38,17 +54,17 @@ class ReadingPositionTests: XCTestCase {
 
     func testAPositionIsKeptPerFileAndTheLatestReplacesIt() {
         let file = URL(fileURLWithPath: "/tmp/a.odt")
-        ReadingPositions.remember(ReadingPosition(tab: 1, page: nil, fraction: 0.25), of: file)
-        ReadingPositions.remember(ReadingPosition(tab: 2, page: 3, fraction: 0), of: file)
+        ReadingPositions.remember(ReadingPosition(tab: 1, place: .init(text: 25)), of: file)
+        ReadingPositions.remember(ReadingPosition(tab: 2, place: .init(page: 3, y: 0.5)), of: file)
 
-        XCTAssertEqual(ReadingPositions.position(of: file), ReadingPosition(tab: 2, page: 3, fraction: 0))
+        XCTAssertEqual(ReadingPositions.position(of: file), ReadingPosition(tab: 2, place: .init(page: 3, y: 0.5)))
         XCTAssertNil(ReadingPositions.position(of: URL(fileURLWithPath: "/tmp/b.odt")))
     }
 
     func testOnlyTheLatestFilesAreKept() {
         for index in 0...ReadingPositions.limit {
             ReadingPositions.remember(
-                ReadingPosition(tab: 0, page: nil, fraction: 0.5), of: URL(fileURLWithPath: "/tmp/\(index).odt"))
+                ReadingPosition(tab: 0, place: .init(text: 5)), of: URL(fileURLWithPath: "/tmp/\(index).odt"))
         }
 
         XCTAssertNil(ReadingPositions.position(of: URL(fileURLWithPath: "/tmp/0.odt")))

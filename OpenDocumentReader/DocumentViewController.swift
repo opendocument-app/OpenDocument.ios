@@ -214,10 +214,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Taps on the sides and sideways swipes, which turn a page shown on its own.
     private var pageTurnGestures: [UIGestureRecognizer] = []
 
-    /// Where the reader left this document last time, until its first page loads.
+    /// Where the next page opens, until it has loaded.
     private var positionToRestore: ReadingPosition?
-    /// How far down to scroll once the page's height settles.
-    private var fractionToRestore: Double?
+    /// Whether the page is on its way to that place.
+    private var isGoingToPlace = false
 
     public var document: Document? {
         didSet {
@@ -244,7 +244,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         webview.uiDelegate = self
         // the way back out of a file opened from a zip's listing
         webview.allowsBackForwardNavigationGestures = true
-        webview.scrollView.panGestureRecognizer.addTarget(self, action: #selector(pageDragged(_:)))
 
         searchBar.delegate = self
         searchBar.showsCancelButton = true
@@ -283,7 +282,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         NotificationCenter.default.addObserver(
             self, selector: #selector(readingSettingsChanged), name: ReadingSettings.didChange, object: nil)
         NotificationCenter.default.addObserver(
-            self, selector: #selector(rememberPosition), name: UIApplication.didEnterBackgroundNotification,
+            self, selector: #selector(rememberPosition), name: UIApplication.willResignActiveNotification,
             object: nil)
 
         setUpMenu()
@@ -358,9 +357,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
 
         corePageInReserve = nil
-        // the system's page is not odrcore's, and the scroll belongs to odrcore's
+        // the system's page is not odrcore's, and the place belongs to odrcore's
         if navigationResponse.response.url?.isFileURL == true {
-            fractionToRestore = nil
+            positionToRestore = nil
         }
 
         guard let response = navigationResponse.response as? HTTPURLResponse,
@@ -430,7 +429,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // Signal screenshot readiness only after the document navigation finishes.
         if let documentNavigation, navigation === documentNavigation {
             hasRenderedDocument = true
-            restorePendingScroll()
             if document?.isTextDocument == true {
                 run(Self.printedTextScript)
             }
@@ -915,12 +913,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         let pageByPage = document?.isSinglePage != true
         let isPdf = document?.isPdf == true
-        renderAgainAtPage {
+        keepPlace { [weak self] in
             if isPdf {
                 ReadingSettings.pdfPageByPage = pageByPage
             } else {
                 ReadingSettings.textPageByPage = pageByPage
             }
+            self?.document?.reload()
         }
     }
 
@@ -937,32 +936,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         ReadingSettings.textScale = scale
         run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
     }
-
-    /// Renders the document again after `change`, at the page on screen: a scroll position in one
-    /// layout means nothing in the other.
-    private func renderAgainAtPage(_ change: @escaping () -> Void) {
-        webview.evaluateJavaScript(Self.placeScript) { [weak self] place, _ in
-            guard let self, let document = self.document else { return }
-
-            let place = place as? [String: Any]
-            self.positionToRestore = ReadingPosition(
-                tab: document.page, page: place?["page"] as? Int, fraction: place?["fraction"] as? Double ?? 0)
-            change()
-            document.reload()
-        }
-    }
-
-    /// The page shown, and how far down the text the top of it is.
-    private static let placeScript = """
-        (function () {
-            if (!window.odr || !odr.getPage) { return null; }
-            var blocks = document.querySelectorAll('.odr-pagination-original x-p');
-            var shown = document.querySelector('.odr-page-current .odr-pagination-body x-p[data-odr-source-id]');
-            var id = shown && shown.getAttribute('data-odr-source-id');
-            var at = [].findIndex.call(blocks, function (block) { return block.getAttribute('data-odr-id') === id; });
-            return { page: odr.getPage(), fraction: at > 0 ? at / blocks.length : 0 };
-        })()
-        """
 
     /// Paper takes the text at the document's own size, whatever size it is read at.
     private static let printedTextScript = """
@@ -1061,9 +1034,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         guard hasUnsavedEdits else {
             // the pass came during the edit, and the Pro tools need a new render
             if renderWhenEditEnds {
-                keepPlace()
+                keepPlace { [weak self] in self?.document?.endEdit(renderingAgain: true) }
+            } else {
+                document?.endEdit(renderingAgain: false)
             }
-            document?.endEdit(renderingAgain: renderWhenEditEnds)
 
             return
         }
@@ -1074,9 +1048,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 self.saveContent { success in
                     guard success else { return }
                     if rendersAgain {
-                        self.keepPlace()
+                        self.keepPlace { self.document?.endEdit(renderingAgain: true) }
+                    } else {
+                        self.document?.endEdit(renderingAgain: false)
                     }
-                    self.document?.endEdit(renderingAgain: rendersAgain)
                 }
             },
             discard: { self.discardChanges() })
@@ -1141,8 +1116,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         saveContent { success in
             if success, rendersAgain {
                 self.resumesEditAfterLoad = true
-                self.keepPlace()
-                self.document?.reload()
+                self.keepPlace { self.document?.reload() }
             }
 
             completion?(success)
@@ -1183,6 +1157,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let detail = envelope["detail"] as? [String: Any] ?? [:]
 
         switch type {
+        case "ready":
+            // the page of a render before this one may still say so
+            if url.path == document?.result?.path {
+                goToPlace()
+            }
+
         case "editChange":
             hasUnsavedEdits = detail["dirty"] as? Bool ?? false || document?.hasUnwrittenEdits == true
             undoButton.isEnabled = detail["canUndo"] as? Bool ?? false
@@ -2357,8 +2337,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc private func readingSettingsChanged() {
         guard let document, !isEditingDocument, document.result != nil else { return }
 
-        keepPlace()
-        switchPage(to: document.page, reloading: true)
+        // before the place is known, so the old page is what stays on screen
+        coverPage()
+        keepPlace { [weak self] in
+            guard let self, let document = self.document else { return }
+
+            self.switchPage(to: document.page, reloading: true)
+        }
     }
 
     /// Not during an edit, nor for a page the system draws.
@@ -2373,8 +2358,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func discardChanges() {
         AnalyticsManager.shared.report("menu_edit_discard")
 
-        keepPlace()
-        document?.edit = false
+        keepPlace { [weak self] in self?.document?.edit = false }
     }
 
     func saveContent(completion: ((Bool) -> Void)?) {
@@ -2526,12 +2510,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
-        // only the first page loaded goes back to where the reader was
-        let restoring = positionToRestore
-        positionToRestore = nil
-        // the pages of a text column are laid out as it scrolls: one further down is not there yet
-        let page = doc.isTextDocument && !doc.isSinglePage ? nil : restoring?.pageToOpen
-        fractionToRestore = page == nil ? restoring?.fraction : nil
+        // another tab than the one that was left has no place to go back to
+        if positionToRestore?.tab != doc.page {
+            positionToRestore = nil
+        }
+        isGoingToPlace = false
+        // its first paint is at the page already
+        let page = positionToRestore?.place.pageToOpen
 
         // the system gets the first go, with odrcore's page kept in reserve
         if systemDrawsItBetter(doc) {
@@ -2629,7 +2614,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// A page going back to its top is there already.
     private func uncoverIfSettled() {
-        guard isNewRenderPainted, (fractionToRestore ?? 0) == 0 else { return }
+        guard isNewRenderPainted, !isGoingToPlace else { return }
 
         uncoverPage()
     }
@@ -2667,79 +2652,69 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - where the reader left the document
 
-    /// How far the page scrolls, in points.
-    private var scrollableHeight: CGFloat {
-        let scrollView = webview.scrollView
-        let insets = scrollView.adjustedContentInset
+    /// Takes the page to where the reader was. The cover stays until it is there.
+    private func goToPlace() {
+        guard let place = positionToRestore?.place else { return }
 
-        return scrollView.contentSize.height + insets.top + insets.bottom - scrollView.bounds.height
+        positionToRestore = nil
+        guard !place.isTop else { return }
+
+        isGoingToPlace = true
+        let navigation = documentNavigation
+        webview.callAsyncJavaScript(
+            "return window.odr && odr.setPosition ? await odr.setPosition(place, { timeout: 10000 }) : false;",
+            arguments: ["place": place.forThePage], in: nil, in: .page
+        ) { [weak self] _ in
+            guard let self, navigation === self.documentNavigation else { return }
+
+            self.isGoingToPlace = false
+            self.uncoverIfSettled()
+        }
     }
 
-    /// Scrolls to `fractionToRestore` once the page's height has settled, and again until the place
-    /// holds: odrcore lays the page out in parts after it has loaded, and goes back to its top for
-    /// half a second after each change of zoom, unless the reader scrolls.
-    private func restorePendingScroll(lastHeight: CGFloat = -1, attempt: Int = 0, held: Int = 0) {
-        guard let fraction = fractionToRestore else { return }
+    /// Hands over where the reader is in odrcore's page on screen. Nil for a page of the system's
+    /// and for a message.
+    func readPosition(_ then: @escaping (ReadingPosition?) -> Void) {
+        // a page still loading is not where the reader is yet
+        if let positionToRestore {
+            then(positionToRestore)
 
-        let scrollView = webview.scrollView
-        let scrollable = scrollableHeight
-        let target = CGPoint(
-            x: scrollView.contentOffset.x, y: fraction * scrollable - scrollView.adjustedContentInset.top)
-        let heightSettled = scrollable > 0 && scrollable == lastHeight
-        let isThere = heightSettled && abs(scrollView.contentOffset.y - target.y) <= 1
-        if held < 3, attempt < 30 {
-            if heightSettled, !isThere {
-                webview.evaluateJavaScript("window.dispatchEvent(new Event('wheel')); 0") { [weak self] _, _ in
-                    guard self?.fractionToRestore != nil else { return }
-
-                    scrollView.setContentOffset(target, animated: false)
-                }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
-                self?.restorePendingScroll(
-                    lastHeight: scrollable, attempt: attempt + 1, held: isThere ? held + 1 : 0)
-            }
+            return
+        }
+        guard let document, let webview, let url = webview.url, isDocumentPage(url) else {
+            then(nil)
 
             return
         }
 
-        fractionToRestore = nil
-        uncoverIfSettled()
-    }
-
-    /// Where the reader is in odrcore's page on screen. Nil while it is still on its way back to
-    /// the last place: the page's top is not where the reader is.
-    var currentPosition: ReadingPosition? {
-        guard let document, let url = webview.url, isDocumentPage(url), fractionToRestore == nil else {
-            return nil
+        let tab = document.page
+        // the web view is held until it has answered: the reader may be closing
+        webview.evaluateJavaScript("window.odr && odr.getPosition ? odr.getPosition() : null") { [webview] place, _ in
+            _ = webview
+            let place = (place as? [String: Any]).flatMap(ReadingPosition.Place.init)
+            then(place.map { ReadingPosition(tab: tab, place: $0) })
         }
-
-        let scrollable = scrollableHeight
-        let offset = webview.scrollView.contentOffset.y + webview.scrollView.adjustedContentInset.top
-        let fraction = scrollable > 0 ? min(max(offset / scrollable, 0), 1) : 0
-
-        // a fraction of one page shown alone means nothing in the column
-        return ReadingPosition(
-            tab: document.page, page: ReadingPosition.page(ofFragment: url.fragment),
-            fraction: document.isSinglePage ? 0 : fraction)
     }
 
-    /// The next render opens at the place on screen, not the top.
-    private func keepPlace() {
-        positionToRestore = currentPosition
-    }
+    /// Runs `change`, which renders the document again, so that it opens at the place on screen.
+    private func keepPlace(_ change: @escaping () -> Void) {
+        let document = document
+        readPosition { [weak self] position in
+            guard let self, self.document === document else { return }
 
-    /// The reader scrolled first: the page stays where they put it.
-    @objc private func pageDragged(_ gesture: UIPanGestureRecognizer) {
-        if gesture.state == .began {
-            fractionToRestore = nil
+            self.positionToRestore = position
+            change()
         }
     }
 
     @objc func rememberPosition() {
-        guard let document, let position = currentPosition else { return }
+        guard let file = document?.fileURL else { return }
 
-        ReadingPositions.remember(position, of: document.fileURL)
+        readPosition { position in
+            guard let position else { return }
+
+            ReadingPositions.remember(position, of: file)
+        }
     }
 
     /// Prefer WebKit for HTML, iWork and composite archives, with odrcore as fallback.
