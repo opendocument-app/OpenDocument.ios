@@ -320,6 +320,14 @@
 "sign_keep_document" = "Csak ebben a dokumentumban";
 "sign_keep_device" = "Megtartás csak ezen az eszközön";
 "sign_keep_backups" = "Megtartás, a biztonsági mentésekben (pl. iCloud) is";
+"text_size" = "Szövegméret";
+"settings_text_size" = "Szövegméret olvasáshoz";
+"settings_text_size_footer" = "A szöveges dokumentumok ebben a méretben nyílnak meg. A fájl megtartja a sajátját.";
+"sign_ink" = "Tinta az oldalon, nem digitális aláírás.";
+"sign_delete" = "Aláírás törlése";
+"sign_delete_question" = "Törli a megtartott aláírást? A PDF-ekben már szereplő aláírások maradnak.";
+"sign_delete_confirm" = "Törlés";
+"sign_none_kept" = "Nincs megtartott aláírás";
 "tool_group_pages" = "Oldalak";
 "page_rotate" = "Oldal elforgatása";
 "page_add" = "Üres oldal hozzáadása ez után";

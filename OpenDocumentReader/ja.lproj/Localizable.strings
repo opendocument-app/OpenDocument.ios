@@ -319,6 +319,14 @@
 "sign_keep_document" = "この書類でのみ使用";
 "sign_keep_device" = "このデバイスにのみ保存";
 "sign_keep_backups" = "保存し、iCloudなどのバックアップにも含める";
+"text_size" = "文字サイズ";
+"settings_text_size" = "読むときの文字サイズ";
+"settings_text_size_footer" = "テキスト書類はこのサイズで開きます。ファイル自体のサイズは変わりません。";
+"sign_ink" = "ページ上のインクで、デジタル署名ではありません。";
+"sign_delete" = "署名を削除";
+"sign_delete_question" = "保存した署名を削除しますか？PDFに入れた署名はそのまま残ります。";
+"sign_delete_confirm" = "削除";
+"sign_none_kept" = "保存した署名はありません";
 "tool_group_pages" = "ページ";
 "page_rotate" = "ページを回転";
 "page_add" = "このページの後に空白ページを追加";

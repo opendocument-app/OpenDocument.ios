@@ -320,6 +320,14 @@
 "sign_keep_document" = "僅在此文件中使用";
 "sign_keep_device" = "僅保留在此裝置上";
 "sign_keep_backups" = "保留，也包含在 iCloud 等備份中";
+"text_size" = "文字大小";
+"settings_text_size" = "閱讀時的文字大小";
+"settings_text_size_footer" = "文字文件會以此大小開啟。檔案本身的大小不變。";
+"sign_ink" = "頁面上的筆跡，不是數位簽章。";
+"sign_delete" = "刪除簽名";
+"sign_delete_question" = "刪除保留的簽名？已放入 PDF 的簽名會保留。";
+"sign_delete_confirm" = "刪除";
+"sign_none_kept" = "未保留簽名";
 "tool_group_pages" = "頁面";
 "page_rotate" = "旋轉頁面";
 "page_add" = "在此之後加入空白頁面";

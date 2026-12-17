@@ -320,6 +320,14 @@
 "sign_keep_document" = "Använd bara i det här dokumentet";
 "sign_keep_device" = "Behåll bara på den här enheten";
 "sign_keep_backups" = "Behåll, även i säkerhetskopior som iCloud";
+"text_size" = "Textstorlek";
+"settings_text_size" = "Textstorlek för läsning";
+"settings_text_size_footer" = "Textdokument öppnas i den här storleken. Filen behåller sin egen.";
+"sign_ink" = "Bläck på sidan, inte en digital signatur.";
+"sign_delete" = "Ta bort signatur";
+"sign_delete_question" = "Ta bort den sparade signaturen? Signaturer som redan finns i PDF-filer finns kvar.";
+"sign_delete_confirm" = "Ta bort";
+"sign_none_kept" = "Ingen signatur sparad";
 "tool_group_pages" = "Sidor";
 "page_rotate" = "Rotera sida";
 "page_add" = "Lägg till tom sida efter den här";

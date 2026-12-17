@@ -320,6 +320,14 @@
 "sign_keep_document" = "Folosiți doar în acest document";
 "sign_keep_device" = "Păstrați doar pe acest dispozitiv";
 "sign_keep_backups" = "Păstrați, inclusiv în copii de rezervă precum iCloud";
+"text_size" = "Dimensiunea textului";
+"settings_text_size" = "Dimensiunea textului pentru citire";
+"settings_text_size_footer" = "Documentele text se deschid la această dimensiune. Fișierul își păstrează propria dimensiune.";
+"sign_ink" = "Cerneală pe pagină, nu o semnătură digitală.";
+"sign_delete" = "Ștergeți semnătura";
+"sign_delete_question" = "Ștergeți semnătura păstrată? Semnăturile aflate deja în PDF-uri rămân.";
+"sign_delete_confirm" = "Ștergeți";
+"sign_none_kept" = "Nicio semnătură păstrată";
 "tool_group_pages" = "Pagini";
 "page_rotate" = "Rotiți pagina";
 "page_add" = "Adăugați o pagină goală după aceasta";

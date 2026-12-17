@@ -320,6 +320,14 @@
 "sign_keep_document" = "Gebruik alleen in dit document";
 "sign_keep_device" = "Bewaar alleen op dit apparaat";
 "sign_keep_backups" = "Bewaar, ook in reservekopieën zoals iCloud";
+"text_size" = "Tekstgrootte";
+"settings_text_size" = "Tekstgrootte om te lezen";
+"settings_text_size_footer" = "Tekstdocumenten openen op deze grootte. Het bestand houdt zijn eigen grootte.";
+"sign_ink" = "Inkt op de pagina, geen digitale handtekening.";
+"sign_delete" = "Verwijder handtekening";
+"sign_delete_question" = "Bewaarde handtekening verwijderen? Handtekeningen die al in pdf's staan, blijven.";
+"sign_delete_confirm" = "Verwijder";
+"sign_none_kept" = "Geen handtekening bewaard";
 "tool_group_pages" = "Pagina's";
 "page_rotate" = "Roteer pagina";
 "page_add" = "Voeg lege pagina hierna toe";

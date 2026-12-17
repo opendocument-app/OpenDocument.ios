@@ -319,6 +319,14 @@
 "sign_keep_document" = "Utilitza-la només en aquest document";
 "sign_keep_device" = "Conserva-la només en aquest dispositiu";
 "sign_keep_backups" = "Conserva-la, també en còpies de seguretat com iCloud";
+"text_size" = "Mida del text";
+"settings_text_size" = "Mida del text per llegir";
+"settings_text_size_footer" = "Els documents de text s'obren amb aquesta mida. El fitxer conserva la seva.";
+"sign_ink" = "Tinta a la pàgina, no una signatura digital.";
+"sign_delete" = "Suprimeix la signatura";
+"sign_delete_question" = "Vols suprimir la signatura conservada? Les signatures que ja són als PDF s'hi queden.";
+"sign_delete_confirm" = "Suprimeix";
+"sign_none_kept" = "Cap signatura conservada";
 "tool_group_pages" = "Pàgines";
 "page_rotate" = "Gira la pàgina";
 "page_add" = "Afegeix una pàgina buida després d'aquesta";

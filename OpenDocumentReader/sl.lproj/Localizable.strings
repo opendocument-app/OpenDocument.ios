@@ -319,6 +319,14 @@
 "sign_keep_document" = "Uporabi samo v tem dokumentu";
 "sign_keep_device" = "Ohrani samo v tej napravi";
 "sign_keep_backups" = "Ohrani, tudi v varnostnih kopijah, kot je iCloud";
+"text_size" = "Velikost besedila";
+"settings_text_size" = "Velikost besedila za branje";
+"settings_text_size_footer" = "Besedilni dokumenti se odprejo v tej velikosti. Datoteka obdrži svojo.";
+"sign_ink" = "Črnilo na strani, ne digitalni podpis.";
+"sign_delete" = "Izbriši podpis";
+"sign_delete_question" = "Želite izbrisati ohranjeni podpis? Podpisi, ki so že v PDF-jih, ostanejo.";
+"sign_delete_confirm" = "Izbriši";
+"sign_none_kept" = "Ni ohranjenega podpisa";
 "tool_group_pages" = "Strani";
 "page_rotate" = "Zasukaj stran";
 "page_add" = "Dodaj prazno stran za to";

@@ -320,6 +320,14 @@
 "sign_keep_document" = "이 문서에서만 사용";
 "sign_keep_device" = "이 기기에만 보관";
 "sign_keep_backups" = "iCloud 등 백업에도 보관";
+"text_size" = "글자 크기";
+"settings_text_size" = "읽기용 글자 크기";
+"settings_text_size_footer" = "텍스트 문서가 이 크기로 열립니다. 파일 자체의 크기는 그대로입니다.";
+"sign_ink" = "페이지 위의 잉크일 뿐, 디지털 서명이 아닙니다.";
+"sign_delete" = "서명 삭제";
+"sign_delete_question" = "보관한 서명을 삭제할까요? 이미 PDF에 넣은 서명은 남습니다.";
+"sign_delete_confirm" = "삭제";
+"sign_none_kept" = "보관한 서명 없음";
 "tool_group_pages" = "페이지";
 "page_rotate" = "페이지 회전";
 "page_add" = "이 페이지 뒤에 빈 페이지 추가";

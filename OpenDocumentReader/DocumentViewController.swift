@@ -918,6 +918,28 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         ReadingSettings.textScale = scale
         run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
+        showTextScaleInOpenMenu()
+    }
+
+    /// The menu stays open for the next step, so its title takes the new size there.
+    private func showTextScaleInOpenMenu() {
+        guard #available(iOS 16.0, *), let bar = navigationController?.navigationBar else { return }
+
+        func replaced(_ element: UIMenuElement) -> UIMenuElement {
+            guard let menu = element as? UIMenu else { return element }
+            if menu.identifier == Self.textScaleMenuIdentifier {
+                return textScaleMenu()
+            }
+
+            return menu.replacingChildren(menu.children.map(replaced))
+        }
+        var views: [UIView] = [bar]
+        while let view = views.popLast() {
+            views += view.subviews
+            for case let interaction as UIContextMenuInteraction in view.interactions {
+                interaction.updateVisibleMenu { replaced($0) as? UIMenu ?? $0 }
+            }
+        }
     }
 
     /// A swipe can go back to an archive listing. In an edit it would bypass the save
@@ -1684,7 +1706,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let script = """
             getSelection().removeAllRanges();
             odr.annotation.setStamp({ strokes: strokes });
-            return odr.annotation.press('stamp', { color: \(UIColor(hex: "#191c1e").deviceRGB), width: 1.5 });
+            return odr.annotation.press('stamp', { color: \(UIColor(hex: Signature.ink).deviceRGB), width: 1.5 });
             """
         webview.callAsyncJavaScript(script, arguments: ["strokes": strokes], in: nil, in: .page) {
             [weak self] result in
@@ -2292,7 +2314,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         return sections
     }
 
-    /// Smaller and larger, side by side. The menu stays up, as one step is seldom enough.
+    private static let textScaleMenuIdentifier = UIMenu.Identifier("text-size")
+
+    /// Smaller and larger, side by side, under the size. The menu stays up, as one step is seldom
+    /// enough.
     private func textScaleMenu() -> UIMenu {
         func step(_ title: String, _ symbol: String, _ larger: Bool) -> UIAction {
             let action = UIAction(
@@ -2305,6 +2330,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return action
         }
         let menu = UIMenu(
+            title: NSLocalizedString("text_size", comment: "") + " · "
+                + ReadingSettings.percent(ReadingSettings.textScale),
+            identifier: Self.textScaleMenuIdentifier,
             options: .displayInline,
             children: [
                 step("tool_size_smaller", "textformat.size.smaller", false),

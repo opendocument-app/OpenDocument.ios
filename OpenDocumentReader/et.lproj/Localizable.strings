@@ -320,6 +320,14 @@
 "sign_keep_document" = "Kasuta ainult selles dokumendis";
 "sign_keep_device" = "Hoia ainult selles seadmes";
 "sign_keep_backups" = "Hoia ka varukoopiates, nt iCloudis";
+"text_size" = "Teksti suurus";
+"settings_text_size" = "Teksti suurus lugemisel";
+"settings_text_size_footer" = "Tekstidokumendid avanevad selles suuruses. Fail jääb oma suurusega.";
+"sign_ink" = "Tint lehel, mitte digiallkiri.";
+"sign_delete" = "Kustuta allkiri";
+"sign_delete_question" = "Kas kustutada hoitud allkiri? PDF-idesse lisatud allkirjad jäävad alles.";
+"sign_delete_confirm" = "Kustuta";
+"sign_none_kept" = "Allkirja ei hoita";
 "tool_group_pages" = "Lehed";
 "page_rotate" = "Pööra lehte";
 "page_add" = "Lisa selle järele tühi leht";

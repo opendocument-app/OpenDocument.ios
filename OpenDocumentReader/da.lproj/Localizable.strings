@@ -319,6 +319,14 @@
 "sign_keep_document" = "Brug kun i dette dokument";
 "sign_keep_device" = "Behold kun på denne enhed";
 "sign_keep_backups" = "Behold, også i sikkerhedskopier som iCloud";
+"text_size" = "Tekststørrelse";
+"settings_text_size" = "Tekststørrelse ved læsning";
+"settings_text_size_footer" = "Tekstdokumenter åbnes i denne størrelse. Filen beholder sin egen.";
+"sign_ink" = "Blæk på siden, ikke en digital signatur.";
+"sign_delete" = "Slet underskrift";
+"sign_delete_question" = "Slet den gemte underskrift? Underskrifter, der allerede er i PDF'er, bliver.";
+"sign_delete_confirm" = "Slet";
+"sign_none_kept" = "Ingen underskrift gemt";
 "tool_group_pages" = "Sider";
 "page_rotate" = "Roter side";
 "page_add" = "Tilføj tom side efter denne";
