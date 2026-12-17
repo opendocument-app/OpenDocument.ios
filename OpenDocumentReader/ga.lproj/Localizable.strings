@@ -319,6 +319,14 @@
 "sign_keep_document" = "Úsáid sa doiciméad seo amháin";
 "sign_keep_device" = "Coinnigh ar an ngléas seo amháin";
 "sign_keep_backups" = "Coinnigh, i gcúltacaí ar nós iCloud freisin";
+"text_size" = "Méid an téacs";
+"settings_text_size" = "Méid an téacs le haghaidh léitheoireachta";
+"settings_text_size_footer" = "Osclaíonn doiciméid téacs ag an méid seo. Coinníonn an comhad a mhéid féin.";
+"sign_ink" = "Dúch ar an leathanach, ní síniú digiteach.";
+"sign_delete" = "Scrios an síniú";
+"sign_delete_question" = "An síniú coinnithe a scriosadh? Fanann na sínithe atá i gcomhaid PDF cheana.";
+"sign_delete_confirm" = "Scrios";
+"sign_none_kept" = "Níl aon síniú coinnithe";
 "tool_group_pages" = "Leathanaigh";
 "page_rotate" = "Rothlaigh an leathanach";
 "page_add" = "Cuir leathanach folamh isteach i ndiaidh an chinn seo";

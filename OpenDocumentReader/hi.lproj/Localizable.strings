@@ -320,6 +320,14 @@
 "sign_keep_document" = "केवल इस दस्तावेज़ में उपयोग करें";
 "sign_keep_device" = "केवल इस डिवाइस पर रखें";
 "sign_keep_backups" = "रखें, iCloud जैसे बैकअप में भी";
+"text_size" = "टेक्स्ट का आकार";
+"settings_text_size" = "पढ़ने के लिए टेक्स्ट का आकार";
+"settings_text_size_footer" = "टेक्स्ट दस्तावेज़ इसी आकार में खुलते हैं। फ़ाइल अपना आकार रखती है।";
+"sign_ink" = "पृष्ठ पर स्याही, डिजिटल हस्ताक्षर नहीं।";
+"sign_delete" = "हस्ताक्षर हटाएँ";
+"sign_delete_question" = "रखा हुआ हस्ताक्षर हटाएँ? PDF में पहले से लगे हस्ताक्षर बने रहेंगे।";
+"sign_delete_confirm" = "हटाएँ";
+"sign_none_kept" = "कोई हस्ताक्षर नहीं रखा गया";
 "tool_group_pages" = "पृष्ठ";
 "page_rotate" = "पृष्ठ घुमाएँ";
 "page_add" = "इसके बाद खाली पृष्ठ जोड़ें";

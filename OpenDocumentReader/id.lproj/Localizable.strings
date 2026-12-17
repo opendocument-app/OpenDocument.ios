@@ -320,6 +320,14 @@
 "sign_keep_document" = "Gunakan hanya di dokumen ini";
 "sign_keep_device" = "Simpan hanya di perangkat ini";
 "sign_keep_backups" = "Simpan, juga di cadangan seperti iCloud";
+"text_size" = "Ukuran teks";
+"settings_text_size" = "Ukuran teks untuk membaca";
+"settings_text_size_footer" = "Dokumen teks dibuka dengan ukuran ini. File tetap menyimpan ukurannya sendiri.";
+"sign_ink" = "Tinta di halaman, bukan tanda tangan digital.";
+"sign_delete" = "Hapus tanda tangan";
+"sign_delete_question" = "Hapus tanda tangan yang disimpan? Tanda tangan yang sudah ada di PDF tetap ada.";
+"sign_delete_confirm" = "Hapus";
+"sign_none_kept" = "Tidak ada tanda tangan yang disimpan";
 "tool_group_pages" = "Halaman";
 "page_rotate" = "Putar halaman";
 "page_add" = "Tambahkan halaman kosong setelah ini";

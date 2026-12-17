@@ -319,6 +319,14 @@
 "sign_keep_document" = "Nur in diesem Dokument verwenden";
 "sign_keep_device" = "Nur auf diesem Gerät behalten";
 "sign_keep_backups" = "Behalten, auch in Backups wie iCloud";
+"text_size" = "Textgröße";
+"settings_text_size" = "Textgröße zum Lesen";
+"settings_text_size_footer" = "Textdokumente öffnen in dieser Größe. Die Datei behält ihre eigene.";
+"sign_ink" = "Tinte auf der Seite, keine digitale Signatur.";
+"sign_delete" = "Unterschrift löschen";
+"sign_delete_question" = "Die behaltene Unterschrift löschen? Unterschriften in PDFs bleiben.";
+"sign_delete_confirm" = "Löschen";
+"sign_none_kept" = "Keine Unterschrift behalten";
 "tool_group_pages" = "Seiten";
 "page_rotate" = "Seite drehen";
 "page_add" = "Leere Seite nach dieser einfügen";

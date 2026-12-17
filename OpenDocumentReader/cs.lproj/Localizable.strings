@@ -319,6 +319,14 @@
 "sign_keep_document" = "Použít jen v tomto dokumentu";
 "sign_keep_device" = "Uchovat jen v tomto zařízení";
 "sign_keep_backups" = "Uchovat, i v zálohách, jako je iCloud";
+"text_size" = "Velikost textu";
+"settings_text_size" = "Velikost textu při čtení";
+"settings_text_size_footer" = "Textové dokumenty se otevírají v této velikosti. Soubor si ponechá vlastní.";
+"sign_ink" = "Inkoust na stránce, ne elektronický podpis.";
+"sign_delete" = "Odstranit podpis";
+"sign_delete_question" = "Odstranit uchovaný podpis? Podpisy, které už jsou v PDF, zůstanou.";
+"sign_delete_confirm" = "Odstranit";
+"sign_none_kept" = "Žádný uchovaný podpis";
 "tool_group_pages" = "Stránky";
 "page_rotate" = "Otočit stránku";
 "page_add" = "Přidat prázdnou stránku za tuto";

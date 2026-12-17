@@ -320,6 +320,14 @@
 "sign_keep_document" = "Käytä vain tässä dokumentissa";
 "sign_keep_device" = "Säilytä vain tällä laitteella";
 "sign_keep_backups" = "Säilytä myös varmuuskopioissa, kuten iCloudissa";
+"text_size" = "Tekstin koko";
+"settings_text_size" = "Tekstin koko luettaessa";
+"settings_text_size_footer" = "Tekstiasiakirjat avautuvat tässä koossa. Tiedosto säilyttää omansa.";
+"sign_ink" = "Mustetta sivulla, ei sähköinen allekirjoitus.";
+"sign_delete" = "Poista allekirjoitus";
+"sign_delete_question" = "Poistetaanko säilytetty allekirjoitus? PDF-tiedostoissa jo olevat allekirjoitukset säilyvät.";
+"sign_delete_confirm" = "Poista";
+"sign_none_kept" = "Allekirjoitusta ei ole säilytetty";
 "tool_group_pages" = "Sivut";
 "page_rotate" = "Kierrä sivua";
 "page_add" = "Lisää tyhjä sivu tämän jälkeen";

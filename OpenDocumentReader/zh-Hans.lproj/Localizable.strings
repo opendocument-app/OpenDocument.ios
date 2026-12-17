@@ -319,6 +319,14 @@
 "sign_keep_document" = "仅在此文稿中使用";
 "sign_keep_device" = "仅保存在此设备上";
 "sign_keep_backups" = "保存，并包含在 iCloud 等备份中";
+"text_size" = "文字大小";
+"settings_text_size" = "阅读时的文字大小";
+"settings_text_size_footer" = "文本文档以此大小打开。文件本身的大小不变。";
+"sign_ink" = "页面上的笔迹，不是数字签名。";
+"sign_delete" = "删除签名";
+"sign_delete_question" = "删除保存的签名？已放入 PDF 的签名会保留。";
+"sign_delete_confirm" = "删除";
+"sign_none_kept" = "未保存签名";
 "tool_group_pages" = "页面";
 "page_rotate" = "旋转页面";
 "page_add" = "在此页后添加空白页";

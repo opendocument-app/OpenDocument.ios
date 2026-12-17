@@ -320,6 +320,14 @@
 "sign_keep_document" = "Use only in this document";
 "sign_keep_device" = "Keep on this device only";
 "sign_keep_backups" = "Keep, also in backups such as iCloud";
+"text_size" = "Text size";
+"settings_text_size" = "Text size for reading";
+"settings_text_size_footer" = "Text documents open at this size. The file keeps its own.";
+"sign_ink" = "Ink on the page, not a digital signature.";
+"sign_delete" = "Delete signature";
+"sign_delete_question" = "Delete the kept signature? Signatures already in PDFs stay.";
+"sign_delete_confirm" = "Delete";
+"sign_none_kept" = "No signature kept";
 "tool_group_pages" = "Pages";
 "page_rotate" = "Rotate page";
 "page_add" = "Add empty page after this one";

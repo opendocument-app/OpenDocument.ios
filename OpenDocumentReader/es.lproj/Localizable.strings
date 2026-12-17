@@ -319,6 +319,14 @@
 "sign_keep_document" = "Usar solo en este documento";
 "sign_keep_device" = "Guardar solo en este dispositivo";
 "sign_keep_backups" = "Guardar, también en copias de seguridad como iCloud";
+"text_size" = "Tamaño del texto";
+"settings_text_size" = "Tamaño del texto para leer";
+"settings_text_size_footer" = "Los documentos de texto se abren con este tamaño. El archivo conserva el suyo.";
+"sign_ink" = "Tinta en la página, no una firma digital.";
+"sign_delete" = "Eliminar firma";
+"sign_delete_question" = "¿Eliminar la firma guardada? Las firmas que ya están en los PDF se quedan.";
+"sign_delete_confirm" = "Eliminar";
+"sign_none_kept" = "Ninguna firma guardada";
 "tool_group_pages" = "Páginas";
 "page_rotate" = "Girar página";
 "page_add" = "Añadir página vacía después de esta";

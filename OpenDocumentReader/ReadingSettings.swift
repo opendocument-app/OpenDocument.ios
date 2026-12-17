@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// How documents look: the reader's menu and Settings both change these, and an open document is
 /// rendered again for them.
@@ -41,9 +41,32 @@ enum ReadingSettings {
     static let textScales = [0.75, 0.85, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3]
 
     /// The size text documents open at. The open page is scaled as it is, without a new render.
+    /// Until the reader picks one, the phone's text size, as the step nearest to it.
     static var textScale: Double {
-        get { UserDefaults.standard.object(forKey: textScaleKey) as? Double ?? 1 }
+        get {
+            UserDefaults.standard.object(forKey: textScaleKey) as? Double
+                ?? textScale(for: UIApplication.shared.preferredContentSizeCategory)
+        }
         set { UserDefaults.standard.set(newValue, forKey: textScaleKey) }
+    }
+
+    /// The step nearest to how much larger than usual the system draws body text at `category`.
+    static func textScale(for category: UIContentSizeCategory) -> Double {
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        let usual = UITraitCollection(preferredContentSizeCategory: .large)
+        let scale =
+            UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize
+            / UIFont.preferredFont(forTextStyle: .body, compatibleWith: usual).pointSize
+
+        return textScales.min { abs($0 - scale) < abs($1 - scale) } ?? 1
+    }
+
+    /// The size as the reader sees it, such as 115%.
+    static func percent(_ scale: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .percent
+
+        return formatter.string(from: NSNumber(value: scale)) ?? "\(Int((scale * 100).rounded()))%"
     }
 
     private static func set(_ value: Bool, _ key: String) {

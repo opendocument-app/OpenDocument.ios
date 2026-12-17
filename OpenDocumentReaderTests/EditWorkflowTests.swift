@@ -1196,6 +1196,52 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(PDFDocument(url: documentURL)?.page(at: 0)?.annotations.count, 1)
     }
 
+    /// The corner button opens the pad full screen with the drawing, and takes it back to the sheet.
+    func testASignatureMovesBetweenTheSheetAndTheFullScreen() throws {
+        forgetTheSignature()
+        defer { forgetTheSignature() }
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.presentedViewController == nil }
+
+        controller.editToolBar.onTap?(.sign)
+        waitUntil { self.controller.presentedViewController is UINavigationController }
+        let sheet = try XCTUnwrap(controller.presentedViewController as? UINavigationController)
+        let drawing = try XCTUnwrap(sheet.viewControllers.first as? SignatureViewController)
+        // a sheet still on its way up cannot open another
+        waitUntil { drawing.viewIfLoaded?.window != nil && sheet.transitionCoordinator == nil }
+        drawing.pad.begin(at: CGPoint(x: 40, y: 60))
+        drawing.pad.move(to: CGPoint(x: 120, y: 40))
+        let drawn = drawing.pad.strokes
+
+        drawing.openFullScreen(byTurning: false)
+        waitUntil { (drawing.presentedViewController as? UINavigationController)?.viewControllers.first != nil }
+        let full = try XCTUnwrap(
+            (drawing.presentedViewController as? UINavigationController)?.viewControllers.first
+                as? SignatureViewController)
+        XCTAssertTrue(full.isFullScreen)
+        // a full-screen cover comes up on the main run loop's own turns
+        let deadline = Date().addingTimeInterval(Self.patience)
+        let cover = try XCTUnwrap(full.navigationController)
+        while cover.viewIfLoaded?.window == nil, Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
+        XCTAssertNotNil(cover.viewIfLoaded?.window)
+        cover.view.layoutIfNeeded()
+        XCTAssertGreaterThan(full.pad.bounds.height, drawing.pad.bounds.height)
+        XCTAssertEqual(full.pad.strokes.count, 1)
+        XCTAssertNotEqual(full.pad.strokes, drawn)
+
+        full.backToSheet()
+        waitUntil { drawing.presentedViewController == nil }
+        // there and back, the drawing is as it was
+        for (point, before) in zip(drawing.pad.strokes[0], drawn[0]) {
+            XCTAssertEqual(point, before, accuracy: 0.01)
+        }
+        drawing.dismiss(animated: false)
+    }
+
     func testASignatureIsKeptAsChosen() throws {
         forgetTheSignature()
         defer { forgetTheSignature() }
