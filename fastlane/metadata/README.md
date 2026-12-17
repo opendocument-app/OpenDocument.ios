@@ -55,7 +55,7 @@ scripts/store-copy.py 1.41
 ```
 
 1. The English comes from the `CHANGELOG.md` section of that version, or from
-   `Unreleased` while the heading is open. An existing file is kept.
+   `changelog.d` before it is cut. An existing file is kept.
 2. One agent per locale translates it, with that locale's `description.txt`
    and the previous notes as context.
 3. A second agent reviews each draft against the English.

@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import changelog as fragments
 import changelog_section as changelog
 import store_listing as listing
 
@@ -216,12 +217,12 @@ def english(version, model, attempts):
     """The source text: what is on disk, or a fresh one from the changelog."""
     try:
         section = changelog.section((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version)
-        wrote = version
+        wrote = f"the {version} section of CHANGELOG.md"
     except ValueError:
-        # the heading is still open, which is where a version being cut sits
-        section = changelog.section((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), "Unreleased")
-        wrote = "Unreleased"
-    print(f"writing the English from the {wrote} section of CHANGELOG.md")
+        # not cut yet: the entries are still in changelog.d
+        section = fragments.unreleased()
+        wrote = "changelog.d"
+    print(f"writing the English from {wrote}")
 
     return produce(
         ENGLISH_PROMPT.format(

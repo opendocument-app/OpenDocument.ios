@@ -7,26 +7,13 @@ written from these entries by `scripts/store-copy.py`.
 
 Rules:
 
-- Add an entry under `Unreleased` in the pull request that makes the change.
-- Cut the heading in the pull request that also writes the store copy.
-- A second build of the same version goes under the cut heading, not under
-  `Unreleased`.
+- Add an entry to [`changelog.d`](changelog.d/README.md) in the pull request
+  that makes the change.
+- `scripts/changelog.py cut <version>` writes the entries here, in the pull
+  request that also writes the store copy.
+- A second build of the same version goes under the cut heading, not into
+  `changelog.d`.
 - Add the date and the compare link once the version tag exists.
-
-## [Unreleased]
-
-### Added
-
-- The app in Dutch, Estonian, Finnish, Greek, Hindi, Hungarian, Indonesian, Korean,
-  Romanian, Swedish, Traditional Chinese and Ukrainian.
-- The App Store page and its screenshots in every app language the store has.
-
-### Changed
-
-- The store screenshots are taken by their own workflow, `screenshots.yml`. A
-  release uploads a run's pictures only when given `screenshots_from_run`.
-- Saving a file another app sent as a copy says that the copy was saved, and that the
-  other app still has the old version.
 
 ## [1.56]
 
@@ -596,7 +583,6 @@ submitted.
 - An incorrect password is now reported as such instead of a generic failure.
 - Page handling and decryption fixes when opening protected documents.
 
-[Unreleased]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.54...HEAD
 [1.52]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.51...v1.52
 [1.51]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.50...v1.51
 [1.50]: https://github.com/opendocument-app/OpenDocument.ios/compare/v1.49...v1.50
