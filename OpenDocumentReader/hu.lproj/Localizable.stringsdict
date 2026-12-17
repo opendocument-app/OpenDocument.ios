@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d képletcella eredménye elavult a módosítása miatt. Mentéskor újraszámolódik, ahol lehetséges.</string>
+			<key>other</key>
+			<string>%d képletcella eredménye elavult a módosítása miatt. Mentéskor ezek újraszámolódnak, ahol lehetséges.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d képletcella eredménye elavult a módosítása miatt. Mentéskor újraszámolódik, ahol lehetséges. Az élő összesítések a Pro verzióban érhetők el.</string>
+			<key>other</key>
+			<string>%d képletcella eredménye elavult a módosítása miatt. Mentéskor ezek újraszámolódnak, ahol lehetséges. Az élő összesítések a Pro verzióban érhetők el.</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Ingyenes Pro: még %d nap</string>
+			<key>other</key>
+			<string>Ingyenes Pro: még %d nap</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d nap</string>
+			<key>other</key>
+			<string>Pro · %d nap</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

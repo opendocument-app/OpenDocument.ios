@@ -1,0 +1,326 @@
+/*  */
+"toast_error_generic" = "문제가 발생했습니다. 파일을 열 수 없습니다.";
+
+/*  */
+"ok" = "확인";
+
+/*  */
+"alert_unsaved_changes" = "저장하지 않은 변경 사항이 있습니다";
+
+/*  */
+"alert_save_now" = "지금 저장하시겠습니까?";
+
+/*  */
+"yes" = "예";
+
+/*  */
+"no" = "아니요";
+
+/*  */
+"menu_edit" = "문서 편집";
+
+/*  */
+"action_edit_save" = "저장";
+
+/*  */
+"menu_discard_changes" = "변경 사항 폐기";
+
+/*  */
+"cancel" = "취소";
+
+/*  */
+"toast_edit_status_saved" = "문서를 저장했습니다";
+
+/*  */
+"toast_error_save_failed" = "파일을 저장하지 못했습니다. support@opendocument.app으로 문의해 주세요.";
+
+/*  */
+"toast_error_password_protected" = "이 문서는 암호로 보호되어 있습니다";
+
+/*  */
+"back_to_documents" = "문서로 돌아가기";
+
+/*  */
+"loading" = "불러오는 중";
+
+/*  */
+"error" = "오류";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "추적 권한";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS는 추적 권한을 한 번만 묻습니다. 설정의 개인정보 보호 및 보안 → 추적에서 언제든지 변경할 수 있습니다. 그곳에서 변경하면 앱이 닫힙니다.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "설정 열기";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "후원하기";
+"house_ad_support_headline" = "OpenDocument Reader 후원하기";
+"house_ad_support_subline" = "Pro 구매 — 광고 완전 제거";
+
+"house_ad_adfree_short" = "광고 없이 읽기";
+"house_ad_adfree_headline" = "광고 없이 읽기";
+"house_ad_adfree_subline" = "ODR Pro — 한 번만 구매하면 끝";
+
+"house_ad_source_short" = "오픈 소스";
+"house_ad_source_headline" = "오픈 소스, 계속 무료";
+"house_ad_source_subline" = "Pro가 비용을 대고 광고도 없앱니다";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Pro로 전환";
+"house_ad_cta_get_pro" = "Pro 구매";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "이 파일을 열 수 없습니다";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "파일이 손상되었거나 저희 쪽에서 문제가 발생했을 수 있습니다. 파일에 이상이 없다고 생각되시면 support@opendocument.app으로 알려 주세요.";
+
+/* Opens a mail to support */
+"action_contact" = "문의";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "지원하지 않는 파일 형식입니다. 다른 앱에서 열어 보세요.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "굵게";
+"edit_italic" = "기울임꼴";
+"edit_underline" = "밑줄";
+"edit_strikethrough" = "취소선";
+"edit_text_color" = "글자 색";
+"edit_highlight" = "강조 표시";
+"edit_font_size" = "글자 크기";
+"edit_fill" = "채우기 색상";
+"edit_align" = "정렬";
+"edit_align_left" = "왼쪽";
+"edit_align_center" = "가운데";
+"edit_align_right" = "오른쪽";
+"edit_align_justify" = "양쪽 맞춤";
+"edit_rows" = "행";
+"edit_columns" = "열";
+"edit_insert_rows_above" = "위에 행 삽입";
+"edit_insert_rows_below" = "아래에 행 삽입";
+"edit_delete_rows" = "행 삭제";
+"edit_insert_columns_left" = "왼쪽에 열 삽입";
+"edit_insert_columns_right" = "오른쪽에 열 삽입";
+"edit_delete_columns" = "열 삭제";
+"edit_undo" = "실행 취소";
+"edit_redo" = "실행 복귀";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "탭하여 텍스트 추가";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "소리 내어 읽기";
+"read_aloud_play" = "재생";
+"read_aloud_pause" = "일시정지";
+"read_aloud_next" = "다음";
+"read_aloud_previous" = "이전";
+
+/* The marks a PDF takes */
+"mark_pdf" = "이 PDF 마크업";
+"mark_highlight" = "강조 표시";
+"mark_underline" = "밑줄";
+"mark_strike_out" = "취소선";
+"mark_squiggly" = "물결 밑줄";
+"mark_draw" = "그리기";
+
+/* The colors the menus offer */
+"color_black" = "검정";
+"color_red" = "빨강";
+"color_blue" = "파랑";
+"color_green" = "초록";
+"color_yellow" = "노랑";
+"color_pink" = "분홍";
+"color_none" = "강조 표시 없음";
+"color_custom" = "다른 색상…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "이 셀에는 수식이 있어 그대로 유지됩니다.";
+"edit_refused_formula_input" = "수식 입력은 아직 지원되지 않습니다.";
+"edit_refused_array" = "이 셀은 배열 수식의 일부이므로 그대로 유지됩니다.";
+"edit_refused_formula_invalid" = "유효하지 않은 수식입니다.";
+"edit_refused_rich" = "이 셀에는 일반 텍스트 이상의 내용이 있어 그대로 유지됩니다.";
+"edit_refused_generic" = "여기서는 그렇게 편집할 수 없습니다.";
+"edit_refused_new_line" = "단락 안의 줄 바꿈은 저장할 수 없습니다. 새 단락을 만들려면 Return 키를 누르세요.";
+"edit_refused_read_only" = "이 문서는 편집할 수 없습니다.";
+"edit_refused_range" = "편집 범위에 그림이나 표를 포함할 수 없습니다.";
+"edit_refused_sheet_cut" = "이 시트는 너무 커서 전체를 표시할 수 없습니다. 화면에 표시된 부분만 편집할 수 있습니다.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro 기능";
+"pro_feature_formatting" = "굵게, 기울임꼴, 색상, 글자 크기, 목록, 그림, 표, 코멘트, 단락 추가 및 병합은 Pro 기능입니다. 강조 표시는 무료입니다.";
+"pro_feature_pdf" = "PDF의 밑줄, 취소선, 그리기, 서명, 페이지 회전·이동·추가·삭제는 Pro 기능입니다. 강조 표시는 무료입니다.";
+"pro_feature_sheet" = "굵게, 기울임꼴, 색상, 글자 크기, 정렬, 수식, 행 및 열 삽입과 삭제는 Pro 기능입니다. 채우기는 무료입니다.";
+"not_now" = "나중에";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "텍스트를 선택한 다음 도구를 선택해 표시하세요.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "OpenDocument Reader 후원하기";
+"pass_why" = "OpenDocument Reader는 작은 팀이 만듭니다. 이 앱은 사용자를 추적하지 않지만, 무료 버전의 광고는 추적할 수 있습니다. 구매하시면 광고가 사라지고, 업데이트와 새 기능 개발에 도움이 됩니다.";
+"pass_buy" = "연 %@에 구독";
+"pass_buy_no_price" = "구독";
+"pass_get_pro" = "한 번 결제로 Pro 앱 받기";
+"pass_unlocked" = "감사합니다! 이제 Pro 기능이 켜졌습니다.";
+"pass_unlocked_editing" = "감사합니다! 모든 Pro 도구를 사용하려면 편집 모드를 종료하세요.";
+"pass_restored" = "구매 내역이 복원되었습니다. Pro 기능이 켜졌습니다.";
+"pass_restored_editing" = "구매 내역이 복원되었습니다. 모든 Pro 도구를 사용하려면 편집 모드를 종료하세요.";
+"pass_on_editing" = "Pro 기능이 켜져 있습니다. 모든 Pro 도구를 사용하려면 편집 모드를 종료하세요.";
+"menu_support" = "앱 후원하기";
+"pass_terms" = "1년 동안 광고 없이 모든 Pro 기능을 사용할 수 있습니다. 매년 갱신됩니다. App Store에서 언제든지 취소할 수 있습니다.";
+"pass_unavailable" = "App Store를 사용할 수 없습니다. App Store에 로그인한 후 다시 시도하세요.";
+"pass_restore" = "구매 복원";
+"pass_nothing_to_restore" = "활성 구독을 찾을 수 없습니다.";
+"pass_terms_of_use" = "이용 약관";
+"pass_privacy_policy" = "개인정보 처리방침";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "Pro 7일 무료";
+"trial_start_body" = "7일 동안 모든 편집 도구를 광고 없이 사용할 수 있습니다. 결제도, 가입도 필요 없습니다.";
+"trial_start_after" = "그 후에도 앱은 계속 무료입니다. 광고나 구매로 앱 개발 비용을 충당합니다.";
+"trial_privacy" = "읽고 편집하는 내용은 추적되지 않습니다. 문서는 기기 밖으로 나가지 않습니다.";
+"trial_got_it" = "확인";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "무료 기간이 끝난 후에도 Pro를 계속 사용하려면 지금 구독할 수 있습니다. 구독 기간 1년은 오늘부터 시작됩니다.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Pro 무료 이용 기간이 끝났습니다";
+"trial_end_body" = "요금은 청구되지 않습니다. 앱은 계속 무료이며, 광고나 구매로 앱 개발 비용을 충당합니다.";
+"trial_choose_ads" = "광고로 후원하기";
+"trial_ads_note" = "무료입니다. 작은 배너 하나만 표시되며 전체 화면 광고는 없습니다. 광고는 Google과 파트너사에서 제공하며, 다음 화면에서 동의를 요청할 수 있습니다.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "현재 위치에서는 선택할 광고 개인정보 보호 옵션이 없습니다.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "텍스트 도구 더 보기";
+"tool_group_table" = "표";
+"tool_group_back" = "전체 도구로 돌아가기";
+"tool_size_smaller" = "글자 작게";
+"tool_size_larger" = "글자 크게";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "색상";
+"color_recent" = "최근 색상";
+"color_document" = "이 페이지의 색상";
+"color_no_fill" = "채우기 없음";
+"color_white" = "하양";
+"color_gray" = "회색";
+"color_orange" = "주황";
+"color_purple" = "보라";
+"color_lightest" = "아주 밝은 %@";
+"color_light" = "밝은 %@";
+"color_standard" = "%@";
+"color_dark" = "어두운 %@";
+"color_darkest" = "아주 어두운 %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "새 문서";
+"new_text_document" = "텍스트 문서";
+"new_spreadsheet" = "스프레드시트";
+"new_presentation" = "프레젠테이션";
+"new_failed" = "문서를 만들 수 없습니다.";
+"pro_offer_new_document" = "새 문서 만들기는 Pro 기능입니다. 문서 열기와 읽기는 계속 무료입니다.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "공유";
+"menu_cloud_print" = "프린트";
+"menu_fullscreen" = "전체 화면 모드";
+"menu_page_borders" = "페이지 경계 표시";
+"menu_documents_light" = "문서 밝게 유지";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "새로운 기능";
+"whats_new_next" = "다음";
+"whats_new_done" = "완료";
+"whats_new_page" = "%2$d페이지 중 %1$d페이지";
+"whats_new_tools_title" = "화면에 맞는 편집 도구";
+"whats_new_tools_body" = "이제 굵게, 기울임꼴, 밑줄이 스크롤되어 사라지지 않습니다. Aa를 누르면 취소선, 글자 크기, 정렬이 열립니다.";
+"whats_new_new_title" = "새 문서";
+"whats_new_new_body" = "파일 브라우저의 문서 생성에서 텍스트 문서, 스프레드시트, 프레젠테이션을 새로 만들 수 있습니다.";
+"whats_new_read_body" = "메뉴에서 현재 위치부터 문서를 소리 내어 읽고, 읽는 단어를 하나씩 표시합니다.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "설정";
+"settings_documents" = "문서";
+"settings_privacy" = "개인정보 보호";
+"settings_about" = "앱 정보";
+"settings_help" = "도움말";
+"settings_version" = "버전 %@";
+"landing_pagination_title" = "페이지 경계 표시";
+"landing_pagination_body" = "화면을 가득 채우는 대신 인쇄된 페이지의 양옆 여백을 유지합니다.";
+"menu_privacy_options" = "광고 개인정보 설정";
+"privacy_options_unavailable" = "지금은 광고 개인정보 설정을 사용할 수 없습니다. 나중에 다시 시도하세요.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "완료";
+"tts_status_initializing" = "음성을 준비하는 중…";
+"tts_status_reading" = "읽는 중…";
+"tts_status_paused" = "일시정지됨.";
+"tts_status_finished" = "다 읽었습니다.";
+"tts_status_failed" = "소리 내어 읽기를 사용할 수 없습니다.";
+"menu_present" = "슬라이드쇼";
+"present_end" = "슬라이드쇼 종료";
+"menu_page_by_page" = "한 페이지씩";
+"tool_group_slides" = "슬라이드";
+"tool_add_slide" = "이 슬라이드 뒤에 추가";
+"tool_delete_slide" = "슬라이드 삭제";
+"tool_move_slide_earlier" = "슬라이드 위로 이동";
+"tool_move_slide_later" = "슬라이드 아래로 이동";
+"slide_layout_title" = "새 슬라이드 레이아웃";
+"pro_feature_slides" = "굵게, 기울임꼴, 색상, 글자 크기, 목록, 그림, 단락 추가 및 병합, 슬라이드 추가·삭제·이동은 Pro 기능입니다. 강조 표시는 무료입니다.";
+"edit_refused_last_slide" = "프레젠테이션에는 슬라이드가 하나 이상 있어야 합니다.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "앱이 업데이트되었습니다";
+"whats_new_hint_see" = "새로운 기능 보기";
+"action_unavailable" = "사용할 수 없음";
+"edit_refused_encrypted" = "암호로 보호된 문서는 아직 편집할 수 없습니다.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "위 첨자";
+"edit_subscript" = "아래 첨자";
+"edit_bullets" = "글머리 기호";
+"edit_numbering" = "번호 매기기";
+"edit_indent" = "목록 수준 높이기";
+"edit_outdent" = "목록 수준 낮추기";
+"tool_group_lists" = "목록";
+"tool_group_insert" = "삽입";
+"edit_insert_picture" = "그림 삽입";
+"edit_insert_comment" = "코멘트 삽입";
+"edit_insert_table" = "표 삽입";
+"edit_delete_table" = "표 삭제";
+"comment_text" = "코멘트";
+"comment_author" = "이름";
+"picture_failed" = "그림을 추가할 수 없습니다.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "서명";
+"sign_title" = "서명을 그리세요";
+"sign_new" = "새 서명 그리기";
+"sign_clear" = "지우기";
+"sign_hint" = "서명할 위치를 탭하세요.";
+"sign_keep_document" = "이 문서에서만 사용";
+"sign_keep_device" = "이 기기에만 보관";
+"sign_keep_backups" = "iCloud 등 백업에도 보관";
+"tool_group_pages" = "페이지";
+"page_rotate" = "페이지 회전";
+"page_add" = "이 페이지 뒤에 빈 페이지 추가";
+"page_delete" = "페이지 삭제";
+"page_move_earlier" = "페이지 위로 이동";
+"page_move_later" = "페이지 아래로 이동";
+"edit_refused_last_page" = "PDF에는 원래 있던 페이지가 하나 이상 남아 있어야 합니다.";

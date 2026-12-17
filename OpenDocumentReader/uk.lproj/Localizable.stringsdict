@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d клітинка з формулою показує результат, який застарів через ваше редагування. Під час збереження його буде обчислено знову, де це можливо.</string>
+			<key>few</key>
+			<string>%d клітинки з формулами показують результати, які застаріли через ваше редагування. Під час збереження їх буде обчислено знову, де це можливо.</string>
+			<key>many</key>
+			<string>%d клітинок з формулами показують результати, які застаріли через ваше редагування. Під час збереження їх буде обчислено знову, де це можливо.</string>
+			<key>other</key>
+			<string>%d клітинки з формулами показують результати, які застаріли через ваше редагування. Під час збереження їх буде обчислено знову, де це можливо.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d клітинка з формулою показує результат, який застарів через ваше редагування. Під час збереження його буде обчислено знову, де це можливо. Автоматичний перерахунок підсумків — у Pro.</string>
+			<key>few</key>
+			<string>%d клітинки з формулами показують результати, які застаріли через ваше редагування. Під час збереження їх буде обчислено знову, де це можливо. Автоматичний перерахунок підсумків — у Pro.</string>
+			<key>many</key>
+			<string>%d клітинок з формулами показують результати, які застаріли через ваше редагування. Під час збереження їх буде обчислено знову, де це можливо. Автоматичний перерахунок підсумків — у Pro.</string>
+			<key>other</key>
+			<string>%d клітинки з формулами показують результати, які застаріли через ваше редагування. Під час збереження їх буде обчислено знову, де це можливо. Автоматичний перерахунок підсумків — у Pro.</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Безплатний Pro: залишився %d день</string>
+			<key>few</key>
+			<string>Безплатний Pro: залишилося %d дні</string>
+			<key>many</key>
+			<string>Безплатний Pro: залишилося %d днів</string>
+			<key>other</key>
+			<string>Безплатний Pro: залишилося %d дня</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d день</string>
+			<key>few</key>
+			<string>Pro · %d дні</string>
+			<key>many</key>
+			<string>Pro · %d днів</string>
+			<key>other</key>
+			<string>Pro · %d дня</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,326 @@
+/*  */
+"toast_error_generic" = "Jotain meni pieleen. Tiedostoa ei voitu avata.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Sinulla on tallentamattomia muutoksia";
+
+/*  */
+"alert_save_now" = "Tallennetaanko ne nyt?";
+
+/*  */
+"yes" = "Kyllä";
+
+/*  */
+"no" = "Ei";
+
+/*  */
+"menu_edit" = "Muokkaa dokumenttia";
+
+/*  */
+"action_edit_save" = "Tallenna";
+
+/*  */
+"menu_discard_changes" = "Hylkää muutokset";
+
+/*  */
+"cancel" = "Kumoa";
+
+/*  */
+"toast_edit_status_saved" = "Dokumentti tallennettu";
+
+/*  */
+"toast_error_save_failed" = "Tiedostoa ei voitu tallentaa. Ota yhteyttä: support@opendocument.app";
+
+/*  */
+"toast_error_password_protected" = "Tämä dokumentti on suojattu salasanalla";
+
+/*  */
+"back_to_documents" = "Takaisin dokumentteihin";
+
+/*  */
+"loading" = "Ladataan";
+
+/*  */
+"error" = "Virhe";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Seurantalupa";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS kysyy seurantalupaa kerran. Voit muuttaa sitä milloin tahansa Asetuksissa kohdassa Tietosuoja ja turvallisuus → Seuranta. Jos muutat sitä siellä, appi sulkeutuu.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Avaa Asetukset";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Tue meitä";
+"house_ad_support_headline" = "Tue OpenDocument Reader -appia";
+"house_ad_support_subline" = "Hanki Pro – ei koskaan mainoksia";
+
+"house_ad_adfree_short" = "Lue ilman mainoksia";
+"house_ad_adfree_headline" = "Lue ilman mainoksia";
+"house_ad_adfree_subline" = "ODR Pro – kertaostos";
+
+"house_ad_source_short" = "Avoin lähdekoodi";
+"house_ad_source_headline" = "Avoin lähdekoodi, pysyy ilmaisena";
+"house_ad_source_subline" = "Pro rahoittaa sen – ja poistaa mainokset";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Pro käyttöön";
+"house_ad_cta_get_pro" = "Hanki Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Tiedostoa ei voitu avata";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Tiedosto voi olla vahingoittunut, tai jokin meni vikaan meidän päässämme. Jos tiedosto on mielestäsi kunnossa, kerro siitä osoitteeseen support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Ota yhteyttä";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Tiedostomuotoa ei tueta. Kokeile avata se toisessa apissa.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Lihavoitu";
+"edit_italic" = "Kursivoitu";
+"edit_underline" = "Alleviivattu";
+"edit_strikethrough" = "Yliviivattu";
+"edit_text_color" = "Tekstin väri";
+"edit_highlight" = "Korostus";
+"edit_font_size" = "Tekstin koko";
+"edit_fill" = "Täyttöväri";
+"edit_align" = "Tasaus";
+"edit_align_left" = "Vasen";
+"edit_align_center" = "Keskitetty";
+"edit_align_right" = "Oikea";
+"edit_align_justify" = "Molemmat reunat";
+"edit_rows" = "Rivit";
+"edit_columns" = "Sarakkeet";
+"edit_insert_rows_above" = "Lisää rivi yläpuolelle";
+"edit_insert_rows_below" = "Lisää rivi alapuolelle";
+"edit_delete_rows" = "Poista rivi";
+"edit_insert_columns_left" = "Lisää sarake vasemmalle";
+"edit_insert_columns_right" = "Lisää sarake oikealle";
+"edit_delete_columns" = "Poista sarake";
+"edit_undo" = "Kumoa";
+"edit_redo" = "Tee uudelleen";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Lisää tekstiä napauttamalla";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Lue ääneen";
+"read_aloud_play" = "Toista";
+"read_aloud_pause" = "Tauko";
+"read_aloud_next" = "Seuraava";
+"read_aloud_previous" = "Edellinen";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Lisää merkintöjä tähän PDF:ään";
+"mark_highlight" = "Korosta";
+"mark_underline" = "Alleviivaa";
+"mark_strike_out" = "Yliviivaa";
+"mark_squiggly" = "Aaltoileva alleviivaus";
+"mark_draw" = "Piirrä";
+
+/* The colors the menus offer */
+"color_black" = "Musta";
+"color_red" = "Punainen";
+"color_blue" = "Sininen";
+"color_green" = "Vihreä";
+"color_yellow" = "Keltainen";
+"color_pink" = "Vaaleanpunainen";
+"color_none" = "Ei korostusta";
+"color_custom" = "Muu väri…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Solussa on kaava, eikä sitä muuteta.";
+"edit_refused_formula_input" = "Kaavan kirjoittamista ei vielä tueta.";
+"edit_refused_array" = "Solu kuuluu taulukkokaavaan, eikä sitä muuteta.";
+"edit_refused_formula_invalid" = "Kaava ei kelpaa.";
+"edit_refused_rich" = "Solussa on muutakin kuin pelkkää tekstiä, eikä sitä muuteta.";
+"edit_refused_generic" = "Tätä muokkausta ei voi tehdä tässä.";
+"edit_refused_new_line" = "Rivinvaihtoa kappaleen sisällä ei voi tallentaa. Aloita uusi kappale painamalla rivinvaihtonäppäintä.";
+"edit_refused_read_only" = "Tätä dokumenttia ei voi muokata.";
+"edit_refused_range" = "Muokkaus ei voi ulottua kuvan tai taulukon yli.";
+"edit_refused_sheet_cut" = "Tämä taulukko on liian suuri näytettäväksi kokonaan. Vain näytöllä näkyvää osaa voi muokata.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro-ominaisuus";
+"pro_feature_formatting" = "Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, taulukot, kommentit sekä uudet tai yhdistetyt kappaleet ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.";
+"pro_feature_pdf" = "Alleviivaus, yliviivaus, piirtäminen, allekirjoittaminen sekä PDF:n sivujen kääntäminen, siirtäminen, lisääminen tai poistaminen ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.";
+"pro_feature_sheet" = "Lihavointi, kursivointi, värit, tekstin koko, tasaus, kaavat sekä rivien ja sarakkeiden lisääminen tai poistaminen ovat Pro-ominaisuuksia. Täyttö on ilmainen.";
+"not_now" = "Ei nyt";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Merkitse teksti valitsemalla se ja sitten työkalu.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Tue OpenDocument Reader -appia";
+"pass_why" = "OpenDocument Reader -appia tekee pieni tiimi. Appi ei seuraa sinua, mutta ilmaisversion mainokset voivat seurata. Ostoksesi poistaa mainokset ja rahoittaa päivitykset ja uudet ominaisuudet.";
+"pass_buy" = "Tilaa hintaan %@ vuodessa";
+"pass_buy_no_price" = "Tilaa";
+"pass_get_pro" = "Maksa kerran: hanki Pro-appi";
+"pass_unlocked" = "Kiitos! Pro-ominaisuudet ovat nyt käytössä.";
+"pass_unlocked_editing" = "Kiitos! Saat kaikki Pro-työkalut käyttöön, kun poistut muokkaustilasta.";
+"pass_restored" = "Ostoksesi on palautettu. Pro-ominaisuudet ovat käytössä.";
+"pass_restored_editing" = "Ostoksesi on palautettu. Saat kaikki Pro-työkalut käyttöön, kun poistut muokkaustilasta.";
+"pass_on_editing" = "Pro-ominaisuudet ovat käytössä. Saat kaikki Pro-työkalut käyttöön, kun poistut muokkaustilasta.";
+"menu_support" = "Tue appia";
+"pass_terms" = "Ei mainoksia ja kaikki Pro-ominaisuudet 1 vuoden ajan. Uusiutuu vuosittain. Voit perua milloin tahansa App Storessa.";
+"pass_unavailable" = "App Store ei ole käytettävissä. Kirjaudu App Storeen ja yritä uudelleen.";
+"pass_restore" = "Palauta osto";
+"pass_nothing_to_restore" = "Aktiivista tilausta ei löytynyt.";
+"pass_terms_of_use" = "Käyttöehdot";
+"pass_privacy_policy" = "Tietosuojakäytäntö";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "Pro 7 päiväksi ilmaiseksi";
+"trial_start_body" = "Kaikki muokkaustyökalut ilman mainoksia 7 päivän ajan. Ei maksua, ei rekisteröitymistä.";
+"trial_start_after" = "Sen jälkeen appi pysyy ilmaisena. Mainokset tai ostos rahoittavat sen kehitystä.";
+"trial_privacy" = "Sitä, mitä luet ja muokkaat, ei seurata. Dokumenttisi eivät koskaan poistu laitteeltasi.";
+"trial_got_it" = "Selvä";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Jos haluat jatkaa Pro-version käyttöä ilmaisten päivien jälkeen, voit tilata nyt. Vuotesi alkaa tänään.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Ilmaiset Pro-päiväsi ovat päättyneet";
+"trial_end_body" = "Mitään ei veloiteta. Appi pysyy ilmaisena, ja mainokset tai ostos rahoittavat sen kehitystä.";
+"trial_choose_ads" = "Tue meitä mainoksilla";
+"trial_ads_note" = "Ilmainen. Yksi pieni banneri, ei koskaan koko näytön mainoksia. Mainokset tulevat Googlelta ja sen kumppaneilta, jotka saattavat seuraavaksi pyytää suostumustasi.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Alueellasi ei tarvitse tehdä mainosten tietosuojavalintoja.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Lisää tekstityökaluja";
+"tool_group_table" = "Taulukko";
+"tool_group_back" = "Takaisin kaikkiin työkaluihin";
+"tool_size_smaller" = "Pienempi teksti";
+"tool_size_larger" = "Suurempi teksti";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Värit";
+"color_recent" = "Viimeaikaiset värit";
+"color_document" = "Tämän sivun värit";
+"color_no_fill" = "Ei täyttöä";
+"color_white" = "Valkoinen";
+"color_gray" = "Harmaa";
+"color_orange" = "Oranssi";
+"color_purple" = "Violetti";
+"color_lightest" = "Hyvin vaalea %@";
+"color_light" = "Vaalea %@";
+"color_standard" = "%@";
+"color_dark" = "Tumma %@";
+"color_darkest" = "Hyvin tumma %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Uusi dokumentti";
+"new_text_document" = "Tekstidokumentti";
+"new_spreadsheet" = "Laskentataulukko";
+"new_presentation" = "Esitys";
+"new_failed" = "Dokumenttia ei voitu luoda.";
+"pro_offer_new_document" = "Uudet dokumentit ovat Pro-ominaisuus. Avaaminen ja lukeminen pysyvät ilmaisina.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Jaa";
+"menu_cloud_print" = "Tulosta";
+"menu_fullscreen" = "Koko näytön tila";
+"menu_page_borders" = "Näytä sivun reunat";
+"menu_documents_light" = "Pidä dokumentit vaaleina";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Uutta";
+"whats_new_next" = "Seuraava";
+"whats_new_done" = "Valmis";
+"whats_new_page" = "Sivu %1$d/%2$d";
+"whats_new_tools_title" = "Näyttöön sopivat muokkaustyökalut";
+"whats_new_tools_body" = "Lihavointi, kursivointi ja alleviivaus eivät enää vierity pois näkyvistä. Aa avaa yliviivauksen, tekstin koon ja tasauksen.";
+"whats_new_new_title" = "Uudet dokumentit";
+"whats_new_new_body" = "Aloita tekstidokumentti, laskentataulukko tai esitys tiedostoselaimen Luo dokumentti -toiminnolla.";
+"whats_new_read_body" = "Valikko lukee dokumentin ääneen siitä kohdasta, jossa olet, ja merkitsee jokaisen sanan sitä lausuttaessa.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Asetukset";
+"settings_documents" = "Dokumentit";
+"settings_privacy" = "Tietosuoja";
+"settings_about" = "Tietoja";
+"settings_help" = "Ohje";
+"settings_version" = "Versio %@";
+"landing_pagination_title" = "Näytä sivun reunat";
+"landing_pagination_body" = "Säilytä tulostetun sivun sivumarginaalit sen sijaan, että sivu täyttäisi näytön.";
+"menu_privacy_options" = "Mainosten tietosuoja-asetukset";
+"privacy_options_unavailable" = "Mainosten tietosuoja-asetukset eivät ole nyt käytettävissä. Yritä myöhemmin uudelleen.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Valmis";
+"tts_status_initializing" = "Valmistellaan ääntä…";
+"tts_status_reading" = "Luetaan…";
+"tts_status_paused" = "Keskeytetty.";
+"tts_status_finished" = "Valmis.";
+"tts_status_failed" = "Ääneen lukeminen ei ole käytettävissä.";
+"menu_present" = "Esitä";
+"present_end" = "Lopeta diaesitys";
+"menu_page_by_page" = "Sivu kerrallaan";
+"tool_group_slides" = "Diat";
+"tool_add_slide" = "Lisää dia tämän jälkeen";
+"tool_delete_slide" = "Poista dia";
+"tool_move_slide_earlier" = "Siirrä diaa ylöspäin";
+"tool_move_slide_later" = "Siirrä diaa alaspäin";
+"slide_layout_title" = "Uuden dian asettelu";
+"pro_feature_slides" = "Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, uudet tai yhdistetyt kappaleet sekä diojen lisääminen, poistaminen tai siirtäminen ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.";
+"edit_refused_last_slide" = "Esityksessä on oltava vähintään yksi dia.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Appi päivitettiin";
+"whats_new_hint_see" = "Katso uutuudet";
+"action_unavailable" = "Ei käytettävissä";
+"edit_refused_encrypted" = "Salasanalla suojattuja dokumentteja ei voi vielä muokata.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Yläindeksi";
+"edit_subscript" = "Alaindeksi";
+"edit_bullets" = "Luettelomerkit";
+"edit_numbering" = "Numerointi";
+"edit_indent" = "Nosta luettelotasoa";
+"edit_outdent" = "Laske luettelotasoa";
+"tool_group_lists" = "Luettelot";
+"tool_group_insert" = "Lisää";
+"edit_insert_picture" = "Lisää kuva";
+"edit_insert_comment" = "Lisää kommentti";
+"edit_insert_table" = "Lisää taulukko";
+"edit_delete_table" = "Poista taulukko";
+"comment_text" = "Kommentti";
+"comment_author" = "Nimesi";
+"picture_failed" = "Kuvaa ei voitu lisätä.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Allekirjoitus";
+"sign_title" = "Piirrä allekirjoituksesi";
+"sign_new" = "Piirrä uusi allekirjoitus";
+"sign_clear" = "Tyhjennä";
+"sign_hint" = "Napauta kohtaa, johon allekirjoitus tulee.";
+"sign_keep_document" = "Käytä vain tässä dokumentissa";
+"sign_keep_device" = "Säilytä vain tällä laitteella";
+"sign_keep_backups" = "Säilytä myös varmuuskopioissa, kuten iCloudissa";
+"tool_group_pages" = "Sivut";
+"page_rotate" = "Kierrä sivua";
+"page_add" = "Lisää tyhjä sivu tämän jälkeen";
+"page_delete" = "Poista sivu";
+"page_move_earlier" = "Siirrä sivua ylöspäin";
+"page_move_later" = "Siirrä sivua alaspäin";
+"edit_refused_last_page" = "PDF:ään on jäätävä vähintään yksi sen alkuperäisistä sivuista.";

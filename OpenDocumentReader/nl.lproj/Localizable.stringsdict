@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d formulecel toont een resultaat dat door je wijziging verouderd is. Bij het bewaren wordt het waar mogelijk opnieuw berekend.</string>
+			<key>other</key>
+			<string>%d formulecellen tonen resultaten die door je wijziging verouderd zijn. Bij het bewaren worden ze waar mogelijk opnieuw berekend.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d formulecel toont een resultaat dat door je wijziging verouderd is. Bij het bewaren wordt het waar mogelijk opnieuw berekend. Live-totalen zijn er in Pro.</string>
+			<key>other</key>
+			<string>%d formulecellen tonen resultaten die door je wijziging verouderd zijn. Bij het bewaren worden ze waar mogelijk opnieuw berekend. Live-totalen zijn er in Pro.</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Gratis Pro: nog %d dag</string>
+			<key>other</key>
+			<string>Gratis Pro: nog %d dagen</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d dag</string>
+			<key>other</key>
+			<string>Pro · %d dagen</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

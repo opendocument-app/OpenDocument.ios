@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>सूत्र वाला %d सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है।</string>
+			<key>other</key>
+			<string>सूत्र वाले %d सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है।</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>सूत्र वाला %d सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</string>
+			<key>other</key>
+			<string>सूत्र वाले %d सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>मुफ़्त Pro: %d दिन बाकी</string>
+			<key>other</key>
+			<string>मुफ़्त Pro: %d दिन बाकी</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d दिन</string>
+			<key>other</key>
+			<string>Pro · %d दिन</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

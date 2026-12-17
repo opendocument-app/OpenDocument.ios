@@ -1,0 +1,326 @@
+/*  */
+"toast_error_generic" = "कुछ गड़बड़ हो गई। फ़ाइल नहीं खुल सकी।";
+
+/*  */
+"ok" = "ठीक है";
+
+/*  */
+"alert_unsaved_changes" = "आपके बदलाव सहेजे नहीं गए हैं";
+
+/*  */
+"alert_save_now" = "उन्हें अभी सहेजें?";
+
+/*  */
+"yes" = "हाँ";
+
+/*  */
+"no" = "नहीं";
+
+/*  */
+"menu_edit" = "दस्तावेज़ संपादित करें";
+
+/*  */
+"action_edit_save" = "सहेजें";
+
+/*  */
+"menu_discard_changes" = "बदलाव छोड़ें";
+
+/*  */
+"cancel" = "रद्द करें";
+
+/*  */
+"toast_edit_status_saved" = "दस्तावेज़ सहेजा गया";
+
+/*  */
+"toast_error_save_failed" = "फ़ाइल सहेजी नहीं जा सकी। कृपया support@opendocument.app पर संपर्क करें";
+
+/*  */
+"toast_error_password_protected" = "यह दस्तावेज़ पासवर्ड से सुरक्षित है";
+
+/*  */
+"back_to_documents" = "दस्तावेज़ों पर वापस जाएँ";
+
+/*  */
+"loading" = "लोड हो रहा है";
+
+/*  */
+"error" = "त्रुटि";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "ट्रैकिंग अनुमति";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS ट्रैकिंग की अनुमति एक बार माँगता है। आप इसे कभी भी सेटिंग्ज़ में, गोपनीयता और सुरक्षा → ट्रैकिंग के अंतर्गत बदल सकते हैं। वहाँ इसे बदलने पर ऐप बंद हो जाता है।";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "सेटिंग्ज़ खोलें";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "हमारा समर्थन करें";
+"house_ad_support_headline" = "OpenDocument Reader का समर्थन करें";
+"house_ad_support_subline" = "Pro लें — कभी कोई विज्ञापन नहीं";
+
+"house_ad_adfree_short" = "बिना विज्ञापन पढ़ें";
+"house_ad_adfree_headline" = "बिना विज्ञापन पढ़ें";
+"house_ad_adfree_subline" = "ODR Pro — एक बार की खरीद";
+
+"house_ad_source_short" = "ओपन सोर्स";
+"house_ad_source_headline" = "ओपन सोर्स, और मुफ़्त";
+"house_ad_source_subline" = "Pro इसका खर्च उठाता है — और विज्ञापन हटाता है";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Pro अपनाएँ";
+"house_ad_cta_get_pro" = "Pro लें";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "यह फ़ाइल नहीं खुल सकी";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "फ़ाइल ख़राब हो सकती है, या हमारी ओर से कुछ गड़बड़ हुई है। अगर आपको लगता है कि फ़ाइल ठीक है, तो हमें support@opendocument.app पर बताएँ";
+
+/* Opens a mail to support */
+"action_contact" = "संपर्क";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "यह फ़ाइल प्रारूप समर्थित नहीं है। इसे किसी दूसरे ऐप में खोलकर देखें।";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "बोल्ड";
+"edit_italic" = "इटैलिक";
+"edit_underline" = "रेखांकित";
+"edit_strikethrough" = "स्ट्राइकथ्रू";
+"edit_text_color" = "टेक्स्ट का रंग";
+"edit_highlight" = "हाइलाइट";
+"edit_font_size" = "टेक्स्ट का आकार";
+"edit_fill" = "रंग भरें";
+"edit_align" = "अलाइन करें";
+"edit_align_left" = "बाएँ";
+"edit_align_center" = "बीच में";
+"edit_align_right" = "दाएँ";
+"edit_align_justify" = "दोनों ओर";
+"edit_rows" = "पंक्तियाँ";
+"edit_columns" = "कॉलम";
+"edit_insert_rows_above" = "ऊपर पंक्ति डालें";
+"edit_insert_rows_below" = "नीचे पंक्ति डालें";
+"edit_delete_rows" = "पंक्ति हटाएँ";
+"edit_insert_columns_left" = "बाईं ओर कॉलम डालें";
+"edit_insert_columns_right" = "दाईं ओर कॉलम डालें";
+"edit_delete_columns" = "कॉलम हटाएँ";
+"edit_undo" = "पूर्ववत करें";
+"edit_redo" = "फिर से करें";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "टेक्स्ट जोड़ने के लिए टैप करें";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "पढ़कर सुनाएँ";
+"read_aloud_play" = "चलाएँ";
+"read_aloud_pause" = "रोकें";
+"read_aloud_next" = "अगला";
+"read_aloud_previous" = "पिछला";
+
+/* The marks a PDF takes */
+"mark_pdf" = "यह PDF चिह्नित करें";
+"mark_highlight" = "हाइलाइट";
+"mark_underline" = "रेखांकन";
+"mark_strike_out" = "स्ट्राइकथ्रू";
+"mark_squiggly" = "लहरदार रेखांकन";
+"mark_draw" = "ड्रॉ करें";
+
+/* The colors the menus offer */
+"color_black" = "काला";
+"color_red" = "लाल";
+"color_blue" = "नीला";
+"color_green" = "हरा";
+"color_yellow" = "पीला";
+"color_pink" = "गुलाबी";
+"color_none" = "कोई हाइलाइट नहीं";
+"color_custom" = "अन्य रंग…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "इस सेल में एक सूत्र है, इसलिए यह जैसा है वैसा ही रहेगा।";
+"edit_refused_formula_input" = "सूत्र टाइप करना अभी समर्थित नहीं है।";
+"edit_refused_array" = "यह सेल एक ऐरे सूत्र का हिस्सा है, इसलिए यह जैसा है वैसा ही रहेगा।";
+"edit_refused_formula_invalid" = "यह सूत्र मान्य नहीं है।";
+"edit_refused_rich" = "इस सेल में सादे टेक्स्ट से अधिक है, इसलिए यह जैसा है वैसा ही रहेगा।";
+"edit_refused_generic" = "यह संपादन यहाँ संभव नहीं है।";
+"edit_refused_new_line" = "अनुच्छेद के भीतर लाइन ब्रेक सहेजा नहीं जा सकता। नए अनुच्छेद के लिए Return दबाएँ।";
+"edit_refused_read_only" = "यह दस्तावेज़ संपादित नहीं किया जा सकता।";
+"edit_refused_range" = "कोई संपादन किसी चित्र या तालिका के पार नहीं जा सकता।";
+"edit_refused_sheet_cut" = "यह शीट पूरी दिखाने के लिए बहुत बड़ी है। केवल स्क्रीन पर दिख रहा हिस्सा संपादित किया जा सकता है।";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro सुविधा";
+"pro_feature_formatting" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, तालिकाएँ, टिप्पणियाँ, और नए या जोड़े गए अनुच्छेद Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
+"pro_feature_pdf" = "PDF पर रेखांकन, स्ट्राइकथ्रू, ड्रॉइंग, हस्ताक्षर, और पृष्ठ घुमाना, खिसकाना, जोड़ना या हटाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
+"pro_feature_sheet" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, अलाइनमेंट, सूत्र, और पंक्तियाँ व कॉलम डालना या हटाना Pro सुविधाएँ हैं। रंग भरना मुफ़्त है।";
+"not_now" = "अभी नहीं";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "चिह्नित करने के लिए टेक्स्ट चुनें, फिर कोई टूल।";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "OpenDocument Reader का समर्थन करें";
+"pass_why" = "OpenDocument Reader को एक छोटी टीम बनाती है। यह ऐप आपको ट्रैक नहीं करता, लेकिन मुफ़्त वर्शन के विज्ञापन कर सकते हैं। आपकी खरीद से विज्ञापन हट जाते हैं और अपडेट व नई सुविधाओं का खर्च निकलता है।";
+"pass_buy" = "%@ प्रति साल में सदस्यता लें";
+"pass_buy_no_price" = "सदस्यता लें";
+"pass_get_pro" = "एक बार भुगतान करें: Pro ऐप लें";
+"pass_unlocked" = "धन्यवाद! Pro सुविधाएँ अब चालू हैं।";
+"pass_unlocked_editing" = "धन्यवाद! हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।";
+"pass_restored" = "आपकी खरीद बहाल हो गई है। Pro सुविधाएँ चालू हैं।";
+"pass_restored_editing" = "आपकी खरीद बहाल हो गई है। हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।";
+"pass_on_editing" = "Pro सुविधाएँ चालू हैं। हर Pro टूल इस्तेमाल करने के लिए संपादन मोड से बाहर निकलें।";
+"menu_support" = "ऐप का समर्थन करें";
+"pass_terms" = "1 साल के लिए कोई विज्ञापन नहीं और सभी Pro सुविधाएँ। हर साल रिन्यू होती है। App Store में कभी भी रद्द करें।";
+"pass_unavailable" = "App Store उपलब्ध नहीं है। App Store में साइन इन करें और फिर से कोशिश करें।";
+"pass_restore" = "खरीद बहाल करें";
+"pass_nothing_to_restore" = "कोई सक्रिय सदस्यता नहीं मिली।";
+"pass_terms_of_use" = "उपयोग की शर्तें";
+"pass_privacy_policy" = "गोपनीयता नीति";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 दिनों के लिए Pro मुफ़्त";
+"trial_start_body" = "7 दिनों तक संपादन के सभी टूल और कोई विज्ञापन नहीं। न कोई भुगतान, न साइन-अप।";
+"trial_start_after" = "उसके बाद भी ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।";
+"trial_privacy" = "आप जो पढ़ते और संपादित करते हैं, वह ट्रैक नहीं किया जाता। आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।";
+"trial_got_it" = "समझ गए";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "अगर आप मुफ़्त दिनों के बाद भी Pro रखना चाहते हैं, तो अभी सदस्यता ले सकते हैं। आपका साल आज से शुरू होता है।";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Pro के मुफ़्त दिन पूरे हो गए हैं";
+"trial_end_body" = "आपसे कोई शुल्क नहीं लिया गया है। ऐप मुफ़्त रहता है, और विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।";
+"trial_choose_ads" = "विज्ञापनों से हमारा समर्थन करें";
+"trial_ads_note" = "मुफ़्त। बस एक छोटा बैनर, कभी फ़ुल स्क्रीन नहीं। विज्ञापन Google और उसके पार्टनर दिखाते हैं, जो इसके बाद आपसे सहमति माँग सकते हैं।";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "आपके क्षेत्र में विज्ञापन गोपनीयता से जुड़ा कोई विकल्प नहीं है।";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "और टेक्स्ट टूल";
+"tool_group_table" = "तालिका";
+"tool_group_back" = "सभी टूल पर वापस जाएँ";
+"tool_size_smaller" = "छोटा टेक्स्ट";
+"tool_size_larger" = "बड़ा टेक्स्ट";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "रंग";
+"color_recent" = "हाल के रंग";
+"color_document" = "इस पृष्ठ के रंग";
+"color_no_fill" = "कोई रंग नहीं";
+"color_white" = "सफ़ेद";
+"color_gray" = "स्लेटी";
+"color_orange" = "नारंगी";
+"color_purple" = "बैंगनी";
+"color_lightest" = "बहुत हल्का %@";
+"color_light" = "हल्का %@";
+"color_standard" = "%@";
+"color_dark" = "गहरा %@";
+"color_darkest" = "बहुत गहरा %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "नया दस्तावेज़";
+"new_text_document" = "टेक्स्ट दस्तावेज़";
+"new_spreadsheet" = "स्प्रेडशीट";
+"new_presentation" = "प्रेज़ेंटेशन";
+"new_failed" = "दस्तावेज़ नहीं बनाया जा सका।";
+"pro_offer_new_document" = "नए दस्तावेज़ बनाना Pro सुविधा है। खोलना और पढ़ना मुफ़्त रहता है।";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "शेयर करें";
+"menu_cloud_print" = "प्रिंट करें";
+"menu_fullscreen" = "फ़ुल स्क्रीन मोड";
+"menu_page_borders" = "पृष्ठ के किनारे दिखाएँ";
+"menu_documents_light" = "दस्तावेज़ लाइट मोड में रखें";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "नया क्या है";
+"whats_new_next" = "अगला";
+"whats_new_done" = "हो गया";
+"whats_new_page" = "पृष्ठ %2$d में से %1$d";
+"whats_new_tools_title" = "स्क्रीन में समाने वाले संपादन टूल";
+"whats_new_tools_body" = "बोल्ड, इटैलिक और रेखांकित अब स्क्रॉल होकर ओझल नहीं होते। Aa से स्ट्राइकथ्रू, टेक्स्ट का आकार और अलाइनमेंट खुलते हैं।";
+"whats_new_new_title" = "नए दस्तावेज़";
+"whats_new_new_body" = "फ़ाइल ब्राउज़र में ‘दस्तावेज़ बनाएँ’ से टेक्स्ट दस्तावेज़, स्प्रेडशीट या प्रेज़ेंटेशन शुरू करें।";
+"whats_new_read_body" = "मेनू दस्तावेज़ को वहीं से पढ़कर सुनाता है जहाँ आप हैं, और बोले जाते समय हर शब्द को चिह्नित करता है।";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "सेटिंग्ज़";
+"settings_documents" = "दस्तावेज़";
+"settings_privacy" = "गोपनीयता";
+"settings_about" = "परिचय";
+"settings_help" = "सहायता";
+"settings_version" = "वर्शन %@";
+"landing_pagination_title" = "पृष्ठ के किनारे दिखाएँ";
+"landing_pagination_body" = "स्क्रीन भरने के बजाय छपे पृष्ठ की तरह दाएँ-बाएँ हाशिये रखें।";
+"menu_privacy_options" = "विज्ञापन गोपनीयता सेटिंग्ज़";
+"privacy_options_unavailable" = "विज्ञापन गोपनीयता सेटिंग्ज़ अभी उपलब्ध नहीं हैं। बाद में फिर से कोशिश करें।";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "हो गया";
+"tts_status_initializing" = "आवाज़ तैयार की जा रही है…";
+"tts_status_reading" = "पढ़ा जा रहा है…";
+"tts_status_paused" = "रुका हुआ।";
+"tts_status_finished" = "समाप्त।";
+"tts_status_failed" = "पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।";
+"menu_present" = "प्रस्तुत करें";
+"present_end" = "स्लाइड शो समाप्त करें";
+"menu_page_by_page" = "एक-एक पृष्ठ";
+"tool_group_slides" = "स्लाइड";
+"tool_add_slide" = "इसके बाद स्लाइड जोड़ें";
+"tool_delete_slide" = "स्लाइड हटाएँ";
+"tool_move_slide_earlier" = "स्लाइड ऊपर ले जाएँ";
+"tool_move_slide_later" = "स्लाइड नीचे ले जाएँ";
+"slide_layout_title" = "नई स्लाइड का लेआउट";
+"pro_feature_slides" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, नए या जोड़े गए अनुच्छेद, और स्लाइड जोड़ना, हटाना या खिसकाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
+"edit_refused_last_slide" = "प्रेज़ेंटेशन में कम से कम एक स्लाइड होनी चाहिए।";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "ऐप अपडेट हो गया है";
+"whats_new_hint_see" = "देखें क्या नया है";
+"action_unavailable" = "उपलब्ध नहीं";
+"edit_refused_encrypted" = "पासवर्ड से सुरक्षित दस्तावेज़ अभी संपादित नहीं किए जा सकते।";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "सुपरस्क्रिप्ट";
+"edit_subscript" = "सबस्क्रिप्ट";
+"edit_bullets" = "बुलेट";
+"edit_numbering" = "क्रमांकन";
+"edit_indent" = "सूची स्तर बढ़ाएँ";
+"edit_outdent" = "सूची स्तर घटाएँ";
+"tool_group_lists" = "सूचियाँ";
+"tool_group_insert" = "डालें";
+"edit_insert_picture" = "चित्र डालें";
+"edit_insert_comment" = "टिप्पणी डालें";
+"edit_insert_table" = "तालिका डालें";
+"edit_delete_table" = "तालिका हटाएँ";
+"comment_text" = "टिप्पणी";
+"comment_author" = "आपका नाम";
+"picture_failed" = "चित्र नहीं जोड़ा जा सका।";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "हस्ताक्षर";
+"sign_title" = "अपना हस्ताक्षर बनाएँ";
+"sign_new" = "नया हस्ताक्षर बनाएँ";
+"sign_clear" = "साफ़ करें";
+"sign_hint" = "जहाँ हस्ताक्षर लगाना है, वहाँ टैप करें।";
+"sign_keep_document" = "केवल इस दस्तावेज़ में उपयोग करें";
+"sign_keep_device" = "केवल इस डिवाइस पर रखें";
+"sign_keep_backups" = "रखें, iCloud जैसे बैकअप में भी";
+"tool_group_pages" = "पृष्ठ";
+"page_rotate" = "पृष्ठ घुमाएँ";
+"page_add" = "इसके बाद खाली पृष्ठ जोड़ें";
+"page_delete" = "पृष्ठ हटाएँ";
+"page_move_earlier" = "पृष्ठ ऊपर ले जाएँ";
+"page_move_later" = "पृष्ठ नीचे ले जाएँ";
+"edit_refused_last_page" = "PDF में उसका अपना कम से कम एक पृष्ठ होना चाहिए।";

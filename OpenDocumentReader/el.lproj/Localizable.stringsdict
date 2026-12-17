@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d κελί τύπου δείχνει αποτέλεσμα που έπαψε να ισχύει μετά την αλλαγή σας. Με την αποθήκευση υπολογίζεται ξανά όπου είναι δυνατό.</string>
+			<key>other</key>
+			<string>%d κελιά τύπων δείχνουν αποτελέσματα που έπαψαν να ισχύουν μετά την αλλαγή σας. Με την αποθήκευση υπολογίζονται ξανά όπου είναι δυνατό.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d κελί τύπου δείχνει αποτέλεσμα που έπαψε να ισχύει μετά την αλλαγή σας. Με την αποθήκευση υπολογίζεται ξανά όπου είναι δυνατό. Τα σύνολα σε πραγματικό χρόνο είναι στο Pro.</string>
+			<key>other</key>
+			<string>%d κελιά τύπων δείχνουν αποτελέσματα που έπαψαν να ισχύουν μετά την αλλαγή σας. Με την αποθήκευση υπολογίζονται ξανά όπου είναι δυνατό. Τα σύνολα σε πραγματικό χρόνο είναι στο Pro.</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Δωρεάν Pro: απομένει %d ημέρα</string>
+			<key>other</key>
+			<string>Δωρεάν Pro: απομένουν %d ημέρες</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d ημέρα</string>
+			<key>other</key>
+			<string>Pro · %d ημέρες</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

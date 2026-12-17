@@ -1,0 +1,326 @@
+/*  */
+"toast_error_generic" = "發生問題。無法打開檔案。";
+
+/*  */
+"ok" = "好";
+
+/*  */
+"alert_unsaved_changes" = "你有未儲存的變更";
+
+/*  */
+"alert_save_now" = "要現在儲存嗎？";
+
+/*  */
+"yes" = "是";
+
+/*  */
+"no" = "否";
+
+/*  */
+"menu_edit" = "編輯文件";
+
+/*  */
+"action_edit_save" = "儲存";
+
+/*  */
+"menu_discard_changes" = "捨棄變更";
+
+/*  */
+"cancel" = "取消";
+
+/*  */
+"toast_edit_status_saved" = "文件已儲存";
+
+/*  */
+"toast_error_save_failed" = "無法儲存檔案。請聯絡 support@opendocument.app";
+
+/*  */
+"toast_error_password_protected" = "此文件受密碼保護";
+
+/*  */
+"back_to_documents" = "返回文件";
+
+/*  */
+"loading" = "載入中";
+
+/*  */
+"error" = "錯誤";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "追蹤權限";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS 只會詢問一次追蹤權限。你可以隨時在「設定」的「隱私權與安全性」→「追蹤」中更改。在該處更改會關閉 App。";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "打開設定";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "支持我們";
+"house_ad_support_headline" = "支持 OpenDocument Reader";
+"house_ad_support_subline" = "取得 Pro — 永遠沒有廣告";
+
+"house_ad_adfree_short" = "無廣告閱讀";
+"house_ad_adfree_headline" = "無廣告閱讀";
+"house_ad_adfree_subline" = "ODR Pro — 一次性購買";
+
+"house_ad_source_short" = "開放原始碼";
+"house_ad_source_headline" = "開放原始碼，持續免費";
+"house_ad_source_subline" = "購買 Pro 支持開發，還能移除廣告";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "升級 Pro";
+"house_ad_cta_get_pro" = "取得 Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "無法打開此檔案";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "檔案可能已損毀，或是我們這邊出了問題。如果你認為檔案沒有問題，請寫信到 support@opendocument.app 告訴我們";
+
+/* Opens a mail to support */
+"action_contact" = "聯絡";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "不支援的檔案格式。請試著用其他 App 打開。";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "粗體";
+"edit_italic" = "斜體";
+"edit_underline" = "底線";
+"edit_strikethrough" = "刪除線";
+"edit_text_color" = "文字顏色";
+"edit_highlight" = "螢光標示";
+"edit_font_size" = "文字大小";
+"edit_fill" = "填滿色彩";
+"edit_align" = "對齊";
+"edit_align_left" = "靠左";
+"edit_align_center" = "置中";
+"edit_align_right" = "靠右";
+"edit_align_justify" = "左右對齊";
+"edit_rows" = "列";
+"edit_columns" = "欄";
+"edit_insert_rows_above" = "在上方插入列";
+"edit_insert_rows_below" = "在下方插入列";
+"edit_delete_rows" = "刪除列";
+"edit_insert_columns_left" = "在左側插入欄";
+"edit_insert_columns_right" = "在右側插入欄";
+"edit_delete_columns" = "刪除欄";
+"edit_undo" = "還原";
+"edit_redo" = "重做";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "點一下以加入文字";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "朗讀";
+"read_aloud_play" = "播放";
+"read_aloud_pause" = "暫停";
+"read_aloud_next" = "下一個";
+"read_aloud_previous" = "上一個";
+
+/* The marks a PDF takes */
+"mark_pdf" = "標註此 PDF";
+"mark_highlight" = "螢光標示";
+"mark_underline" = "底線";
+"mark_strike_out" = "刪除線";
+"mark_squiggly" = "波浪底線";
+"mark_draw" = "繪圖";
+
+/* The colors the menus offer */
+"color_black" = "黑色";
+"color_red" = "紅色";
+"color_blue" = "藍色";
+"color_green" = "綠色";
+"color_yellow" = "黃色";
+"color_pink" = "粉紅色";
+"color_none" = "無螢光標示";
+"color_custom" = "其他顏色…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "該儲存格含有公式，將維持原狀。";
+"edit_refused_formula_input" = "尚不支援輸入公式。";
+"edit_refused_array" = "該儲存格屬於陣列公式的一部分，將維持原狀。";
+"edit_refused_formula_invalid" = "該公式無效。";
+"edit_refused_rich" = "該儲存格含有純文字以外的內容，將維持原狀。";
+"edit_refused_generic" = "此處無法進行該編輯。";
+"edit_refused_new_line" = "段落內的換行無法儲存。請按「換行」鍵開始新段落。";
+"edit_refused_read_only" = "此文件無法編輯。";
+"edit_refused_range" = "編輯範圍不能跨越圖片或表格。";
+"edit_refused_sheet_cut" = "此工作表太大，無法完整顯示。只能編輯螢幕上顯示的部分。";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro 功能";
+"pro_feature_formatting" = "粗體、斜體、顏色、文字大小、清單、圖片、表格、註解，以及新增或合併段落都是 Pro 功能。螢光筆可免費使用。";
+"pro_feature_pdf" = "PDF 的底線、刪除線、繪圖、簽名，以及旋轉、移動、加入或刪除頁面都是 Pro 功能。螢光筆可免費使用。";
+"pro_feature_sheet" = "粗體、斜體、顏色、文字大小、對齊方式、公式，以及插入或刪除列與欄都是 Pro 功能。填滿色彩可免費使用。";
+"not_now" = "現在不要";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "先選取文字，再選擇工具來標註。";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "支持 OpenDocument Reader";
+"pass_why" = "OpenDocument Reader 由一個小團隊開發。App 本身不會追蹤你，但免費版中的廣告可能會。你的購買會移除廣告，並支付更新與新功能的開發費用。";
+"pass_buy" = "訂閱：每年 %@";
+"pass_buy_no_price" = "訂閱";
+"pass_get_pro" = "一次付費：取得 Pro App";
+"pass_unlocked" = "謝謝你！Pro 功能現已開啟。";
+"pass_unlocked_editing" = "謝謝你！離開編輯模式即可使用所有 Pro 工具。";
+"pass_restored" = "你的購買項目已回復。Pro 功能已開啟。";
+"pass_restored_editing" = "你的購買項目已回復。離開編輯模式即可使用所有 Pro 工具。";
+"pass_on_editing" = "Pro 功能已開啟。離開編輯模式即可使用所有 Pro 工具。";
+"menu_support" = "支持此 App";
+"pass_terms" = "1 年內無廣告並可使用所有 Pro 功能。每年自動續訂。可隨時在 App Store 中取消。";
+"pass_unavailable" = "無法使用 App Store。請登入 App Store 後再試一次。";
+"pass_restore" = "回復購買項目";
+"pass_nothing_to_restore" = "找不到有效的訂閱。";
+"pass_terms_of_use" = "使用條款";
+"pass_privacy_policy" = "隱私權政策";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "免費享有 7 天 Pro";
+"trial_start_body" = "7 天內可使用所有編輯工具，而且沒有廣告。無需付款，無需註冊。";
+"trial_start_after" = "之後 App 仍可免費使用，開發費用則由廣告或購買來支應。";
+"trial_privacy" = "你閱讀和編輯的內容不會被追蹤。你的文件絕不會離開你的裝置。";
+"trial_got_it" = "知道了";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@，Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "如果你想在免費天數結束後繼續使用 Pro，可以現在訂閱。你的一年從今天開始計算。";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "你的免費 Pro 天數已結束";
+"trial_end_body" = "不會收取任何費用。App 仍可免費使用，開發費用則由廣告或購買來支應。";
+"trial_choose_ads" = "以廣告支持我們";
+"trial_ads_note" = "免費。只有一個小橫幅，絕不全螢幕。廣告來自 Google 及其合作夥伴，他們接下來可能會徵求你的同意。";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "你所在的地區沒有需要設定的廣告隱私選項。";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "更多文字工具";
+"tool_group_table" = "表格";
+"tool_group_back" = "返回所有工具";
+"tool_size_smaller" = "縮小文字";
+"tool_size_larger" = "放大文字";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "顏色";
+"color_recent" = "最近使用的顏色";
+"color_document" = "此頁面上的顏色";
+"color_no_fill" = "無填滿";
+"color_white" = "白色";
+"color_gray" = "灰色";
+"color_orange" = "橘色";
+"color_purple" = "紫色";
+"color_lightest" = "極淺%@";
+"color_light" = "淺%@";
+"color_standard" = "%@";
+"color_dark" = "深%@";
+"color_darkest" = "極深%@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "新增文件";
+"new_text_document" = "文字文件";
+"new_spreadsheet" = "試算表";
+"new_presentation" = "簡報";
+"new_failed" = "無法建立文件。";
+"pro_offer_new_document" = "建立新文件是 Pro 功能。打開和閱讀仍然免費。";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "分享";
+"menu_cloud_print" = "列印";
+"menu_fullscreen" = "全螢幕模式";
+"menu_page_borders" = "顯示頁面邊框";
+"menu_documents_light" = "文件保持淺色";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "新功能";
+"whats_new_next" = "下一步";
+"whats_new_done" = "完成";
+"whats_new_page" = "第 %1$d 頁，共 %2$d 頁";
+"whats_new_tools_title" = "符合螢幕大小的編輯工具";
+"whats_new_tools_body" = "粗體、斜體和底線不會再捲出畫面。點一下 Aa 即可使用刪除線、文字大小和對齊方式。";
+"whats_new_new_title" = "新文件";
+"whats_new_new_body" = "在檔案瀏覽器中點一下「建立文件」，即可新增文字文件、試算表或簡報。";
+"whats_new_read_body" = "選單可從你目前的位置開始朗讀文件，並在念出每個字時加以標示。";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "設定";
+"settings_documents" = "文件";
+"settings_privacy" = "隱私權";
+"settings_about" = "關於";
+"settings_help" = "輔助說明";
+"settings_version" = "版本 %@";
+"landing_pagination_title" = "顯示頁面邊框";
+"landing_pagination_body" = "保留列印頁面的左右邊界，而不是填滿螢幕。";
+"menu_privacy_options" = "廣告隱私設定";
+"privacy_options_unavailable" = "目前無法使用廣告隱私設定。請稍後再試。";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "完成";
+"tts_status_initializing" = "正在準備語音…";
+"tts_status_reading" = "正在朗讀…";
+"tts_status_paused" = "已暫停。";
+"tts_status_finished" = "已完成。";
+"tts_status_failed" = "無法使用朗讀功能。";
+"menu_present" = "放映";
+"present_end" = "結束放映";
+"menu_page_by_page" = "逐頁";
+"tool_group_slides" = "投影片";
+"tool_add_slide" = "在此之後加入投影片";
+"tool_delete_slide" = "刪除投影片";
+"tool_move_slide_earlier" = "上移投影片";
+"tool_move_slide_later" = "下移投影片";
+"slide_layout_title" = "新投影片的版面配置";
+"pro_feature_slides" = "粗體、斜體、顏色、文字大小、清單、圖片、新增或合併段落，以及加入、刪除或移動投影片都是 Pro 功能。螢光筆可免費使用。";
+"edit_refused_last_slide" = "簡報至少需要一張投影片。";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "App 已更新";
+"whats_new_hint_see" = "查看新功能";
+"action_unavailable" = "無法使用";
+"edit_refused_encrypted" = "尚無法編輯受密碼保護的文件。";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "上標";
+"edit_subscript" = "下標";
+"edit_bullets" = "項目符號";
+"edit_numbering" = "編號";
+"edit_indent" = "提高清單層級";
+"edit_outdent" = "降低清單層級";
+"tool_group_lists" = "清單";
+"tool_group_insert" = "插入";
+"edit_insert_picture" = "插入圖片";
+"edit_insert_comment" = "插入註解";
+"edit_insert_table" = "插入表格";
+"edit_delete_table" = "刪除表格";
+"comment_text" = "註解";
+"comment_author" = "你的名字";
+"picture_failed" = "無法加入圖片。";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "簽名";
+"sign_title" = "繪製你的簽名";
+"sign_new" = "繪製新簽名";
+"sign_clear" = "清除";
+"sign_hint" = "點一下簽名要放置的位置。";
+"sign_keep_document" = "僅在此文件中使用";
+"sign_keep_device" = "僅保留在此裝置上";
+"sign_keep_backups" = "保留，也包含在 iCloud 等備份中";
+"tool_group_pages" = "頁面";
+"page_rotate" = "旋轉頁面";
+"page_add" = "在此之後加入空白頁面";
+"page_delete" = "刪除頁面";
+"page_move_earlier" = "上移頁面";
+"page_move_later" = "下移頁面";
+"edit_refused_last_page" = "PDF 至少須保留一頁原有的頁面。";

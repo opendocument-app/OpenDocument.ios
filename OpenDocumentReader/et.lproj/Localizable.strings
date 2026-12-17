@@ -1,0 +1,326 @@
+/*  */
+"toast_error_generic" = "Midagi läks valesti. Faili ei õnnestunud avada.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Sul on salvestamata muudatusi";
+
+/*  */
+"alert_save_now" = "Kas salvestada need nüüd?";
+
+/*  */
+"yes" = "Jah";
+
+/*  */
+"no" = "Ei";
+
+/*  */
+"menu_edit" = "Muuda dokumenti";
+
+/*  */
+"action_edit_save" = "Salvesta";
+
+/*  */
+"menu_discard_changes" = "Loobu muudatustest";
+
+/*  */
+"cancel" = "Tühista";
+
+/*  */
+"toast_edit_status_saved" = "Dokument salvestatud";
+
+/*  */
+"toast_error_save_failed" = "Faili ei õnnestunud salvestada. Võta ühendust aadressil support@opendocument.app";
+
+/*  */
+"toast_error_password_protected" = "See dokument on parooliga kaitstud";
+
+/*  */
+"back_to_documents" = "Tagasi dokumentide juurde";
+
+/*  */
+"loading" = "Laadimine";
+
+/*  */
+"error" = "Viga";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Jälgimisluba";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS küsib jälgimisluba üks kord. Saad seda igal ajal muuta rakenduses Seaded jaotises Privaatsus ja turvalisus → Jälgimine. Seal muutmine sulgeb rakenduse.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Ava Seaded";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Toeta meid";
+"house_ad_support_headline" = "Toeta OpenDocument Readerit";
+"house_ad_support_subline" = "Hangi Pro — reklaamid kaovad jäädavalt";
+
+"house_ad_adfree_short" = "Loe ilma reklaamideta";
+"house_ad_adfree_headline" = "Loe ilma reklaamideta";
+"house_ad_adfree_subline" = "ODR Pro — ühekordne ost";
+
+"house_ad_source_short" = "Avatud lähtekood";
+"house_ad_source_headline" = "Avatud lähtekoodiga ja tasuta";
+"house_ad_source_subline" = "Pro maksab selle kinni — ja eemaldab reklaamid";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Vali Pro";
+"house_ad_cta_get_pro" = "Hangi Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Seda faili ei õnnestunud avada";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Fail võib olla kahjustatud või läks midagi meie poolel valesti. Kui arvad, et fail on korras, anna meile teada aadressil support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Võta ühendust";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Seda failivormingut ei toetata. Proovi fail avada mõnes teises rakenduses.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Paks";
+"edit_italic" = "Kaldkiri";
+"edit_underline" = "Allajoonitud";
+"edit_strikethrough" = "Läbikriipsutatud";
+"edit_text_color" = "Teksti värv";
+"edit_highlight" = "Esiletõst";
+"edit_font_size" = "Teksti suurus";
+"edit_fill" = "Täitevärv";
+"edit_align" = "Joonda";
+"edit_align_left" = "Vasakule";
+"edit_align_center" = "Keskele";
+"edit_align_right" = "Paremale";
+"edit_align_justify" = "Rööpjoondus";
+"edit_rows" = "Read";
+"edit_columns" = "Veerud";
+"edit_insert_rows_above" = "Lisa rida ülespoole";
+"edit_insert_rows_below" = "Lisa rida allapoole";
+"edit_delete_rows" = "Kustuta rida";
+"edit_insert_columns_left" = "Lisa veerg vasakule";
+"edit_insert_columns_right" = "Lisa veerg paremale";
+"edit_delete_columns" = "Kustuta veerg";
+"edit_undo" = "Võta tagasi";
+"edit_redo" = "Tee uuesti";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Puuduta teksti lisamiseks";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Loe ette";
+"read_aloud_play" = "Esita";
+"read_aloud_pause" = "Peata";
+"read_aloud_next" = "Järgmine";
+"read_aloud_previous" = "Eelmine";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Märgista see PDF";
+"mark_highlight" = "Esiletõst";
+"mark_underline" = "Allajoonimine";
+"mark_strike_out" = "Läbikriipsutus";
+"mark_squiggly" = "Lainjas allajoonimine";
+"mark_draw" = "Joonista";
+
+/* The colors the menus offer */
+"color_black" = "Must";
+"color_red" = "Punane";
+"color_blue" = "Sinine";
+"color_green" = "Roheline";
+"color_yellow" = "Kollane";
+"color_pink" = "Roosa";
+"color_none" = "Esiletõstuta";
+"color_custom" = "Muu värv…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Selles lahtris on valem ja see jääb nii, nagu on.";
+"edit_refused_formula_input" = "Valemi sisestamist veel ei toetata.";
+"edit_refused_array" = "See lahter on osa massiivivalemist ja jääb nii, nagu on.";
+"edit_refused_formula_invalid" = "See valem ei ole kehtiv.";
+"edit_refused_rich" = "Selles lahtris on rohkem kui lihttekst ja see jääb nii, nagu on.";
+"edit_refused_generic" = "See muudatus pole siin võimalik.";
+"edit_refused_new_line" = "Reavahetust lõigu sees ei saa salvestada. Uue lõigu jaoks vajuta Return.";
+"edit_refused_read_only" = "Seda dokumenti ei saa muuta.";
+"edit_refused_range" = "Muudatus ei saa ulatuda üle pildi ega tabeli.";
+"edit_refused_sheet_cut" = "See tööleht on liiga suur, et seda tervikuna kuvada. Muuta saab ainult ekraanil olevat osa.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro-funktsioon";
+"pro_feature_formatting" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, tabelid, kommentaarid ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.";
+"pro_feature_pdf" = "Allajoonimine, läbikriipsutus, joonistamine, allkirjastamine ning PDF-i lehtede pööramine, liigutamine, lisamine või kustutamine on Pro-funktsioonid. Esiletõstmine on tasuta.";
+"pro_feature_sheet" = "Paks kiri, kaldkiri, värvid, teksti suurus, joondus, valemid ning ridade ja veergude lisamine või kustutamine on Pro-funktsioonid. Täitevärv on tasuta.";
+"not_now" = "Mitte praegu";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Vali tekst ja siis tööriist, et see märgistada.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Toeta OpenDocument Readerit";
+"pass_why" = "OpenDocument Readerit teeb väike meeskond. Rakendus ei jälgi sind, kuid tasuta versiooni reklaamid võivad seda teha. Sinu ost eemaldab reklaamid ning rahastab uuendusi ja uusi funktsioone.";
+"pass_buy" = "Telli hinnaga %@ aastas";
+"pass_buy_no_price" = "Telli";
+"pass_get_pro" = "Maksa üks kord: hangi Pro-rakendus";
+"pass_unlocked" = "Aitäh! Pro-funktsioonid on nüüd sisse lülitatud.";
+"pass_unlocked_editing" = "Aitäh! Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.";
+"pass_restored" = "Sinu ost on taastatud. Pro-funktsioonid on sisse lülitatud.";
+"pass_restored_editing" = "Sinu ost on taastatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.";
+"pass_on_editing" = "Pro-funktsioonid on sisse lülitatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.";
+"menu_support" = "Toeta rakendust";
+"pass_terms" = "1 aasta ilma reklaamideta ja kõigi Pro-funktsioonidega. Uueneb igal aastal. Saad tellimuse App Store'is igal ajal tühistada.";
+"pass_unavailable" = "App Store pole saadaval. Logi App Store'i sisse ja proovi uuesti.";
+"pass_restore" = "Taasta ost";
+"pass_nothing_to_restore" = "Aktiivset tellimust ei leitud.";
+"pass_terms_of_use" = "Kasutustingimused";
+"pass_privacy_policy" = "Privaatsuspoliitika";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "Pro 7 päeva tasuta";
+"trial_start_body" = "Kõik muutmistööriistad ja reklaamivaba kasutus 7 päeva jooksul. Ei mingit makset ega registreerumist.";
+"trial_start_after" = "Pärast seda jääb rakendus tasuta. Selle arendust rahastavad reklaamid või ost.";
+"trial_privacy" = "Seda, mida loed ja muudad, ei jälgita. Sinu dokumendid ei lahku kunagi sinu seadmest.";
+"trial_got_it" = "Selge";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Kui soovid, et Pro jääks sulle ka pärast tasuta päevi, võid selle kohe tellida. Sinu aasta algab täna.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Sinu tasuta Pro-päevad on läbi";
+"trial_end_body" = "Sinult ei võeta mingit tasu. Rakendus jääb tasuta ning selle arendust rahastavad reklaamid või ost.";
+"trial_choose_ads" = "Toeta meid reklaamidega";
+"trial_ads_note" = "Tasuta. Üks väike bänner, mitte kunagi täisekraanil. Reklaamid tulevad Google'ilt ja selle partneritelt, kes võivad järgmisena küsida sinu nõusolekut.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Sinu asukohas pole reklaamide privaatsusvalikuid.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Rohkem tekstitööriistu";
+"tool_group_table" = "Tabel";
+"tool_group_back" = "Tagasi kõigi tööriistade juurde";
+"tool_size_smaller" = "Väiksem tekst";
+"tool_size_larger" = "Suurem tekst";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Värvid";
+"color_recent" = "Hiljutised värvid";
+"color_document" = "Sellel lehel olevad värvid";
+"color_no_fill" = "Täiteta";
+"color_white" = "Valge";
+"color_gray" = "Hall";
+"color_orange" = "Oranž";
+"color_purple" = "Lilla";
+"color_lightest" = "%@, väga hele";
+"color_light" = "%@, hele";
+"color_standard" = "%@";
+"color_dark" = "%@, tume";
+"color_darkest" = "%@, väga tume";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Uus dokument";
+"new_text_document" = "Tekstidokument";
+"new_spreadsheet" = "Arvutustabel";
+"new_presentation" = "Esitlus";
+"new_failed" = "Dokumenti ei õnnestunud luua.";
+"pro_offer_new_document" = "Uued dokumendid on Pro-funktsioon. Avamine ja lugemine jäävad tasuta.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Jaga";
+"menu_cloud_print" = "Prindi";
+"menu_fullscreen" = "Täisekraanirežiim";
+"menu_page_borders" = "Kuva lehe piirid";
+"menu_documents_light" = "Hoia dokumendid heledad";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Mis on uut";
+"whats_new_next" = "Edasi";
+"whats_new_done" = "Valmis";
+"whats_new_page" = "Leht %1$d/%2$d";
+"whats_new_tools_title" = "Muutmistööriistad mahuvad ekraanile";
+"whats_new_tools_body" = "Paks kiri, kaldkiri ja allajoonimine ei kao enam kerides vaateväljast. Aa avab läbikriipsutuse, teksti suuruse ja joonduse.";
+"whats_new_new_title" = "Uued dokumendid";
+"whats_new_new_body" = "Alusta tekstidokumenti, arvutustabelit või esitlust failibrauseris nupuga Loo dokument.";
+"whats_new_read_body" = "Menüüst saab lasta dokumenti ette lugeda alates kohast, kus oled, ja iga sõna märgitakse ära, kui seda öeldakse.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Seaded";
+"settings_documents" = "Dokumendid";
+"settings_privacy" = "Privaatsus";
+"settings_about" = "Teave";
+"settings_help" = "Abi";
+"settings_version" = "Versioon %@";
+"landing_pagination_title" = "Kuva lehe piirid";
+"landing_pagination_body" = "Säilita prinditud lehe küljeveerised, selle asemel et täita kogu ekraan.";
+"menu_privacy_options" = "Reklaamide privaatsusseaded";
+"privacy_options_unavailable" = "Reklaamide privaatsusseaded pole praegu saadaval. Proovi hiljem uuesti.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Valmis";
+"tts_status_initializing" = "Hääle ettevalmistamine…";
+"tts_status_reading" = "Loeb ette…";
+"tts_status_paused" = "Peatatud.";
+"tts_status_finished" = "Lõpetatud.";
+"tts_status_failed" = "Ettelugemine pole saadaval.";
+"menu_present" = "Esitle";
+"present_end" = "Lõpeta slaidiseanss";
+"menu_page_by_page" = "Lehekülgede kaupa";
+"tool_group_slides" = "Slaidid";
+"tool_add_slide" = "Lisa slaid selle järele";
+"tool_delete_slide" = "Kustuta slaid";
+"tool_move_slide_earlier" = "Liiguta slaid üles";
+"tool_move_slide_later" = "Liiguta slaid alla";
+"slide_layout_title" = "Uue slaidi paigutus";
+"pro_feature_slides" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, uued või ühendatud lõigud ning slaidide lisamine, kustutamine või liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.";
+"edit_refused_last_slide" = "Esitluses peab olema vähemalt üks slaid.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Rakendust uuendati";
+"whats_new_hint_see" = "Vaata, mis on uut";
+"action_unavailable" = "Pole saadaval";
+"edit_refused_encrypted" = "Parooliga kaitstud dokumente ei saa veel muuta.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Ülaindeks";
+"edit_subscript" = "Alaindeks";
+"edit_bullets" = "Täpploend";
+"edit_numbering" = "Nummerdus";
+"edit_indent" = "Suurenda loenditaset";
+"edit_outdent" = "Vähenda loenditaset";
+"tool_group_lists" = "Loendid";
+"tool_group_insert" = "Lisa";
+"edit_insert_picture" = "Lisa pilt";
+"edit_insert_comment" = "Lisa kommentaar";
+"edit_insert_table" = "Lisa tabel";
+"edit_delete_table" = "Kustuta tabel";
+"comment_text" = "Kommentaar";
+"comment_author" = "Sinu nimi";
+"picture_failed" = "Pilti ei õnnestunud lisada.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Allkiri";
+"sign_title" = "Joonista oma allkiri";
+"sign_new" = "Joonista uus allkiri";
+"sign_clear" = "Tühjenda";
+"sign_hint" = "Puuduta kohta, kuhu allkiri läheb.";
+"sign_keep_document" = "Kasuta ainult selles dokumendis";
+"sign_keep_device" = "Hoia ainult selles seadmes";
+"sign_keep_backups" = "Hoia ka varukoopiates, nt iCloudis";
+"tool_group_pages" = "Lehed";
+"page_rotate" = "Pööra lehte";
+"page_add" = "Lisa selle järele tühi leht";
+"page_delete" = "Kustuta leht";
+"page_move_earlier" = "Liiguta leht üles";
+"page_move_later" = "Liiguta leht alla";
+"edit_refused_last_page" = "PDF-i enda lehtedest peab alles jääma vähemalt üks.";
