@@ -1,0 +1,4 @@
+- Fes més gran o més petit el text d'un document
+- Llegeix els documents de text pàgina a pàgina
+- Els documents s'obren a la línia on els vas deixar, per llargs que siguin
+- Els fitxers antics i grans de Word, Excel i PowerPoint s'obren molt més de pressa

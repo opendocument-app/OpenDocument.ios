@@ -18,17 +18,32 @@ SOURCE = "en-US"
 # What each locale directory is asking to be written in. A locale with no name
 # here is refused rather than guessed at, since the guess would be uploaded.
 LANGUAGES = {
+    "ca": "Catalan",
+    "cs": "Czech",
+    "da": "Danish",
     "de-DE": "German",
+    "el": "Greek",
     "en-US": "English",
     "es-ES": "Spanish, as written in Spain",
+    "fi": "Finnish",
     "fr-FR": "French",
     "hi": "Hindi",
+    "hu": "Hungarian",
+    "id": "Indonesian",
     "it": "Italian",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "nl-NL": "Dutch",
     "pl": "Polish",
     "pt-BR": "Portuguese, as written in Brazil",
+    "ro": "Romanian",
     "ru": "Russian",
+    "sl-SI": "Slovenian",
     "sv": "Swedish",
     "tr": "Turkish",
+    "uk": "Ukrainian",
+    "zh-Hans": "Chinese, Simplified, as written in mainland China",
+    "zh-Hant": "Chinese, Traditional, as written in Taiwan",
 }
 
 APP = (

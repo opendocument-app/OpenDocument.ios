@@ -1,0 +1,36 @@
+Čtěte na cestách dokumenty vytvořené v LibreOffice nebo OpenOffice, ať je máte uložené kdekoli – se Čtečkou dokumentů!
+
+Čtečka souborů vám umožní otevírat soubory, například dokumenty ODF (Open Document Format) vytvořené v LibreOffice nebo OpenOffice, ať jste kdekoli. Sedíte v autobuse cestou do školy a chcete si před velkou zkouškou ještě projít poznámky? Žádný problém! Se Čtečkou dokumentů otevřete soubory, kdekoli chcete, a na cestách své dokumenty čtete a prohledáváte – přehledně a jednoduše. Najdete tu i textový editor na opravu posledního překlepu, než dokument odešlete. Je zatím mladý a ještě si neporadí s každým dokumentem, takže tato aplikace je především na čtení. ${editing}
+
+Soubory ODF (ODT, ODS a mnoho dalších), které jste vytvořili v Libre Office nebo OpenOffice, otevřete i přímo z jiných aplikací. Podporovány jsou mimo jiné GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox a mnoho dalších! Soubory ve svém zařízení můžete otevírat také v našem vestavěném správci souborů.
+
+ČTEČKA DOKUMENTŮ VŠE V JEDNOM
+
+*bez potíží otevírejte soubory ODF: ODT (Writer), ODS (Calc), ODP a ODG
+*opravujte překlepy, upravujte a vybarvujte buňky tabulek a zvýrazňujte text v dokumentech a PDF
+*bezpečně otevírejte dokumenty chráněné heslem
+*vyhledávejte klíčová slova v ODT (Writer), ODS (Calc) nebo ODG a zvýrazněte je
+*tiskněte dokumenty, pokud je vaše zařízení připojené k tiskárně
+*čtěte dokumenty na celé obrazovce, aby vás nic nerozptylovalo
+*označujte a kopírujte text z dokumentů
+*užívejte si dokumenty i bez připojení k internetu – plně funkční offline
+*nechte si dokumenty předčítat
+
+DOKUMENTY NA CESTY – KDEKOLI CHCETE
+
+Kromě toho se čtečka dokumentů snaží co nejlépe podporovat i řadu dalších formátů souborů:
+- Portable Document Format (PDF)
+- Archivy: ZIP, RAR, TAR, GZIP
+- Obrázky: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG atd.
+- Videa: MP4, WEBM atd.
+- Zvuk: MP3, OGG atd.
+- Textové soubory: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre Office a Open Office ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Tato aplikace je open source. Nejsme nijak spojeni s OpenOffice, LibreOffice ani podobnými projekty. Vyrobeno v Rakousku. ${ads} Velmi oceníme jakoukoli zpětnou vazbu e-mailem.
+
+ODF je formát, který používají kancelářské balíky jako Open Office a Libre Office. Podporovány jsou textové dokumenty (Writer, ODT), tabulky (Calc, ODS) i prezentace (Impress, ODP), včetně složitého formátování a vložených obrázků. Ani grafy nejsou problém. Pokud chcete svá data zabezpečit, můžete otevírat i dokumenty chráněné heslem. Dalšími aplikacemi, které tento formát používají, jsou LibreOffice, OpenOffice, NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Libre Office, Collabora Office a 602Office.
+
+${terms}

@@ -1,0 +1,1 @@
+A Pro verzióban emellett új bekezdéseket is hozzáadhatsz, és elérhető a szövegformázás (például félkövér, színek, méretek és igazítás), a táblázatcellák formázása, valamint további jelölési lehetőségek PDF-ekhez: aláhúzás, áthúzás és rajzolás.

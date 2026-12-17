@@ -1,0 +1,36 @@
+Baca dokumen yang dibuat dengan LibreOffice atau OpenOffice saat bepergian, di mana pun Anda menyimpannya, dengan Pembaca Dokumen!
+
+Pembaca file ini memungkinkan Anda membuka file seperti dokumen ODF (Open Document Format) yang dibuat dengan LibreOffice atau OpenOffice di mana pun Anda berada. Sedang di bus dalam perjalanan ke sekolah dan ingin melihat catatan sebelum ujian besar? Tidak masalah! Dengan Pembaca Dokumen, Anda dapat membuka file di mana saja serta membaca dan mencari isi dokumen Anda saat bepergian dengan cara yang rapi dan sederhana. Aplikasi ini juga dilengkapi editor teks untuk memperbaiki salah ketik terakhir sebelum dokumen dikirim. Editor ini masih baru dan belum bisa menangani semua dokumen, jadi aplikasi ini terutama dibuat untuk membaca. ${editing}
+
+Anda juga dapat membuka file ODF (ODT, ODS & banyak lagi) yang Anda buat dengan Libre Office atau OpenOffice dari dalam aplikasi lain. Aplikasi yang didukung antara lain GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox, dan masih banyak lagi! Atau gunakan penjelajah file terintegrasi kami untuk membuka file di perangkat Anda.
+
+PEMBACA DOKUMEN SERBA ADA
+
+*buka file ODF: ODT (writer), ODS (calc), ODP, dan ODG tanpa repot
+*perbaiki salah ketik, edit dan warnai sel spreadsheet, serta sorot teks di dokumen dan PDF
+*buka dokumen yang dilindungi kata sandi dengan aman
+*cari kata kunci di file ODT (writer), ODS (calc), atau ODG Anda dan sorot hasilnya
+*cetak dokumen jika perangkat Anda terhubung ke printer
+*baca dokumen dalam mode layar penuh agar tidak terganggu
+*pilih dan salin teks dari dokumen Anda
+*nikmati dokumen Anda bahkan tanpa koneksi internet - sepenuhnya bisa digunakan secara offline
+*dengarkan dokumen Anda dibacakan
+
+DOKUMEN DI GENGGAMAN - DI MANA PUN ANDA MAU
+
+Selain itu, pembaca dokumen ini berupaya mendukung berbagai format file lain sebaik mungkin:
+- Portable Document Format (PDF)
+- Arsip: ZIP, RAR, TAR, GZIP
+- Gambar: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, dll
+- Video: MP4, WEBM, dll
+- Audio: MP3, OGG, dll
+- File teks: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre Office dan Open Office ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Aplikasi ini open source. Kami tidak berafiliasi dengan OpenOffice, LibreOffice, atau proyek sejenis. Dibuat di Austria. ${ads} Kami sangat menghargai segala bentuk masukan melalui email.
+
+ODF adalah format yang digunakan oleh paket aplikasi perkantoran seperti Open Office dan Libre Office. Dokumen teks (Writer, ODT), spreadsheet (Calc, ODS), dan presentasi (Impress, ODP) didukung, termasuk format yang kompleks dan gambar yang disematkan. Grafik pun tidak masalah. Jika ingin mengamankan data, Anda bahkan dapat membuka dokumen yang dilindungi kata sandi. Aplikasi lain yang menggunakan format ini adalah LibreOffice, OpenOffice, NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Libre Office, Collabora Office, dan 602Office.
+
+${terms}

@@ -1,0 +1,1 @@
+doc,docx,odt,ods,odp,odg,odf,xlsx,pdf,openoffice,阅读器,查看,表格,电子表格,演示文稿,幻灯片,文件,办公,预览,ppt

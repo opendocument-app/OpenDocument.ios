@@ -1,0 +1,4 @@
+- Povečajte ali pomanjšajte besedilo dokumenta
+- Berite besedilne dokumente stran za stranjo
+- Dokumenti, še tako dolgi, se odprejo v vrstici, kjer ste končali
+- Velike stare datoteke Word, Excel in PowerPoint se odprejo precej hitreje

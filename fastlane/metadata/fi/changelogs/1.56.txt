@@ -1,0 +1,4 @@
+- Suurenna tai pienennä asiakirjan tekstiä
+- Lue tekstiasiakirjoja sivu kerrallaan
+- Asiakirjat avautuvat riviltä, jolle jäit, pituudesta riippumatta
+- Suuret vanhat Word-, Excel- ja PowerPoint-tiedostot avautuvat paljon nopeammin

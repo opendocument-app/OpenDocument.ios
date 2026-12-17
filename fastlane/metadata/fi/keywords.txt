@@ -1,0 +1,1 @@
+doc,docx,odt,ods,odp,odg,odf,xlsx,pdf,openoffice,tiedosto,taulukko,esitys,lukija,katselu,toimisto

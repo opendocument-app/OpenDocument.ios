@@ -1,0 +1,1 @@
+doc,docx,odt,ods,odp,odg,odf,xlsx,pdf,openoffice,baca,pembaca,file,berkas,presentasi,spreadsheet,ppt

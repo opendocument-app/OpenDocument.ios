@@ -1,0 +1,4 @@
+- Mărește sau micșorează textul unui document
+- Citește documentele text pagină cu pagină
+- Documentele se deschid la rândul unde ai rămas, oricât de lungi ar fi
+- Fișierele Word, Excel și PowerPoint vechi și mari se deschid mult mai repede

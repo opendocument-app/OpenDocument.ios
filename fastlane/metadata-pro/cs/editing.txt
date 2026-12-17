@@ -1,0 +1,1 @@
+Verze Pro navíc přidává nové odstavce, formátování textu, jako je tučné písmo, barvy, velikosti a zarovnání, formátování buněk tabulek a další způsoby označování v PDF: podtržení, přeškrtnutí a kreslení.

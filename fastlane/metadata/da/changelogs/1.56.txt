@@ -1,0 +1,4 @@
+- Gør teksten i et dokument større eller mindre
+- Læs tekstdokumenter én side ad gangen
+- Dokumenter åbner ved den linje, hvor du slap, uanset hvor lange de er
+- Store, gamle Word-, Excel- og PowerPoint-filer åbner meget hurtigere

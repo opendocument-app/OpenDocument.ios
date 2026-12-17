@@ -1,0 +1,1 @@
+Versiunea Pro adaugă și paragrafe noi, formatarea textului (de exemplu aldin, culori, dimensiuni și aliniere), formatarea celulelor din foile de calcul și mai multe moduri de a marca PDF-urile: subliniere, tăiere și desen.
