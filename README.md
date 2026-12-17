@@ -144,7 +144,8 @@ without `screenshots_from_run` the store keeps the ones it has. Its jobs:
 
 Before the run, do these steps in the pull request that cuts the version:
 
-1. Cut the `Unreleased` heading in `CHANGELOG.md`.
+1. Run `scripts/changelog.py cut <version>`, which writes the `changelog.d`
+   entries into `CHANGELOG.md`.
 2. Run `scripts/store-copy.py <version>` and read the diff. See
    `fastlane/metadata/README.md`.
 
