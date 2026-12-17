@@ -120,22 +120,24 @@ empty space, so the app loads every part before a print from the web view.
 | `format` | `scripts/format.sh --check` on every push and pull request |
 | `build_test` | unit tests on the simulator, plus a device build of both apps |
 | `release` | upload to App Store Connect, started by hand |
+| `screenshots` | the store screenshots, started by hand |
 
 ## Releasing
 
 ```sh
 gh workflow run release.yml -f version=1.38
+gh workflow run release.yml -f version=1.38 -f screenshots_from_run=<id>   # with new pictures
 ```
 
-The run uploads both apps and never submits for review. Its jobs:
+The run uploads both apps and never submits for review. It takes no pictures:
+without `screenshots_from_run` the store keeps the ones it has. Its jobs:
 
 | job | what it does |
 | --- | --- |
 | `build` | builds and signs both `.ipa`s |
-| `screenshots` | one job per device, takes the store screenshots in every locale |
-| `screenshot-set` | joins the two device halves, checks the set, archives it as `framed` |
+| `event` | draws the In-App Event pictures, for a version that has an event |
 | `upload` | one job per app, uploads its `.ipa` |
-| `listing` | one job per app, writes the store text and screenshots |
+| `listing` | one job per app, writes the store text, and the screenshots of `screenshots_from_run` |
 | `previews` | records the app and makes the preview videos (`app_previews.yml`) |
 | `preview-upload` | one job per app, replaces the English preview videos of the version |
 | `record` | tags the build and drafts the GitHub release |
@@ -156,7 +158,8 @@ Inputs:
 | --- | --- |
 | `version` | the marketing version, without `v` |
 | `dry_run` | builds and signs, uploads nothing, needs no version |
-| `screenshots_from_run` | runs the `listing` jobs alone, with the `framed` artifact of that run |
+| `screenshots_from_run` | id of a `screenshots` run: its `framed` pictures go up with the listing, and the event pictures are drawn from its captures |
+| `listing_only` | runs the `listing` jobs alone, for a version already uploaded |
 
 Common cases:
 
@@ -164,11 +167,26 @@ Common cases:
   are kept.
 - Preview videos without a release: run `app_previews.yml` by hand. It makes
   the `app-previews` artifact and uploads nothing.
-- If screenshot capture or validation fails, the listing still uploads
-  the text after both binaries upload. It leaves the existing pictures
-  in place. Use `screenshots_from_run` with a complete set to replace them.
+- New pictures for a version already uploaded: `listing_only` with
+  `screenshots_from_run`.
 - A `listing` job says the screenshots are not listed: they are up. App Store
   Connect was slow. Look, then re-run the job if a locale is short.
+
+### Screenshots
+
+```sh
+gh workflow run screenshots.yml
+gh workflow run screenshots.yml -f languages=de-DE,fr-FR   # a look at two, not a set
+```
+
+Run it after a change to what the screens show or to the languages the store
+is listed in, then release with its run id. A release without one keeps the
+pictures the store has. The run photographs each device in four groups of
+locales, one runner each, because one locale takes about eight and a half
+minutes; more runners than the organisation's five macOS ones at once queue.
+`set` joins the groups, checks every locale is whole and keeps `framed` and
+the raw `screenshots` for 90 days, the most GitHub allows. After that, take
+the pictures again. A run narrowed by `languages` is not checked as a set.
 
 ### Version and build number
 

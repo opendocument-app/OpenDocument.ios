@@ -14,8 +14,12 @@ on:
         type: boolean
         default: false
       screenshots_from_run:
-        description: "id of an earlier run: write the listing again from the pictures it took, building and photographing nothing"
+        description: "id of a screenshots.yml run: its pictures go up with the listing. Empty leaves the store's pictures as they are"
         type: string
+      listing_only:
+        description: write the listing again for this version, building and uploading nothing
+        type: boolean
+        default: false
 
 concurrency:
   # workflow wide, not per ref: the build number is a live query of what
@@ -32,14 +36,11 @@ env:
   # settings, past fastlane's 3 s
   FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
   FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "3"
-  # the store's pictures, older than Xcode's own: on a new iOS 27 simulator the
-  # file browser's Recents stays empty, and the first picture is of it
-  simulator_ios: "26.5"
   dry_run: ${{ inputs.dry_run }}
 
 jobs:
   build:
-    if: ${{ inputs.screenshots_from_run == '' }}
+    if: ${{ !inputs.listing_only }}
     runs-on: xcode-27
     steps:
       # a dry run signs too, so it needs the same secrets
@@ -192,90 +193,16 @@ jobs:
             build/*.app.dSYM.zip
           if-no-files-found: warn
 
-  # Capture screenshots alongside the build, one runner per device to limit memory use.
-  screenshots:
-    if: ${{ inputs.screenshots_from_run == '' }}
-    runs-on: xcode-27
-    # long by nature, but the default is six hours for a wedged simulator to sit in
-    timeout-minutes: 180
-    strategy:
-      # one device failing should not throw away the other's hour of work
-      fail-fast: false
-      matrix:
-        device: [iphone, ipad]
-    steps:
-      - name: checkout
-        uses: actions/checkout@v7
-
-      - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: ${{ env.xcode_version }}
-
-      # storeframe frames the captures and sampledoc writes the samples, the two
-      # things the scripts here want that are not in the standard library
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - run: python3 -m pip install --quiet -r scripts/requirements.txt
-
-      # Cache the screenshot build using all source and resource inputs.
-      - name: reuse the last build
-        uses: actions/cache@v6
-        with:
-          path: build/screenshots
-          key: screenshots-${{ matrix.device }}-${{ runner.os }}-${{ env.xcode_version }}-${{ hashFiles('OpenDocumentReader.xcodeproj/project.pbxproj', 'OpenDocumentReader.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'OpenDocumentReader/**', 'OpenDocumentReaderUITests/**', 'Ads/**', 'NoAds/**', 'configs/**', 'scripts/make-screenshot-documents.py', 'scripts/requirements.txt') }}
-
-      - name: get the iOS ${{ env.simulator_ios }} simulator
-        run: >-
-          scripts/install-simulator.sh "$simulator_ios"
-          ${{ matrix.device == 'iphone' && '"iPhone 17 Pro Max"' || '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)"' }}
-
-      # half a set, so the lane does not check it - the job below does, once
-      # both halves are in
-      - name: photograph the ${{ matrix.device }} in every locale
-        env:
-          ODR_SCREENSHOT_DEVICE: ${{ matrix.device }}
-          ODR_SCREENSHOT_IOS: ${{ env.simulator_ios }}
-        run: bundle exec fastlane ios screenshots
-
-      # what the store is given
-      - name: archive the framed screenshots
-        uses: actions/upload-artifact@v7
-        with:
-          name: framed-${{ matrix.device }}
-          path: fastlane/framed
-          if-no-files-found: error
-          # png, so there is nothing left to squeeze out of them
-          compression-level: 0
-
-      # and what they were framed from, which is where to look when a picture
-      # comes out wrong
-      - name: archive the raw captures
-        # also when the lane failed: a half finished set is what says which
-        # language it got to
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: screenshots-${{ matrix.device }}
-          path: fastlane/screenshots
-          if-no-files-found: warn
-          compression-level: 0
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: screenshot-log-${{ matrix.device }}
-          path: ~/Library/Logs/snapshot
-          if-no-files-found: warn
-
-  # Combine both device artifacts and validate the complete screenshot set.
-  screenshot-set:
-    needs: screenshots
+  # The In-App Event's card and details page, drawn from the captures of the
+  # screenshots run the release takes its pictures from; made by hand in App
+  # Store Connect, see fastlane/events. Only for a version that has an event.
+  event:
+    if: ${{ !inputs.listing_only }}
     runs-on: ubuntu-24.04
+    # to read the captures off the screenshots run, which is not this one
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -284,62 +211,45 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: fetch both halves
-        uses: actions/download-artifact@v8
-        with:
-          pattern: framed-*
-          merge-multiple: true
-          path: fastlane/framed
-
-      - name: fetch what they were framed from
-        uses: actions/download-artifact@v8
-        with:
-          pattern: screenshots-*
-          merge-multiple: true
-          path: fastlane/screenshots
-
-      # the check the lane cannot do on half a set: every locale, both devices,
-      # at a size App Store Connect takes
-      - name: check the set
-        run: scripts/store_screenshots.py --screenshots fastlane/framed
-
-      - name: archive the framed screenshots
-        uses: actions/upload-artifact@v7
-        with:
-          name: framed
-          path: fastlane/framed
-          if-no-files-found: error
-          compression-level: 0
-
-      - name: archive the raw captures
-        uses: actions/upload-artifact@v7
-        with:
-          name: screenshots
-          path: fastlane/screenshots
-          if-no-files-found: warn
-          compression-level: 0
-
-      # the App Store In-App Event's card and details page, from the same
-      # captures; made by hand in App Store Connect, see fastlane/events
-      # only for a version that has an event; through the environment, not the
-      # run: line, where the input would be a shell injection
-      - name: draw the In-App Event pictures
+      # through the environment, not the run: line, where the input would be a
+      # shell injection
+      - name: is there an event
         id: event
         env:
           version: ${{ inputs.version }}
+          run_id: ${{ inputs.screenshots_from_run }}
         run: |
           event="fastlane/events/$version"
           if [ -z "$version" ] || [ ! -f "$event/copy.json" ]; then
             echo "no In-App Event for ${version:-this run}"
             exit 0
           fi
-          python3 -m pip install -r scripts/requirements.txt
           scripts/store_event.py check --event "$event"
+          if [ -z "$run_id" ]; then
+            echo "::warning::$version has an In-App Event, but no screenshots_from_run to draw its pictures from"
+            exit 0
+          fi
+          echo "event=$event" >> "$GITHUB_OUTPUT"
+
+      - name: fetch the captures
+        if: ${{ steps.event.outputs.event != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: fastlane/screenshots
+          run-id: ${{ inputs.screenshots_from_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: draw the In-App Event pictures
+        if: ${{ steps.event.outputs.event != '' }}
+        env:
+          event: ${{ steps.event.outputs.event }}
+        run: |
+          python3 -m pip install -r scripts/requirements.txt
           scripts/store_event.py media --event "$event" --locales all
-          echo "drawn=true" >> "$GITHUB_OUTPUT"
 
       - name: archive the In-App Event pictures
-        if: ${{ steps.event.outputs.drawn == 'true' }}
+        if: ${{ steps.event.outputs.event != '' }}
         uses: actions/upload-artifact@v7
         with:
           name: event-media
@@ -349,7 +259,7 @@ jobs:
   # a job per app, fail-fast off, so "Re-run failed jobs" can retry one half
   upload:
     needs: build
-    if: ${{ !inputs.dry_run && inputs.screenshots_from_run == '' }}
+    if: ${{ !inputs.dry_run && !inputs.listing_only }}
     runs-on: xcode-27
     strategy:
       fail-fast: false
@@ -382,14 +292,13 @@ jobs:
 
   # Upload editable listing metadata independently of the binary.
   listing:
-    needs: [upload, screenshot-set]
-    # After a successful upload, a failed or skipped screenshot set leaves the
-    # store's pictures alone. A repair uses a previous run and skips both jobs.
+    needs: upload
+    # after a successful upload, or alone for a repair
     if: >-
       ${{ !cancelled() && !inputs.dry_run
-      && (inputs.screenshots_from_run != '' || needs.upload.result == 'success') }}
+      && (inputs.listing_only || needs.upload.result == 'success') }}
     runs-on: ubuntu-24.04
-    # to read the artifact off the run being repaired, which is not this one
+    # to read the pictures off the screenshots run, which is not this one
     permissions:
       contents: read
       actions: read
@@ -415,15 +324,16 @@ jobs:
           given: ${{ inputs.version }}
         run: scripts/resolve-version.py --input "$given" --dry-run "$dry_run"
 
-      # Use the same screenshots for both apps, from the specified run when repairing a listing.
+      # The same pictures for both apps, from the screenshots run named. With
+      # none, the lane writes the text alone and the store keeps its pictures.
       - name: fetch the screenshots
         id: pictures
-        if: ${{ inputs.screenshots_from_run != '' || needs['screenshot-set'].result == 'success' }}
+        if: ${{ inputs.screenshots_from_run != '' }}
         uses: actions/download-artifact@v8
         with:
           name: framed
           path: fastlane/framed
-          run-id: ${{ inputs.screenshots_from_run || github.run_id }}
+          run-id: ${{ inputs.screenshots_from_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       # Kept, because the check below reads it. `tee` rather than a redirect so
@@ -464,7 +374,7 @@ jobs:
 
   # The App Store preview videos, made as app_previews.yml makes them by hand.
   previews:
-    if: ${{ inputs.screenshots_from_run == '' }}
+    if: ${{ !inputs.listing_only }}
     uses: ./.github/workflows/app_previews.yml
 
   # Put them on the version the listing job prepared: Pro's footage on Full and
@@ -513,7 +423,7 @@ jobs:
 
   record:
     needs: upload
-    if: ${{ !inputs.dry_run && inputs.screenshots_from_run == '' }}
+    if: ${{ !inputs.dry_run && !inputs.listing_only }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
