@@ -1854,6 +1854,16 @@ class EditWorkflowTests: XCTestCase {
 
         while ReadingSettings.textScale < 2 { controller.changeTextScale(larger: true) }
         waitForPage(where: "Math.abs(\(size) - \(doubled)) < 0.1")
+        // the menu says the size, and its button is where an open menu is updated from
+        let titles = (controller.menuSections() as? [UIMenu] ?? []).map(\.title)
+        XCTAssertTrue(titles.contains { $0.hasSuffix(ReadingSettings.percent(2)) }, "\(titles)")
+        var views: [UIView] = [try XCTUnwrap(controller.toolBar)]
+        var menus = 0
+        while let view = views.popLast() {
+            views += view.subviews
+            menus += view.interactions.filter { $0 is UIContextMenuInteraction }.count
+        }
+        XCTAssertGreaterThan(menus, 0)
         XCTAssertEqual(PDFDocument(data: printedPdf())?.pageCount, pages)
 
         try reopen(where: "document.querySelectorAll('\(Self.shownRun)').length > 0")

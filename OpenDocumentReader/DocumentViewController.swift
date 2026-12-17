@@ -923,7 +923,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// The menu stays open for the next step, so its title takes the new size there.
     private func showTextScaleInOpenMenu() {
-        guard #available(iOS 16.0, *), let bar = navigationController?.navigationBar else { return }
+        guard #available(iOS 16.0, *), let bar = toolBar else { return }
 
         func replaced(_ element: UIMenuElement) -> UIMenuElement {
             guard let menu = element as? UIMenu else { return element }
