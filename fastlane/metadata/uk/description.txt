@@ -1,0 +1,36 @@
+Читайте в дорозі документи, створені в LibreOffice або OpenOffice, хоч би де ви їх зберігаєте, за допомогою переглядача документів!
+
+Переглядач файлів дає змогу відкривати файли, як-от документи ODF (Open Document Format), створені в LibreOffice або OpenOffice, будь-де. Їдете автобусом до школи й хочете переглянути конспекти перед важливим іспитом? Без проблем! З переглядачем документів ви відкриваєте файли де завгодно, а також читаєте документи й шукаєте в них у дорозі. Усе просто й зручно. Тут є й текстовий редактор, щоб виправити останню помилку, перш ніж надіслати документ. Він ще молодий і поки що справляється не з кожним документом, тож цей застосунок насамперед для читання. ${editing}
+
+Файли ODF (ODT, ODS та багато інших), створені в Libre Office або OpenOffice, можна відкривати й з інших застосунків. Серед підтримуваних застосунків є GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox і багато інших! Або скористайтеся нашим вбудованим файловим менеджером, щоб відкривати файли на своєму пристрої.
+
+ПЕРЕГЛЯДАЧ ДОКУМЕНТІВ «ВСЕ В ОДНОМУ»
+
+*без зайвого клопоту відкривайте файли ODF: ODT (writer), ODS (calc), ODP та ODG
+*виправляйте помилки, редагуйте й розфарбовуйте клітинки таблиць, виділяйте текст у документах і PDF
+*безпечно відкривайте документи, захищені паролем
+*шукайте ключові слова в ODT (writer), ODS (calc) чи ODG і виділяйте їх
+*друкуйте документи, якщо ваш пристрій під'єднано до принтера
+*читайте документи в повноекранному режимі, щоб ніщо не відволікало
+*виділяйте й копіюйте текст із документів
+*користуйтеся документами навіть без підключення до інтернету, адже застосунок повністю працює офлайн
+*слухайте свої документи, які застосунок читає вголос
+
+ДОКУМЕНТИ З СОБОЮ, ДЕ Б ВИ НЕ БУЛИ
+
+Крім того, переглядач документів прагне якнайкраще підтримувати й інші формати файлів:
+- Portable Document Format (PDF)
+- Архіви: ZIP, RAR, TAR, GZIP
+- Зображення: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG тощо
+- Відео: MP4, WEBM тощо
+- Аудіо: MP3, OGG тощо
+- Текстові файли: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre Office та Open Office ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Цей застосунок має відкритий вихідний код. Ми не пов'язані з OpenOffice, LibreOffice чи подібними проєктами. Зроблено в Австрії. ${ads} Ми дуже цінуємо будь-які відгуки електронною поштою.
+
+ODF — це формат, який використовують офісні пакети, як-от Open Office і Libre Office. Підтримуються текстові документи (Writer, ODT), а також електронні таблиці (Calc, ODS) і презентації (Impress, ODP), зокрема зі складним форматуванням і вбудованими зображеннями. Діаграми теж не проблема. А якщо ви хочете захистити свої дані, можна навіть відкривати документи, захищені паролем. Інші програми, що використовують цей формат: LibreOffice, OpenOffice, NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Libre Office, Collabora Office і 602Office.
+
+${terms}

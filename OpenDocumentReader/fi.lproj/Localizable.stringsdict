@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d kaavasolun tulos on vanhentunut muokkauksesi takia. Se lasketaan uudelleen tallennettaessa, jos mahdollista.</string>
+			<key>other</key>
+			<string>%d kaavasolun tulokset ovat vanhentuneet muokkauksesi takia. Ne lasketaan uudelleen tallennettaessa, jos mahdollista.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d kaavasolun tulos on vanhentunut muokkauksesi takia. Se lasketaan uudelleen tallennettaessa, jos mahdollista. Pro-versiossa summat päivittyvät heti.</string>
+			<key>other</key>
+			<string>%d kaavasolun tulokset ovat vanhentuneet muokkauksesi takia. Ne lasketaan uudelleen tallennettaessa, jos mahdollista. Pro-versiossa summat päivittyvät heti.</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Ilmainen Pro: %d päivä jäljellä</string>
+			<key>other</key>
+			<string>Ilmainen Pro: %d päivää jäljellä</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d päivä</string>
+			<key>other</key>
+			<string>Pro · %d päivää</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -17,18 +17,35 @@ APPS = ("pro", "lite")
 EVERY_LOCALE = "all"
 
 # Require every supported storefront locale, even if its directory is missing.
+# Every language the app is in that App Store Connect has a locale for: it has
+# none for Estonian or Irish, so those two read the English page.
 LOCALES = (
+    "ca",
+    "cs",
+    "da",
     "de-DE",
+    "el",
     "en-US",
     "es-ES",
+    "fi",
     "fr-FR",
     "hi",
+    "hu",
+    "id",
     "it",
+    "ja",
+    "ko",
+    "nl-NL",
     "pl",
     "pt-BR",
+    "ro",
     "ru",
+    "sl-SI",
     "sv",
     "tr",
+    "uk",
+    "zh-Hans",
+    "zh-Hant",
 )
 
 # what App Store Connect takes in one locale's "What's New"

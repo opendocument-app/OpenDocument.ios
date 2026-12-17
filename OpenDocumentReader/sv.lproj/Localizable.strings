@@ -1,0 +1,329 @@
+/*  */
+"toast_error_generic" = "Något gick fel. Det gick inte att öppna filen.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Du har osparade ändringar";
+
+/*  */
+"alert_save_now" = "Vill du spara dem nu?";
+
+/*  */
+"yes" = "Ja";
+
+/*  */
+"no" = "Nej";
+
+/*  */
+"menu_edit" = "Redigera dokumentet";
+
+/*  */
+"action_edit_save" = "Spara";
+
+/*  */
+"menu_discard_changes" = "Släng ändringar";
+
+/*  */
+"cancel" = "Avbryt";
+
+/*  */
+"toast_edit_status_saved" = "Dokumentet har sparats";
+
+/*  */
+"toast_error_save_failed" = "Filen kunde inte sparas. Kontakta support@opendocument.app";
+
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Sparad som en kopia i den här appen. Appen du öppnade filen från har fortfarande den gamla versionen.";
+
+/*  */
+"toast_error_password_protected" = "Det här dokumentet är lösenordsskyddat";
+
+/*  */
+"back_to_documents" = "Tillbaka till dokument";
+
+/*  */
+"loading" = "Läser in";
+
+/*  */
+"error" = "Fel";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Spårningsbehörighet";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS frågar om spårningsbehörighet en gång. Du kan ändra det när som helst i Inställningar under Integritet och säkerhet → Spårning. Om du ändrar det där stängs appen.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Öppna Inställningar";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Stöd oss";
+"house_ad_support_headline" = "Stöd OpenDocument Reader";
+"house_ad_support_subline" = "Skaffa Pro – aldrig några annonser";
+
+"house_ad_adfree_short" = "Läs utan annonser";
+"house_ad_adfree_headline" = "Läs utan annonser";
+"house_ad_adfree_subline" = "ODR Pro – ett engångsköp";
+
+"house_ad_source_short" = "Öppen källkod";
+"house_ad_source_headline" = "Öppen källkod, fortsatt gratis";
+"house_ad_source_subline" = "Pro betalar för det – och tar bort annonserna";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Uppgradera";
+"house_ad_cta_get_pro" = "Skaffa Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Det gick inte att öppna filen";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Filen kan vara skadad, eller så gick något fel hos oss. Om du tror att det inte är något fel på filen, hör av dig till support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Kontakta";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Filformatet stöds inte. Prova att öppna filen i en annan app.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Fet";
+"edit_italic" = "Kursiv";
+"edit_underline" = "Understruken";
+"edit_strikethrough" = "Genomstruken";
+"edit_text_color" = "Textfärg";
+"edit_highlight" = "Överstrykning";
+"edit_font_size" = "Textstorlek";
+"edit_fill" = "Fyllnadsfärg";
+"edit_align" = "Justera";
+"edit_align_left" = "Vänster";
+"edit_align_center" = "Centrerat";
+"edit_align_right" = "Höger";
+"edit_align_justify" = "Marginaljustera";
+"edit_rows" = "Rader";
+"edit_columns" = "Kolumner";
+"edit_insert_rows_above" = "Infoga rad ovanför";
+"edit_insert_rows_below" = "Infoga rad nedanför";
+"edit_delete_rows" = "Ta bort rad";
+"edit_insert_columns_left" = "Infoga kolumn till vänster";
+"edit_insert_columns_right" = "Infoga kolumn till höger";
+"edit_delete_columns" = "Ta bort kolumn";
+"edit_undo" = "Ångra";
+"edit_redo" = "Gör om";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Tryck för att lägga till text";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Läs upp";
+"read_aloud_play" = "Spela upp";
+"read_aloud_pause" = "Pausa";
+"read_aloud_next" = "Nästa";
+"read_aloud_previous" = "Föregående";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Lägg till markeringar i PDF:en";
+"mark_highlight" = "Överstrykning";
+"mark_underline" = "Understrykning";
+"mark_strike_out" = "Genomstrykning";
+"mark_squiggly" = "Vågig understrykning";
+"mark_draw" = "Rita";
+
+/* The colors the menus offer */
+"color_black" = "Svart";
+"color_red" = "Röd";
+"color_blue" = "Blå";
+"color_green" = "Grön";
+"color_yellow" = "Gul";
+"color_pink" = "Rosa";
+"color_none" = "Ingen överstrykning";
+"color_custom" = "Annan färg…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Cellen innehåller en formel och förblir som den är.";
+"edit_refused_formula_input" = "Att skriva formler stöds inte ännu.";
+"edit_refused_array" = "Cellen är en del av en matrisformel och förblir som den är.";
+"edit_refused_formula_invalid" = "Formeln är inte giltig.";
+"edit_refused_rich" = "Cellen innehåller mer än vanlig text och förblir som den är.";
+"edit_refused_generic" = "Den ändringen går inte att göra här.";
+"edit_refused_new_line" = "En radbrytning inuti ett stycke kan inte sparas. Tryck på Retur för ett nytt stycke.";
+"edit_refused_read_only" = "Det här dokumentet kan inte redigeras.";
+"edit_refused_range" = "En redigering kan inte sträcka sig över en bild eller en tabell.";
+"edit_refused_sheet_cut" = "Bladet är för stort för att visas helt. Bara den del som syns på skärmen kan redigeras.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro-funktion";
+"pro_feature_formatting" = "Fet, kursiv, färger, textstorlek, listor, bilder, tabeller, kommentarer och nya eller sammanfogade stycken är Pro-funktioner. Överstrykningspennan är gratis.";
+"pro_feature_pdf" = "Understrykning, genomstrykning, ritning, signering och att rotera, flytta, lägga till eller ta bort sidor i en PDF är Pro-funktioner. Överstrykningspennan är gratis.";
+"pro_feature_sheet" = "Fet, kursiv, färger, textstorlek, justering, formler och att infoga eller ta bort rader och kolumner är Pro-funktioner. Fyllningen är gratis.";
+"not_now" = "Inte nu";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Markera text och välj sedan ett verktyg för att märka ut den.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Stöd OpenDocument Reader";
+"pass_why" = "Ett litet team gör OpenDocument Reader. Appen spårar dig inte, men annonserna i gratisversionen kan göra det. Ditt köp tar bort annonserna och betalar för uppdateringar och nya funktioner.";
+"pass_buy" = "Prenumerera för %@ per år";
+"pass_buy_no_price" = "Prenumerera";
+"pass_get_pro" = "Betala en gång: skaffa Pro-appen";
+"pass_unlocked" = "Tack! Pro-funktionerna är nu aktiverade.";
+"pass_unlocked_editing" = "Tack! Lämna redigeringsläget för att använda alla Pro-verktyg.";
+"pass_restored" = "Ditt köp har återställts. Pro-funktionerna är aktiverade.";
+"pass_restored_editing" = "Ditt köp har återställts. Lämna redigeringsläget för att använda alla Pro-verktyg.";
+"pass_on_editing" = "Pro-funktionerna är aktiverade. Lämna redigeringsläget för att använda alla Pro-verktyg.";
+"menu_support" = "Stöd appen";
+"pass_terms" = "Inga annonser och alla Pro-funktioner i 1 år. Förnyas varje år. Avsluta när som helst i App Store.";
+"pass_unavailable" = "App Store är inte tillgängligt. Logga in på App Store och försök igen.";
+"pass_restore" = "Återställ köp";
+"pass_nothing_to_restore" = "Ingen aktiv prenumeration hittades.";
+"pass_terms_of_use" = "Användarvillkor";
+"pass_privacy_policy" = "Integritetspolicy";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 dagar med Pro, gratis";
+"trial_start_body" = "Alla redigeringsverktyg och inga annonser i 7 dagar. Ingen betalning, ingen registrering.";
+"trial_start_after" = "Därefter är appen fortfarande gratis. Annonser eller ett köp betalar för utvecklingen.";
+"trial_privacy" = "Det du läser och redigerar spåras inte. Dina dokument lämnar aldrig enheten.";
+"trial_got_it" = "Uppfattat";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Om du vill behålla Pro efter gratisdagarna kan du prenumerera nu. Ditt år börjar i dag.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Dina gratisdagar med Pro är slut";
+"trial_end_body" = "Du debiteras ingenting. Appen är fortfarande gratis, och annonser eller ett köp betalar för utvecklingen.";
+"trial_choose_ads" = "Stöd oss med annonser";
+"trial_ads_note" = "Gratis. En liten banner, aldrig i helskärm. Annonserna kommer från Google och dess partner, som kan be om ditt samtycke härnäst.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Det finns inga integritetsval för annonser att göra där du befinner dig.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Fler textverktyg";
+"tool_group_table" = "Tabell";
+"tool_group_back" = "Tillbaka till alla verktyg";
+"tool_size_smaller" = "Mindre text";
+"tool_size_larger" = "Större text";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Färger";
+"color_recent" = "Senaste färger";
+"color_document" = "Färger på den här sidan";
+"color_no_fill" = "Ingen fyllning";
+"color_white" = "Vit";
+"color_gray" = "Grå";
+"color_orange" = "Orange";
+"color_purple" = "Lila";
+"color_lightest" = "Mycket ljus %@";
+"color_light" = "Ljus %@";
+"color_standard" = "%@";
+"color_dark" = "Mörk %@";
+"color_darkest" = "Mycket mörk %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Nytt dokument";
+"new_text_document" = "Textdokument";
+"new_spreadsheet" = "Kalkylblad";
+"new_presentation" = "Presentation";
+"new_failed" = "Dokumentet kunde inte skapas.";
+"pro_offer_new_document" = "Nya dokument är en Pro-funktion. Att öppna och läsa är fortfarande gratis.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Dela";
+"menu_cloud_print" = "Skriv ut";
+"menu_fullscreen" = "Helskärmsläge";
+"menu_page_borders" = "Visa sidkanter";
+"menu_documents_light" = "Behåll dokumenten ljusa";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Nyheter";
+"whats_new_next" = "Nästa";
+"whats_new_done" = "Klar";
+"whats_new_page" = "Sida %1$d av %2$d";
+"whats_new_tools_title" = "Redigeringsverktyg som får plats på skärmen";
+"whats_new_tools_body" = "Fet, kursiv och understruken rullar inte längre bort. Aa öppnar genomstrykning, textstorlek och justering.";
+"whats_new_new_title" = "Nya dokument";
+"whats_new_new_body" = "Skapa ett textdokument, ett kalkylblad eller en presentation med Skapa dokument i filbläddraren.";
+"whats_new_read_body" = "Menyn läser upp dokumentet från det ställe du är på och markerar varje ord medan det läses.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Inställningar";
+"settings_documents" = "Dokument";
+"settings_privacy" = "Integritet";
+"settings_about" = "Om";
+"settings_help" = "Hjälp";
+"settings_version" = "Version %@";
+"landing_pagination_title" = "Visa sidkanter";
+"landing_pagination_body" = "Behåll sidomarginalerna som på en utskriven sida i stället för att fylla skärmen.";
+"menu_privacy_options" = "Integritetsinställningar för annonser";
+"privacy_options_unavailable" = "Integritetsinställningar för annonser är inte tillgängliga just nu. Försök igen senare.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Klar";
+"tts_status_initializing" = "Rösten förbereds…";
+"tts_status_reading" = "Läser upp…";
+"tts_status_paused" = "Pausad.";
+"tts_status_finished" = "Klart.";
+"tts_status_failed" = "Uppläsning är inte tillgänglig.";
+"menu_present" = "Presentera";
+"present_end" = "Avsluta bildspelet";
+"menu_page_by_page" = "Sida för sida";
+"tool_group_slides" = "Bilder";
+"tool_add_slide" = "Lägg till bild efter den här";
+"tool_delete_slide" = "Ta bort bild";
+"tool_move_slide_earlier" = "Flytta bilden uppåt";
+"tool_move_slide_later" = "Flytta bilden nedåt";
+"slide_layout_title" = "Layout för den nya bilden";
+"pro_feature_slides" = "Fet, kursiv, färger, textstorlek, listor, bilder, nya eller sammanfogade stycken och att lägga till, ta bort eller flytta bilder är Pro-funktioner. Överstrykningspennan är gratis.";
+"edit_refused_last_slide" = "En presentation måste ha minst en bild.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Appen har uppdaterats";
+"whats_new_hint_see" = "Se nyheterna";
+"action_unavailable" = "Inte tillgänglig";
+"edit_refused_encrypted" = "Lösenordsskyddade dokument kan inte redigeras ännu.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Upphöjd";
+"edit_subscript" = "Nedsänkt";
+"edit_bullets" = "Punkter";
+"edit_numbering" = "Numrering";
+"edit_indent" = "Öka listnivå";
+"edit_outdent" = "Minska listnivå";
+"tool_group_lists" = "Listor";
+"tool_group_insert" = "Infoga";
+"edit_insert_picture" = "Infoga bild";
+"edit_insert_comment" = "Infoga kommentar";
+"edit_insert_table" = "Infoga tabell";
+"edit_delete_table" = "Ta bort tabell";
+"comment_text" = "Kommentar";
+"comment_author" = "Ditt namn";
+"picture_failed" = "Bilden kunde inte läggas till.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Signatur";
+"sign_title" = "Rita din signatur";
+"sign_new" = "Rita en ny signatur";
+"sign_clear" = "Rensa";
+"sign_hint" = "Tryck där signaturen ska placeras.";
+"sign_keep_document" = "Använd bara i det här dokumentet";
+"sign_keep_device" = "Behåll bara på den här enheten";
+"sign_keep_backups" = "Behåll, även i säkerhetskopior som iCloud";
+"tool_group_pages" = "Sidor";
+"page_rotate" = "Rotera sida";
+"page_add" = "Lägg till tom sida efter den här";
+"page_delete" = "Ta bort sida";
+"page_move_earlier" = "Flytta sidan uppåt";
+"page_move_later" = "Flytta sidan nedåt";
+"edit_refused_last_page" = "En PDF måste behålla minst en av sina ursprungliga sidor.";

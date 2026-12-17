@@ -1,0 +1,36 @@
+Llegeix sobre la marxa documents creats amb LibreOffice o OpenOffice, allà on els tinguis desats, amb el lector de documents!
+
+El lector de fitxers et permet obrir fitxers com ara documents ODF (Open Document Format) creats amb LibreOffice o OpenOffice siguis on siguis. Vas amb autobús cap a l'escola i vols donar un cop d'ull als apunts abans del gran examen? Cap problema! Amb el lector de documents pots obrir fitxers on vulguis i llegir i cercar dins dels teus documents sobre la marxa, d'una manera clara i senzilla. També hi ha un editor de text, per a l'última errada abans que un document surti. Encara és jove i no arriba a tots els documents, així que aquesta app és, sobretot, per llegir. ${editing}
+
+També pots obrir des d'altres apps fitxers ODF (ODT, ODS i molts més) que hagis creat amb Libre Office o OpenOffice. Entre les apps compatibles hi ha GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox i moltes altres! O fes servir el nostre explorador de fitxers integrat per obrir fitxers del teu dispositiu.
+
+EL LECTOR DE DOCUMENTS TOT EN UN
+
+*obre fitxers ODF: ODT (writer), ODS (calc), ODP i ODG sense complicacions
+*corregeix errades, edita i acoloreix cel·les de fulls de càlcul i ressalta text en documents i PDF
+*obre de manera segura documents protegits amb contrasenya
+*cerca paraules clau als teus ODT (writer), ODS (calc) o ODG i ressalta-les
+*imprimeix documents si el dispositiu està connectat a una impressora
+*llegeix els documents a pantalla completa per evitar distraccions
+*selecciona i copia text dels teus documents
+*gaudeix dels documents fins i tot sense connexió a internet: funciona completament fora de línia
+*fes que et llegeixin els documents en veu alta
+
+DOCUMENTS PER EMPORTAR – ALLÀ ON VULGUIS
+
+A més, el lector de documents vol admetre tan bé com sigui possible molts altres formats de fitxer:
+- Portable Document Format (PDF)
+- Arxius comprimits: ZIP, RAR, TAR, GZIP
+- Imatges: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc
+- Vídeos: MP4, WEBM, etc
+- Àudio: MP3, OGG, etc
+- Fitxers de text: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre Office i Open Office ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Aquesta app és de codi obert. No tenim cap vinculació amb OpenOffice, LibreOffice ni projectes similars. Fet a Àustria. ${ads} Agraïm molt tota mena de comentaris per correu electrònic.
+
+ODF és el format que fan servir paquets ofimàtics com Open Office i Libre Office. S'admeten documents de text (Writer, ODT), així com fulls de càlcul (Calc, ODS) i també presentacions (Impress, ODP), amb formats complexos i imatges incrustades. Els gràfics tampoc no són cap problema. Si vols protegir les teves dades, fins i tot pots obrir documents protegits amb contrasenya. Altres aplicacions que fan servir aquest format són LibreOffice, OpenOffice, NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Libre Office, Collabora Office i 602Office.
+
+${terms}

@@ -1,0 +1,329 @@
+/*  */
+"toast_error_generic" = "Κάτι πήγε στραβά. Δεν ήταν δυνατό το άνοιγμα του αρχείου.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Έχετε μη αποθηκευμένες αλλαγές";
+
+/*  */
+"alert_save_now" = "Να αποθηκευτούν τώρα;";
+
+/*  */
+"yes" = "Ναι";
+
+/*  */
+"no" = "Όχι";
+
+/*  */
+"menu_edit" = "Επεξεργασία εγγράφου";
+
+/*  */
+"action_edit_save" = "Αποθήκευση";
+
+/*  */
+"menu_discard_changes" = "Απόρριψη αλλαγών";
+
+/*  */
+"cancel" = "Ακύρωση";
+
+/*  */
+"toast_edit_status_saved" = "Το έγγραφο αποθηκεύτηκε";
+
+/*  */
+"toast_error_save_failed" = "Δεν ήταν δυνατή η αποθήκευση του αρχείου. Επικοινωνήστε με το support@opendocument.app";
+
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Αποθηκεύτηκε ως αντίγραφο σε αυτή την εφαρμογή. Η εφαρμογή από την οποία ανοίξατε το αρχείο έχει ακόμα την παλιά έκδοση.";
+
+/*  */
+"toast_error_password_protected" = "Αυτό το έγγραφο προστατεύεται με συνθηματικό";
+
+/*  */
+"back_to_documents" = "Πίσω στα έγγραφα";
+
+/*  */
+"loading" = "Φόρτωση";
+
+/*  */
+"error" = "Σφάλμα";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Άδεια παρακολούθησης";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "Το iOS ζητά άδεια παρακολούθησης μία φορά. Μπορείτε να την αλλάξετε οποτεδήποτε στις Ρυθμίσεις, στην ενότητα Απόρρητο και ασφάλεια → Παρακολούθηση. Αν την αλλάξετε εκεί, η εφαρμογή κλείνει.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Άνοιγμα Ρυθμίσεων";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Στηρίξτε μας";
+"house_ad_support_headline" = "Στηρίξτε το OpenDocument Reader";
+"house_ad_support_subline" = "Αποκτήστε το Pro — χωρίς καθόλου διαφημίσεις";
+
+"house_ad_adfree_short" = "Ανάγνωση χωρίς διαφημίσεις";
+"house_ad_adfree_headline" = "Ανάγνωση χωρίς διαφημίσεις";
+"house_ad_adfree_subline" = "ODR Pro — εφάπαξ αγορά";
+
+"house_ad_source_short" = "Ανοιχτός κώδικας";
+"house_ad_source_headline" = "Ανοιχτός κώδικας, πάντα δωρεάν";
+"house_ad_source_subline" = "Το Pro τον χρηματοδοτεί — και αφαιρεί τις διαφημίσεις";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Γίνετε Pro";
+"house_ad_cta_get_pro" = "Απόκτηση Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Δεν ήταν δυνατό το άνοιγμα του αρχείου";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Το αρχείο ίσως είναι κατεστραμμένο ή κάτι πήγε στραβά από τη δική μας πλευρά. Αν πιστεύετε ότι το αρχείο είναι εντάξει, γράψτε μας στο support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Επικοινωνία";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Μη υποστηριζόμενη μορφή αρχείου. Δοκιμάστε να το ανοίξετε σε άλλη εφαρμογή.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Έντονα";
+"edit_italic" = "Πλάγια";
+"edit_underline" = "Υπογράμμιση";
+"edit_strikethrough" = "Διακριτή διαγραφή";
+"edit_text_color" = "Χρώμα κειμένου";
+"edit_highlight" = "Επισήμανση";
+"edit_font_size" = "Μέγεθος κειμένου";
+"edit_fill" = "Χρώμα γεμίσματος";
+"edit_align" = "Στοίχιση";
+"edit_align_left" = "Αριστερά";
+"edit_align_center" = "Κέντρο";
+"edit_align_right" = "Δεξιά";
+"edit_align_justify" = "Πλήρης στοίχιση";
+"edit_rows" = "Γραμμές";
+"edit_columns" = "Στήλες";
+"edit_insert_rows_above" = "Εισαγωγή γραμμής από πάνω";
+"edit_insert_rows_below" = "Εισαγωγή γραμμής από κάτω";
+"edit_delete_rows" = "Διαγραφή γραμμής";
+"edit_insert_columns_left" = "Εισαγωγή στήλης αριστερά";
+"edit_insert_columns_right" = "Εισαγωγή στήλης δεξιά";
+"edit_delete_columns" = "Διαγραφή στήλης";
+"edit_undo" = "Αναίρεση";
+"edit_redo" = "Επανάληψη";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Αγγίξτε για προσθήκη κειμένου";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Ανάγνωση φωναχτά";
+"read_aloud_play" = "Αναπαραγωγή";
+"read_aloud_pause" = "Παύση";
+"read_aloud_next" = "Επόμενο";
+"read_aloud_previous" = "Προηγούμενο";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Σήμανση αυτού του PDF";
+"mark_highlight" = "Επισήμανση";
+"mark_underline" = "Υπογράμμιση";
+"mark_strike_out" = "Διακριτή διαγραφή";
+"mark_squiggly" = "Κυματιστή υπογράμμιση";
+"mark_draw" = "Σχεδίαση";
+
+/* The colors the menus offer */
+"color_black" = "Μαύρο";
+"color_red" = "Κόκκινο";
+"color_blue" = "Μπλε";
+"color_green" = "Πράσινο";
+"color_yellow" = "Κίτρινο";
+"color_pink" = "Ροζ";
+"color_none" = "Χωρίς επισήμανση";
+"color_custom" = "Άλλο χρώμα…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Αυτό το κελί περιέχει τύπο και παραμένει ως έχει.";
+"edit_refused_formula_input" = "Η πληκτρολόγηση τύπου δεν υποστηρίζεται ακόμη.";
+"edit_refused_array" = "Αυτό το κελί ανήκει σε τύπο πίνακα και παραμένει ως έχει.";
+"edit_refused_formula_invalid" = "Αυτός ο τύπος δεν είναι έγκυρος.";
+"edit_refused_rich" = "Αυτό το κελί περιέχει κάτι περισσότερο από απλό κείμενο και παραμένει ως έχει.";
+"edit_refused_generic" = "Αυτή η αλλαγή δεν είναι δυνατή εδώ.";
+"edit_refused_new_line" = "Δεν είναι δυνατή η αποθήκευση αλλαγής γραμμής μέσα σε παράγραφο. Πατήστε Return για νέα παράγραφο.";
+"edit_refused_read_only" = "Δεν είναι δυνατή η επεξεργασία αυτού του εγγράφου.";
+"edit_refused_range" = "Μια αλλαγή δεν μπορεί να εκτείνεται πάνω από εικόνα ή πίνακα.";
+"edit_refused_sheet_cut" = "Αυτό το φύλλο είναι πολύ μεγάλο για να εμφανιστεί ολόκληρο. Μπορείτε να επεξεργαστείτε μόνο το τμήμα που φαίνεται στην οθόνη.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Λειτουργία Pro";
+"pro_feature_formatting" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, οι πίνακες, τα σχόλια και οι νέες ή συνενωμένες παράγραφοι είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
+"pro_feature_pdf" = "Η υπογράμμιση, η διακριτή διαγραφή, η σχεδίαση, η υπογραφή και η περιστροφή, μετακίνηση, προσθήκη ή διαγραφή σελίδων ενός PDF είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
+"pro_feature_sheet" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, η στοίχιση, οι τύποι και η εισαγωγή ή διαγραφή γραμμών και στηλών είναι λειτουργίες Pro. Το γέμισμα είναι δωρεάν.";
+"not_now" = "Όχι τώρα";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Επιλέξτε κείμενο και μετά ένα εργαλείο για να το σημάνετε.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ στ.";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Στηρίξτε το OpenDocument Reader";
+"pass_why" = "Το OpenDocument Reader το φτιάχνει μια μικρή ομάδα. Η εφαρμογή δεν σας παρακολουθεί, αλλά οι διαφημίσεις στη δωρεάν έκδοση μπορεί να το κάνουν. Η αγορά σας αφαιρεί τις διαφημίσεις και χρηματοδοτεί ενημερώσεις και νέες λειτουργίες.";
+"pass_buy" = "Συνδρομή για %@ τον χρόνο";
+"pass_buy_no_price" = "Συνδρομή";
+"pass_get_pro" = "Πληρώστε μία φορά: αποκτήστε την εφαρμογή Pro";
+"pass_unlocked" = "Ευχαριστούμε! Οι λειτουργίες Pro είναι πλέον ενεργές.";
+"pass_unlocked_editing" = "Ευχαριστούμε! Βγείτε από την επεξεργασία για να χρησιμοποιήσετε όλα τα εργαλεία Pro.";
+"pass_restored" = "Η αγορά σας επαναφέρθηκε. Οι λειτουργίες Pro είναι ενεργές.";
+"pass_restored_editing" = "Η αγορά σας επαναφέρθηκε. Βγείτε από την επεξεργασία για να χρησιμοποιήσετε όλα τα εργαλεία Pro.";
+"pass_on_editing" = "Οι λειτουργίες Pro είναι ενεργές. Βγείτε από την επεξεργασία για να χρησιμοποιήσετε όλα τα εργαλεία Pro.";
+"menu_support" = "Στήριξη της εφαρμογής";
+"pass_terms" = "Χωρίς διαφημίσεις και με όλες τις λειτουργίες Pro για 1 χρόνο. Ανανεώνεται κάθε χρόνο. Ακυρώστε οποτεδήποτε στο App Store.";
+"pass_unavailable" = "Το App Store δεν είναι διαθέσιμο. Συνδεθείτε στο App Store και δοκιμάστε ξανά.";
+"pass_restore" = "Επαναφορά αγοράς";
+"pass_nothing_to_restore" = "Δεν βρέθηκε ενεργή συνδρομή.";
+"pass_terms_of_use" = "Όροι χρήσης";
+"pass_privacy_policy" = "Πολιτική απορρήτου";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 ημέρες Pro, δωρεάν";
+"trial_start_body" = "Όλα τα εργαλεία επεξεργασίας και χωρίς διαφημίσεις για 7 ημέρες. Χωρίς πληρωμή, χωρίς εγγραφή.";
+"trial_start_after" = "Μετά από αυτό η εφαρμογή παραμένει δωρεάν. Οι διαφημίσεις ή μια αγορά χρηματοδοτούν την ανάπτυξή της.";
+"trial_privacy" = "Ό,τι διαβάζετε και επεξεργάζεστε δεν παρακολουθείται. Τα έγγραφά σας δεν φεύγουν ποτέ από τη συσκευή σας.";
+"trial_got_it" = "Κατάλαβα";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Αν θέλετε να κρατήσετε το Pro μετά τις δωρεάν ημέρες, μπορείτε να εγγραφείτε συνδρομητής τώρα. Το έτος της συνδρομής σας ξεκινά σήμερα.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Οι δωρεάν ημέρες Pro τελείωσαν";
+"trial_end_body" = "Δεν γίνεται καμία χρέωση. Η εφαρμογή παραμένει δωρεάν, και οι διαφημίσεις ή μια αγορά χρηματοδοτούν την ανάπτυξή της.";
+"trial_choose_ads" = "Στήριξη με διαφημίσεις";
+"trial_ads_note" = "Δωρεάν. Ένα μικρό banner, ποτέ σε πλήρη οθόνη. Οι διαφημίσεις προέρχονται από την Google και τους συνεργάτες της, που ενδέχεται να ζητήσουν στη συνέχεια τη συγκατάθεσή σας.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Δεν υπάρχουν επιλογές απορρήτου διαφημίσεων για την περιοχή σας.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Περισσότερα εργαλεία κειμένου";
+"tool_group_table" = "Πίνακας";
+"tool_group_back" = "Πίσω σε όλα τα εργαλεία";
+"tool_size_smaller" = "Μικρότερο κείμενο";
+"tool_size_larger" = "Μεγαλύτερο κείμενο";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Χρώματα";
+"color_recent" = "Πρόσφατα χρώματα";
+"color_document" = "Χρώματα σε αυτήν τη σελίδα";
+"color_no_fill" = "Χωρίς γέμισμα";
+"color_white" = "Λευκό";
+"color_gray" = "Γκρι";
+"color_orange" = "Πορτοκαλί";
+"color_purple" = "Μωβ";
+"color_lightest" = "Πολύ ανοιχτό %@";
+"color_light" = "Ανοιχτό %@";
+"color_standard" = "%@";
+"color_dark" = "Σκούρο %@";
+"color_darkest" = "Πολύ σκούρο %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Νέο έγγραφο";
+"new_text_document" = "Έγγραφο κειμένου";
+"new_spreadsheet" = "Υπολογιστικό φύλλο";
+"new_presentation" = "Παρουσίαση";
+"new_failed" = "Δεν ήταν δυνατή η δημιουργία του εγγράφου.";
+"pro_offer_new_document" = "Τα νέα έγγραφα είναι λειτουργία Pro. Το άνοιγμα και η ανάγνωση παραμένουν δωρεάν.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Κοινοποίηση";
+"menu_cloud_print" = "Εκτύπωση";
+"menu_fullscreen" = "Πλήρης οθόνη";
+"menu_page_borders" = "Εμφάνιση ορίων σελίδας";
+"menu_documents_light" = "Φωτεινά έγγραφα";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Τι νέο υπάρχει";
+"whats_new_next" = "Επόμενο";
+"whats_new_done" = "Τέλος";
+"whats_new_page" = "Σελίδα %1$d από %2$d";
+"whats_new_tools_title" = "Εργαλεία επεξεργασίας που χωρούν στην οθόνη";
+"whats_new_tools_body" = "Τα έντονα, τα πλάγια και η υπογράμμιση δεν χάνονται πια με την κύλιση. Το Aa ανοίγει τη διακριτή διαγραφή, το μέγεθος κειμένου και τη στοίχιση.";
+"whats_new_new_title" = "Νέα έγγραφα";
+"whats_new_new_body" = "Ξεκινήστε ένα έγγραφο κειμένου, ένα υπολογιστικό φύλλο ή μια παρουσίαση με την επιλογή «Δημιουργία εγγράφου» στην περιήγηση αρχείων.";
+"whats_new_read_body" = "Το μενού διαβάζει φωναχτά ένα έγγραφο από το σημείο όπου βρίσκεστε και επισημαίνει κάθε λέξη καθώς εκφωνείται.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Ρυθμίσεις";
+"settings_documents" = "Έγγραφα";
+"settings_privacy" = "Απόρρητο";
+"settings_about" = "Πληροφορίες";
+"settings_help" = "Βοήθεια";
+"settings_version" = "Έκδοση %@";
+"landing_pagination_title" = "Εμφάνιση ορίων σελίδας";
+"landing_pagination_body" = "Διατήρηση των πλαϊνών περιθωρίων μιας εκτυπωμένης σελίδας αντί για γέμισμα της οθόνης.";
+"menu_privacy_options" = "Ρυθμίσεις απορρήτου διαφημίσεων";
+"privacy_options_unavailable" = "Οι ρυθμίσεις απορρήτου διαφημίσεων δεν είναι διαθέσιμες αυτήν τη στιγμή. Δοκιμάστε ξανά αργότερα.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Τέλος";
+"tts_status_initializing" = "Προετοιμασία φωνής…";
+"tts_status_reading" = "Ανάγνωση…";
+"tts_status_paused" = "Σε παύση.";
+"tts_status_finished" = "Ολοκληρώθηκε.";
+"tts_status_failed" = "Η ανάγνωση φωναχτά δεν είναι διαθέσιμη.";
+"menu_present" = "Παρουσίαση";
+"present_end" = "Τέλος προβολής";
+"menu_page_by_page" = "Σελίδα προς σελίδα";
+"tool_group_slides" = "Διαφάνειες";
+"tool_add_slide" = "Προσθήκη διαφάνειας μετά από αυτήν";
+"tool_delete_slide" = "Διαγραφή διαφάνειας";
+"tool_move_slide_earlier" = "Μετακίνηση διαφάνειας πάνω";
+"tool_move_slide_later" = "Μετακίνηση διαφάνειας κάτω";
+"slide_layout_title" = "Διάταξη της νέας διαφάνειας";
+"pro_feature_slides" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, οι νέες ή συνενωμένες παράγραφοι και η προσθήκη, διαγραφή ή μετακίνηση διαφανειών είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
+"edit_refused_last_slide" = "Μια παρουσίαση χρειάζεται τουλάχιστον μία διαφάνεια.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Η εφαρμογή ενημερώθηκε";
+"whats_new_hint_see" = "Δείτε τι νέο υπάρχει";
+"action_unavailable" = "Μη διαθέσιμο";
+"edit_refused_encrypted" = "Η επεξεργασία εγγράφων με συνθηματικό δεν υποστηρίζεται ακόμη.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Εκθέτης";
+"edit_subscript" = "Δείκτης";
+"edit_bullets" = "Κουκκίδες";
+"edit_numbering" = "Αρίθμηση";
+"edit_indent" = "Αύξηση επιπέδου λίστας";
+"edit_outdent" = "Μείωση επιπέδου λίστας";
+"tool_group_lists" = "Λίστες";
+"tool_group_insert" = "Εισαγωγή";
+"edit_insert_picture" = "Εισαγωγή εικόνας";
+"edit_insert_comment" = "Εισαγωγή σχολίου";
+"edit_insert_table" = "Εισαγωγή πίνακα";
+"edit_delete_table" = "Διαγραφή πίνακα";
+"comment_text" = "Σχόλιο";
+"comment_author" = "Το όνομά σας";
+"picture_failed" = "Δεν ήταν δυνατή η προσθήκη της εικόνας.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Υπογραφή";
+"sign_title" = "Σχεδιάστε την υπογραφή σας";
+"sign_new" = "Σχεδίαση νέας υπογραφής";
+"sign_clear" = "Καθαρισμός";
+"sign_hint" = "Αγγίξτε εκεί όπου μπαίνει η υπογραφή.";
+"sign_keep_document" = "Χρήση μόνο σε αυτό το έγγραφο";
+"sign_keep_device" = "Διατήρηση μόνο σε αυτήν τη συσκευή";
+"sign_keep_backups" = "Διατήρηση, και σε αντίγραφα ασφαλείας όπως το iCloud";
+"tool_group_pages" = "Σελίδες";
+"page_rotate" = "Περιστροφή σελίδας";
+"page_add" = "Προσθήκη κενής σελίδας μετά από αυτήν";
+"page_delete" = "Διαγραφή σελίδας";
+"page_move_earlier" = "Μετακίνηση σελίδας πάνω";
+"page_move_later" = "Μετακίνηση σελίδας κάτω";
+"edit_refused_last_page" = "Ένα PDF χρειάζεται τουλάχιστον μία δική του σελίδα.";

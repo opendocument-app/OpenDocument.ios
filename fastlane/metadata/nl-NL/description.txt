@@ -1,0 +1,36 @@
+Lees onderweg documenten die met LibreOffice of OpenOffice zijn gemaakt, waar je ze ook bewaart, met de documentlezer!
+
+Met de bestandslezer open je bestanden zoals ODF-documenten (Open Document Format) die met LibreOffice of OpenOffice zijn gemaakt, waar je ook bent. Zit je in de bus op weg naar school en wil je voor het grote examen nog even je aantekeningen bekijken? Geen probleem! Met de documentlezer open je bestanden waar je maar wilt en lees en doorzoek je je documenten onderweg, overzichtelijk en eenvoudig. Er zit ook een teksteditor in, voor die laatste typfout voordat een document de deur uitgaat. Die is nog jong en kan nog niet met elk document overweg, dus deze app is er vooral om te lezen. ${editing}
+
+ODF-bestanden (ODT, ODS en nog veel meer) die je met Libre Office of OpenOffice hebt gemaakt, open je ook vanuit andere apps. Ondersteunde apps zijn onder meer GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox en nog veel meer! Of gebruik in plaats daarvan onze ingebouwde bestandsverkenner om bestanden op je apparaat te openen.
+
+DE ALLES-IN-ÉÉN DOCUMENTLEZER
+
+*ODF-bestanden zonder gedoe openen: ODT (Writer), ODS (Calc), ODP en ODG
+*typfouten verbeteren, spreadsheetcellen bewerken en inkleuren, en tekst markeren in documenten en PDF's
+*met een wachtwoord beveiligde documenten veilig openen
+*in ODT (Writer), ODS (Calc) of ODG naar trefwoorden zoeken en ze markeren
+*documenten afdrukken als je apparaat met een printer is verbonden
+*documenten op volledig scherm lezen zonder afleiding
+*tekst selecteren en uit je documenten kopiëren
+*ook zonder internetverbinding van je documenten genieten – volledig offline te gebruiken
+*documenten laten voorlezen
+
+DOCUMENTEN ONDERWEG – WAAR JE MAAR WILT
+
+Daarnaast wil de documentlezer ook diverse andere bestandsformaten zo goed mogelijk ondersteunen:
+- Portable Document Format (PDF)
+- Archieven: ZIP, RAR, TAR, GZIP
+- Afbeeldingen: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, enz.
+- Video's: MP4, WEBM, enz.
+- Audio: MP3, OGG, enz.
+- Tekstbestanden: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre Office en Open Office ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Deze app is open source. We zijn niet verbonden aan OpenOffice, LibreOffice of vergelijkbare projecten. Gemaakt in Oostenrijk. ${ads} We stellen feedback van welke aard ook via e-mail zeer op prijs.
+
+ODF is het formaat dat kantoorpakketten zoals Open Office en Libre Office gebruiken. Tekstdocumenten (Writer, ODT), spreadsheets (Calc, ODS) en ook presentaties (Impress, ODP) worden ondersteund, inclusief complexe opmaak en ingesloten afbeeldingen. Ook grafieken zijn geen probleem. Wil je je gegevens beveiligen, dan kun je zelfs met een wachtwoord beveiligde documenten openen. Andere toepassingen die dit formaat gebruiken zijn LibreOffice, OpenOffice, NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Libre Office, Collabora Office en 602Office.
+
+${terms}

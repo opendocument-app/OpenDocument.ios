@@ -1,0 +1,1 @@
+doc,docx,odt,ods,odp,odg,odf,xlsx,pdf,openoffice,ファイル,表計算,スプレッドシート,プレゼン,ビューア,ビューワー,読む,見る,オフィス,資料,書類

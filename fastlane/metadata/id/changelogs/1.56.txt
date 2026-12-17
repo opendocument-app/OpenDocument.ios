@@ -1,0 +1,4 @@
+- Perbesar atau perkecil teks dokumen
+- Baca dokumen teks halaman demi halaman
+- Dokumen terbuka di baris terakhir yang Anda baca, sepanjang apa pun dokumennya
+- File Word, Excel, dan PowerPoint lama yang besar kini terbuka jauh lebih cepat

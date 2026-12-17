@@ -1,0 +1,329 @@
+/*  */
+"toast_error_generic" = "Hiba történt. Nem sikerült megnyitni a fájlt.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Nem mentett módosítások vannak";
+
+/*  */
+"alert_save_now" = "Menti őket most?";
+
+/*  */
+"yes" = "Igen";
+
+/*  */
+"no" = "Nem";
+
+/*  */
+"menu_edit" = "Dokumentum szerkesztése";
+
+/*  */
+"action_edit_save" = "Mentés";
+
+/*  */
+"menu_discard_changes" = "Módosítások elvetése";
+
+/*  */
+"cancel" = "Mégsem";
+
+/*  */
+"toast_edit_status_saved" = "Dokumentum elmentve";
+
+/*  */
+"toast_error_save_failed" = "A fájlt nem sikerült menteni. Kérjük, forduljon hozzánk: support@opendocument.app";
+
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Másolatként mentve ebbe az appba. Az appban, amelyből megnyitotta a fájlt, még a régi verzió van.";
+
+/*  */
+"toast_error_password_protected" = "Ez a dokumentum jelszóval védett";
+
+/*  */
+"back_to_documents" = "Vissza a dokumentumokhoz";
+
+/*  */
+"loading" = "Betöltés";
+
+/*  */
+"error" = "Hiba";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Követési engedély";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "Az iOS egyszer kér követési engedélyt. Ezt bármikor módosíthatja a Beállításokban, az Adatvédelem és biztonság → Követés menüpontban. Ha ott módosítja, az app bezárul.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Beállítások megnyitása";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Támogasson minket";
+"house_ad_support_headline" = "Támogassa az OpenDocument Reader appot";
+"house_ad_support_subline" = "Váltson Pro verzióra – reklám soha többé";
+
+"house_ad_adfree_short" = "Olvasás reklámok nélkül";
+"house_ad_adfree_headline" = "Olvasás reklámok nélkül";
+"house_ad_adfree_subline" = "ODR Pro – egyszeri vásárlás";
+
+"house_ad_source_short" = "Nyílt forráskód";
+"house_ad_source_headline" = "Nyílt forráskódú, és ingyenes marad";
+"house_ad_source_subline" = "A Pro tartja fenn – és nincs benne reklám";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Irány a Pro";
+"house_ad_cta_get_pro" = "Pro beszerzése";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Nem sikerült megnyitni a fájlt";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Lehet, hogy a fájl sérült, vagy nálunk történt hiba. Ha úgy gondolja, hogy a fájl rendben van, írjon nekünk: support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Kapcsolat";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Nem támogatott fájlformátum. Próbálja megnyitni egy másik appban.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Félkövér";
+"edit_italic" = "Dőlt";
+"edit_underline" = "Aláhúzás";
+"edit_strikethrough" = "Áthúzás";
+"edit_text_color" = "Szövegszín";
+"edit_highlight" = "Kiemelés";
+"edit_font_size" = "Szövegméret";
+"edit_fill" = "Kitöltőszín";
+"edit_align" = "Igazítás";
+"edit_align_left" = "Balra";
+"edit_align_center" = "Középre";
+"edit_align_right" = "Jobbra";
+"edit_align_justify" = "Sorkizárt";
+"edit_rows" = "Sorok";
+"edit_columns" = "Oszlopok";
+"edit_insert_rows_above" = "Sor beszúrása fölé";
+"edit_insert_rows_below" = "Sor beszúrása alá";
+"edit_delete_rows" = "Sor törlése";
+"edit_insert_columns_left" = "Oszlop beszúrása balra";
+"edit_insert_columns_right" = "Oszlop beszúrása jobbra";
+"edit_delete_columns" = "Oszlop törlése";
+"edit_undo" = "Visszavonás";
+"edit_redo" = "Újra";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Koppintson szöveg hozzáadásához";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Felolvasás";
+"read_aloud_play" = "Lejátszás";
+"read_aloud_pause" = "Szünet";
+"read_aloud_next" = "Következő";
+"read_aloud_previous" = "Előző";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Jelölések hozzáadása ehhez a PDF-hez";
+"mark_highlight" = "Kiemelés";
+"mark_underline" = "Aláhúzás";
+"mark_strike_out" = "Áthúzás";
+"mark_squiggly" = "Hullámos aláhúzás";
+"mark_draw" = "Rajzolás";
+
+/* The colors the menus offer */
+"color_black" = "Fekete";
+"color_red" = "Piros";
+"color_blue" = "Kék";
+"color_green" = "Zöld";
+"color_yellow" = "Sárga";
+"color_pink" = "Rózsaszín";
+"color_none" = "Nincs kiemelés";
+"color_custom" = "Más szín…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Ez a cella képletet tartalmaz, ezért változatlan marad.";
+"edit_refused_formula_input" = "Képlet beírása még nem támogatott.";
+"edit_refused_array" = "Ez a cella egy tömbképlet része, ezért változatlan marad.";
+"edit_refused_formula_invalid" = "Ez a képlet érvénytelen.";
+"edit_refused_rich" = "Ez a cella nem csak egyszerű szöveget tartalmaz, ezért változatlan marad.";
+"edit_refused_generic" = "Ez a módosítás itt nem lehetséges.";
+"edit_refused_new_line" = "A bekezdésen belüli sortörés nem menthető. Új bekezdéshez nyomja meg a Return billentyűt.";
+"edit_refused_read_only" = "Ez a dokumentum nem szerkeszthető.";
+"edit_refused_range" = "A módosítás nem terjedhet ki képre vagy táblázatra.";
+"edit_refused_sheet_cut" = "Ez a munkalap túl nagy ahhoz, hogy teljes egészében megjelenjen. Csak a képernyőn látható rész szerkeszthető.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro funkció";
+"pro_feature_formatting" = "A félkövér, a dőlt, a színek, a szövegméret, a listák, a képek, a táblázatok, a megjegyzések, valamint az új vagy összevont bekezdések Pro funkciók. A kiemelő ingyenes.";
+"pro_feature_pdf" = "Az aláhúzás, az áthúzás, a rajzolás, az aláírás, valamint a PDF oldalainak elforgatása, áthelyezése, hozzáadása és törlése Pro funkciók. A kiemelő ingyenes.";
+"pro_feature_sheet" = "A félkövér, a dőlt, a színek, a szövegméret, az igazítás, a képletek, valamint a sorok és oszlopok beszúrása vagy törlése Pro funkciók. A kitöltés ingyenes.";
+"not_now" = "Most nem";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Jelöljön ki szöveget, majd válasszon egy eszközt a megjelöléséhez.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Támogassa az OpenDocument Reader appot";
+"pass_why" = "Az OpenDocument Reader appot egy kis csapat készíti. Az app nem követi Önt, de az ingyenes verzió reklámjai követhetik. Vásárlásával eltávolítja a reklámokat, és fedezi a frissítések és az új funkciók költségeit.";
+"pass_buy" = "Előfizetés évi %@ áron";
+"pass_buy_no_price" = "Előfizetés";
+"pass_get_pro" = "Egyszeri fizetés: a Pro app";
+"pass_unlocked" = "Köszönjük! A Pro funkciók bekapcsolva.";
+"pass_unlocked_editing" = "Köszönjük! Lépjen ki a szerkesztési módból az összes Pro eszköz használatához.";
+"pass_restored" = "A vásárlás visszaállítva. A Pro funkciók bekapcsolva.";
+"pass_restored_editing" = "A vásárlás visszaállítva. Lépjen ki a szerkesztési módból az összes Pro eszköz használatához.";
+"pass_on_editing" = "A Pro funkciók bekapcsolva. Lépjen ki a szerkesztési módból az összes Pro eszköz használatához.";
+"menu_support" = "Az app támogatása";
+"pass_terms" = "Nincsenek reklámok, és minden Pro funkció elérhető 1 évig. Évente megújul. Bármikor lemondható az App Store-ban.";
+"pass_unavailable" = "Az App Store nem érhető el. Jelentkezzen be az App Store-ba, és próbálja újra.";
+"pass_restore" = "Vásárlás visszaállítása";
+"pass_nothing_to_restore" = "Nem található aktív előfizetés.";
+"pass_terms_of_use" = "Felhasználási feltételek";
+"pass_privacy_policy" = "Adatvédelmi irányelvek";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 nap Pro, ingyen";
+"trial_start_body" = "Minden szerkesztőeszköz, reklámok nélkül, 7 napig. Fizetés és regisztráció nélkül.";
+"trial_start_after" = "Ezután az app ingyenes marad. A fejlesztését reklámok vagy vásárlás fedezik.";
+"trial_privacy" = "Azt, hogy mit olvas és szerkeszt, nem követjük nyomon. A dokumentumai soha nem hagyják el az eszközét.";
+"trial_got_it" = "Értem";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Ha az ingyenes napok után is meg szeretné tartani a Pro verziót, most előfizethet. Az előfizetési év ma kezdődik.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Lejártak az ingyenes Pro napjai";
+"trial_end_body" = "Semmilyen díjat nem számítunk fel. Az app ingyenes marad, a fejlesztését reklámok vagy vásárlás fedezik.";
+"trial_choose_ads" = "Támogatás reklámokkal";
+"trial_ads_note" = "Ingyenes. Egy kis szalaghirdetés, soha nem teljes képernyős. A reklámok a Google-tól és partnereitől származnak, akik ezután a hozzájárulását kérhetik.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Az Ön tartózkodási helyén nincsenek választható reklám-adatvédelmi beállítások.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "További szövegeszközök";
+"tool_group_table" = "Táblázat";
+"tool_group_back" = "Vissza az összes eszközhöz";
+"tool_size_smaller" = "Kisebb szöveg";
+"tool_size_larger" = "Nagyobb szöveg";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Színek";
+"color_recent" = "Legutóbbi színek";
+"color_document" = "Színek ezen az oldalon";
+"color_no_fill" = "Nincs kitöltés";
+"color_white" = "Fehér";
+"color_gray" = "Szürke";
+"color_orange" = "Narancssárga";
+"color_purple" = "Lila";
+"color_lightest" = "Nagyon világos %@";
+"color_light" = "Világos %@";
+"color_standard" = "%@";
+"color_dark" = "Sötét %@";
+"color_darkest" = "Nagyon sötét %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Új dokumentum";
+"new_text_document" = "Szöveges dokumentum";
+"new_spreadsheet" = "Számolótábla";
+"new_presentation" = "Prezentáció";
+"new_failed" = "A dokumentumot nem sikerült létrehozni.";
+"pro_offer_new_document" = "Új dokumentumok létrehozása Pro funkció. A megnyitás és az olvasás ingyenes marad.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Megosztás";
+"menu_cloud_print" = "Nyomtatás";
+"menu_fullscreen" = "Teljes képernyős mód";
+"menu_page_borders" = "Oldalszegélyek megjelenítése";
+"menu_documents_light" = "Dokumentumok világos módban";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Újdonságok";
+"whats_new_next" = "Tovább";
+"whats_new_done" = "Kész";
+"whats_new_page" = "%1$d. oldal / %2$d";
+"whats_new_tools_title" = "Képernyőhöz igazodó szerkesztőeszközök";
+"whats_new_tools_body" = "A félkövér, a dőlt és az aláhúzás már nem gördül el. Az Aa megnyitja az áthúzást, a szövegméretet és az igazítást.";
+"whats_new_new_title" = "Új dokumentumok";
+"whats_new_new_body" = "Hozzon létre szöveges dokumentumot, számolótáblát vagy prezentációt a fájlböngésző Dokumentum létrehozása funkciójával.";
+"whats_new_read_body" = "A menüből a dokumentum onnan olvasható fel, ahol éppen tart, és minden szó kiemelődik, amikor elhangzik.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Beállítások";
+"settings_documents" = "Dokumentumok";
+"settings_privacy" = "Adatvédelem";
+"settings_about" = "Névjegy";
+"settings_help" = "Súgó";
+"settings_version" = "Verzió: %@";
+"landing_pagination_title" = "Oldalszegélyek megjelenítése";
+"landing_pagination_body" = "A nyomtatott oldal oldalsó margóinak megtartása a képernyő kitöltése helyett.";
+"menu_privacy_options" = "Reklám-adatvédelmi beállítások";
+"privacy_options_unavailable" = "A reklám-adatvédelmi beállítások jelenleg nem érhetők el. Próbálja újra később.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Kész";
+"tts_status_initializing" = "Hang előkészítése…";
+"tts_status_reading" = "Felolvasás…";
+"tts_status_paused" = "Szüneteltetve.";
+"tts_status_finished" = "Befejezve.";
+"tts_status_failed" = "A felolvasás nem érhető el.";
+"menu_present" = "Bemutatás";
+"present_end" = "Diavetítés befejezése";
+"menu_page_by_page" = "Oldalanként";
+"tool_group_slides" = "Diák";
+"tool_add_slide" = "Dia hozzáadása ez után";
+"tool_delete_slide" = "Dia törlése";
+"tool_move_slide_earlier" = "Dia mozgatása feljebb";
+"tool_move_slide_later" = "Dia mozgatása lejjebb";
+"slide_layout_title" = "Az új dia elrendezése";
+"pro_feature_slides" = "A félkövér, a dőlt, a színek, a szövegméret, a listák, a képek, az új vagy összevont bekezdések, valamint a diák hozzáadása, törlése és áthelyezése Pro funkciók. A kiemelő ingyenes.";
+"edit_refused_last_slide" = "Egy prezentációnak legalább egy diát kell tartalmaznia.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Az app frissült";
+"whats_new_hint_see" = "Újdonságok megtekintése";
+"action_unavailable" = "Nem érhető el";
+"edit_refused_encrypted" = "A jelszóval védett dokumentumok még nem szerkeszthetők.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Felső index";
+"edit_subscript" = "Alsó index";
+"edit_bullets" = "Felsorolásjelek";
+"edit_numbering" = "Számozás";
+"edit_indent" = "Listaszint növelése";
+"edit_outdent" = "Listaszint csökkentése";
+"tool_group_lists" = "Listák";
+"tool_group_insert" = "Beszúrás";
+"edit_insert_picture" = "Kép beszúrása";
+"edit_insert_comment" = "Megjegyzés beszúrása";
+"edit_insert_table" = "Táblázat beszúrása";
+"edit_delete_table" = "Táblázat törlése";
+"comment_text" = "Megjegyzés";
+"comment_author" = "Az Ön neve";
+"picture_failed" = "A képet nem sikerült hozzáadni.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Aláírás";
+"sign_title" = "Rajzolja meg az aláírását";
+"sign_new" = "Új aláírás rajzolása";
+"sign_clear" = "Törlés";
+"sign_hint" = "Koppintson oda, ahová az aláírás kerül.";
+"sign_keep_document" = "Csak ebben a dokumentumban";
+"sign_keep_device" = "Megtartás csak ezen az eszközön";
+"sign_keep_backups" = "Megtartás, a biztonsági mentésekben (pl. iCloud) is";
+"tool_group_pages" = "Oldalak";
+"page_rotate" = "Oldal elforgatása";
+"page_add" = "Üres oldal hozzáadása ez után";
+"page_delete" = "Oldal törlése";
+"page_move_earlier" = "Oldal mozgatása feljebb";
+"page_move_later" = "Oldal mozgatása lejjebb";
+"edit_refused_last_page" = "Egy PDF-nek legalább egy saját oldalt kell tartalmaznia.";

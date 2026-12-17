@@ -1,0 +1,4 @@
+- Nagyítsd vagy kicsinyítsd a dokumentumok szövegét
+- Szöveges dokumentumok olvasása oldalanként
+- A dokumentumok annál a sornál nyílnak meg, ahol abbahagytad, bármilyen hosszúak is
+- A nagy, régi Word-, Excel- és PowerPoint-fájlok sokkal gyorsabban nyílnak meg

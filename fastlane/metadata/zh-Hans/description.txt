@@ -1,0 +1,36 @@
+使用文档阅读器，随时随地阅读用 LibreOffice 或 OpenOffice 创建的文档，无论文档存放在哪里！
+
+无论身在何处，这款文件阅读器都能为你打开用 LibreOffice 或 OpenOffice 创建的 ODF（Open Document Format）文档等文件。坐在去学校的公交车上，想在大考之前再看一眼笔记？没问题！有了文档阅读器，你可以随时随地打开文件，以简洁明了的方式随身阅读和搜索文档。应用里还有一个文本编辑器，方便在文档发出前改掉最后一个错别字。它还很年轻，暂时还不能处理所有文档，所以这款应用主要用于阅读。${editing}
+
+你用 Libre Office 或 OpenOffice 创建的 ODF 文件（ODT、ODS 等多种格式）也可以直接从其他应用中打开。支持的应用包括 GMail、Google Drive、iCloud、OneDrive、Nextcloud、Box.net、Dropbox 等众多应用！你也可以使用我们内置的文件浏览器打开设备上的文件。
+
+一站式文档阅读器
+
+*轻松打开 ODF 文件：ODT（Writer）、ODS（Calc）、ODP 和 ODG
+*修改错别字，编辑表格单元格并为其上色，在文档和 PDF 中高亮标记文字
+*安全打开受密码保护的文档
+*在 ODT（Writer）、ODS（Calc）或 ODG 中搜索关键词并高亮显示
+*设备连接打印机后即可打印文档
+*全屏阅读文档，免受干扰
+*选择并复制文档中的文字
+*没有网络也能畅享文档——完全支持离线使用
+*让应用为你朗读文档
+
+随身文档——随时随地
+
+此外，文档阅读器还力求尽可能好地支持多种其他文件格式：
+- 便携式文档格式（PDF）
+- 压缩包：ZIP、RAR、TAR、GZIP
+- 图片：JPG、JPEG、GIF、PNG、WEBP、TIFF、BMP、SVG 等
+- 视频：MP4、WEBM 等
+- 音频：MP3、OGG 等
+- 文本文件：CSV、TXT、HTML、MD、RTF
+- Microsoft Office（OOXML）：Word（DOC、DOCX）、Excel（XLS、XLSX）、PowerPoint（PPT、PPTX）
+- Apple iWork：Pages、Numbers、Keynote
+- Libre Office 和 Open Office ODF（ODT、ODS、ODP、ODG、FODT、FODS、FODP、FODG）
+
+本应用是开源软件。我们与 OpenOffice、LibreOffice 或类似项目没有任何关联。奥地利制造。${ads}我们非常欢迎你通过电子邮件提出各种反馈。
+
+ODF 是 Open Office 和 Libre Office 等办公套件所使用的格式。支持文本文档（Writer、ODT）、电子表格（Calc、ODS）以及演示文稿（Impress、ODP），包括复杂的格式和嵌入的图片。图表也没有问题。如果你想保护自己的数据，甚至可以打开受密码保护的文档。使用这种格式的其他应用还有 LibreOffice、OpenOffice、NeoOffice、StarOffice、Go-oo、IBM Workplace、IBM Lotus Symphony、ChinaOffice、AndrOpen Office、Co-Create Office、EuroOffice、KaiOffice、Jambo OpenOffice、MagyarOffice、MultiMedia Office、MYOffice、NextOffice、OfficeOne、OfficeTLE、OOo4Kids、OpenOfficePL、OpenOfficeT7、OxOffice、OxygenOffice、Pladao Office、PlusOffice、RedOffice、RomanianOffice、SunShine Office、ThizOffice、UP Office、White Label Office、WPS Office Storm、Libre Office、Collabora Office 和 602Office。
+
+${terms}

@@ -1,0 +1,4 @@
+- De tekst van een document groter of kleiner maken
+- Tekstdocumenten pagina voor pagina lezen
+- Documenten openen bij de regel waar je was gebleven, hoe lang ze ook zijn
+- Grote oude Word-, Excel- en PowerPoint-bestanden openen veel sneller

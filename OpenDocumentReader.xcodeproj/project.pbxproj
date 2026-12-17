@@ -480,6 +480,18 @@
 				es,
 				tr,
 				sl,
+				et,
+				hi,
+				ko,
+				sv,
+				"zh-Hant",
+				nl,
+				el,
+				fi,
+				id,
+				hu,
+				uk,
+				ro,
 			);
 			mainGroup = E2F7ED46220B54D600D63515;
 			minimizedProjectReferenceProxies = 1;

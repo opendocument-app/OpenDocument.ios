@@ -1,0 +1,1 @@
+doc,docx,odt,ods,odp,odg,odf,xlsx,pdf,openoffice,파일,뷰어,읽기,스프레드시트,프레젠테이션,오피스,슬라이드

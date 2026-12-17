@@ -1,0 +1,4 @@
+- Zvětšete nebo zmenšete text dokumentu
+- Čtěte textové dokumenty stránku po stránce
+- Dokumenty se otevřou na řádku, kde jste skončili, ať jsou jakkoli dlouhé
+- Velké starší soubory Wordu, Excelu a PowerPointu se otevírají mnohem rychleji

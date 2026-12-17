@@ -1,0 +1,329 @@
+/*  */
+"toast_error_generic" = "Щось пішло не так. Не вдалося відкрити файл.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "У вас є незбережені зміни";
+
+/*  */
+"alert_save_now" = "Зберегти їх зараз?";
+
+/*  */
+"yes" = "Так";
+
+/*  */
+"no" = "Ні";
+
+/*  */
+"menu_edit" = "Редагувати документ";
+
+/*  */
+"action_edit_save" = "Зберегти";
+
+/*  */
+"menu_discard_changes" = "Відкинути зміни";
+
+/*  */
+"cancel" = "Скасувати";
+
+/*  */
+"toast_edit_status_saved" = "Документ збережено";
+
+/*  */
+"toast_error_save_failed" = "Не вдалося зберегти файл. Зверніться на support@opendocument.app";
+
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Збережено як копію в цьому застосунку. У застосунку, з якого ви відкрили файл, залишилася стара версія.";
+
+/*  */
+"toast_error_password_protected" = "Цей документ захищено паролем";
+
+/*  */
+"back_to_documents" = "Назад до документів";
+
+/*  */
+"loading" = "Завантаження";
+
+/*  */
+"error" = "Помилка";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Дозвіл на відстеження";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS запитує дозвіл на відстеження один раз. Його можна будь-коли змінити в Параметрах, у розділі «Приватність і безпека» → «Відстеження». Якщо змінити його там, програма закриється.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Відкрити Параметри";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Підтримайте нас";
+"house_ad_support_headline" = "Підтримайте OpenDocument Reader";
+"house_ad_support_subline" = "Отримайте Pro — назавжди без реклами";
+
+"house_ad_adfree_short" = "Читайте без реклами";
+"house_ad_adfree_headline" = "Читайте без реклами";
+"house_ad_adfree_subline" = "ODR Pro — разова покупка";
+
+"house_ad_source_short" = "Відкритий код";
+"house_ad_source_headline" = "Відкритий код, що лишається безплатним";
+"house_ad_source_subline" = "Pro оплачує його — і прибирає рекламу";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Перейти на Pro";
+"house_ad_cta_get_pro" = "Отримати Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Не вдалося відкрити цей файл";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Можливо, файл пошкоджено, або щось пішло не так з нашого боку. Якщо ви вважаєте, що з файлом усе гаразд, напишіть нам на support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Зв'язатися";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Непідтримуваний формат файлу. Спробуйте відкрити його в іншій програмі.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Жирний";
+"edit_italic" = "Курсив";
+"edit_underline" = "Підкреслення";
+"edit_strikethrough" = "Закреслення";
+"edit_text_color" = "Колір тексту";
+"edit_highlight" = "Виділення кольором";
+"edit_font_size" = "Розмір тексту";
+"edit_fill" = "Колір заливки";
+"edit_align" = "Вирівнювання";
+"edit_align_left" = "Ліворуч";
+"edit_align_center" = "По центру";
+"edit_align_right" = "Праворуч";
+"edit_align_justify" = "За шириною";
+"edit_rows" = "Рядки";
+"edit_columns" = "Стовпці";
+"edit_insert_rows_above" = "Вставити рядок вище";
+"edit_insert_rows_below" = "Вставити рядок нижче";
+"edit_delete_rows" = "Видалити рядок";
+"edit_insert_columns_left" = "Вставити стовпець ліворуч";
+"edit_insert_columns_right" = "Вставити стовпець праворуч";
+"edit_delete_columns" = "Видалити стовпець";
+"edit_undo" = "Відмінити";
+"edit_redo" = "Повторити";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Торкніться, щоб додати текст";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Читати вголос";
+"read_aloud_play" = "Відтворити";
+"read_aloud_pause" = "Пауза";
+"read_aloud_next" = "Наступне";
+"read_aloud_previous" = "Попереднє";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Розмітити цей PDF";
+"mark_highlight" = "Виділити";
+"mark_underline" = "Підкреслити";
+"mark_strike_out" = "Закреслити";
+"mark_squiggly" = "Хвилясте підкреслення";
+"mark_draw" = "Малювати";
+
+/* The colors the menus offer */
+"color_black" = "Чорний";
+"color_red" = "Червоний";
+"color_blue" = "Синій";
+"color_green" = "Зелений";
+"color_yellow" = "Жовтий";
+"color_pink" = "Рожевий";
+"color_none" = "Без виділення";
+"color_custom" = "Інший колір…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Ця клітинка містить формулу, тому лишається без змін.";
+"edit_refused_formula_input" = "Введення формул поки не підтримується.";
+"edit_refused_array" = "Ця клітинка є частиною формули масиву, тому лишається без змін.";
+"edit_refused_formula_invalid" = "Ця формула недійсна.";
+"edit_refused_rich" = "Ця клітинка містить не лише простий текст, тому лишається без змін.";
+"edit_refused_generic" = "Тут таке редагування неможливе.";
+"edit_refused_new_line" = "Розрив рядка всередині абзацу не можна зберегти. Натисніть Return, щоб почати новий абзац.";
+"edit_refused_read_only" = "Цей документ не можна редагувати.";
+"edit_refused_range" = "Редагування не може охоплювати зображення чи таблицю.";
+"edit_refused_sheet_cut" = "Цей аркуш завеликий, щоб показати його повністю. Редагувати можна лише ту частину, що на екрані.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Функція Pro";
+"pro_feature_formatting" = "Жирний шрифт, курсив, кольори, розмір тексту, списки, зображення, таблиці, коментарі, а також нові чи об'єднані абзаци — це функції Pro. Маркер безплатний.";
+"pro_feature_pdf" = "Підкреслення, закреслення, малювання, підписування, а також повертання, переміщення, додавання чи видалення сторінок PDF — це функції Pro. Маркер безплатний.";
+"pro_feature_sheet" = "Жирний шрифт, курсив, кольори, розмір тексту, вирівнювання, формули, а також вставлення чи видалення рядків і стовпців — це функції Pro. Заливка безплатна.";
+"not_now" = "Не зараз";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Виберіть текст, а потім інструмент, щоб позначити його.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ пт";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Підтримайте OpenDocument Reader";
+"pass_why" = "OpenDocument Reader створює невелика команда. Програма не відстежує вас, але реклама в безплатній версії може це робити. Ваша покупка прибирає рекламу й оплачує оновлення та нові функції.";
+"pass_buy" = "Підписатися за %@ на рік";
+"pass_buy_no_price" = "Підписатися";
+"pass_get_pro" = "Разова оплата: програма Pro";
+"pass_unlocked" = "Дякуємо! Функції Pro увімкнено.";
+"pass_unlocked_editing" = "Дякуємо! Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.";
+"pass_restored" = "Вашу покупку відновлено. Функції Pro увімкнено.";
+"pass_restored_editing" = "Вашу покупку відновлено. Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.";
+"pass_on_editing" = "Функції Pro увімкнено. Вийдіть із режиму редагування, щоб користуватися всіма інструментами Pro.";
+"menu_support" = "Підтримати програму";
+"pass_terms" = "Без реклами та всі функції Pro на 1 рік. Поновлюється щороку. Скасувати можна будь-коли в App Store.";
+"pass_unavailable" = "App Store недоступний. Увійдіть в App Store і спробуйте ще раз.";
+"pass_restore" = "Відновити покупку";
+"pass_nothing_to_restore" = "Активної підписки не знайдено.";
+"pass_terms_of_use" = "Умови використання";
+"pass_privacy_policy" = "Політика конфіденційності";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 днів Pro безплатно";
+"trial_start_body" = "Усі інструменти редагування й жодної реклами протягом 7 днів. Без оплати, без реєстрації.";
+"trial_start_after" = "Після цього програма залишиться безплатною. Її розробку оплачує реклама або покупка.";
+"trial_privacy" = "Те, що ви читаєте й редагуєте, не відстежується. Ваші документи ніколи не залишають ваш пристрій.";
+"trial_got_it" = "Зрозуміло";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Якщо хочете залишити Pro після безплатних днів, можете підписатися вже зараз. Ваш рік почнеться сьогодні.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Ваші безплатні дні Pro закінчилися";
+"trial_end_body" = "Жодних коштів не стягнуто. Програма залишається безплатною, а її розробку оплачує реклама або покупка.";
+"trial_choose_ads" = "Підтримати нас рекламою";
+"trial_ads_note" = "Безплатно. Один невеликий банер, ніколи на весь екран. Рекламу надають Google та його партнери, які далі можуть попросити вашої згоди.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "У вашому регіоні не потрібно вибирати налаштування приватності реклами.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Інші інструменти для тексту";
+"tool_group_table" = "Таблиця";
+"tool_group_back" = "Назад до всіх інструментів";
+"tool_size_smaller" = "Менший текст";
+"tool_size_larger" = "Більший текст";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Кольори";
+"color_recent" = "Нещодавні кольори";
+"color_document" = "Кольори на цій сторінці";
+"color_no_fill" = "Без заливки";
+"color_white" = "Білий";
+"color_gray" = "Сірий";
+"color_orange" = "Помаранчевий";
+"color_purple" = "Фіолетовий";
+"color_lightest" = "Дуже світлий %@";
+"color_light" = "Світлий %@";
+"color_standard" = "%@";
+"color_dark" = "Темний %@";
+"color_darkest" = "Дуже темний %@";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Новий документ";
+"new_text_document" = "Текстовий документ";
+"new_spreadsheet" = "Електронна таблиця";
+"new_presentation" = "Презентація";
+"new_failed" = "Не вдалося створити документ.";
+"pro_offer_new_document" = "Нові документи — це функція Pro. Відкриття й читання залишаються безплатними.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Поширити";
+"menu_cloud_print" = "Друкувати";
+"menu_fullscreen" = "Повноекранний режим";
+"menu_page_borders" = "Показувати межі сторінки";
+"menu_documents_light" = "Залишати документи світлими";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Що нового";
+"whats_new_next" = "Далі";
+"whats_new_done" = "Готово";
+"whats_new_page" = "Сторінка %1$d з %2$d";
+"whats_new_tools_title" = "Інструменти редагування, що вміщаються на екрані";
+"whats_new_tools_body" = "Жирний, курсив і підкреслення більше не зникають під час прокручування. Aa відкриває закреслення, розмір тексту й вирівнювання.";
+"whats_new_new_title" = "Нові документи";
+"whats_new_new_body" = "Створіть текстовий документ, електронну таблицю або презентацію кнопкою «Створити документ» у переглядачі файлів.";
+"whats_new_read_body" = "Меню читає документ уголос із того місця, де ви зараз, і позначає кожне слово, коли воно звучить.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Параметри";
+"settings_documents" = "Документи";
+"settings_privacy" = "Приватність";
+"settings_about" = "Про програму";
+"settings_help" = "Довідка";
+"settings_version" = "Версія %@";
+"landing_pagination_title" = "Показувати межі сторінки";
+"landing_pagination_body" = "Зберігати бічні поля друкованої сторінки замість заповнення всього екрана.";
+"menu_privacy_options" = "Параметри приватності реклами";
+"privacy_options_unavailable" = "Параметри приватності реклами зараз недоступні. Спробуйте пізніше.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Готово";
+"tts_status_initializing" = "Підготовка голосу…";
+"tts_status_reading" = "Читання…";
+"tts_status_paused" = "Призупинено.";
+"tts_status_finished" = "Завершено.";
+"tts_status_failed" = "Читання вголос недоступне.";
+"menu_present" = "Показати";
+"present_end" = "Завершити показ слайдів";
+"menu_page_by_page" = "Посторінково";
+"tool_group_slides" = "Слайди";
+"tool_add_slide" = "Додати слайд після цього";
+"tool_delete_slide" = "Видалити слайд";
+"tool_move_slide_earlier" = "Перемістити слайд вище";
+"tool_move_slide_later" = "Перемістити слайд нижче";
+"slide_layout_title" = "Макет нового слайда";
+"pro_feature_slides" = "Жирний шрифт, курсив, кольори, розмір тексту, списки, зображення, нові чи об'єднані абзаци, а також додавання, видалення чи переміщення слайдів — це функції Pro. Маркер безплатний.";
+"edit_refused_last_slide" = "Презентація повинна мати принаймні один слайд.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Програму оновлено";
+"whats_new_hint_see" = "Переглянути, що нового";
+"action_unavailable" = "Недоступно";
+"edit_refused_encrypted" = "Документи, захищені паролем, поки не можна редагувати.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Верхній індекс";
+"edit_subscript" = "Нижній індекс";
+"edit_bullets" = "Маркери";
+"edit_numbering" = "Нумерація";
+"edit_indent" = "Збільшити рівень списку";
+"edit_outdent" = "Зменшити рівень списку";
+"tool_group_lists" = "Списки";
+"tool_group_insert" = "Вставити";
+"edit_insert_picture" = "Вставити зображення";
+"edit_insert_comment" = "Вставити коментар";
+"edit_insert_table" = "Вставити таблицю";
+"edit_delete_table" = "Видалити таблицю";
+"comment_text" = "Коментар";
+"comment_author" = "Ваше ім'я";
+"picture_failed" = "Не вдалося додати зображення.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Підпис";
+"sign_title" = "Намалюйте свій підпис";
+"sign_new" = "Намалювати новий підпис";
+"sign_clear" = "Очистити";
+"sign_hint" = "Торкніться місця, де має бути підпис.";
+"sign_keep_document" = "Використати лише в цьому документі";
+"sign_keep_device" = "Зберегти лише на цьому пристрої";
+"sign_keep_backups" = "Зберегти, також у резервних копіях, як-от iCloud";
+"tool_group_pages" = "Сторінки";
+"page_rotate" = "Повернути сторінку";
+"page_add" = "Додати порожню сторінку після цієї";
+"page_delete" = "Видалити сторінку";
+"page_move_earlier" = "Перемістити сторінку вище";
+"page_move_later" = "Перемістити сторінку нижче";
+"edit_refused_last_page" = "PDF повинен мати принаймні одну власну сторінку.";

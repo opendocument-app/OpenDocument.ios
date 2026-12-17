@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>edit_cells_stale</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d celulă cu formulă afișează un rezultat care nu mai este actual după modificarea dvs. La salvare, este recalculat acolo unde este posibil.</string>
+			<key>few</key>
+			<string>%d celule cu formule afișează rezultate care nu mai sunt actuale după modificarea dvs. La salvare, sunt recalculate acolo unde este posibil.</string>
+			<key>other</key>
+			<string>%d de celule cu formule afișează rezultate care nu mai sunt actuale după modificarea dvs. La salvare, sunt recalculate acolo unde este posibil.</string>
+		</dict>
+	</dict>
+	<key>edit_cells_stale_lite</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@cells@</string>
+		<key>cells</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d celulă cu formulă afișează un rezultat care nu mai este actual după modificarea dvs. La salvare, este recalculat acolo unde este posibil. Totalurile în timp real sunt în Pro.</string>
+			<key>few</key>
+			<string>%d celule cu formule afișează rezultate care nu mai sunt actuale după modificarea dvs. La salvare, sunt recalculate acolo unde este posibil. Totalurile în timp real sunt în Pro.</string>
+			<key>other</key>
+			<string>%d de celule cu formule afișează rezultate care nu mai sunt actuale după modificarea dvs. La salvare, sunt recalculate acolo unde este posibil. Totalurile în timp real sunt în Pro.</string>
+		</dict>
+	</dict>
+	<key>trial_counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro gratuit: a mai rămas %d zi</string>
+			<key>few</key>
+			<string>Pro gratuit: au mai rămas %d zile</string>
+			<key>other</key>
+			<string>Pro gratuit: au mai rămas %d de zile</string>
+		</dict>
+	</dict>
+	<key>tool_pro_badge_trial</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pro · %d zi</string>
+			<key>few</key>
+			<string>Pro · %d zile</string>
+			<key>other</key>
+			<string>Pro · %d de zile</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

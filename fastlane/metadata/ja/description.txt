@@ -1,0 +1,36 @@
+LibreOfficeやOpenOfficeで作成した文書を、どこに保存していても、外出先でドキュメントリーダーで読めます！
+
+このファイルリーダーなら、LibreOfficeやOpenOfficeで作成したODF（Open Document Format）文書などのファイルを、どこにいても開けます。大事な試験の前に、通学中のバスの中でノートを見直したい？問題ありません！ドキュメントリーダーなら、好きな場所でファイルを開き、外出先でも文書をすっきりシンプルに読んだり検索したりできます。文書を送る前の最後の誤字直しのために、テキストエディタも搭載しています。まだ新しい機能のため、すべての文書に対応しているわけではありません。このアプリの主な用途は閲覧です。${editing}
+
+Libre OfficeやOpenOfficeで作成したODF（ODT、ODSなど多数）のファイルは、他のアプリからも開けます。対応アプリはGMail、Google Drive、iCloud、OneDrive、Nextcloud、Box.net、Dropboxなど多数！内蔵のファイルエクスプローラーを使って、デバイス上のファイルを開くこともできます。
+
+オールインワンのドキュメントリーダー
+
+*ODFのファイルを手間なく開く：ODT（writer）、ODS（calc）、ODP、ODG
+*誤字の修正、表のセルの編集と色付け、文書やPDFのテキストのハイライト
+*パスワードで保護された文書も安全に開く
+*ODT（writer）、ODS（calc）、ODG内のキーワードを検索してハイライト
+*デバイスがプリンタに接続されていれば文書を印刷
+*全画面表示で、気を散らさずに文書を読む
+*文書内のテキストを選択してコピー
+*インターネットに接続していなくても文書を楽しめる - 完全オフライン対応
+*文書を読み上げ
+
+ドキュメントを持ち歩こう - 好きな場所で
+
+さらに、ドキュメントリーダーはその他のさまざまなファイル形式にも、できる限り対応することを目指しています：
+- Portable Document Format (PDF)
+- アーカイブ: ZIP, RAR, TAR, GZIP
+- 画像: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG など
+- 動画: MP4, WEBM など
+- 音声: MP3, OGG など
+- テキストファイル: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre OfficeとOpen OfficeのODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+このアプリはオープンソースです。OpenOffice、LibreOfficeなどとは提携関係にありません。Made in Austria（オーストリア製）。${ads} ご意見・ご感想は、どんなことでもメールでお寄せいただけると大変うれしいです。
+
+ODFは、Open OfficeやLibre Officeなどのオフィススイートで使われている形式です。テキスト文書（Writer、ODT）、表計算（Calc、ODS）、プレゼンテーション（Impress、ODP）に対応し、複雑な書式や埋め込み画像も表示できます。グラフも問題ありません。データを守りたい場合は、パスワードで保護された文書を開くこともできます。この形式を使用しているアプリケーションには、ほかにもLibreOffice、OpenOffice、NeoOffice、StarOffice、Go-oo、IBM Workplace、IBM Lotus Symphony、ChinaOffice、AndrOpen Office、Co-Create Office、EuroOffice、KaiOffice、Jambo OpenOffice、MagyarOffice、MultiMedia Office、MYOffice、NextOffice、OfficeOne、OfficeTLE、OOo4Kids、OpenOfficePL、OpenOfficeT7、OxOffice、OxygenOffice、Pladao Office、PlusOffice、RedOffice、RomanianOffice、SunShine Office、ThizOffice、UP Office、White Label Office、WPS Office Storm、Libre Office、Collabora Office、602Officeがあります。
+
+${terms}

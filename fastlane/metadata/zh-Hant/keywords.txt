@@ -1,0 +1,1 @@
+doc,docx,odt,ods,odp,odg,odf,xlsx,pdf,openoffice,檔案,試算表,簡報,開啟,檢視器,讀取,文書處理,表格,辦公軟體,打開,瀏覽

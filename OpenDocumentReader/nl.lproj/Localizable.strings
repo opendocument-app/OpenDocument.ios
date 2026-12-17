@@ -1,0 +1,329 @@
+/*  */
+"toast_error_generic" = "Er is iets misgegaan. Kan bestand niet openen.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Je hebt niet-bewaarde wijzigingen";
+
+/*  */
+"alert_save_now" = "Nu bewaren?";
+
+/*  */
+"yes" = "Ja";
+
+/*  */
+"no" = "Nee";
+
+/*  */
+"menu_edit" = "Wijzig document";
+
+/*  */
+"action_edit_save" = "Bewaar";
+
+/*  */
+"menu_discard_changes" = "Gooi wijzigingen weg";
+
+/*  */
+"cancel" = "Annuleer";
+
+/*  */
+"toast_edit_status_saved" = "Document bewaard";
+
+/*  */
+"toast_error_save_failed" = "Bestand kon niet worden bewaard. Neem contact op met support@opendocument.app";
+
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Als kopie in deze app bewaard. De app waaruit je het bestand opende, heeft nog de oude versie.";
+
+/*  */
+"toast_error_password_protected" = "Dit document is beveiligd met een wachtwoord";
+
+/*  */
+"back_to_documents" = "Terug naar documenten";
+
+/*  */
+"loading" = "Laden";
+
+/*  */
+"error" = "Fout";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Toestemming voor tracking";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS vraagt één keer om toestemming voor tracking. Je kunt dit altijd wijzigen in Instellingen, onder Privacy en beveiliging → Tracking. Als je het daar wijzigt, wordt de app gesloten.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Open Instellingen";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Steun ons";
+"house_ad_support_headline" = "Steun OpenDocument Reader";
+"house_ad_support_subline" = "Neem Pro — nooit meer advertenties";
+
+"house_ad_adfree_short" = "Lees zonder advertenties";
+"house_ad_adfree_headline" = "Lees zonder advertenties";
+"house_ad_adfree_subline" = "ODR Pro — een eenmalige aankoop";
+
+"house_ad_source_short" = "Open source";
+"house_ad_source_headline" = "Open source, blijvend gratis";
+"house_ad_source_subline" = "Pro betaalt ervoor — en schrapt de advertenties";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Neem Pro";
+"house_ad_cta_get_pro" = "Koop Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Kan dit bestand niet openen";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Het bestand is mogelijk beschadigd, of er ging aan onze kant iets mis. Als je denkt dat het bestand in orde is, laat het ons weten via support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Contact";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Niet-ondersteunde bestandsindeling. Probeer het in een andere app te openen.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Vet";
+"edit_italic" = "Cursief";
+"edit_underline" = "Onderstreept";
+"edit_strikethrough" = "Doorgehaald";
+"edit_text_color" = "Tekstkleur";
+"edit_highlight" = "Markeer";
+"edit_font_size" = "Tekstgrootte";
+"edit_fill" = "Opvulkleur";
+"edit_align" = "Lijn uit";
+"edit_align_left" = "Links";
+"edit_align_center" = "Midden";
+"edit_align_right" = "Rechts";
+"edit_align_justify" = "Uitvullen";
+"edit_rows" = "Rijen";
+"edit_columns" = "Kolommen";
+"edit_insert_rows_above" = "Voeg rij erboven in";
+"edit_insert_rows_below" = "Voeg rij eronder in";
+"edit_delete_rows" = "Verwijder rij";
+"edit_insert_columns_left" = "Voeg kolom links in";
+"edit_insert_columns_right" = "Voeg kolom rechts in";
+"edit_delete_columns" = "Verwijder kolom";
+"edit_undo" = "Herstel";
+"edit_redo" = "Opnieuw";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Tik om tekst toe te voegen";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Lees voor";
+"read_aloud_play" = "Speel af";
+"read_aloud_pause" = "Pauzeer";
+"read_aloud_next" = "Volgende";
+"read_aloud_previous" = "Vorige";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Markeer deze pdf";
+"mark_highlight" = "Markeer";
+"mark_underline" = "Onderstreep";
+"mark_strike_out" = "Haal door";
+"mark_squiggly" = "Golvende onderstreping";
+"mark_draw" = "Teken";
+
+/* The colors the menus offer */
+"color_black" = "Zwart";
+"color_red" = "Rood";
+"color_blue" = "Blauw";
+"color_green" = "Groen";
+"color_yellow" = "Geel";
+"color_pink" = "Roze";
+"color_none" = "Geen markering";
+"color_custom" = "Andere kleur…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Die cel bevat een formule en blijft zoals hij is.";
+"edit_refused_formula_input" = "Een formule typen wordt nog niet ondersteund.";
+"edit_refused_array" = "Die cel maakt deel uit van een matrixformule en blijft zoals hij is.";
+"edit_refused_formula_invalid" = "Die formule is niet geldig.";
+"edit_refused_rich" = "Die cel bevat meer dan platte tekst en blijft zoals hij is.";
+"edit_refused_generic" = "Die wijziging is hier niet mogelijk.";
+"edit_refused_new_line" = "Een regeleinde binnen een alinea kan niet worden bewaard. Druk op Return voor een nieuwe alinea.";
+"edit_refused_read_only" = "Dit document kan niet worden gewijzigd.";
+"edit_refused_range" = "Een wijziging kan niet over een afbeelding of tabel heen gaan.";
+"edit_refused_sheet_cut" = "Dit blad is te groot om volledig te tonen. Alleen het deel op het scherm kan worden gewijzigd.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Pro-functie";
+"pro_feature_formatting" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, tabellen, opmerkingen en nieuwe of samengevoegde alinea's zijn Pro-functies. De markeerstift is gratis.";
+"pro_feature_pdf" = "Onderstrepen, doorhalen, tekenen, ondertekenen en het draaien, verplaatsen, toevoegen of verwijderen van pagina's van een pdf zijn Pro-functies. De markeerstift is gratis.";
+"pro_feature_sheet" = "Vet, cursief, kleuren, tekstgrootte, uitlijning, formules en het invoegen of verwijderen van rijen en kolommen zijn Pro-functies. De opvulling is gratis.";
+"not_now" = "Niet nu";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Selecteer tekst en daarna een tool om deze te markeren.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Steun OpenDocument Reader";
+"pass_why" = "Een klein team maakt OpenDocument Reader. De app volgt je niet, maar de advertenties in de gratis versie kunnen dat wel. Met je aankoop verdwijnen de advertenties en betaal je voor updates en nieuwe functies.";
+"pass_buy" = "Abonneer voor %@ per jaar";
+"pass_buy_no_price" = "Abonneer";
+"pass_get_pro" = "Betaal eenmalig: koop de Pro-app";
+"pass_unlocked" = "Bedankt! De Pro-functies zijn nu ingeschakeld.";
+"pass_unlocked_editing" = "Bedankt! Verlaat de wijzigmodus om elke Pro-tool te gebruiken.";
+"pass_restored" = "Je aankoop is hersteld. De Pro-functies zijn ingeschakeld.";
+"pass_restored_editing" = "Je aankoop is hersteld. Verlaat de wijzigmodus om elke Pro-tool te gebruiken.";
+"pass_on_editing" = "De Pro-functies zijn ingeschakeld. Verlaat de wijzigmodus om elke Pro-tool te gebruiken.";
+"menu_support" = "Steun de app";
+"pass_terms" = "Geen advertenties en alle Pro-functies voor 1 jaar. Wordt elk jaar verlengd. Altijd op te zeggen in de App Store.";
+"pass_unavailable" = "De App Store is niet beschikbaar. Log in bij de App Store en probeer het opnieuw.";
+"pass_restore" = "Herstel aankoop";
+"pass_nothing_to_restore" = "Er is geen actief abonnement gevonden.";
+"pass_terms_of_use" = "Gebruiksvoorwaarden";
+"pass_privacy_policy" = "Privacybeleid";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 dagen Pro, gratis";
+"trial_start_body" = "Alle wijzigtools en geen advertenties gedurende 7 dagen. Geen betaling, geen registratie.";
+"trial_start_after" = "Daarna blijft de app gratis. Advertenties of een aankoop betalen voor de ontwikkeling.";
+"trial_privacy" = "Wat je leest en wijzigt, wordt niet gevolgd. Je documenten verlaten nooit je apparaat.";
+"trial_got_it" = "Begrepen";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Als je Pro na de gratis dagen wilt houden, kun je nu een abonnement nemen. Je jaar begint vandaag.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Je gratis Pro-dagen zijn voorbij";
+"trial_end_body" = "Er wordt niets in rekening gebracht. De app blijft gratis, en advertenties of een aankoop betalen voor de ontwikkeling.";
+"trial_choose_ads" = "Steun ons met advertenties";
+"trial_ads_note" = "Gratis. Eén kleine banner, nooit schermvullend. Advertenties komen van Google en zijn partners, die je hierna mogelijk om toestemming vragen.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Waar je nu bent, zijn er geen privacykeuzes voor advertenties te maken.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Meer teksttools";
+"tool_group_table" = "Tabel";
+"tool_group_back" = "Terug naar alle tools";
+"tool_size_smaller" = "Kleinere tekst";
+"tool_size_larger" = "Grotere tekst";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Kleuren";
+"color_recent" = "Recente kleuren";
+"color_document" = "Kleuren op deze pagina";
+"color_no_fill" = "Geen opvulling";
+"color_white" = "Wit";
+"color_gray" = "Grijs";
+"color_orange" = "Oranje";
+"color_purple" = "Paars";
+"color_lightest" = "%@, heel licht";
+"color_light" = "%@, licht";
+"color_standard" = "%@";
+"color_dark" = "%@, donker";
+"color_darkest" = "%@, heel donker";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Nieuw document";
+"new_text_document" = "Tekstdocument";
+"new_spreadsheet" = "Spreadsheet";
+"new_presentation" = "Presentatie";
+"new_failed" = "Het document kon niet worden aangemaakt.";
+"pro_offer_new_document" = "Nieuwe documenten zijn een Pro-functie. Openen en lezen blijven gratis.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Deel";
+"menu_cloud_print" = "Druk af";
+"menu_fullscreen" = "Schermvullende modus";
+"menu_page_borders" = "Toon paginaranden";
+"menu_documents_light" = "Houd documenten licht";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Wat is er nieuw";
+"whats_new_next" = "Volgende";
+"whats_new_done" = "Gereed";
+"whats_new_page" = "Pagina %1$d van %2$d";
+"whats_new_tools_title" = "Wijzigtools die op het scherm passen";
+"whats_new_tools_body" = "Vet, cursief en onderstrepen scrollen niet meer weg. Aa opent doorhalen, tekstgrootte en uitlijning.";
+"whats_new_new_title" = "Nieuwe documenten";
+"whats_new_new_body" = "Begin een tekstdocument, een spreadsheet of een presentatie met ‘Maak document aan’ in de bestandsbrowser.";
+"whats_new_read_body" = "Het menu leest een document voor vanaf waar je bent en markeert elk woord terwijl het wordt uitgesproken.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Instellingen";
+"settings_documents" = "Documenten";
+"settings_privacy" = "Privacy";
+"settings_about" = "Info";
+"settings_help" = "Help";
+"settings_version" = "Versie %@";
+"landing_pagination_title" = "Toon paginaranden";
+"landing_pagination_body" = "Behoud de zijmarges van een afgedrukte pagina in plaats van het scherm te vullen.";
+"menu_privacy_options" = "Privacyinstellingen voor advertenties";
+"privacy_options_unavailable" = "Privacyinstellingen voor advertenties zijn nu niet beschikbaar. Probeer het later opnieuw.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Gereed";
+"tts_status_initializing" = "Stem wordt voorbereid…";
+"tts_status_reading" = "Voorlezen…";
+"tts_status_paused" = "Gepauzeerd.";
+"tts_status_finished" = "Klaar.";
+"tts_status_failed" = "Voorlezen is niet beschikbaar.";
+"menu_present" = "Presenteer";
+"present_end" = "Beëindig diavoorstelling";
+"menu_page_by_page" = "Pagina voor pagina";
+"tool_group_slides" = "Dia's";
+"tool_add_slide" = "Voeg dia hierna toe";
+"tool_delete_slide" = "Verwijder dia";
+"tool_move_slide_earlier" = "Verplaats dia omhoog";
+"tool_move_slide_later" = "Verplaats dia omlaag";
+"slide_layout_title" = "Lay-out van de nieuwe dia";
+"pro_feature_slides" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, nieuwe of samengevoegde alinea's en het toevoegen, verwijderen of verplaatsen van dia's zijn Pro-functies. De markeerstift is gratis.";
+"edit_refused_last_slide" = "Een presentatie heeft ten minste één dia nodig.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "De app is bijgewerkt";
+"whats_new_hint_see" = "Bekijk wat er nieuw is";
+"action_unavailable" = "Niet beschikbaar";
+"edit_refused_encrypted" = "Met een wachtwoord beveiligde documenten kunnen nog niet worden gewijzigd.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Superscript";
+"edit_subscript" = "Subscript";
+"edit_bullets" = "Opsommingstekens";
+"edit_numbering" = "Nummering";
+"edit_indent" = "Verhoog lijstniveau";
+"edit_outdent" = "Verlaag lijstniveau";
+"tool_group_lists" = "Lijsten";
+"tool_group_insert" = "Voeg in";
+"edit_insert_picture" = "Voeg afbeelding in";
+"edit_insert_comment" = "Voeg opmerking in";
+"edit_insert_table" = "Voeg tabel in";
+"edit_delete_table" = "Verwijder tabel";
+"comment_text" = "Opmerking";
+"comment_author" = "Je naam";
+"picture_failed" = "De afbeelding kon niet worden toegevoegd.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Handtekening";
+"sign_title" = "Teken je handtekening";
+"sign_new" = "Teken een nieuwe handtekening";
+"sign_clear" = "Wis";
+"sign_hint" = "Tik waar de handtekening moet komen.";
+"sign_keep_document" = "Gebruik alleen in dit document";
+"sign_keep_device" = "Bewaar alleen op dit apparaat";
+"sign_keep_backups" = "Bewaar, ook in reservekopieën zoals iCloud";
+"tool_group_pages" = "Pagina's";
+"page_rotate" = "Roteer pagina";
+"page_add" = "Voeg lege pagina hierna toe";
+"page_delete" = "Verwijder pagina";
+"page_move_earlier" = "Verplaats pagina omhoog";
+"page_move_later" = "Verplaats pagina omlaag";
+"edit_refused_last_page" = "Een pdf heeft ten minste één eigen pagina nodig.";

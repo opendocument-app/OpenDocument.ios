@@ -1,0 +1,36 @@
+Citește din mers documentele create cu LibreOffice sau OpenOffice, oriunde le-ai păstra, cu cititorul de documente!
+
+Cititorul de fișiere îți permite să deschizi fișiere precum documentele ODF (Open Document Format) create cu LibreOffice sau OpenOffice, oriunde te-ai afla. Ești în autobuz, în drum spre școală, și vrei să mai arunci o privire pe notițe înainte de examenul cel mare? Nicio problemă! Cu cititorul de documente îți deschizi fișierele oriunde vrei și îți citești și cauți prin documente din mers, simplu și clar. Are și un editor de text, pentru ultima greșeală de tastare înainte ca un document să plece. Editorul este încă nou și nu funcționează încă cu orice document, așa că aplicația este făcută în primul rând pentru citit. ${editing}
+
+Fișierele ODF (ODT, ODS și multe altele) create cu Libre Office sau OpenOffice le poți deschide și direct din alte aplicații. Printre aplicațiile acceptate se numără GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox și multe altele! Sau poți folosi exploratorul de fișiere integrat ca să deschizi fișiere de pe dispozitivul tău.
+
+CITITORUL DE DOCUMENTE TOTUL-ÎN-UNU
+
+*deschide fișiere ODF fără bătăi de cap: ODT (writer), ODS (calc), ODP și ODG
+*corectează greșeli de tastare, editează și colorează celulele din foile de calcul și evidențiază text în documente și PDF-uri
+*deschide în siguranță documente protejate prin parolă
+*caută cuvinte-cheie în fișierele ODT (writer), ODS (calc) sau ODG și evidențiază-le
+*tipărește documente dacă dispozitivul tău este conectat la o imprimantă
+*citește documentele pe tot ecranul, fără distrageri
+*selectează și copiază text din documentele tale
+*bucură-te de documente chiar și fără conexiune la internet – funcționează complet offline
+*ascultă documentele citite cu voce tare
+
+DOCUMENTE LA PURTĂTOR – ORIUNDE VREI
+
+În plus, cititorul de documente își propune să accepte cât mai bine și multe alte formate de fișiere:
+- Portable Document Format (PDF)
+- Arhive: ZIP, RAR, TAR, GZIP
+- Imagini: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG etc.
+- Videoclipuri: MP4, WEBM etc.
+- Audio: MP3, OGG etc.
+- Fișiere text: CSV, TXT, HTML, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- Libre Office și Open Office ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Această aplicație este open source. Nu suntem afiliați cu OpenOffice, LibreOffice sau alte proiecte similare. Realizată în Austria. ${ads} Apreciem foarte mult orice fel de feedback prin e-mail.
+
+ODF este formatul folosit de suitele office precum Open Office și Libre Office. Sunt acceptate documentele text (Writer, ODT), foile de calcul (Calc, ODS) și prezentările (Impress, ODP), inclusiv cu formatare complexă și imagini încorporate. Nici graficele nu sunt o problemă. Dacă vrei să-ți protejezi datele, poți deschide chiar și documente protejate prin parolă. Alte aplicații care folosesc acest format sunt LibreOffice, OpenOffice, NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Libre Office, Collabora Office și 602Office.
+
+${terms}

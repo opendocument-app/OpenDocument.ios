@@ -1,0 +1,329 @@
+/*  */
+"toast_error_generic" = "A apărut o eroare. Fișierul nu a putut fi deschis.";
+
+/*  */
+"ok" = "OK";
+
+/*  */
+"alert_unsaved_changes" = "Aveți modificări nesalvate";
+
+/*  */
+"alert_save_now" = "Le salvați acum?";
+
+/*  */
+"yes" = "Da";
+
+/*  */
+"no" = "Nu";
+
+/*  */
+"menu_edit" = "Editați documentul";
+
+/*  */
+"action_edit_save" = "Salvați";
+
+/*  */
+"menu_discard_changes" = "Renunțați la modificări";
+
+/*  */
+"cancel" = "Anulați";
+
+/*  */
+"toast_edit_status_saved" = "Document salvat";
+
+/*  */
+"toast_error_save_failed" = "Fișierul nu a putut fi salvat. Vă rugăm să contactați support@opendocument.app";
+
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Salvat ca o copie în această aplicație. Aplicația din care ați deschis fișierul are în continuare versiunea veche.";
+
+/*  */
+"toast_error_password_protected" = "Acest document este protejat cu parolă";
+
+/*  */
+"back_to_documents" = "Înapoi la documente";
+
+/*  */
+"loading" = "Se încarcă";
+
+/*  */
+"error" = "Eroare";
+
+/* Onboarding buttons. Were hardcoded English in Constants.swift before. */
+
+/* Leads to the iOS tracking permission for this app */
+"privacy_tracking" = "Permisiune de urmărire";
+
+/* Explains that ATT is asked once per install and lives in iOS Settings afterwards */
+"privacy_tracking_message" = "iOS cere permisiunea de urmărire o singură dată. O puteți modifica oricând în Configurări, la Confidențialitate și securitate → Urmărire. Dacă o modificați acolo, aplicația se închide.";
+
+/* Opens this app's page in the Settings app */
+"privacy_open_settings" = "Deschideți Configurări";
+
+/* House ad shown in the banner slot when no ad is available. "short" variants are used on narrow screens. */
+"house_ad_support_short" = "Susțineți-ne";
+"house_ad_support_headline" = "Susțineți OpenDocument Reader";
+"house_ad_support_subline" = "Obțineți Pro — fără reclame, niciodată";
+
+"house_ad_adfree_short" = "Citiți fără reclame";
+"house_ad_adfree_headline" = "Citiți fără reclame";
+"house_ad_adfree_subline" = "ODR Pro — o achiziție unică";
+
+"house_ad_source_short" = "Open source";
+"house_ad_source_headline" = "Open source, păstrat gratuit";
+"house_ad_source_subline" = "Pro îl finanțează — și elimină reclamele";
+
+/* Buttons on the house ad */
+"house_ad_cta_go_pro" = "Treceți la Pro";
+"house_ad_cta_get_pro" = "Obțineți Pro";
+
+/* The title of the alert shown when a file will not open */
+"dialog_broken_file_title" = "Fișierul nu a putut fi deschis";
+
+/* Its message. The address is the one users write to */
+"dialog_broken_file" = "Fișierul poate fi deteriorat sau ceva nu a funcționat la noi. Dacă credeți că fișierul este în regulă, scrieți-ne la support@opendocument.app";
+
+/* Opens a mail to support */
+"action_contact" = "Contact";
+
+/* Shown for a format odrcore does not read */
+"toast_error_illegal_file_reopen" = "Format de fișier neacceptat. Încercați să-l deschideți în altă aplicație.";
+
+/* The editing tools, read by VoiceOver. Undo and redo are the bar's */
+"edit_bold" = "Aldin";
+"edit_italic" = "Cursiv";
+"edit_underline" = "Subliniat";
+"edit_strikethrough" = "Tăiat";
+"edit_text_color" = "Culoare text";
+"edit_highlight" = "Evidențiere";
+"edit_font_size" = "Dimensiune text";
+"edit_fill" = "Culoare de umplere";
+"edit_align" = "Aliniere";
+"edit_align_left" = "Stânga";
+"edit_align_center" = "Centru";
+"edit_align_right" = "Dreapta";
+"edit_align_justify" = "Justificat";
+"edit_rows" = "Rânduri";
+"edit_columns" = "Coloane";
+"edit_insert_rows_above" = "Inserați rând deasupra";
+"edit_insert_rows_below" = "Inserați rând dedesubt";
+"edit_delete_rows" = "Ștergeți rândul";
+"edit_insert_columns_left" = "Inserați coloană la stânga";
+"edit_insert_columns_right" = "Inserați coloană la dreapta";
+"edit_delete_columns" = "Ștergeți coloana";
+"edit_undo" = "Anulați";
+"edit_redo" = "Refaceți";
+/* What an empty text box on a slide shows while editing */
+"edit_frame_prompt" = "Atingeți pentru a adăuga text";
+
+/* Reading a document aloud */
+"menu_read_aloud" = "Citiți cu voce tare";
+"read_aloud_play" = "Redați";
+"read_aloud_pause" = "Pauză";
+"read_aloud_next" = "Următorul";
+"read_aloud_previous" = "Precedentul";
+
+/* The marks a PDF takes */
+"mark_pdf" = "Adnotați acest PDF";
+"mark_highlight" = "Evidențiere";
+"mark_underline" = "Subliniere";
+"mark_strike_out" = "Tăiere";
+"mark_squiggly" = "Subliniere ondulată";
+"mark_draw" = "Desen";
+
+/* The colors the menus offer */
+"color_black" = "Negru";
+"color_red" = "Roșu";
+"color_blue" = "Albastru";
+"color_green" = "Verde";
+"color_yellow" = "Galben";
+"color_pink" = "Roz";
+"color_none" = "Fără evidențiere";
+"color_custom" = "Altă culoare…";
+
+/* Why an edit was not taken */
+"edit_refused_formula" = "Celula conține o formulă și rămâne neschimbată.";
+"edit_refused_formula_input" = "Introducerea unei formule nu este încă acceptată.";
+"edit_refused_array" = "Celula face parte dintr-o formulă matrice și rămâne neschimbată.";
+"edit_refused_formula_invalid" = "Formula nu este validă.";
+"edit_refused_rich" = "Celula conține mai mult decât text simplu și rămâne neschimbată.";
+"edit_refused_generic" = "Această modificare nu este posibilă aici.";
+"edit_refused_new_line" = "Un salt de rând în interiorul unui paragraf nu poate fi salvat. Apăsați Retur pentru un paragraf nou.";
+"edit_refused_read_only" = "Acest document nu poate fi editat.";
+"edit_refused_range" = "O modificare nu se poate întinde peste o imagine sau un tabel.";
+"edit_refused_sheet_cut" = "Această foaie este prea mare pentru a fi afișată integral. Doar partea de pe ecran poate fi editată.";
+
+/* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
+"pro_feature_title" = "Funcție Pro";
+"pro_feature_formatting" = "Aldin, cursiv, culorile, dimensiunea textului, listele, imaginile, tabelele, comentariile și paragrafele noi sau unite sunt funcții Pro. Evidențiatorul este gratuit.";
+"pro_feature_pdf" = "Sublinierea, tăierea, desenul, semnarea, precum și rotirea, mutarea, adăugarea sau ștergerea paginilor unui PDF sunt funcții Pro. Evidențiatorul este gratuit.";
+"pro_feature_sheet" = "Aldin, cursiv, culorile, dimensiunea textului, alinierea, formulele și inserarea sau ștergerea rândurilor și coloanelor sunt funcții Pro. Umplerea este gratuită.";
+"not_now" = "Nu acum";
+
+/* Shown when the marking tools come up on a PDF */
+"mark_hint" = "Selectați textul, apoi un instrument, pentru a-l marca.";
+
+/* The badge in front of the dimmed tools that are Pro's, in the Lite app */
+"tool_pro_badge" = "Pro";
+
+/* The size of the selected text, on the size tool: "12 pt" */
+"edit_font_size_points" = "%@ pt";
+
+/* the yearly pass in Lite, from the Pro gate or from "Support the app" */
+"pass_title" = "Susțineți OpenDocument Reader";
+"pass_why" = "O echipă mică realizează OpenDocument Reader. Aplicația nu vă urmărește, dar reclamele din versiunea gratuită o pot face. Achiziția dvs. elimină reclamele și finanțează actualizările și funcțiile noi.";
+"pass_buy" = "Abonați-vă pentru %@ pe an";
+"pass_buy_no_price" = "Abonați-vă";
+"pass_get_pro" = "Plătiți o dată: obțineți aplicația Pro";
+"pass_unlocked" = "Mulțumim! Funcțiile Pro sunt acum active.";
+"pass_unlocked_editing" = "Mulțumim! Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.";
+"pass_restored" = "Achiziția dvs. a fost restaurată. Funcțiile Pro sunt active.";
+"pass_restored_editing" = "Achiziția dvs. a fost restaurată. Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.";
+"pass_on_editing" = "Funcțiile Pro sunt active. Ieșiți din modul de editare pentru a folosi toate instrumentele Pro.";
+"menu_support" = "Susțineți aplicația";
+"pass_terms" = "Fără reclame și toate funcțiile Pro timp de 1 an. Se reînnoiește în fiecare an. Anulați oricând în App Store.";
+"pass_unavailable" = "App Store nu este disponibil. Conectați-vă la App Store și încercați din nou.";
+"pass_restore" = "Restaurați achiziția";
+"pass_nothing_to_restore" = "Nu a fost găsit niciun abonament activ.";
+"pass_terms_of_use" = "Termeni de utilizare";
+"pass_privacy_policy" = "Politica de confidențialitate";
+
+/* The free app's 7-day Pro trial. The start screen shows once */
+"trial_start_title" = "7 zile de Pro, gratuit";
+"trial_start_body" = "Toate instrumentele de editare și fără reclame timp de 7 zile. Fără plată, fără înregistrare.";
+"trial_start_after" = "După aceea, aplicația rămâne gratuită. Reclamele sau o achiziție îi finanțează dezvoltarea.";
+"trial_privacy" = "Ce citiți și editați nu este urmărit. Documentele dvs. nu părăsesc niciodată dispozitivul.";
+"trial_got_it" = "Am înțeles";
+
+/* What VoiceOver says for a tool marked with the Pro dot, e.g. "Bold, Pro" */
+"tool_pro_description" = "%@, Pro";
+
+/* The purchase sheet during the trial, above pass_why */
+"trial_pass_line" = "Dacă doriți să păstrați Pro după zilele gratuite, vă puteți abona acum. Anul dvs. începe astăzi.";
+
+/* The purchase sheet once the trial is over. It stays until one of its buttons is picked */
+"trial_end_title" = "Zilele gratuite de Pro s-au încheiat";
+"trial_end_body" = "Nu se percepe nicio plată. Aplicația rămâne gratuită, iar reclamele sau o achiziție îi finanțează dezvoltarea.";
+"trial_choose_ads" = "Susțineți-ne prin reclame";
+"trial_ads_note" = "Gratuit. Un singur banner mic, niciodată pe tot ecranul. Reclamele provin de la Google și partenerii săi, care vă pot cere apoi consimțământul.";
+
+/* Ad privacy choices tapped where Google has no form to show */
+"privacy_options_none" = "Acolo unde vă aflați nu există opțiuni de confidențialitate pentru reclame.";
+
+/* The tools a phone puts behind one button, and the stepper either side of the text size */
+"tool_group_text" = "Mai multe instrumente text";
+"tool_group_table" = "Tabel";
+"tool_group_back" = "Înapoi la toate instrumentele";
+"tool_size_smaller" = "Text mai mic";
+"tool_size_larger" = "Text mai mare";
+
+/* The palette a long press on a color tool opens. A shade reads "Light Red" */
+"color_palette" = "Culori";
+"color_recent" = "Culori recente";
+"color_document" = "Culori de pe această pagină";
+"color_no_fill" = "Fără umplere";
+"color_white" = "Alb";
+"color_gray" = "Gri";
+"color_orange" = "Portocaliu";
+"color_purple" = "Mov";
+"color_lightest" = "%@ foarte deschis";
+"color_light" = "%@ deschis";
+"color_standard" = "%@";
+"color_dark" = "%@ închis";
+"color_darkest" = "%@ foarte închis";
+
+/* New, from the browser's Create Document. The chip at the end of a row makes the Office format; it is read out as "Text document, DOCX" */
+"new_document" = "Document nou";
+"new_text_document" = "Document text";
+"new_spreadsheet" = "Foaie de calcul";
+"new_presentation" = "Prezentare";
+"new_failed" = "Documentul nu a putut fi creat.";
+"pro_offer_new_document" = "Documentele noi sunt o funcție Pro. Deschiderea și citirea rămân gratuite.";
+
+/* The reader's menu. The last two are checkmarks: borders only for a text document, light documents only while the phone is dark */
+"menu_share" = "Partajați";
+"menu_cloud_print" = "Imprimați";
+"menu_fullscreen" = "Mod ecran complet";
+"menu_page_borders" = "Afișați marginile paginii";
+"menu_documents_light" = "Păstrați documentele luminoase";
+
+/* What's new, after an update and from Settings. One page per change; the page count is read out as "Page 1 of 3" */
+"whats_new" = "Noutăți";
+"whats_new_next" = "Înainte";
+"whats_new_done" = "Gata";
+"whats_new_page" = "Pagina %1$d din %2$d";
+"whats_new_tools_title" = "Instrumente de editare care încap pe ecran";
+"whats_new_tools_body" = "Aldin, cursiv și subliniat nu mai dispar la derulare. Aa deschide tăierea textului, dimensiunea textului și alinierea.";
+"whats_new_new_title" = "Documente noi";
+"whats_new_new_body" = "Începeți un document text, o foaie de calcul sau o prezentare cu Creați document în browserul de fișiere.";
+"whats_new_read_body" = "Meniul citește cu voce tare un document de unde vă aflați și marchează fiecare cuvânt pe măsură ce este rostit.";
+
+/* Settings, from the gear in the file browser, and its groups. The version reads "Version 1.54" */
+"landing_section_settings" = "Configurări";
+"settings_documents" = "Documente";
+"settings_privacy" = "Confidențialitate";
+"settings_about" = "Despre";
+"settings_help" = "Ajutor";
+"settings_version" = "Versiunea %@";
+"landing_pagination_title" = "Afișați marginile paginii";
+"landing_pagination_body" = "Păstrați marginile laterale ale unei pagini tipărite în loc să umpleți ecranul.";
+"menu_privacy_options" = "Configurări de confidențialitate pentru reclame";
+"privacy_options_unavailable" = "Configurările de confidențialitate pentru reclame nu sunt disponibile momentan. Încercați din nou mai târziu.";
+
+/* Read aloud: the strip's close button and the line saying where reading is */
+"read_aloud_done" = "Gata";
+"tts_status_initializing" = "Se pregătește vocea…";
+"tts_status_reading" = "Se citește…";
+"tts_status_paused" = "În pauză.";
+"tts_status_finished" = "Terminat.";
+"tts_status_failed" = "Citirea cu voce tare nu este disponibilă.";
+"menu_present" = "Prezentați";
+"present_end" = "Încheiați prezentarea";
+"menu_page_by_page" = "Pagină cu pagină";
+"tool_group_slides" = "Diapozitive";
+"tool_add_slide" = "Adăugați un diapozitiv după acesta";
+"tool_delete_slide" = "Ștergeți diapozitivul";
+"tool_move_slide_earlier" = "Mutați diapozitivul mai sus";
+"tool_move_slide_later" = "Mutați diapozitivul mai jos";
+"slide_layout_title" = "Aspectul diapozitivului nou";
+"pro_feature_slides" = "Aldin, cursiv, culorile, dimensiunea textului, listele, imaginile, paragrafele noi sau unite, precum și adăugarea, ștergerea sau mutarea diapozitivelor sunt funcții Pro. Evidențiatorul este gratuit.";
+"edit_refused_last_slide" = "O prezentare are nevoie de cel puțin un diapozitiv.";
+/* After an update, over a document opened from another app; the button opens What's new */
+"whats_new_hint" = "Aplicația a fost actualizată";
+"whats_new_hint_see" = "Vedeți noutățile";
+"action_unavailable" = "Indisponibil";
+"edit_refused_encrypted" = "Documentele protejate cu parolă nu pot fi editate încă.";
+
+/* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
+"edit_superscript" = "Exponent";
+"edit_subscript" = "Indice";
+"edit_bullets" = "Marcatori";
+"edit_numbering" = "Numerotare";
+"edit_indent" = "Măriți nivelul listei";
+"edit_outdent" = "Micșorați nivelul listei";
+"tool_group_lists" = "Liste";
+"tool_group_insert" = "Inserați";
+"edit_insert_picture" = "Inserați imagine";
+"edit_insert_comment" = "Inserați comentariu";
+"edit_insert_table" = "Inserați tabel";
+"edit_delete_table" = "Ștergeți tabelul";
+"comment_text" = "Comentariu";
+"comment_author" = "Numele dvs.";
+"picture_failed" = "Imaginea nu a putut fi adăugată.";
+
+/* The signature and the pages of a PDF */
+"mark_sign" = "Semnătură";
+"sign_title" = "Desenați semnătura";
+"sign_new" = "Desenați o semnătură nouă";
+"sign_clear" = "Ștergeți";
+"sign_hint" = "Atingeți unde trebuie plasată semnătura.";
+"sign_keep_document" = "Folosiți doar în acest document";
+"sign_keep_device" = "Păstrați doar pe acest dispozitiv";
+"sign_keep_backups" = "Păstrați, inclusiv în copii de rezervă precum iCloud";
+"tool_group_pages" = "Pagini";
+"page_rotate" = "Rotiți pagina";
+"page_add" = "Adăugați o pagină goală după aceasta";
+"page_delete" = "Ștergeți pagina";
+"page_move_earlier" = "Mutați pagina mai sus";
+"page_move_later" = "Mutați pagina mai jos";
+"edit_refused_last_page" = "Un PDF are nevoie de cel puțin una dintre propriile pagini.";
