@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "Δεν ήταν δυνατή η αποθήκευση του αρχείου. Επικοινωνήστε με το support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Αποθηκεύτηκε ως αντίγραφο σε αυτή την εφαρμογή. Η εφαρμογή από την οποία ανοίξατε το αρχείο έχει ακόμα την παλιά έκδοση.";
+
 /*  */
 "toast_error_password_protected" = "Αυτό το έγγραφο προστατεύεται με συνθηματικό";
 

@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "Не вдалося зберегти файл. Зверніться на support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Збережено як копію в цьому застосунку. У застосунку, з якого ви відкрили файл, залишилася стара версія.";
+
 /*  */
 "toast_error_password_protected" = "Цей документ захищено паролем";
 

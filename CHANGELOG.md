@@ -15,6 +15,12 @@ Rules:
 
 ## [Unreleased]
 
+### Added
+
+- The app in Dutch, Estonian, Finnish, Greek, Hindi, Hungarian, Indonesian, Korean,
+  Romanian, Swedish, Traditional Chinese and Ukrainian.
+- The App Store page and its screenshots in every app language the store has.
+
 ### Changed
 
 - Saving a file another app sent as a copy says that the copy was saved, and that the

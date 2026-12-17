@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "File tidak dapat disimpan. Silakan hubungi support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Disimpan sebagai salinan di aplikasi ini. Aplikasi tempat Anda membuka file masih memiliki versi lama.";
+
 /*  */
 "toast_error_password_protected" = "Dokumen ini dilindungi kata sandi";
 

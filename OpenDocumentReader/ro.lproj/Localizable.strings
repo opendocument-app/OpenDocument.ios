@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "Fișierul nu a putut fi salvat. Vă rugăm să contactați support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Salvat ca o copie în această aplicație. Aplicația din care ați deschis fișierul are în continuare versiunea veche.";
+
 /*  */
 "toast_error_password_protected" = "Acest document este protejat cu parolă";
 

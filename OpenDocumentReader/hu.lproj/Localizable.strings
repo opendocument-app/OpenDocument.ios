@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "A fájlt nem sikerült menteni. Kérjük, forduljon hozzánk: support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Másolatként mentve ebbe az appba. Az appban, amelyből megnyitotta a fájlt, még a régi verzió van.";
+
 /*  */
 "toast_error_password_protected" = "Ez a dokumentum jelszóval védett";
 

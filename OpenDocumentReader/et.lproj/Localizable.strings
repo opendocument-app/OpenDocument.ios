@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "Faili ei õnnestunud salvestada. Võta ühendust aadressil support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Salvestati koopiana selles rakenduses. Rakenduses, kust faili avasid, on endiselt vana versioon.";
+
 /*  */
 "toast_error_password_protected" = "See dokument on parooliga kaitstud";
 
