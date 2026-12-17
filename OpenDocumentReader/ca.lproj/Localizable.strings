@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "No s'ha pogut desar el fitxer. Escriviu a support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "S'ha desat com a còpia en aquesta app. L'app des de la qual heu obert el fitxer encara té la versió anterior.";
+
 /*  */
 "toast_error_password_protected" = "El document està protegit amb contrasenya";
 

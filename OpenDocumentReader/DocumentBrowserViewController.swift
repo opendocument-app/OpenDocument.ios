@@ -543,14 +543,18 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     /// Opens the reader on `documentURL`; `editing` starts the edit once the page is up.
-    func presentDocument(at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil) {
+    /// `receivedAsCopy`: another app handed over a copy, so saving cannot reach its file.
+    func presentDocument(
+        at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil, receivedAsCopy: Bool = false
+    ) {
         let fromAnotherApp = fromAnotherApp ?? Self.documentRequested
 
         // a consent form or the tracking prompt is up: it is answered first, not dismissed
         guard !AdPrivacy.isBusy else {
             Self.documentRequested = true
             AdPrivacy.whenIdle { [weak self] in
-                self?.presentDocument(at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp)
+                self?.presentDocument(
+                    at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy)
             }
 
             return
@@ -561,7 +565,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         // document replaces the current page service, so wait for the reader to close first.
         if let presented = presentedViewController {
             let resume: () -> Void = { [weak self] in
-                self?.presentDocument(at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp)
+                self?.presentDocument(
+                    at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy)
             }
             if let reader = presented as? DocumentViewController {
                 reader.requestClose(then: resume)
@@ -600,6 +605,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         documentViewController.document = doc
         documentViewController.editsWhenShown = editing
         documentViewController.openedFromAnotherApp = fromAnotherApp
+        documentViewController.receivedAsCopy = receivedAsCopy
         openingReader = documentViewController
 
         AnalyticsManager.shared.report(

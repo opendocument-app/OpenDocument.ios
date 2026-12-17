@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "Datoteke ni bilo mogoče shraniti. Pišite nam na support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Shranjeno kot kopija v tej aplikaciji. Aplikacija, iz katere ste odprli datoteko, ima še vedno staro različico.";
+
 /*  */
 "toast_error_password_protected" = "Dokument je zaščiten z geslom";
 

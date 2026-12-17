@@ -135,6 +135,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether another app handed the document over, which gets the hint at What's new.
     var openedFromAnotherApp = false
 
+    /// Whether that app handed over a copy. The first save says that its file stays as it was.
+    var receivedAsCopy = false
+
     /// The hint at What's new while it is up.
     private(set) weak var whatsNewHint: UIButton?
 
@@ -2375,7 +2378,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         doc.save(to: doc.fileURL, for: .forOverwriting) { success in
             let message: String
             let color: UIColor
-            if success {
+            var seconds = 1.5
+            if success, self.receivedAsCopy {
+                self.receivedAsCopy = false
+                message = NSLocalizedString("toast_edit_status_saved_copy", comment: "")
+                color = .green
+                seconds = 4
+            } else if success {
                 message = NSLocalizedString("toast_edit_status_saved", comment: "")
                 color = .green
             } else {
@@ -2383,7 +2392,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 color = .red
             }
 
-            self.showToast(controller: self, message: message, seconds: 1.5, color: color) {
+            self.showToast(controller: self, message: message, seconds: seconds, color: color) {
                 completion?(success)
             }
         }

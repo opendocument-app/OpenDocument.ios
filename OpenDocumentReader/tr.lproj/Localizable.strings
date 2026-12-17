@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "Dosya kaydedilemedi. Lütfen support@opendocument.app adresine yazın.";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Bu uygulamaya kopya olarak kaydedildi. Dosyayı açtığınız uygulamada hâlâ eski sürüm var.";
+
 /*  */
 "toast_error_password_protected" = "Bu belge parola korumalı";
 
