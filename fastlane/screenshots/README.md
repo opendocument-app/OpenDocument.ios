@@ -2,8 +2,8 @@
 
 The pictures App Store Connect shows of the app. Nothing here is committed. A
 capture run writes the raw pictures to this directory and the framed set to
-`fastlane/framed`, and the release run archives both as artifacts. Screenshots
-are taken during the release run, from the build that goes out.
+`fastlane/framed`, and the `screenshots` workflow archives both as artifacts.
+A release takes its pictures from a run of it, named as `screenshots_from_run`.
 
 ```sh
 python3 -m pip install -r scripts/requirements.txt   # storeframe and sampledoc

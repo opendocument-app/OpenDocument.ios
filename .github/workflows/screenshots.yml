@@ -1,0 +1,215 @@
+name: screenshots
+
+# The App Store screenshots, on their own: run after a change to what the app
+# looks like or to the languages it is listed in, then give the run's id to a
+# release as `screenshots_from_run`. A release without one leaves the store's
+# pictures as they are. See the README.
+#
+# Photographed in shards, a device and a group of locales to a runner: one
+# locale takes about eight and a half minutes, and every locale on one runner
+# would pass the job's time limit. More shards than the organisation's macOS
+# runners at once (five) queue; the run still ends sooner than one shard per device.
+
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: "only these locales, comma separated, e.g. de-DE,fr-FR - not a full set, so a release refuses it"
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  xcode_version: "27.2"
+  # resolving the packages from scratch leaves xcodebuild slow to list its
+  # settings, past fastlane's 3 s
+  FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
+  FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "3"
+  # the store's pictures, older than Xcode's own: on a new iOS 27 simulator the
+  # file browser's Recents stays empty, and the first picture is of it
+  simulator_ios: "26.5"
+  # locale groups per device
+  shards: 4
+
+jobs:
+  # The locales, from store_screenshots.py, cut into groups: a new language
+  # needs no change here.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      # through the environment, not the run: line, where the input would be a
+      # shell injection
+      - name: group the locales
+        id: groups
+        env:
+          given: ${{ inputs.languages }}
+        run: |
+          set -euo pipefail
+          if [ -n "$given" ]; then
+            locales=$(printf '%s' "$given" | tr -d ' ' | tr ',' '\n' | sed '/^$/d')
+          else
+            locales=$(scripts/store_screenshots.py --languages)
+          fi
+          groups=$(printf '%s\n' "$locales" | python3 -c '
+          import json, os, sys
+          locales = [line.strip() for line in sys.stdin if line.strip()]
+          count = max(1, min(int(os.environ["shards"]), len(locales)))
+          groups = [",".join(locales[i::count]) for i in range(count)]
+          print(json.dumps(groups))
+          ')
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          echo "photographing in $groups" >> "$GITHUB_STEP_SUMMARY"
+
+  photograph:
+    needs: plan
+    runs-on: xcode-27
+    # long by nature, but the default is six hours for a wedged simulator to sit in
+    timeout-minutes: 180
+    strategy:
+      # one shard failing should not throw away the others' hour of work
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+        languages: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.xcode_version }}
+
+      # storeframe frames the captures and sampledoc writes the samples, the two
+      # things the scripts here want that are not in the standard library
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --quiet -r scripts/requirements.txt
+
+      # Cache the screenshot build using all source and resource inputs.
+      - name: reuse the last build
+        uses: actions/cache@v6
+        with:
+          path: build/screenshots
+          key: screenshots-${{ matrix.device }}-${{ runner.os }}-${{ env.xcode_version }}-${{ hashFiles('OpenDocumentReader.xcodeproj/project.pbxproj', 'OpenDocumentReader.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'OpenDocumentReader/**', 'OpenDocumentReaderUITests/**', 'Ads/**', 'NoAds/**', 'configs/**', 'scripts/make-screenshot-documents.py', 'scripts/requirements.txt') }}
+
+      - name: get the iOS ${{ env.simulator_ios }} simulator
+        run: >-
+          scripts/install-simulator.sh "$simulator_ios"
+          ${{ matrix.device == 'iphone' && '"iPhone 17 Pro Max"' || '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)"' }}
+
+      # a part of a set, so the lane does not check it - the job below does,
+      # once every part is in
+      - name: photograph the ${{ matrix.device }} in ${{ matrix.languages }}
+        env:
+          ODR_SCREENSHOT_DEVICE: ${{ matrix.device }}
+          ODR_SCREENSHOT_IOS: ${{ env.simulator_ios }}
+          ODR_SCREENSHOT_LANGUAGES: ${{ matrix.languages }}
+        run: bundle exec fastlane ios screenshots
+
+      - name: archive the framed screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: framed-${{ matrix.device }}-${{ strategy.job-index }}
+          path: fastlane/framed
+          if-no-files-found: error
+          # png, so there is nothing left to squeeze out of them
+          compression-level: 0
+
+      # and what they were framed from, which is where to look when a picture
+      # comes out wrong
+      - name: archive the raw captures
+        # also when the lane failed: a half finished set is what says which
+        # language it got to
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.device }}-${{ strategy.job-index }}
+          path: fastlane/screenshots
+          if-no-files-found: warn
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshot-log-${{ matrix.device }}-${{ strategy.job-index }}
+          path: ~/Library/Logs/snapshot
+          if-no-files-found: warn
+
+  # Join the parts and check the whole set. What a release takes is this job's
+  # `framed`; the parts expire sooner.
+  set:
+    needs: photograph
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: fetch every part
+        uses: actions/download-artifact@v8
+        with:
+          pattern: framed-*
+          merge-multiple: true
+          path: fastlane/framed
+
+      - name: fetch what they were framed from
+        uses: actions/download-artifact@v8
+        with:
+          pattern: screenshots-*
+          merge-multiple: true
+          path: fastlane/screenshots
+
+      # the check no part can do on its own: every locale, both devices, at a
+      # size App Store Connect takes. A narrowed run is not a set.
+      - name: check the set
+        if: ${{ inputs.languages == '' }}
+        run: scripts/store_screenshots.py --screenshots fastlane/framed
+
+      # 90 days, the most GitHub keeps an artifact: a release can take the
+      # pictures of this run until then, and needs a new run after
+      - name: archive the framed screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: framed
+          path: fastlane/framed
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+
+      # the In-App Event pictures are drawn from these by the release
+      - name: archive the raw captures
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: fastlane/screenshots
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 90
+
+      # a narrowed run is not a set, and the listing would refuse it
+      - name: say how to use it
+        if: ${{ inputs.languages == '' }}
+        run: |
+          {
+            echo "Release with these pictures:"
+            echo
+            echo "    gh workflow run release.yml -f version=<version> -f screenshots_from_run=$GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"

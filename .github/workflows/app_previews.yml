@@ -17,7 +17,7 @@ permissions:
 env:
   xcode_version: "27.2"
   # older than Xcode's own: on a new iOS 27 simulator the file browser's Recents
-  # stays empty, and the walk starts there. As release.yml's screenshots
+  # stays empty, and the walk starts there. As screenshots.yml's
   simulator_ios: "26.5"
 
 jobs:

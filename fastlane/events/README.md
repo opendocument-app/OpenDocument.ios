@@ -10,8 +10,9 @@ it is for.
 - `event.json`: the rest of what App Store Connect asks for: the badge, the
   reference name, the dates and the two apps.
 - `media/<app>/<locale>/`: the card (16:9) and the details page (9:16). Not
-  committed: the release run draws them from the store captures and keeps
-  them as the `event-media` artifact, next to `framed`.
+  committed: the release run draws them from the captures of its
+  `screenshots_from_run` and keeps them as the `event-media` artifact. A release
+  of an event version without one warns and draws nothing.
 
 ```sh
 scripts/store_event.py check                   # lengths and words the store refuses

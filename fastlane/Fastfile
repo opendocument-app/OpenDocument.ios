@@ -183,8 +183,8 @@ def push_service_running?(udid)
   services.lines.any? { |line| line.split.last == "com.apple.apsd" && !line.start_with?("-") }
 end
 
-# ODR_SCREENSHOT_IOS, or else the newest iOS installed. The release run pins an
-# older one (release.yml simulator_ios): on a new iOS 27 simulator the browser's
+# ODR_SCREENSHOT_IOS, or else the newest iOS installed. The screenshots run pins an
+# older one (screenshots.yml simulator_ios): on a new iOS 27 simulator the browser's
 # Recents stays empty, and the first picture is of it.
 def screenshot_ios
   given = ENV["ODR_SCREENSHOT_IOS"].to_s.strip
@@ -340,7 +340,7 @@ platform :ios do
     sh("python3", "-m", "storeframe", "frame", FRAMES_DESIGN, "--platform", "ios",
        "--captured", SCREENSHOT_DIR, "--out", FRAMED_DIR)
 
-    # Validate complete sets; the release workflow checks combined device jobs.
+    # Validate complete sets; screenshots.yml's set job checks the joined parts.
     narrowed = %w[ODR_SCREENSHOT_LANGUAGES ODR_SCREENSHOT_DEVICE ODR_SCREENSHOT_DEVICES]
       .any? { |name| !ENV[name].to_s.strip.empty? }
 

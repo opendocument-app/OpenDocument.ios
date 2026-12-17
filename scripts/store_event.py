@@ -5,7 +5,7 @@
 #   scripts/store_event.py media [--event ...] [--captured fastlane/screenshots] [--locales all]
 #
 # --event defaults to the newest version under fastlane/events. The pictures are
-# not committed: the release run draws them next to the store screenshots.
+# not committed: the release run draws them from the captures of its screenshots run.
 #
 # An event has a card (16:9) and a details page (9:16). Apple sets the event's
 # name and description over the lower part of both, and asks for media without
