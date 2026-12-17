@@ -15,6 +15,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         StoreReviewHelper.incrementAppOpenedCount()
         WhatsNew.noteLaunch()
+        ReadingSettings.followPhoneTextSize()
 
         // Lite only: the Pro trial's phase for this launch, read before any document
         Trial.shared.start()

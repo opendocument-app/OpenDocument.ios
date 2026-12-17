@@ -43,11 +43,20 @@ enum ReadingSettings {
     /// The size text documents open at. The open page is scaled as it is, without a new render.
     /// Until the reader picks one, the phone's text size, as the step nearest to it.
     static var textScale: Double {
-        get {
-            UserDefaults.standard.object(forKey: textScaleKey) as? Double
-                ?? textScale(for: UIApplication.shared.preferredContentSizeCategory)
-        }
+        get { UserDefaults.standard.object(forKey: textScaleKey) as? Double ?? phoneTextScale }
         set { UserDefaults.standard.set(newValue, forKey: textScaleKey) }
+    }
+
+    /// The phone's text size as a step, noted on the main thread: documents load on another.
+    private static var phoneTextScale = 1.0
+
+    /// Notes the phone's text size now and whenever it changes. Once, at launch.
+    static func followPhoneTextSize() {
+        let note = { phoneTextScale = textScale(for: UIApplication.shared.preferredContentSizeCategory) }
+        note()
+        NotificationCenter.default.addObserver(
+            forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
+        ) { _ in note() }
     }
 
     /// The step nearest to how much larger than usual the system draws body text at `category`.
