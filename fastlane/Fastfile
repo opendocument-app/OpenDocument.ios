@@ -340,7 +340,7 @@ platform :ios do
     sh("python3", "-m", "storeframe", "frame", FRAMES_DESIGN, "--platform", "ios",
        "--captured", SCREENSHOT_DIR, "--out", FRAMED_DIR)
 
-    # Validate complete sets; the release workflow checks combined device jobs.
+    # Validate complete sets; screenshots.yml's set job checks the joined parts.
     narrowed = %w[ODR_SCREENSHOT_LANGUAGES ODR_SCREENSHOT_DEVICE ODR_SCREENSHOT_DEVICES]
       .any? { |name| !ENV[name].to_s.strip.empty? }
 

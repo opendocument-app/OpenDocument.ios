@@ -23,6 +23,8 @@ Rules:
 
 ### Changed
 
+- The store screenshots are taken by their own workflow, `screenshots.yml`. A
+  release uploads a run's pictures only when given `screenshots_from_run`.
 - Saving a file another app sent as a copy says that the copy was saved, and that the
   other app still has the old version.
 
