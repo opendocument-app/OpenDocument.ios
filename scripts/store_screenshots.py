@@ -12,19 +12,36 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCREENSHOTS = ROOT / "fastlane" / "screenshots"
 
-# Map store locales to app languages; None uses English screenshots.
+# Map store locales to the sampledoc language their documents are written in;
+# None uses English screenshots. Greek and Korean do, until storeframe has a
+# font for their headlines: its bundled Nunito sets Latin and Cyrillic only.
 LOCALES = {
+    "ca": "ca",
+    "cs": "cs",
+    "da": "da",
     "de-DE": "de",
+    "el": None,
     "en-US": "en",
     "es-ES": "es",
+    "fi": "fi",
     "fr-FR": "fr",
-    "hi": None,
+    "hi": "hi",
+    "hu": "hu",
+    "id": "id",
     "it": "it",
+    "ja": "ja",
+    "ko": None,
+    "nl-NL": "nl",
     "pl": "pl",
     "pt-BR": "pt-BR",
+    "ro": "ro",
     "ru": "ru",
-    "sv": None,
+    "sl-SI": "sl",
+    "sv": "sv",
     "tr": "tr",
+    "uk": "uk",
+    "zh-Hans": "zh",
+    "zh-Hant": "zh-Hant",
 }
 
 FALLBACK = "en-US"

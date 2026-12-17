@@ -156,7 +156,7 @@ enum ScreenshotMode {
             return nil
         }
 
-        for language in Bundle.main.preferredLocalizations where all[language] != nil {
+        for language in sampleLanguages where all[language] != nil {
             return all[language]
         }
 
@@ -166,10 +166,20 @@ enum ScreenshotMode {
     /// The word the search screenshot looks for in the text sample.
     private(set) static var query = ""
 
+    /// The sample languages to try, best first. sampledoc names Simplified Chinese
+    /// `zh`, where the app's localization is `zh-Hans`, so each is followed by its
+    /// bare language code.
+    private static var sampleLanguages: [String] {
+        Bundle.main.preferredLocalizations.flatMap { localization -> [String] in
+            let code = String(localization.prefix { $0 != "-" })
+            return code == localization ? [localization] : [localization, code]
+        }
+    }
+
     /// Copy the localized sample to Documents, falling back to English.
     private static func layOut(_ sample: Sample, called title: String) -> URL? {
         var source: URL?
-        for language in Bundle.main.preferredLocalizations + ["en"] {
+        for language in sampleLanguages + ["en"] {
             source = Bundle.main.url(
                 forResource: "sample-\(sample.source)-\(language)", withExtension: sample.format)
 

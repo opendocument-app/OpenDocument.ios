@@ -50,13 +50,33 @@
           "All your documents,",
           "anywhere. anytime."
         ],
+        "ca": [
+          "Tots els teus documents,",
+          "arreu i sempre."
+        ],
+        "cs": [
+          "Všechny vaše dokumenty,",
+          "kdekoli a kdykoli."
+        ],
+        "da": [
+          "Alle dine dokumenter,",
+          "overalt. når som helst."
+        ],
         "de-DE": [
           "Alle Ihre Dokumente,",
           "überall. jederzeit."
         ],
+        "el": [
+          "Όλα τα έγγραφά σας,",
+          "παντού. οποτεδήποτε."
+        ],
         "es-ES": [
           "Todos tus documentos,",
           "donde y cuando quieras."
+        ],
+        "fi": [
+          "Kaikki asiakirjasi,",
+          "missä ja milloin vain."
         ],
         "fr-FR": [
           "Tous vos documents,",
@@ -66,9 +86,29 @@
           "आपके सभी दस्तावेज़,",
           "कहीं भी. कभी भी."
         ],
+        "hu": [
+          "Minden dokumentuma,",
+          "bárhol. bármikor."
+        ],
+        "id": [
+          "Semua dokumen Anda,",
+          "di mana saja. kapan saja."
+        ],
         "it": [
           "Tutti i tuoi documenti,",
           "sempre e ovunque."
+        ],
+        "ja": [
+          "すべての書類を、",
+          "いつでも、どこでも。"
+        ],
+        "ko": [
+          "모든 문서를",
+          "언제 어디서나."
+        ],
+        "nl-NL": [
+          "Al je documenten,",
+          "overal. altijd."
         ],
         "pl": [
           "Wszystkie dokumenty,",
@@ -78,9 +118,17 @@
           "Todos os seus documentos,",
           "em qualquer lugar. sempre."
         ],
+        "ro": [
+          "Toate documentele tale,",
+          "oriunde. oricând."
+        ],
         "ru": [
           "Все ваши документы —",
           "везде и всегда."
+        ],
+        "sl-SI": [
+          "Vsi vaši dokumenti,",
+          "kjerkoli. kadarkoli."
         ],
         "sv": [
           "Alla dina dokument,",
@@ -89,6 +137,18 @@
         "tr": [
           "Tüm belgeleriniz,",
           "her yerde. her zaman."
+        ],
+        "uk": [
+          "Усі ваші документи —",
+          "будь-де. будь-коли."
+        ],
+        "zh-Hans": [
+          "你的所有文档，",
+          "随时随地打开。"
+        ],
+        "zh-Hant": [
+          "所有文件，",
+          "隨時隨地開啟。"
         ]
       }
     },
@@ -103,13 +163,33 @@
           "Text documents,",
           "read and searchable."
         ],
+        "ca": [
+          "Documents de text,",
+          "per llegir i cercar."
+        ],
+        "cs": [
+          "Textové dokumenty,",
+          "čtěte a vyhledávejte."
+        ],
+        "da": [
+          "Tekstdokumenter:",
+          "læs og søg i dem."
+        ],
         "de-DE": [
           "Textdokumente:",
           "lesen und durchsuchen."
         ],
+        "el": [
+          "Έγγραφα κειμένου:",
+          "ανάγνωση και αναζήτηση."
+        ],
         "es-ES": [
           "Documentos de texto,",
           "léelos y búscalos."
+        ],
+        "fi": [
+          "Tekstiasiakirjat:",
+          "lue ja hae helposti."
         ],
         "fr-FR": [
           "Documents texte,",
@@ -119,9 +199,29 @@
           "टेक्स्ट दस्तावेज़,",
           "पढ़ें और खोजें."
         ],
+        "hu": [
+          "Szöveges dokumentumok:",
+          "olvasás és keresés."
+        ],
+        "id": [
+          "Dokumen teks:",
+          "baca dan cari isinya."
+        ],
         "it": [
           "Documenti di testo,",
           "da leggere e cercare."
+        ],
+        "ja": [
+          "文書ファイルを",
+          "読んで、検索。"
+        ],
+        "ko": [
+          "텍스트 문서를",
+          "읽고 검색하세요."
+        ],
+        "nl-NL": [
+          "Tekstdocumenten:",
+          "lezen en doorzoeken."
         ],
         "pl": [
           "Dokumenty tekstowe,",
@@ -131,9 +231,17 @@
           "Documentos de texto,",
           "leia e pesquise."
         ],
+        "ro": [
+          "Documente text,",
+          "de citit și căutat."
+        ],
         "ru": [
           "Текстовые документы —",
           "чтение и поиск."
+        ],
+        "sl-SI": [
+          "Besedilni dokumenti:",
+          "branje in iskanje."
         ],
         "sv": [
           "Textdokument,",
@@ -142,6 +250,18 @@
         "tr": [
           "Metin belgeleri,",
           "okuyun ve arayın."
+        ],
+        "uk": [
+          "Текстові документи:",
+          "читайте й шукайте."
+        ],
+        "zh-Hans": [
+          "文本文档，",
+          "阅读并搜索。"
+        ],
+        "zh-Hant": [
+          "文字文件，",
+          "輕鬆閱讀與搜尋。"
         ]
       }
     },
@@ -156,13 +276,33 @@
           "Spreadsheets,",
           "sheet by sheet."
         ],
+        "ca": [
+          "Fulls de càlcul,",
+          "full per full."
+        ],
+        "cs": [
+          "Tabulky,",
+          "list po listu."
+        ],
+        "da": [
+          "Regneark,",
+          "ark for ark."
+        ],
         "de-DE": [
           "Tabellen,",
           "Blatt für Blatt."
         ],
+        "el": [
+          "Υπολογιστικά φύλλα,",
+          "φύλλο προς φύλλο."
+        ],
         "es-ES": [
           "Hojas de cálculo,",
           "hoja por hoja."
+        ],
+        "fi": [
+          "Laskentataulukot,",
+          "taulukko kerrallaan."
         ],
         "fr-FR": [
           "Feuilles de calcul,",
@@ -172,9 +312,29 @@
           "स्प्रेडशीट,",
           "शीट दर शीट."
         ],
+        "hu": [
+          "Táblázatok,",
+          "munkalapról munkalapra."
+        ],
+        "id": [
+          "Lembar kerja,",
+          "lembar demi lembar."
+        ],
         "it": [
           "Fogli di calcolo,",
           "foglio per foglio."
+        ],
+        "ja": [
+          "表計算ファイルも",
+          "シートごとに。"
+        ],
+        "ko": [
+          "스프레드시트를",
+          "시트별로 살펴보세요."
+        ],
+        "nl-NL": [
+          "Spreadsheets,",
+          "blad voor blad."
         ],
         "pl": [
           "Arkusze kalkulacyjne,",
@@ -184,9 +344,17 @@
           "Planilhas,",
           "aba por aba."
         ],
+        "ro": [
+          "Foi de calcul,",
+          "foaie cu foaie."
+        ],
         "ru": [
           "Электронные таблицы,",
           "лист за листом."
+        ],
+        "sl-SI": [
+          "Preglednice,",
+          "list za listom."
         ],
         "sv": [
           "Kalkylblad,",
@@ -195,6 +363,18 @@
         "tr": [
           "Hesap tabloları,",
           "sayfa sayfa."
+        ],
+        "uk": [
+          "Таблиці —",
+          "аркуш за аркушем."
+        ],
+        "zh-Hans": [
+          "电子表格，",
+          "逐张工作表查看。"
+        ],
+        "zh-Hant": [
+          "試算表，",
+          "逐一瀏覽工作表。"
         ]
       }
     },
@@ -210,13 +390,33 @@
           "Found a typo?",
           "Fix it right here."
         ],
+        "ca": [
+          "Has vist un error?",
+          "Corregeix-lo aquí mateix."
+        ],
+        "cs": [
+          "Překlep?",
+          "Opravte ho rovnou tady."
+        ],
+        "da": [
+          "Fundet en tastefejl?",
+          "Ret den lige her."
+        ],
         "de-DE": [
           "Ein Tippfehler?",
           "Gleich hier korrigieren."
         ],
+        "el": [
+          "Βρήκατε ένα λάθος;",
+          "Διορθώστε το εδώ."
+        ],
         "es-ES": [
           "¿Una errata?",
           "Corrígela aquí mismo."
+        ],
+        "fi": [
+          "Kirjoitusvirhe?",
+          "Korjaa se heti tässä."
         ],
         "fr-FR": [
           "Une faute de frappe ?",
@@ -226,9 +426,29 @@
           "कोई गलती?",
           "यहीं ठीक करें."
         ],
+        "hu": [
+          "Elírást talált?",
+          "Javítsa ki itt helyben."
+        ],
+        "id": [
+          "Ada salah ketik?",
+          "Perbaiki langsung di sini."
+        ],
         "it": [
           "Un refuso?",
           "Correggilo qui."
+        ],
+        "ja": [
+          "誤字を見つけた？",
+          "その場で直せます。"
+        ],
+        "ko": [
+          "오타를 발견했나요?",
+          "바로 여기서 고치세요."
+        ],
+        "nl-NL": [
+          "Een typfout?",
+          "Verbeter hem meteen hier."
         ],
         "pl": [
           "Literówka?",
@@ -238,9 +458,17 @@
           "Um erro de digitação?",
           "Corrija aqui mesmo."
         ],
+        "ro": [
+          "Ai găsit o greșeală?",
+          "Corecteaz-o chiar aici."
+        ],
         "ru": [
           "Нашли опечатку?",
           "Исправьте прямо здесь."
+        ],
+        "sl-SI": [
+          "Tipkarska napaka?",
+          "Popravite jo kar tukaj."
         ],
         "sv": [
           "Ett stavfel?",
@@ -249,6 +477,18 @@
         "tr": [
           "Yazım hatası mı?",
           "Hemen burada düzeltin."
+        ],
+        "uk": [
+          "Помітили одруківку?",
+          "Виправте просто тут."
+        ],
+        "zh-Hans": [
+          "发现错别字？",
+          "就在这里改。"
+        ],
+        "zh-Hant": [
+          "發現錯字？",
+          "直接在這裡修正。"
         ]
       }
     },
@@ -263,13 +503,33 @@
           "Open any PDF,",
           "right in the app."
         ],
+        "ca": [
+          "Obre qualsevol PDF,",
+          "directament a l'app."
+        ],
+        "cs": [
+          "Otevřete jakékoli PDF",
+          "přímo v aplikaci."
+        ],
+        "da": [
+          "Åbn enhver PDF,",
+          "direkte i appen."
+        ],
         "de-DE": [
           "Jedes PDF öffnen,",
           "direkt in der App."
         ],
+        "el": [
+          "Ανοίξτε κάθε PDF,",
+          "απευθείας στην εφαρμογή."
+        ],
         "es-ES": [
           "Abre cualquier PDF,",
           "sin salir de la app."
+        ],
+        "fi": [
+          "Avaa mikä tahansa PDF",
+          "suoraan sovelluksessa."
         ],
         "fr-FR": [
           "Tous vos PDF,",
@@ -279,9 +539,29 @@
           "कोई भी PDF खोलें,",
           "ऐप में ही."
         ],
+        "hu": [
+          "Bármilyen PDF megnyitása,",
+          "közvetlenül az appban."
+        ],
+        "id": [
+          "Buka PDF apa pun,",
+          "langsung di aplikasi."
+        ],
         "it": [
           "Apri qualsiasi PDF,",
           "direttamente nell'app."
+        ],
+        "ja": [
+          "どんな PDF も",
+          "アプリの中で。"
+        ],
+        "ko": [
+          "모든 PDF를",
+          "앱에서 바로 여세요."
+        ],
+        "nl-NL": [
+          "Open elke PDF,",
+          "direct in de app."
         ],
         "pl": [
           "Otwórz dowolny PDF,",
@@ -291,9 +571,17 @@
           "Abra qualquer PDF,",
           "aqui mesmo no app."
         ],
+        "ro": [
+          "Deschide orice PDF,",
+          "direct în aplicație."
+        ],
         "ru": [
           "Любой PDF —",
           "прямо в приложении."
+        ],
+        "sl-SI": [
+          "Odprite katerikoli PDF,",
+          "kar v aplikaciji."
         ],
         "sv": [
           "Öppna vilken PDF som helst,",
@@ -302,6 +590,18 @@
         "tr": [
           "Her PDF'i açın,",
           "doğrudan uygulamada."
+        ],
+        "uk": [
+          "Відкривайте будь-який PDF",
+          "просто в застосунку."
+        ],
+        "zh-Hans": [
+          "任何 PDF，",
+          "都能在应用里打开。"
+        ],
+        "zh-Hant": [
+          "開啟任何 PDF，",
+          "直接在 App 內。"
         ]
       }
     },
@@ -318,13 +618,33 @@
           "Office files too:",
           ".docx, .xlsx and .pptx."
         ],
+        "ca": [
+          "També fitxers d'Office:",
+          ".docx, .xlsx i .pptx."
+        ],
+        "cs": [
+          "I soubory Office:",
+          ".docx, .xlsx a .pptx."
+        ],
+        "da": [
+          "Også Office-filer:",
+          ".docx, .xlsx og .pptx."
+        ],
         "de-DE": [
           "Auch Office-Dateien:",
           ".docx, .xlsx und .pptx."
         ],
+        "el": [
+          "Και αρχεία Office:",
+          ".docx, .xlsx και .pptx."
+        ],
         "es-ES": [
           "También archivos Office:",
           ".docx, .xlsx y .pptx."
+        ],
+        "fi": [
+          "Myös Office-tiedostot:",
+          ".docx, .xlsx ja .pptx."
         ],
         "fr-FR": [
           "Les fichiers Office aussi :",
@@ -334,9 +654,29 @@
           "Office फ़ाइलें भी:",
           ".docx, .xlsx और .pptx."
         ],
+        "hu": [
+          "Office-fájlok is:",
+          ".docx, .xlsx és .pptx."
+        ],
+        "id": [
+          "File Office juga bisa:",
+          ".docx, .xlsx, dan .pptx."
+        ],
         "it": [
           "Anche i file Office:",
           ".docx, .xlsx e .pptx."
+        ],
+        "ja": [
+          "Office ファイルにも対応：",
+          ".docx、.xlsx、.pptx。"
+        ],
+        "ko": [
+          "Office 파일도 지원:",
+          ".docx, .xlsx 및 .pptx."
+        ],
+        "nl-NL": [
+          "Ook Office-bestanden:",
+          ".docx, .xlsx en .pptx."
         ],
         "pl": [
           "Także pliki Office:",
@@ -346,9 +686,17 @@
           "Arquivos do Office também:",
           ".docx, .xlsx e .pptx."
         ],
+        "ro": [
+          "Și fișiere Office:",
+          ".docx, .xlsx și .pptx."
+        ],
         "ru": [
           "И файлы Office:",
           ".docx, .xlsx и .pptx."
+        ],
+        "sl-SI": [
+          "Tudi datoteke Office:",
+          ".docx, .xlsx in .pptx."
         ],
         "sv": [
           "Även Office-filer:",
@@ -357,6 +705,18 @@
         "tr": [
           "Office dosyaları da:",
           ".docx, .xlsx ve .pptx."
+        ],
+        "uk": [
+          "А також файли Office:",
+          ".docx, .xlsx і .pptx."
+        ],
+        "zh-Hans": [
+          "Office 文件也行：",
+          ".docx、.xlsx 和 .pptx。"
+        ],
+        "zh-Hant": [
+          "也支援 Office 檔案：",
+          ".docx, .xlsx 和 .pptx"
         ]
       }
     }
