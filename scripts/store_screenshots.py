@@ -13,14 +13,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SCREENSHOTS = ROOT / "fastlane" / "screenshots"
 
 # Map store locales to the sampledoc language their documents are written in;
-# None uses English screenshots. Greek and Korean do, until storeframe has a
-# font for their headlines: its bundled Nunito sets Latin and Cyrillic only.
+# None uses English screenshots.
 LOCALES = {
     "ca": "ca",
     "cs": "cs",
     "da": "da",
     "de-DE": "de",
-    "el": None,
+    "el": "el",
     "en-US": "en",
     "es-ES": "es",
     "fi": "fi",
@@ -30,7 +29,7 @@ LOCALES = {
     "id": "id",
     "it": "it",
     "ja": "ja",
-    "ko": None,
+    "ko": "ko",
     "nl-NL": "nl",
     "pl": "pl",
     "pt-BR": "pt-BR",
