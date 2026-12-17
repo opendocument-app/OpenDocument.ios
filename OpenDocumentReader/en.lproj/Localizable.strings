@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "File could not be saved. Please contact support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "Saved as a copy in this app. The app you opened the file from still has the old version.";
+
 /*  */
 "toast_error_password_protected" = "This document is password-protected";
 

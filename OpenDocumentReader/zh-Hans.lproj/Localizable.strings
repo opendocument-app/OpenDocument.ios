@@ -34,6 +34,9 @@
 /*  */
 "toast_error_save_failed" = "无法保存文件，请联系 support@opendocument.app";
 
+/* After the first save of a document another app handed over as a copy */
+"toast_edit_status_saved_copy" = "已作为副本保存在此应用中。你打开文件的来源应用中仍是旧版本。";
+
 /*  */
 "toast_error_password_protected" = "此文档受密码保护";
 

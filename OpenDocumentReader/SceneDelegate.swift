@@ -66,7 +66,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 return
             }
 
-            documentBrowserViewController.presentDocument(at: documentUrl)
+            documentBrowserViewController.presentDocument(
+                at: documentUrl, receivedAsCopy: destinationUrl != inputURL)
         }
     }
 
