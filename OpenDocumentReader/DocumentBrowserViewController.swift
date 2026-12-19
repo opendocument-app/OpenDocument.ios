@@ -441,7 +441,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     // MARK: - New
 
-    private var pendingCreation: NewDocumentMove?
+    /// The document New made, until iOS has filed it.
+    var pendingCreation: NewDocumentMove?
 
     /// The sheet that picks what to make. Locked, the entry offers Pro and makes nothing, as a
     /// locked edit tool does.
@@ -483,13 +484,17 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         present(sheet, animated: true)
     }
 
-    /// A document New made, now filed in the open folder. It opens to be edited.
+    /// A document New made opens to be edited. Any other file opens for reading, and one from
+    /// another app is opened by ``SceneDelegate``, which hears of it before or after this call.
     func documentBrowser(
         _ controller: UIDocumentBrowserViewController, didImportDocumentAt sourceURL: URL,
         toDestinationURL destinationURL: URL
     ) {
+        let isNew = pendingCreation != nil
         pendingCreation = nil
-        presentDocument(at: destinationURL, editing: true)
+        guard isNew || (!isOpeningDocument && presentedViewController == nil) else { return }
+
+        presentDocument(at: destinationURL, editing: isNew)
     }
 
     func documentBrowser(
