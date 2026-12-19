@@ -284,6 +284,7 @@
 "tool_delete_slide" = "Supprimer la diapositive";
 "tool_move_slide_earlier" = "Monter la diapositive";
 "tool_move_slide_later" = "Descendre la diapositive";
+"tool_add_text_box" = "Ajouter une zone de texte";
 "slide_layout_title" = "Mise en page de la nouvelle diapositive";
 "pro_feature_slides" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, la création ou la fusion de paragraphes ainsi que l'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.";
 "edit_refused_last_slide" = "Une présentation doit contenir au moins une diapositive.";

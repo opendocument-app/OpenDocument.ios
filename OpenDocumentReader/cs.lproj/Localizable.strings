@@ -284,6 +284,7 @@
 "tool_delete_slide" = "Odstranit snímek";
 "tool_move_slide_earlier" = "Posunout snímek výš";
 "tool_move_slide_later" = "Posunout snímek níž";
+"tool_add_text_box" = "Přidat textové pole";
 "slide_layout_title" = "Rozložení nového snímku";
 "pro_feature_slides" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.";
 "edit_refused_last_slide" = "Prezentace musí mít alespoň jeden snímek.";

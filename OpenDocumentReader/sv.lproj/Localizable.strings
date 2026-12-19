@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Ta bort bild";
 "tool_move_slide_earlier" = "Flytta bilden uppåt";
 "tool_move_slide_later" = "Flytta bilden nedåt";
+"tool_add_text_box" = "Lägg till textruta";
 "slide_layout_title" = "Layout för den nya bilden";
 "pro_feature_slides" = "Fet, kursiv, färger, textstorlek, listor, bilder, nya eller sammanfogade stycken och att lägga till, ta bort eller flytta bilder är Pro-funktioner. Överstrykningspennan är gratis.";
 "edit_refused_last_slide" = "En presentation måste ha minst en bild.";

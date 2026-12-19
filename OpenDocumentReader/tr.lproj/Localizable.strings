@@ -284,6 +284,7 @@
 "tool_delete_slide" = "Slaytı sil";
 "tool_move_slide_earlier" = "Slaytı yukarı taşı";
 "tool_move_slide_later" = "Slaytı aşağı taşı";
+"tool_add_text_box" = "Metin kutusu ekle";
 "slide_layout_title" = "Yeni slaytın düzeni";
 "pro_feature_slides" = "Kalın, italik, renkler, metin boyutu, listeler, resimler, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.";
 "edit_refused_last_slide" = "Bir sunuda en az bir slayt olmalıdır.";

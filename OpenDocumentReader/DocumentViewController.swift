@@ -1571,8 +1571,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - slides
 
-    /// Adds, deletes or moves the current slide - see ``currentSlideScript``. Add asks for a layout
-    /// where there is a choice.
+    /// Adds, deletes or moves the current slide, or puts a text box on it - see
+    /// ``currentSlideScript``. Add asks for a layout where there is a choice.
     private func editSlide(_ edit: EditToolBar.SlideEdit) {
         AnalyticsManager.shared.report("edit_slide_\(edit)")
 
@@ -1589,6 +1589,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             runSlideEdit("if (i > 0) { odr.editing.moveSlide({ page: i, by: -1 }); }")
         case .later:
             runSlideEdit("if (i < all.length - 1) { odr.editing.moveSlide({ page: i, by: 1 }); }")
+        case .textBox:
+            // without it the keyboard stays away until the page is tapped
+            webview.becomeFirstResponder()
+            runSlideEdit("odr.editing.insertTextBox({ page: i });")
         }
     }
 

@@ -285,6 +285,7 @@
 "tool_delete_slide" = "슬라이드 삭제";
 "tool_move_slide_earlier" = "슬라이드 위로 이동";
 "tool_move_slide_later" = "슬라이드 아래로 이동";
+"tool_add_text_box" = "텍스트 상자 추가";
 "slide_layout_title" = "새 슬라이드 레이아웃";
 "pro_feature_slides" = "굵게, 기울임꼴, 색상, 글자 크기, 목록, 그림, 단락 추가 및 병합, 슬라이드 추가·삭제·이동은 Pro 기능입니다. 강조 표시는 무료입니다.";
 "edit_refused_last_slide" = "프레젠테이션에는 슬라이드가 하나 이상 있어야 합니다.";
