@@ -1102,6 +1102,22 @@ class EditWorkflowTests: XCTestCase {
         save()
     }
 
+    /// The new box has the caret, so what is typed next goes into it.
+    func testATextBoxGoesOntoTheSlideAndTakesText() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        controller.editToolBar.onChoice?(.slides, .slide(.textBox))
+        waitForPage(where: "odr.editing.getOperations().indexOf('insertTextBox') >= 0")
+        input("insertText", Self.editedText)
+        save()
+
+        XCTAssertTrue(try reopenedText().contains(Self.editedText))
+    }
+
     /// Markdown keeps bold, italic, strikethrough and lists, so the strip offers no more.
     func testMarkdownOffersOnlyWhatItKeeps() throws {
         documentURL = documentURL.deletingPathExtension().appendingPathExtension("md")

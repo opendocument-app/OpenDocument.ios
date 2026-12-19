@@ -285,6 +285,7 @@
 "tool_delete_slide" = "刪除投影片";
 "tool_move_slide_earlier" = "上移投影片";
 "tool_move_slide_later" = "下移投影片";
+"tool_add_text_box" = "新增文字方塊";
 "slide_layout_title" = "新投影片的版面配置";
 "pro_feature_slides" = "粗體、斜體、顏色、文字大小、清單、圖片、新增或合併段落，以及加入、刪除或移動投影片都是 Pro 功能。螢光筆可免費使用。";
 "edit_refused_last_slide" = "簡報至少需要一張投影片。";

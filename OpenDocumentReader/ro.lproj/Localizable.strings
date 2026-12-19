@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Ștergeți diapozitivul";
 "tool_move_slide_earlier" = "Mutați diapozitivul mai sus";
 "tool_move_slide_later" = "Mutați diapozitivul mai jos";
+"tool_add_text_box" = "Adăugați o casetă de text";
 "slide_layout_title" = "Aspectul diapozitivului nou";
 "pro_feature_slides" = "Aldin, cursiv, culorile, dimensiunea textului, listele, imaginile, paragrafele noi sau unite, precum și adăugarea, ștergerea sau mutarea diapozitivelor sunt funcții Pro. Evidențiatorul este gratuit.";
 "edit_refused_last_slide" = "O prezentare are nevoie de cel puțin un diapozitiv.";

@@ -284,6 +284,7 @@
 "tool_delete_slide" = "Slet dias";
 "tool_move_slide_earlier" = "Flyt dias op";
 "tool_move_slide_later" = "Flyt dias ned";
+"tool_add_text_box" = "Tilføj tekstfelt";
 "slide_layout_title" = "Layout til det nye dias";
 "pro_feature_slides" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, nye eller sammenlagte afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.";
 "edit_refused_last_slide" = "En præsentation skal have mindst ét dias.";

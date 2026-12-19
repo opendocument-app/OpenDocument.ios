@@ -284,6 +284,7 @@
 "tool_delete_slide" = "Eliminar diapositiva";
 "tool_move_slide_earlier" = "Subir diapositiva";
 "tool_move_slide_later" = "Bajar diapositiva";
+"tool_add_text_box" = "Añadir cuadro de texto";
 "slide_layout_title" = "Diseño de la nueva diapositiva";
 "pro_feature_slides" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.";
 "edit_refused_last_slide" = "Una presentación necesita al menos una diapositiva.";

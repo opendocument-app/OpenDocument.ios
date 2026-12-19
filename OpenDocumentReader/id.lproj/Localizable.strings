@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Hapus slide";
 "tool_move_slide_earlier" = "Pindahkan slide ke atas";
 "tool_move_slide_later" = "Pindahkan slide ke bawah";
+"tool_add_text_box" = "Tambahkan kotak teks";
 "slide_layout_title" = "Tata letak slide baru";
 "pro_feature_slides" = "Tebal, miring, warna, ukuran teks, daftar, gambar, paragraf baru atau gabungan, serta menambahkan, menghapus, atau memindahkan slide adalah fitur Pro. Penyorot gratis.";
 "edit_refused_last_slide" = "Presentasi memerlukan setidaknya satu slide.";

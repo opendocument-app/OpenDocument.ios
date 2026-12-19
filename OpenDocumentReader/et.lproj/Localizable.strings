@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Kustuta slaid";
 "tool_move_slide_earlier" = "Liiguta slaid üles";
 "tool_move_slide_later" = "Liiguta slaid alla";
+"tool_add_text_box" = "Lisa tekstikast";
 "slide_layout_title" = "Uue slaidi paigutus";
 "pro_feature_slides" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, uued või ühendatud lõigud ning slaidide lisamine, kustutamine või liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.";
 "edit_refused_last_slide" = "Esitluses peab olema vähemalt üks slaid.";

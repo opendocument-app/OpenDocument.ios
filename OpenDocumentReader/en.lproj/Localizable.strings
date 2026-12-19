@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Delete slide";
 "tool_move_slide_earlier" = "Move slide up";
 "tool_move_slide_later" = "Move slide down";
+"tool_add_text_box" = "Add text box";
 "slide_layout_title" = "Layout of the new slide";
 "pro_feature_slides" = "Bold, italic, colors, text size, lists, pictures, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.";
 "edit_refused_last_slide" = "A presentation needs at least one slide.";

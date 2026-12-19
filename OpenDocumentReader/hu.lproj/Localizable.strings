@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Dia törlése";
 "tool_move_slide_earlier" = "Dia mozgatása feljebb";
 "tool_move_slide_later" = "Dia mozgatása lejjebb";
+"tool_add_text_box" = "Szövegdoboz hozzáadása";
 "slide_layout_title" = "Az új dia elrendezése";
 "pro_feature_slides" = "A félkövér, a dőlt, a színek, a szövegméret, a listák, a képek, az új vagy összevont bekezdések, valamint a diák hozzáadása, törlése és áthelyezése Pro funkciók. A kiemelő ingyenes.";
 "edit_refused_last_slide" = "Egy prezentációnak legalább egy diát kell tartalmaznia.";

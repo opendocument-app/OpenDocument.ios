@@ -285,6 +285,7 @@
 "tool_delete_slide" = "Verwijder dia";
 "tool_move_slide_earlier" = "Verplaats dia omhoog";
 "tool_move_slide_later" = "Verplaats dia omlaag";
+"tool_add_text_box" = "Voeg tekstvak toe";
 "slide_layout_title" = "Lay-out van de nieuwe dia";
 "pro_feature_slides" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, nieuwe of samengevoegde alinea's en het toevoegen, verwijderen of verplaatsen van dia's zijn Pro-functies. De markeerstift is gratis.";
 "edit_refused_last_slide" = "Een presentatie heeft ten minste één dia nodig.";

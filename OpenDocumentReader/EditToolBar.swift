@@ -320,7 +320,7 @@ final class EditToolBar: UIView {
 
     /// What a slide tool does to the slide being edited.
     enum SlideEdit: CaseIterable {
-        case add, delete, earlier, later
+        case add, delete, earlier, later, textBox
 
         var symbol: String {
             switch self {
@@ -328,6 +328,7 @@ final class EditToolBar: UIView {
             case .delete: return "trash"
             case .earlier: return "arrow.up"
             case .later: return "arrow.down"
+            case .textBox: return "character.textbox"
             }
         }
 
@@ -337,6 +338,7 @@ final class EditToolBar: UIView {
             case .delete: return NSLocalizedString("tool_delete_slide", comment: "")
             case .earlier: return NSLocalizedString("tool_move_slide_earlier", comment: "")
             case .later: return NSLocalizedString("tool_move_slide_later", comment: "")
+            case .textBox: return NSLocalizedString("tool_add_text_box", comment: "")
             }
         }
     }
