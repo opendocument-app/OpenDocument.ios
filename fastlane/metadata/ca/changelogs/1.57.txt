@@ -1,0 +1,4 @@
+- L'app ja està disponible en dotze idiomes més, com ara el neerlandès, el grec, l'hindi, el coreà, el suec i l'ucraïnès
+- Els documents de text s'obren amb la mida de text del telèfon, i la pots canviar a Configuració
+- Quan deses un fitxer que una altra app t'ha enviat com a còpia, l'app et diu on és la còpia
+- El text escrit amb un teclat japonès o xinès ara es desa correctament

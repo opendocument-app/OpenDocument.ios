@@ -1,0 +1,4 @@
+- Sovellus on nyt saatavilla kahdellatoista uudella kielellä, muun muassa hollanniksi, kreikaksi, hindiksi, koreaksi, ruotsiksi ja ukrainaksi
+- Tekstiasiakirjat avautuvat puhelimesi tekstikoossa, ja voit muuttaa kokoa asetuksissa
+- Kun tallennat toisen sovelluksen kopiona lähettämän tiedoston, sovellus kertoo, missä kopio on
+- Japanilaisella tai kiinalaisella näppäimistöllä kirjoitettu teksti tallentuu nyt oikein

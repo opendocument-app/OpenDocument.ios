@@ -1,0 +1,4 @@
+- De app is nu in nog twaalf talen beschikbaar, waaronder Nederlands, Grieks, Hindi, Koreaans, Zweeds en Oekraïens
+- Tekstdocumenten worden geopend in de tekstgrootte van je telefoon, en je kunt die aanpassen in Instellingen
+- Bewaar je een bestand dat een andere app als kopie heeft gestuurd, dan laat de app weten waar de kopie staat
+- Tekst die je met een Japans of Chinees toetsenbord typt, wordt nu goed bewaard

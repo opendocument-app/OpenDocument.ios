@@ -1,0 +1,4 @@
+- Appen findes nu på tolv sprog mere, blandt andet græsk, hindi, koreansk, nederlandsk, svensk og ukrainsk
+- Tekstdokumenter åbner i den tekststørrelse, du har valgt på din telefon, og du kan ændre den i Indstillinger
+- Når du gemmer en fil, som du har fået sendt som kopi fra en anden app, får du at vide, hvor kopien ligger
+- Tekst skrevet med et japansk eller kinesisk tastatur bliver nu gemt korrekt

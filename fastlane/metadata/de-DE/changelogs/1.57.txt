@@ -1,0 +1,4 @@
+- Die App gibt es jetzt in zwölf weiteren Sprachen, darunter Griechisch, Hindi, Koreanisch, Niederländisch, Schwedisch und Ukrainisch
+- Textdokumente öffnen sich in der Textgröße Ihres Telefons, ändern können Sie sie in den Einstellungen
+- Wenn Sie eine Datei speichern, die eine andere App als Kopie geschickt hat, sagt Ihnen die App, wo die Kopie liegt
+- Mit japanischer oder chinesischer Tastatur eingegebener Text wird jetzt richtig gespeichert

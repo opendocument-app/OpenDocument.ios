@@ -1,0 +1,4 @@
+- Aplicația este acum disponibilă în încă douăsprezece limbi, printre care neerlandeză, greacă, hindi, coreeană, suedeză și ucraineană
+- Documentele text se deschid cu mărimea textului setată pe telefon, iar tu o poți schimba din Configurări
+- Când salvezi un fișier trimis de altă aplicație sub formă de copie, aplicația îți spune unde se află copia
+- Textul scris cu o tastatură japoneză sau chineză se salvează acum corect

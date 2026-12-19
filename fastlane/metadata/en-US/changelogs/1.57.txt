@@ -1,0 +1,4 @@
+- The app is now available in twelve more languages, including Dutch, Greek, Hindi, Korean, Swedish and Ukrainian
+- Text documents open at your phone's text size, and you can change it in Settings
+- When you save a file that another app sent as a copy, the app tells you where the copy is
+- Text typed with a Japanese or Chinese keyboard is now saved properly

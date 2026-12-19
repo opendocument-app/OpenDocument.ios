@@ -1,0 +1,4 @@
+- Aplikacija je zdaj na voljo v dvanajstih dodatnih jezikih, med drugim v nizozemščini, grščini, hindijščini, korejščini, švedščini in ukrajinščini
+- Besedilni dokumenti se odprejo z velikostjo besedila, nastavljeno v telefonu, spremenite pa jo lahko v nastavitvah
+- Ko datoteko, ki jo je poslala druga aplikacija, shranite kot kopijo, vam aplikacija pove, kje je kopija
+- Besedilo, vneseno z japonsko ali kitajsko tipkovnico, se zdaj pravilno shrani
