@@ -1,0 +1,4 @@
+- L'app è ora disponibile in altre dodici lingue, tra cui olandese, greco, hindi, coreano, svedese e ucraino
+- I documenti di testo si aprono con la dimensione del testo impostata sul telefono, e puoi cambiarla nelle Impostazioni
+- Quando salvi un file che un'altra app ha inviato come copia, l'app ti dice dove si trova la copia
+- Il testo scritto con una tastiera giapponese o cinese ora viene salvato correttamente

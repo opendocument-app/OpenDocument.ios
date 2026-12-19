@@ -1,0 +1,4 @@
+- O app agora está disponível em mais doze idiomas, incluindo holandês, grego, hindi, coreano, sueco e ucraniano
+- Os documentos de texto abrem no tamanho de texto do seu celular, e você pode mudá-lo nos Ajustes
+- Ao salvar um arquivo que outro app enviou como cópia, o app informa onde a cópia está
+- O texto digitado com teclado japonês ou chinês agora é salvo corretamente

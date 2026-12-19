@@ -1,0 +1,4 @@
+- Appen finns nu på tolv nya språk, bland annat nederländska, grekiska, hindi, koreanska, svenska och ukrainska
+- Textdokument öppnas med telefonens textstorlek, och du kan ändra den i Inställningar
+- När du sparar en fil som en annan app har skickat som kopia talar appen om var kopian finns
+- Text som skrivs med japanskt eller kinesiskt tangentbord sparas nu som den ska

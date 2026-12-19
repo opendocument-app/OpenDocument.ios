@@ -1,0 +1,4 @@
+- Uygulama artık on iki dilde daha kullanılabiliyor; Felemenkçe, Yunanca, Hintçe, Korece, İsveççe ve Ukraynaca da bunların arasında
+- Metin belgeleri telefonunuzun metin boyutuyla açılıyor, boyutu Ayarlar'dan değiştirebilirsiniz
+- Başka bir uygulamanın kopya olarak gönderdiği dosyayı kaydettiğinizde uygulama kopyanın nerede olduğunu söylüyor
+- Japonca veya Çince klavyeyle yazılan metinler artık düzgün kaydediliyor

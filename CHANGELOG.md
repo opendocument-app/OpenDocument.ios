@@ -15,6 +15,37 @@ Rules:
   `changelog.d`.
 - Add the date and the compare link once the version tag exists.
 
+## [1.57]
+
+### Added
+
+- The app in Dutch, Estonian, Finnish, Greek, Hindi, Hungarian, Indonesian, Korean,
+  Romanian, Swedish, Traditional Chinese and Ukrainian.
+- The App Store page and its screenshots in every app language the store has.
+- A button that puts a text box on a slide, ready to type into.
+- Settings has a text size for reading and a Signature screen to see, change or delete the kept signature.
+- The signature pad can fill the screen: turn the phone sideways or tap its corner button.
+
+### Changed
+
+- Changelog entries go in `changelog.d`, one file per pull request, and
+  `scripts/changelog.py cut` writes them into `CHANGELOG.md`.
+- The engine is odrcore 7.16.1, up from 7.16.0. Line spacing matches office apps, and
+  outlined slide text scales with the slide.
+- Saving a file another app sent as a copy says that the copy was saved, and that the
+  other app still has the old version.
+- The store screenshots are taken by their own workflow, `screenshots.yml`. A
+  release uploads a run's pictures only when given `screenshots_from_run`.
+- Text documents start at the phone's own text size, and the menu shows the size.
+- Signatures are drawn in blue, and the pad says they are ink, not a digital signature.
+
+### Fixed
+
+- Text typed with a Japanese or Chinese keyboard, into an empty line or over a selection
+  is saved.
+- Edits to rows and columns keep formulas on other sheets right.
+- A file from another app no longer opens in edit mode by itself.
+
 ## [1.56]
 
 ### Added

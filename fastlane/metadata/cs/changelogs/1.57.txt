@@ -1,0 +1,4 @@
+- Aplikace je nově dostupná v dalších dvanácti jazycích, například v nizozemštině, řečtině, hindštině, korejštině, švédštině a ukrajinštině
+- Textové dokumenty se otevírají s velikostí textu nastavenou v telefonu a v Nastavení ji můžete změnit
+- Když uložíte soubor, který jiná aplikace poslala jako kopii, aplikace vám řekne, kde kopii najdete
+- Text psaný na japonské nebo čínské klávesnici se teď ukládá správně

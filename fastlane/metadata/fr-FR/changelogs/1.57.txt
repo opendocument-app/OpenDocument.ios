@@ -1,0 +1,4 @@
+- L'application est désormais disponible dans douze langues de plus, dont le néerlandais, le grec, le hindi, le coréen, le suédois et l'ukrainien
+- Les documents texte s'ouvrent à la taille de texte de votre téléphone, et vous pouvez la modifier dans les Réglages
+- Quand vous enregistrez un fichier qu'une autre application a envoyé sous forme de copie, l'application vous indique où se trouve la copie
+- Le texte saisi avec un clavier japonais ou chinois est maintenant correctement enregistré

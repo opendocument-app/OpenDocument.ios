@@ -1,0 +1,4 @@
+- La aplicación ya está disponible en doce idiomas más, entre ellos neerlandés, griego, hindi, coreano, sueco y ucraniano
+- Los documentos de texto se abren con el tamaño de texto de su teléfono, y puede cambiarlo en Ajustes
+- Al guardar un archivo que otra aplicación envió como copia, la aplicación le indica dónde está la copia
+- El texto escrito con un teclado japonés o chino ya se guarda correctamente

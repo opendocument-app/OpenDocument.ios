@@ -1,0 +1,4 @@
+- Aplikacja jest teraz dostępna w dwunastu kolejnych językach, między innymi niderlandzkim, greckim, hindi, koreańskim, szwedzkim i ukraińskim
+- Dokumenty tekstowe otwierają się z rozmiarem tekstu ustawionym w telefonie, a w Ustawieniach możesz go zmienić
+- Gdy zapisujesz plik przesłany jako kopia z innej aplikacji, dowiesz się, gdzie ta kopia się znajduje
+- Tekst wpisany na klawiaturze japońskiej lub chińskiej zapisuje się teraz poprawnie

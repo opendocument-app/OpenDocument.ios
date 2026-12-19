@@ -1,0 +1,4 @@
+- Aplikasi kini tersedia dalam dua belas bahasa tambahan, termasuk Belanda, Yunani, Hindi, Korea, Swedia, dan Ukraina
+- Dokumen teks terbuka dengan ukuran teks ponsel Anda, dan Anda dapat mengubahnya di Pengaturan
+- Saat Anda menyimpan file yang dikirim aplikasi lain sebagai salinan, aplikasi memberi tahu lokasi salinannya
+- Teks yang diketik dengan papan ketik Jepang atau Tionghoa kini tersimpan dengan benar

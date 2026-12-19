@@ -1,0 +1,4 @@
+- Az alkalmazás mostantól további tizenkét nyelven is elérhető, többek között hollandul, görögül, hindiül, koreaiul, svédül és ukránul
+- A szöveges dokumentumok a telefonodon beállított szövegmérettel nyílnak meg, ezt a Beállításokban módosíthatod
+- Ha elmentesz egy fájlt, amelyet egy másik alkalmazás másolatként küldött, az alkalmazás megmutatja, hol találod a másolatot
+- A japán vagy kínai billentyűzettel beírt szöveg mentése már megfelelően működik
