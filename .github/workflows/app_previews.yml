@@ -33,11 +33,11 @@ jobs:
             # the first there is, as the screenshots take them (Fastfile SCREENSHOT_DEVICES)
             simulators: '--device "iPhone 17 Pro Max" --device "iPhone 16 Pro Max"'
             install: '"iPhone 17 Pro Max"'
-            frame: --size iphone --recording-size 1320x2868
+            frame: --size iphone --device iphone-pro-max --recording-size 1320x2868
           - device: ipad
             simulators: '--device "iPad Pro 13-inch (M5)" --device "iPad Pro 13-inch (M4)"'
             install: '"iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)"'
-            frame: --size ipad --kind ipad --recording-size 2064x2752
+            frame: --size ipad --kind ipad --device ipad-pro-13 --recording-size 2064x2752
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -78,7 +78,7 @@ jobs:
             else
               variant=(--app-name "OpenDocument Reader Pro")
             fi
-            storeframe video "$frames" --platform ios --device none ${{ matrix.frame }} \
+            storeframe video "$frames" --platform ios ${{ matrix.frame }} \
               "${variant[@]}" --out build/preview/${{ matrix.device }}/frames-$app
             scripts/store_video.py compose --recording build/preview/${{ matrix.device }} \
               --frames build/preview/${{ matrix.device }}/frames-$app \

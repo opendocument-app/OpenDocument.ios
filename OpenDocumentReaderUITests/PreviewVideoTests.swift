@@ -78,8 +78,15 @@ final class PreviewVideoTests: XCTestCase {
             .withOffset(CGVector(dx: line.frame.minX - 2, dy: top))
             .tap()
         step("tapped")
-        settle(0.8)
-        app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [.shift, .command])
+        settle(1.5)
+        // the keyboard zoomed the page in, past its right edge: back to its width, with
+        // the fingers on the text above the keyboard rather than on its keys
+        page.staticTexts["Highlights"].firstMatch.pinch(withScale: 0.7, velocity: -2)
+        settle(1.5)
+        // the whole line, as a reader selects it: a triple tap on the page the keyboard
+        // zoomed. A selection made from the keyboard is not drawn
+        // until something else redraws the page
+        line.tap(withNumberOfTaps: 3, numberOfTouches: 1)
         settle(1)
         step("selected")
         tap(app.buttons["edit-tool-highlighter"], "the highlighter")
@@ -182,9 +189,29 @@ final class PreviewVideoTests: XCTestCase {
         settle(1)
         step("new")
         tap(app.buttons["new-play.rectangle"], "Presentation")
-        wait(app.webViews.firstMatch, 60, "the new presentation never opened")
-        settle(2.5)
+        let slides = app.webViews.firstMatch
+        wait(slides, 60, "the new presentation never opened")
+        settle(1.5)
         step("created")
+        // a title in its first box: the slide, as wide as the page and 16:9, sits in the
+        // middle of it, with the title box a third of the way down
+        let box = slides.frame
+        let slide = min(box.width, box.height * 16 / 9) * 9 / 16
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: box.midX, dy: box.midY - slide / 2 + slide / 3))
+            .tap()
+        settle(1)
+        // a key at a time: typed at once, letters go missing
+        for key in "Team kickoff" {
+            app.typeText(String(key))
+        }
+        settle(1)
+        // typing zoomed in on the box: out again to the whole slide, with the fingers
+        // on the title rather than on the keyboard. Further, and they start at the bottom
+        // edge, which sends the app home
+        slides.staticTexts["Team kickoff"].firstMatch.pinch(withScale: 0.6, velocity: -1)
+        settle(1.5)
+        step("titled")
     }
 
     override func tearDownWithError() throws {
