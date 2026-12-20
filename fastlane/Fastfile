@@ -72,6 +72,7 @@ STORE_SCREENSHOTS = File.expand_path("../scripts/store_screenshots.py").freeze
 # The design storeframe frames the captures with (scripts/requirements.txt).
 FRAMES_DESIGN = File.expand_path("frames/frames.json").freeze
 MAKE_DOCUMENTS = File.expand_path("../scripts/make-screenshot-documents.py").freeze
+CHECK_CAPTURES = File.expand_path("../scripts/check_captures.py").freeze
 
 # Where snapshot writes, and where the framed set goes. Neither is committed:
 # a picture of the app is worth what the build it was taken from is.
@@ -205,8 +206,9 @@ def screenshot_languages
 end
 
 # On CI a just downloaded iOS can drop out several times in its first half hour
-# or so, and its simulators crash or vanish with it. So each language gets a few
-# tries, every one after the simulators are back and from a fresh boot.
+# or so, and its simulators crash or vanish with it, or come back without the
+# status bar set for the pictures. So each language gets a few tries, every one
+# after the simulators are back and from a fresh boot.
 SCREENSHOT_TRIES = 6
 
 def retrying_lost_simulators(what, devices, ios)
@@ -218,11 +220,30 @@ def retrying_lost_simulators(what, devices, ios)
     raise if tries >= SCREENSHOT_TRIES
 
     UI.important("#{what} failed, try #{tries} of #{SCREENSHOT_TRIES}: #{e.message}")
-    devices.each { |device| system("xcrun", "simctl", "shutdown", device) }
+    remove_screenshot_app(devices, ios)
+    simulator_udids(devices, ios).each { |udid| system("xcrun", "simctl", "shutdown", udid) }
     sleep(60)
     wait_for_simulators(devices, ios, 600)
     retry
   end
+end
+
+# Without this the browser's Recents can still list the documents of an earlier
+# language or try. Nothing to do on a simulator that is gone or not booted.
+def remove_screenshot_app(devices, ios)
+  simulator_udids(devices, ios).each do |udid|
+    system("xcrun", "simctl", "uninstall", udid, APPS[:pro][:app_identifier])
+  end
+end
+
+# By name and iOS: a name alone can also be a simulator of another iOS.
+def simulator_udids(devices, ios)
+  listed = JSON.parse(`xcrun simctl list devices available -j`)["devices"]
+  listed.select { |runtime, _| runtime.end_with?(".iOS-#{ios.tr('.', '-')}") }
+        .values.flatten.select { |device| devices.include?(device["name"]) }
+        .map { |device| device["udid"] }
+rescue JSON::ParserError
+  []
 end
 
 def wait_for_simulators(devices, ios, timeout)
@@ -371,7 +392,9 @@ platform :ios do
           # Localize the simulator status bar as well as the app.
           localize_simulator: true
         )
+        sh("python3", CHECK_CAPTURES, File.join(SCREENSHOT_DIR, language))
       end
+      remove_screenshot_app(devices, ios)
     end
 
     # Frame captures separately so design changes do not require new screenshots.
