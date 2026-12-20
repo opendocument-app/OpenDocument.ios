@@ -204,6 +204,38 @@ def screenshot_languages
   sh(STORE_SCREENSHOTS, "--languages", log: false).split("\n").map(&:strip).reject(&:empty?)
 end
 
+# On CI a just downloaded iOS can drop out several times in its first half hour
+# or so, and its simulators crash or vanish with it. So each language gets a few
+# tries, every one after the simulators are back and from a fresh boot.
+SCREENSHOT_TRIES = 6
+
+def retrying_lost_simulators(what, devices, ios)
+  tries = 0
+  begin
+    tries += 1
+    yield
+  rescue StandardError => e
+    raise if tries >= SCREENSHOT_TRIES
+
+    UI.important("#{what} failed, try #{tries} of #{SCREENSHOT_TRIES}: #{e.message}")
+    devices.each { |device| system("xcrun", "simctl", "shutdown", device) }
+    sleep(60)
+    wait_for_simulators(devices, ios, 600)
+    retry
+  end
+end
+
+def wait_for_simulators(devices, ios, timeout)
+  deadline = Time.now + timeout
+  until (devices - simulators_by_ios.fetch(ios, [])).empty?
+    if Time.now >= deadline
+      UI.important("#{devices.join(', ')} on iOS #{ios} did not come back")
+      return
+    end
+    sleep(10)
+  end
+end
+
 # Choose one installed simulator per requested device type.
 def screenshot_devices(ios)
   given = ENV["ODR_SCREENSHOT_DEVICES"].to_s.strip
@@ -306,35 +338,41 @@ platform :ios do
 
     # Use Pro for both listings so ad and consent dialogs cannot obscure screenshots.
     # The run captures the edit screen a second time as Lite shows it.
-    capture_ios_screenshots(
-      project: "OpenDocumentReader.xcodeproj",
-      scheme: "ODR Screenshots",
-      devices: devices,
-      # pinned, or the same model name on an older runtime answers instead and
-      # the store gets a picture of last year's iOS
-      ios_version: ios,
-      languages: languages,
-      output_directory: SCREENSHOT_DIR,
-      # Use 9:41 and a full, non-charging battery.
-      override_status_bar: true,
-      override_status_bar_arguments:
-        "--time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 " \
-        "--cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100",
-      # a rerun replaces the set rather than adding to it
-      clear_previous_screenshots: true,
-      # Snapshots.swift implements the handoff; no vendored SnapshotHelper.swift to check.
-      skip_helper_version_check: true,
-      # the runner has no browser to open the summary in, and no one watching it
-      skip_open_summary: true,
-      stop_after_first_error: true,
-      # Run one simulator at a time; two at once overran the XCTest time limit.
-      concurrent_simulators: false,
-      # the build above, photographed as it stands
-      derived_data_path: SCREENSHOT_BUILD_DIR,
-      test_without_building: true,
-      # Localize the simulator status bar as well as the app.
-      localize_simulator: true
-    )
+    languages.each do |language|
+      retrying_lost_simulators("photographing #{language}", devices, ios) do
+        capture_ios_screenshots(
+          project: "OpenDocumentReader.xcodeproj",
+          scheme: "ODR Screenshots",
+          devices: devices,
+          # pinned, or the same model name on an older runtime answers instead and
+          # the store gets a picture of last year's iOS
+          ios_version: ios,
+          languages: [language],
+          output_directory: SCREENSHOT_DIR,
+          # Use 9:41 and a full, non-charging battery.
+          override_status_bar: true,
+          override_status_bar_arguments:
+            "--time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 " \
+            "--cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100",
+          # a rerun replaces the set rather than adding to it
+          clear_previous_screenshots: language == languages.first,
+          # Snapshots.swift implements the handoff; no vendored SnapshotHelper.swift to check.
+          skip_helper_version_check: true,
+          # the runner has no browser to open the summary in, and no one watching it
+          skip_open_summary: true,
+          stop_after_first_error: true,
+          # retried here instead, from a fresh boot
+          number_of_retries: 0,
+          # Run one simulator at a time; two at once overran the XCTest time limit.
+          concurrent_simulators: false,
+          # the build above, photographed as it stands
+          derived_data_path: SCREENSHOT_BUILD_DIR,
+          test_without_building: true,
+          # Localize the simulator status bar as well as the app.
+          localize_simulator: true
+        )
+      end
+    end
 
     # Frame captures separately so design changes do not require new screenshots.
     sh("python3", "-m", "storeframe", "frame", FRAMES_DESIGN, "--platform", "ios",

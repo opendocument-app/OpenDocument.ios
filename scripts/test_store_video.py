@@ -1,6 +1,29 @@
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
+import store_video
 from store_video import moving, without
+
+
+class Retries(unittest.TestCase):
+    def record(self, walks):
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.multiple(store_video, udid=mock.DEFAULT, boot=mock.DEFAULT,
+                                    wait_until_available=mock.DEFAULT), \
+                mock.patch.object(store_video, "walk", side_effect=walks) as walk, \
+                mock.patch.object(store_video.subprocess, "run"), \
+                mock.patch.object(store_video.time, "sleep"):
+            return store_video.record(["iPad"], Path(out)), walk.call_count
+
+    def test_a_lost_simulator_is_walked_again(self):
+        walks = [65, SystemExit("never started"), subprocess.TimeoutExpired("simctl", 30), 0]
+        self.assertEqual(self.record(walks), (0, 4))
+
+    def test_it_gives_up_in_the_end(self):
+        self.assertEqual(self.record([65] * 4), (65, 4))
 
 
 class PreviewCuts(unittest.TestCase):
