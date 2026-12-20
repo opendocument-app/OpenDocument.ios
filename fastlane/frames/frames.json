@@ -730,6 +730,7 @@
       {
         "name": "01-browser",
         "screen": "01-browser",
+        "chips": [],
         "seconds": 3,
         "caption": {
           "en-US": "All your documents"
@@ -738,6 +739,7 @@
       {
         "name": "02-highlight",
         "screen": "04-edit",
+        "chips": [],
         "seconds": 5,
         "caption": {
           "en-US": "Mark what matters"
@@ -746,6 +748,7 @@
       {
         "name": "03-tools",
         "screen": "04-edit",
+        "chips": [],
         "seconds": 4,
         "caption": {
           "en-US": "Edit right on the page"
@@ -757,6 +760,7 @@
       {
         "name": "04-read",
         "screen": "02-text",
+        "chips": [],
         "seconds": 4,
         "caption": {
           "en-US": "Have it read to you"
@@ -765,6 +769,7 @@
       {
         "name": "05-sheet",
         "screen": "03-sheet",
+        "chips": [],
         "seconds": 4.5,
         "caption": {
           "en-US": "Totals update as you type"
@@ -776,7 +781,8 @@
       {
         "name": "06-new",
         "screen": "01-browser",
-        "seconds": 3,
+        "chips": [],
+        "seconds": 4.5,
         "caption": {
           "en-US": "Start a new document"
         },

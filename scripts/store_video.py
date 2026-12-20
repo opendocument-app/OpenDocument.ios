@@ -2,7 +2,7 @@
 """Record the app for the store's preview video, and put the video together.
 
     scripts/store_video.py record --device "iPhone 18 Pro Max" --out build/preview/iphone
-    storeframe video fastlane/frames/frames.json --platform ios --device none --size iphone \
+    storeframe video fastlane/frames/frames.json --platform ios --device iphone-pro-max --size iphone \
         --recording-size 1320x2868 --out build/preview/iphone/pro [--lite]
     scripts/store_video.py lite-frames fastlane/frames/frames.json
     scripts/store_video.py compose --recording build/preview/iphone --frames build/preview/iphone/pro \
@@ -13,7 +13,7 @@
 through the scenes and writes the time of each step to steps.json.
 
 storeframe draws a frame per beat of frames.json's `video` section: the caption
-above, a hole for the footage, and the end card. `compose` cuts each beat from
+above, a phone or iPad with a hole for the footage, and the end card. `compose` cuts each beat from
 the recording at the app's own speed, puts it under its frame, adds the logo
 card and the end card, and encodes what the App Store takes: H.264 High at 30 fps, about 11 Mbps, and a
 silent stereo AAC track.
@@ -52,7 +52,7 @@ BEATS = {
     "03-tools": ("bold", "centered"),
     "04-read": ("menu", "read"),
     "05-sheet": ("sheet", "summed"),
-    "06-new": ("create", "created"),
+    "06-new": ("create", "titled"),
 }
 BEFORE = 0.3        # seconds kept before a beat's first step
 AFTER = 0.4         # and after its last
@@ -60,8 +60,10 @@ HOLD = 0.3          # the shortest a still screen is kept: enough to see what a 
 FASTEST = 1.7       # more than this, and the test waits too long in that beat
 
 # How long a beat ends on its last moment, at the app's own speed: the new
-# total stays as long as on Android.
-END_HOLD = {"05-sheet": 1.2}
+# total stays as long as on Android, and the marked line and the new slide's
+# title long enough to read. A line turning green or bold is too small a change
+# to count as moving, so without it the marking would flash by.
+END_HOLD = {"02-highlight": 1.5, "05-sheet": 1.2, "06-new": 1.2}
 END_HOLD_DEFAULT = 0.5
 
 # What a beat leaves out: from a moment after one step to a moment before the
