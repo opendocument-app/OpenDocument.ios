@@ -174,38 +174,68 @@ def walk(simulator: str, out: Path) -> int:
         ["xcrun", "simctl", "io", simulator, "recordVideo", "--codec=h264", "--force",
          str(out / "recording.mov")],
         stderr=subprocess.PIPE, text=True)
-    # the recording begins when simctl says so, which is where its time 0 is
-    for line in recorder.stderr:
-        if "Recording started" in line:
-            (out / "started.txt").write_text(f"{time.time()}\n")
-            break
-    if not (out / "started.txt").exists():
-        recorder.wait(timeout=30)
-        raise SystemExit("error: simctl never started recording")
+    try:
+        # the recording begins when simctl says so, which is where its time 0 is
+        for line in recorder.stderr:
+            if "Recording started" in line:
+                (out / "started.txt").write_text(f"{time.time()}\n")
+                break
+        if not (out / "started.txt").exists():
+            recorder.wait(timeout=30)
+            raise SystemExit("error: simctl never started recording")
 
-    environment = dict(os.environ, TEST_RUNNER_ODR_PREVIEW_DIR=str(out))
-    test = subprocess.run(
-        ["xcodebuild", "test", "-project", "OpenDocumentReader.xcodeproj", "-scheme", "ODR Screenshots",
-         "-derivedDataPath", str(BUILD), "-destination", f"platform=iOS Simulator,id={simulator}",
-         "-only-testing:OpenDocumentReaderUITests/PreviewVideoTests"],
-        cwd=ROOT, env=environment)
+        environment = dict(os.environ, TEST_RUNNER_ODR_PREVIEW_DIR=str(out))
+        test = subprocess.run(
+            ["xcodebuild", "test", "-project", "OpenDocumentReader.xcodeproj", "-scheme", "ODR Screenshots",
+             "-derivedDataPath", str(BUILD), "-destination", f"platform=iOS Simulator,id={simulator}",
+             "-only-testing:OpenDocumentReaderUITests/PreviewVideoTests"],
+            cwd=ROOT, env=environment)
 
-    recorder.send_signal(signal.SIGINT)
-    recorder.wait(timeout=120)
-    return test.returncode
+        recorder.send_signal(signal.SIGINT)
+        try:
+            recorder.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            # its simulator is gone, and the recording with it
+            return test.returncode or 1
+        return test.returncode
+    finally:
+        # still there when it hangs, and in the way of the next try
+        if recorder.poll() is None:
+            recorder.kill()
+            recorder.wait()
 
 
-def record(devices: list[str], out: Path, ios: str | None = None, attempts: int = 2) -> int:
+def wait_until_available(simulator: str, timeout: float = 600) -> None:
+    """On CI a just downloaded iOS can drop out several times in its first half
+    hour or so, and its simulators vanish until it is back."""
+    deadline = time.time() + timeout
+    while True:
+        listing = subprocess.run(["xcrun", "simctl", "list", "devices", "available", "-j"],
+                                 capture_output=True, text=True).stdout
+        if simulator in listing:
+            return
+        if time.time() >= deadline:
+            print("warning: the simulator did not come back", file=sys.stderr, flush=True)
+            return
+        time.sleep(10)
+
+
+def record(devices: list[str], out: Path, ios: str | None = None, attempts: int = 4) -> int:
     # absolute: the test runs elsewhere, and writes its steps here
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
 
     simulator = udid(devices, ios)
-    # a CI simulator now and then stalls a walk at a step that passes the next time
+    # a CI simulator now and then stalls a walk at a step that passes the next time,
+    # or is lost on the way
     attempts = max(1, attempts)
     for attempt in range(1, attempts + 1):
-        boot(simulator)
-        failed = walk(simulator, out)
+        try:
+            boot(simulator)
+            failed = walk(simulator, out)
+        except (SystemExit, subprocess.SubprocessError) as error:
+            print(error, file=sys.stderr, flush=True)
+            failed = 1
         if not failed:
             return 0
         print(f"error: the walk through the app failed, try {attempt} of {attempts}; "
@@ -214,6 +244,8 @@ def record(devices: list[str], out: Path, ios: str | None = None, attempts: int 
             # the next walk starts from a clean install and a fresh boot
             subprocess.run(["xcrun", "simctl", "uninstall", simulator, APP], capture_output=True)
             subprocess.run(["xcrun", "simctl", "shutdown", simulator], capture_output=True)
+            time.sleep(60)
+            wait_until_available(simulator)
     return failed
 
 
@@ -365,7 +397,7 @@ def main() -> int:
                                 "default iPhone 18 Pro Max")
     recording.add_argument("--ios", help="the iOS to record on, such as 26.5; default the newest")
     recording.add_argument("--out", type=Path, default=ROOT / "build" / "preview" / "iphone")
-    recording.add_argument("--attempts", type=int, default=2, help="walks to try before giving up")
+    recording.add_argument("--attempts", type=int, default=4, help="walks to try before giving up")
     composing = commands.add_parser("compose")
     composing.add_argument("--recording", type=Path, default=ROOT / "build" / "preview" / "iphone")
     composing.add_argument("--frames", type=Path, required=True, help="storeframe video's --out")
