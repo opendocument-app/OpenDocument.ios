@@ -392,7 +392,7 @@ platform :ios do
           # Localize the simulator status bar as well as the app.
           localize_simulator: true
         )
-        sh("python3", CHECK_CAPTURES, File.join(SCREENSHOT_DIR, language))
+        sh("python3", CHECK_CAPTURES, File.join(SCREENSHOT_DIR, language), "--ios", ios)
       end
       remove_screenshot_app(devices, ios)
     end

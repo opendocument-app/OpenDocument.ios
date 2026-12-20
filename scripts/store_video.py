@@ -174,30 +174,35 @@ def walk(simulator: str, out: Path) -> int:
         ["xcrun", "simctl", "io", simulator, "recordVideo", "--codec=h264", "--force",
          str(out / "recording.mov")],
         stderr=subprocess.PIPE, text=True)
-    # the recording begins when simctl says so, which is where its time 0 is
-    for line in recorder.stderr:
-        if "Recording started" in line:
-            (out / "started.txt").write_text(f"{time.time()}\n")
-            break
-    if not (out / "started.txt").exists():
-        recorder.wait(timeout=30)
-        raise SystemExit("error: simctl never started recording")
-
-    environment = dict(os.environ, TEST_RUNNER_ODR_PREVIEW_DIR=str(out))
-    test = subprocess.run(
-        ["xcodebuild", "test", "-project", "OpenDocumentReader.xcodeproj", "-scheme", "ODR Screenshots",
-         "-derivedDataPath", str(BUILD), "-destination", f"platform=iOS Simulator,id={simulator}",
-         "-only-testing:OpenDocumentReaderUITests/PreviewVideoTests"],
-        cwd=ROOT, env=environment)
-
-    recorder.send_signal(signal.SIGINT)
     try:
-        recorder.wait(timeout=120)
-    except subprocess.TimeoutExpired:
-        # its simulator is gone, and the recording with it
-        recorder.kill()
-        return test.returncode or 1
-    return test.returncode
+        # the recording begins when simctl says so, which is where its time 0 is
+        for line in recorder.stderr:
+            if "Recording started" in line:
+                (out / "started.txt").write_text(f"{time.time()}\n")
+                break
+        if not (out / "started.txt").exists():
+            recorder.wait(timeout=30)
+            raise SystemExit("error: simctl never started recording")
+
+        environment = dict(os.environ, TEST_RUNNER_ODR_PREVIEW_DIR=str(out))
+        test = subprocess.run(
+            ["xcodebuild", "test", "-project", "OpenDocumentReader.xcodeproj", "-scheme", "ODR Screenshots",
+             "-derivedDataPath", str(BUILD), "-destination", f"platform=iOS Simulator,id={simulator}",
+             "-only-testing:OpenDocumentReaderUITests/PreviewVideoTests"],
+            cwd=ROOT, env=environment)
+
+        recorder.send_signal(signal.SIGINT)
+        try:
+            recorder.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            # its simulator is gone, and the recording with it
+            return test.returncode or 1
+        return test.returncode
+    finally:
+        # still there when it hangs, and in the way of the next try
+        if recorder.poll() is None:
+            recorder.kill()
+            recorder.wait()
 
 
 def wait_until_available(simulator: str, timeout: float = 600) -> None:

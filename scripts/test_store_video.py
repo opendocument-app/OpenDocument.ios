@@ -22,6 +22,16 @@ class Retries(unittest.TestCase):
         walks = [65, SystemExit("never started"), subprocess.TimeoutExpired("simctl", 30), 0]
         self.assertEqual(self.record(walks), (0, 4))
 
+    def test_a_hanging_recorder_is_stopped(self):
+        recorder = mock.Mock(stderr=[])
+        recorder.wait.side_effect = [subprocess.TimeoutExpired("simctl", 30), 0]
+        recorder.poll.return_value = None
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(store_video.subprocess, "Popen", return_value=recorder), \
+                self.assertRaises(subprocess.TimeoutExpired):
+            store_video.walk("id", Path(out))
+        recorder.kill.assert_called_once()
+
     def test_it_gives_up_in_the_end(self):
         self.assertEqual(self.record([65] * 4), (65, 4))
 
