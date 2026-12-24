@@ -498,7 +498,7 @@ class EditWorkflowTests: XCTestCase {
     func testAFormulaCellOpensOnItsFormula() throws {
         try openTheFormulaSheetForEditing()
 
-        _ = evaluate("odr.editing.editAt(0, 2)")
+        openTheEditor(column: 0, row: 2)
 
         waitForPage(where: "document.querySelector('.odr-sheet-editor')?.value === '=SUM(A1:A2)'")
     }
@@ -518,7 +518,7 @@ class EditWorkflowTests: XCTestCase {
     func testTheFillButtonPaintsTheCell() throws {
         try openSheetForEditing()
 
-        _ = evaluate("odr.sheet.pin({ column: 0, row: 0 })")
+        _ = evaluate("odr.goToCell(0, 0)")
         controller.editToolBar.onTap?(.fill)
 
         waitForPage(where: "odr.sheet.cellAt(0, 0).style.backgroundColor !== ''")
@@ -531,7 +531,7 @@ class EditWorkflowTests: XCTestCase {
         try openSheetForEditing()
 
         let rows = evaluate("document.querySelectorAll('tr').length") as? Int ?? 0
-        _ = evaluate("odr.sheet.pin({ column: 0, row: 0 })")
+        _ = evaluate("odr.goToCell(0, 0)")
         controller.editToolBar.onChoice?(.rows, .structure(.insertRowsAbove))
 
         waitForPage(where: "document.querySelectorAll('tr').length === \(rows + 1)")
@@ -2027,9 +2027,18 @@ class EditWorkflowTests: XCTestCase {
         wait(for: [loaded], timeout: Self.patience)
     }
 
+    /// By the key, which also opens it past the content, where a sheet has no cells to click.
+    private func openTheEditor(column: Int, row: Int) {
+        _ = evaluate(
+            """
+            odr.goToCell(\(column), \(row));
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+            """)
+    }
+
     /// Opens the cell editor, types `text` and presses Enter, as the reader does.
     private func type(_ text: String, intoColumn column: Int, row: Int) {
-        _ = evaluate("odr.editing.editAt(\(column), \(row))")
+        openTheEditor(column: column, row: row)
         waitForPage(where: "document.querySelector('.odr-sheet-editor') !== null")
         controller.webview.callAsyncJavaScript(
             """
