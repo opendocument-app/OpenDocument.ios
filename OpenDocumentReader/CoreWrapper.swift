@@ -230,8 +230,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             documentType = document.documentType
             // the document's own answer: a format odrcore renders but cannot write
             // back would otherwise offer Edit and fail at the save
-            // not left to `isSavable` for a file with a password: odrcore 7.16.1
-            // answers true for xlsx and pptx, and saves them without it
+            // odrcore 7.16.1 calls a decrypted xlsx or pptx savable, but drops its password
             openedDocument = !encrypted && document.isEditable && document.isSavable ? document : nil
             lockedByPassword = encrypted && document.isEditable
             config.editable = editable && openedDocument != nil
