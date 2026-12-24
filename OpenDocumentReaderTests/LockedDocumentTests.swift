@@ -36,7 +36,7 @@ class LockedDocumentTests: XCTestCase {
         return url
     }
 
-    /// The password of `test-encrypted.doc`, from `OpenDocument.test/index.csv`.
+    /// The password of the `test-encrypted` Office files, from `OpenDocument.test/index.csv`.
     private let fixturePassword = "password"
 
     /// odrcore 7.7.0 decrypts RC4, so a locked legacy Word file asks for its
@@ -94,6 +94,21 @@ class LockedDocumentTests: XCTestCase {
 
         XCTAssertFalse(wrapper.isEditable)
         XCTAssertTrue(wrapper.isLockedByPassword)
+    }
+
+    /// odrcore 7.16.1 calls these savable, but would save them without their password.
+    func testAPasswordProtectedWorkbookOrDeckOpensButDoesNotEdit() throws {
+        for pathExtension in ["xlsx", "pptx"] {
+            let wrapper = CoreWrapper()
+
+            try wrapper.translate(
+                try copyFixture(ofType: pathExtension).path, into: temporaryDirectory,
+                with: fixturePassword, editable: true, scope: .document)
+
+            XCTAssertFalse(wrapper.pageURLs.isEmpty, pathExtension)
+            XCTAssertFalse(wrapper.isEditable, pathExtension)
+            XCTAssertTrue(wrapper.isLockedByPassword, pathExtension)
+        }
     }
 
     func testEditOverAPasswordProtectedOdtSaysWhy() throws {
