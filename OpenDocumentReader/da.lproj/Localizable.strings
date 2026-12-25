@@ -299,9 +299,9 @@
 "edit_subscript" = "Sænket skrift";
 "edit_bullets" = "Punktopstilling";
 "edit_numbering" = "Nummerering";
-"edit_indent" = "Forøg listeniveau";
-"edit_outdent" = "Formindsk listeniveau";
-"tool_group_lists" = "Lister";
+"edit_indent" = "Større indrykning";
+"edit_outdent" = "Mindre indrykning";
+"tool_group_lists" = "Lister og indrykning";
 "tool_group_insert" = "Indsæt";
 "edit_insert_picture" = "Indsæt billede";
 "edit_insert_comment" = "Indsæt kommentar";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Slet";
 "sign_none_kept" = "Ingen underskrift gemt";
 "tool_group_pages" = "Sider";
-"page_rotate" = "Roter side";
-"page_add" = "Tilføj tom side efter denne";
-"page_delete" = "Slet side";
+"page_rotate" = "Roter";
+"page_add" = "Tom side";
+"page_delete" = "Slet";
 "page_move_earlier" = "Flyt side op";
 "page_move_later" = "Flyt side ned";
 "edit_refused_last_page" = "En PDF skal have mindst én af sine egne sider.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Start nummerering forfra";
+"mark_eraser" = "Viskelæder";
+"tool_group_lines" = "Understreg og gennemstreg";
+"sheet_new" = "Nyt ark";
+"sheet_move_left" = "Flyt ark til venstre";
+"sheet_move_right" = "Flyt ark til højre";
+"sheet_delete" = "Slet ark";
+"edit_font" = "Skrifttype";
+"edit_list_style" = "Tal eller punkttegn";
+"tool_group_sheets" = "Ark";
+"edit_done" = "Færdig";

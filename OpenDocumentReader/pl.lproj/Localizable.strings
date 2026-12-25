@@ -299,9 +299,9 @@
 "edit_subscript" = "Indeks dolny";
 "edit_bullets" = "Punktory";
 "edit_numbering" = "Numeracja";
-"edit_indent" = "Zwiększ poziom listy";
-"edit_outdent" = "Zmniejsz poziom listy";
-"tool_group_lists" = "Listy";
+"edit_indent" = "Zwiększ wcięcie";
+"edit_outdent" = "Zmniejsz wcięcie";
+"tool_group_lists" = "Listy i wcięcia";
 "tool_group_insert" = "Wstaw";
 "edit_insert_picture" = "Wstaw obraz";
 "edit_insert_comment" = "Wstaw komentarz";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Usuń";
 "sign_none_kept" = "Brak zachowanego podpisu";
 "tool_group_pages" = "Strony";
-"page_rotate" = "Obróć stronę";
-"page_add" = "Dodaj pustą stronę po bieżącej";
-"page_delete" = "Usuń stronę";
+"page_rotate" = "Obróć";
+"page_add" = "Pusta strona";
+"page_delete" = "Usuń";
 "page_move_earlier" = "Przenieś stronę wyżej";
 "page_move_later" = "Przenieś stronę niżej";
 "edit_refused_last_page" = "Plik PDF musi zachować co najmniej jedną własną stronę.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Rozpocznij numerację od nowa";
+"mark_eraser" = "Gumka";
+"tool_group_lines" = "Podkreśl i przekreśl";
+"sheet_new" = "Nowy arkusz";
+"sheet_move_left" = "Przesuń arkusz w lewo";
+"sheet_move_right" = "Przesuń arkusz w prawo";
+"sheet_delete" = "Usuń arkusz";
+"edit_font" = "Czcionka";
+"edit_list_style" = "Numery lub punktory";
+"tool_group_sheets" = "Arkusze";
+"edit_done" = "Gotowe";

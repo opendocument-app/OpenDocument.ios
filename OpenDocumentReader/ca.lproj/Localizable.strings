@@ -299,9 +299,9 @@
 "edit_subscript" = "Subíndex";
 "edit_bullets" = "Pics";
 "edit_numbering" = "Numeració";
-"edit_indent" = "Augmenta el nivell de la llista";
-"edit_outdent" = "Redueix el nivell de la llista";
-"tool_group_lists" = "Llistes";
+"edit_indent" = "Augmenta el sagnat";
+"edit_outdent" = "Redueix el sagnat";
+"tool_group_lists" = "Llistes i sagnats";
 "tool_group_insert" = "Insereix";
 "edit_insert_picture" = "Insereix una imatge";
 "edit_insert_comment" = "Insereix un comentari";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Suprimeix";
 "sign_none_kept" = "Cap signatura conservada";
 "tool_group_pages" = "Pàgines";
-"page_rotate" = "Gira la pàgina";
-"page_add" = "Afegeix una pàgina buida després d'aquesta";
-"page_delete" = "Suprimeix la pàgina";
+"page_rotate" = "Gira";
+"page_add" = "Pàgina en blanc";
+"page_delete" = "Suprimeix";
 "page_move_earlier" = "Mou la pàgina amunt";
 "page_move_later" = "Mou la pàgina avall";
 "edit_refused_last_page" = "Un PDF necessita com a mínim una de les seves pàgines.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Reinicia la numeració";
+"mark_eraser" = "Goma d'esborrar";
+"tool_group_lines" = "Subratlla i ratlla";
+"sheet_new" = "Full nou";
+"sheet_move_left" = "Mou el full a l'esquerra";
+"sheet_move_right" = "Mou el full a la dreta";
+"sheet_delete" = "Suprimeix el full";
+"edit_font" = "Tipus de lletra";
+"edit_list_style" = "Números o pics";
+"tool_group_sheets" = "Fulls";
+"edit_done" = "Fet";

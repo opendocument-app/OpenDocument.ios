@@ -299,9 +299,9 @@
 "edit_subscript" = "Foscript";
 "edit_bullets" = "Urchair";
 "edit_numbering" = "Uimhriú";
-"edit_indent" = "Méadaigh leibhéal an liosta";
-"edit_outdent" = "Laghdaigh leibhéal an liosta";
-"tool_group_lists" = "Liostaí";
+"edit_indent" = "Méadaigh an t-eangú";
+"edit_outdent" = "Laghdaigh an t-eangú";
+"tool_group_lists" = "Liostaí agus eangú";
 "tool_group_insert" = "Ionsáigh";
 "edit_insert_picture" = "Ionsáigh pictiúr";
 "edit_insert_comment" = "Ionsáigh nóta tráchta";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Scrios";
 "sign_none_kept" = "Níl aon síniú coinnithe";
 "tool_group_pages" = "Leathanaigh";
-"page_rotate" = "Rothlaigh an leathanach";
-"page_add" = "Cuir leathanach folamh isteach i ndiaidh an chinn seo";
-"page_delete" = "Scrios an leathanach";
+"page_rotate" = "Rothlaigh";
+"page_add" = "Leathanach bán";
+"page_delete" = "Scrios";
 "page_move_earlier" = "Bog an leathanach suas";
 "page_move_later" = "Bog an leathanach síos";
 "edit_refused_last_page" = "Teastaíonn ceann amháin ar a laghad dá leathanaigh féin ó PDF.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Atosaigh an uimhriú";
+"mark_eraser" = "Scriosán";
+"tool_group_lines" = "Cuir líne faoi agus tríd";
+"sheet_new" = "Bileog nua";
+"sheet_move_left" = "Bog an bhileog ar chlé";
+"sheet_move_right" = "Bog an bhileog ar dheis";
+"sheet_delete" = "Scrios an bhileog";
+"edit_font" = "Cló";
+"edit_list_style" = "Uimhreacha nó urchair";
+"tool_group_sheets" = "Bileoga";
+"edit_done" = "Déanta";

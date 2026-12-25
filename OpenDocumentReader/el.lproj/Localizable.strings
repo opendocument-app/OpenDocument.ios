@@ -300,9 +300,9 @@
 "edit_subscript" = "Δείκτης";
 "edit_bullets" = "Κουκκίδες";
 "edit_numbering" = "Αρίθμηση";
-"edit_indent" = "Αύξηση επιπέδου λίστας";
-"edit_outdent" = "Μείωση επιπέδου λίστας";
-"tool_group_lists" = "Λίστες";
+"edit_indent" = "Αύξηση εσοχής";
+"edit_outdent" = "Μείωση εσοχής";
+"tool_group_lists" = "Λίστες και εσοχές";
 "tool_group_insert" = "Εισαγωγή";
 "edit_insert_picture" = "Εισαγωγή εικόνας";
 "edit_insert_comment" = "Εισαγωγή σχολίου";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Διαγραφή";
 "sign_none_kept" = "Δεν υπάρχει αποθηκευμένη υπογραφή";
 "tool_group_pages" = "Σελίδες";
-"page_rotate" = "Περιστροφή σελίδας";
-"page_add" = "Προσθήκη κενής σελίδας μετά από αυτήν";
-"page_delete" = "Διαγραφή σελίδας";
+"page_rotate" = "Περιστροφή";
+"page_add" = "Κενή σελίδα";
+"page_delete" = "Διαγραφή";
 "page_move_earlier" = "Μετακίνηση σελίδας πάνω";
 "page_move_later" = "Μετακίνηση σελίδας κάτω";
 "edit_refused_last_page" = "Ένα PDF χρειάζεται τουλάχιστον μία δική του σελίδα.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Επανεκκίνηση αρίθμησης";
+"mark_eraser" = "Γόμα";
+"tool_group_lines" = "Υπογράμμιση και διαγραφή";
+"sheet_new" = "Νέο φύλλο";
+"sheet_move_left" = "Μετακίνηση φύλλου αριστερά";
+"sheet_move_right" = "Μετακίνηση φύλλου δεξιά";
+"sheet_delete" = "Διαγραφή φύλλου";
+"edit_font" = "Γραμματοσειρά";
+"edit_list_style" = "Αριθμοί ή κουκκίδες";
+"tool_group_sheets" = "Φύλλα";
+"edit_done" = "Τέλος";

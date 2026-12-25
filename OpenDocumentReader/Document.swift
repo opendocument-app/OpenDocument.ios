@@ -8,6 +8,8 @@ protocol DocumentDelegate: AnyObject {
     func documentLoadingStarted(_ doc: Document)
     func documentLoadingCompleted(_ doc: Document)
     func documentPagesChanged(_ doc: Document)
+    /// Another sheet of the page already on screen.
+    func documentSheetChanged(_ doc: Document)
     /// The edit mode was turned on. The page is the one already on screen.
     func documentEditingStarted(_ doc: Document)
     /// The edit mode was turned off, and the page on screen stays: it holds
@@ -26,6 +28,8 @@ class Document: UIDocument {
     public var result: URL?
     public var pageNames: [String]?
     public var pageURLs: [URL]?
+    /// See `CoreWrapper.sheetsShareOnePage`.
+    public var sheetsShareOnePage = false
 
     public weak var delegate: DocumentDelegate?
     public var loadProgress = Progress(totalUnitCount: 5)
@@ -56,6 +60,18 @@ class Document: UIDocument {
                 notify { $0.documentEditingEnded(self) }
             }
         }
+    }
+
+    /// Whether `page` changes because the web view has turned already.
+    private var followsPage = false
+
+    /// The page holds these sheets now, and shows the one at `page`.
+    func sheetsChanged(_ names: [String], page: Int) {
+        followsPage = true
+        pageNames = names
+        self.page = page
+        followsPage = false
+        notify { $0.documentPagesChanged(self) }
     }
 
     private var rendersAgainOnLeave = true
@@ -129,6 +145,7 @@ class Document: UIDocument {
         isPresentation = false
         isPdf = false
         isSinglePage = false
+        sheetsShareOnePage = false
         result = nil
         pageURLs = nil
         pageNames = nil
@@ -174,6 +191,7 @@ class Document: UIDocument {
         // translate only reports success once it has at least one page
         pageURLs = coreWrapper.pageURLs
         pageNames = coreWrapper.pageNames
+        sheetsShareOnePage = coreWrapper.sheetsShareOnePage
 
         showPage()
 
@@ -186,13 +204,18 @@ class Document: UIDocument {
     private func showPage() {
         guard let pageURLs, !pageURLs.isEmpty else { return }
 
-        let index = min(max(page, 0), pageURLs.count - 1)
+        let index = min(max(page, 0), (sheetsShareOnePage ? pageNames?.count ?? 1 : pageURLs.count) - 1)
         guard page == index else {
             page = index
             return
         }
 
-        result = pageURLs[index]
+        if sheetsShareOnePage, result != nil {
+            if !followsPage { notify { $0.documentSheetChanged(self) } }
+
+            return
+        }
+        result = pageURLs[sheetsShareOnePage ? 0 : index]
 
         notify { $0.documentUpdateContent(self) }
     }

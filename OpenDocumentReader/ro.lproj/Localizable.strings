@@ -300,9 +300,9 @@
 "edit_subscript" = "Indice";
 "edit_bullets" = "Marcatori";
 "edit_numbering" = "Numerotare";
-"edit_indent" = "Măriți nivelul listei";
-"edit_outdent" = "Micșorați nivelul listei";
-"tool_group_lists" = "Liste";
+"edit_indent" = "Măriți indentarea";
+"edit_outdent" = "Micșorați indentarea";
+"tool_group_lists" = "Liste și indentări";
 "tool_group_insert" = "Inserați";
 "edit_insert_picture" = "Inserați imagine";
 "edit_insert_comment" = "Inserați comentariu";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Ștergeți";
 "sign_none_kept" = "Nicio semnătură păstrată";
 "tool_group_pages" = "Pagini";
-"page_rotate" = "Rotiți pagina";
-"page_add" = "Adăugați o pagină goală după aceasta";
-"page_delete" = "Ștergeți pagina";
+"page_rotate" = "Rotire";
+"page_add" = "Pagină goală";
+"page_delete" = "Ștergeți";
 "page_move_earlier" = "Mutați pagina mai sus";
 "page_move_later" = "Mutați pagina mai jos";
 "edit_refused_last_page" = "Un PDF are nevoie de cel puțin una dintre propriile pagini.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Reîncepeți numerotarea";
+"mark_eraser" = "Radieră";
+"tool_group_lines" = "Subliniere și tăiere";
+"sheet_new" = "Foaie nouă";
+"sheet_move_left" = "Mutați foaia la stânga";
+"sheet_move_right" = "Mutați foaia la dreapta";
+"sheet_delete" = "Ștergeți foaia";
+"edit_font" = "Font";
+"edit_list_style" = "Numere sau marcatori";
+"tool_group_sheets" = "Foi";
+"edit_done" = "Gata";

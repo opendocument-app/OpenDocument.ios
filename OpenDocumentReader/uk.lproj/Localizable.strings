@@ -300,9 +300,9 @@
 "edit_subscript" = "Нижній індекс";
 "edit_bullets" = "Маркери";
 "edit_numbering" = "Нумерація";
-"edit_indent" = "Збільшити рівень списку";
-"edit_outdent" = "Зменшити рівень списку";
-"tool_group_lists" = "Списки";
+"edit_indent" = "Збільшити відступ";
+"edit_outdent" = "Зменшити відступ";
+"tool_group_lists" = "Списки й відступи";
 "tool_group_insert" = "Вставити";
 "edit_insert_picture" = "Вставити зображення";
 "edit_insert_comment" = "Вставити коментар";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Видалити";
 "sign_none_kept" = "Підпис не збережено";
 "tool_group_pages" = "Сторінки";
-"page_rotate" = "Повернути сторінку";
-"page_add" = "Додати порожню сторінку після цієї";
-"page_delete" = "Видалити сторінку";
+"page_rotate" = "Повернути";
+"page_add" = "Порожня сторінка";
+"page_delete" = "Видалити";
 "page_move_earlier" = "Перемістити сторінку вище";
 "page_move_later" = "Перемістити сторінку нижче";
 "edit_refused_last_page" = "PDF повинен мати принаймні одну власну сторінку.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Почати нумерацію заново";
+"mark_eraser" = "Гумка";
+"tool_group_lines" = "Підкреслити й закреслити";
+"sheet_new" = "Новий аркуш";
+"sheet_move_left" = "Перемістити аркуш ліворуч";
+"sheet_move_right" = "Перемістити аркуш праворуч";
+"sheet_delete" = "Видалити аркуш";
+"edit_font" = "Шрифт";
+"edit_list_style" = "Номери або маркери";
+"tool_group_sheets" = "Аркуші";
+"edit_done" = "Готово";

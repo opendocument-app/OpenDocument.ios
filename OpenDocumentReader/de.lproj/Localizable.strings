@@ -299,9 +299,9 @@
 "edit_subscript" = "Tiefgestellt";
 "edit_bullets" = "Aufzählung";
 "edit_numbering" = "Nummerierung";
-"edit_indent" = "Listenebene erhöhen";
-"edit_outdent" = "Listenebene verringern";
-"tool_group_lists" = "Listen";
+"edit_indent" = "Einzug vergrößern";
+"edit_outdent" = "Einzug verkleinern";
+"tool_group_lists" = "Listen und Einzüge";
 "tool_group_insert" = "Einfügen";
 "edit_insert_picture" = "Bild einfügen";
 "edit_insert_comment" = "Kommentar einfügen";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Löschen";
 "sign_none_kept" = "Keine Unterschrift behalten";
 "tool_group_pages" = "Seiten";
-"page_rotate" = "Seite drehen";
-"page_add" = "Leere Seite nach dieser einfügen";
-"page_delete" = "Seite löschen";
+"page_rotate" = "Drehen";
+"page_add" = "Leere Seite";
+"page_delete" = "Löschen";
 "page_move_earlier" = "Seite nach oben verschieben";
 "page_move_later" = "Seite nach unten verschieben";
 "edit_refused_last_page" = "Ein PDF braucht mindestens eine seiner eigenen Seiten.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Nummerierung neu beginnen";
+"mark_eraser" = "Radierer";
+"tool_group_lines" = "Unterstreichen und durchstreichen";
+"sheet_new" = "Neues Tabellenblatt";
+"sheet_move_left" = "Tabellenblatt nach links";
+"sheet_move_right" = "Tabellenblatt nach rechts";
+"sheet_delete" = "Tabellenblatt löschen";
+"edit_font" = "Schriftart";
+"edit_list_style" = "Nummerierung oder Aufzählungszeichen";
+"tool_group_sheets" = "Tabellenblätter";
+"edit_done" = "Fertig";
