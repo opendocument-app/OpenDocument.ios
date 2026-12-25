@@ -349,3 +349,11 @@
 "edit_list_style" = "Numere sau marcatori";
 "tool_group_sheets" = "Foi";
 "edit_done" = "Gata";
+
+/* Autosave */
+"changes_kept" = "Modificările nesalvate au fost păstrate (%@).";
+"changes_not_kept" = "Modificările de după %@ nu au putut fi păstrate. Salvează o copie acum.";
+"save_copy" = "Salvează o copie";
+"changes_restore" = "Restaurează";
+"changes_discard" = "Renunță";
+"original_changed" = "%@ s-a schimbat de atunci. Salvează o copie ca să le păstrezi pe amândouă.";

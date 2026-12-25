@@ -123,7 +123,21 @@ class Document: UIDocument {
     /// See `CoreWrapper.openedFile`.
     var openedFile: OpenedFile? { coreWrapper.openedFile }
     /// See `CoreWrapper.hasUnwrittenEdits`.
-    var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
+    var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits || restored != nil }
+
+    /// The unsaved changes the document opens with. It then reads from them, and still saves to its
+    /// own file.
+    var restored: Checkpoint?
+    /// Its own file as it was when it was opened, or saved last.
+    private(set) var original: FileStamp?
+
+    var kind: DocumentKind {
+        if isPdf { return .pdf }
+        if isPresentation { return .presentation }
+        if isTextDocument || isPlainText { return .text }
+
+        return coreWrapper.isSpreadsheet ? .sheet : .other
+    }
 
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
         parse()
@@ -153,9 +167,10 @@ class Document: UIDocument {
         pageNames = nil
         notify { $0.documentUpdateContent(self) }
 
+        original = FileStamp(of: fileURL)
         do {
             try coreWrapper.translate(
-                fileURL.path,
+                (restored.flatMap(Checkpoints.shared.url(of:)) ?? fileURL).path,
                 into: NSTemporaryDirectory(),
                 with: password,
                 editable: true,
@@ -254,6 +269,24 @@ class Document: UIDocument {
             try coreWrapper.save(payload, into: url.path) {
                 webview?.evaluateJavaScript("odr.editing.committed()")
             }
+            restored = nil
+            original = FileStamp(of: url)
+        }
+    }
+
+    /// Writes the document with its edits to `url`, and leaves its own file as it is.
+    func writeCopy(to url: URL, completion: @escaping (Bool) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = Result {
+                let payload = try self.collectEdits()
+                try self.onMainThread {
+                    try self.coreWrapper.save(payload, into: url.path, asCopy: true) {
+                        self.webview?.evaluateJavaScript("odr.editing.committed()")
+                    }
+                }
+            }
+            if case .failure(let error) = result { CrashManager.shared.log(error) }
+            DispatchQueue.main.async { completion((try? result.get()) != nil) }
         }
     }
 
@@ -266,6 +299,9 @@ class Document: UIDocument {
 
         return try DispatchQueue.main.sync(execute: work)
     }
+
+    /// What asks the page for its edits.
+    var editPayloadScript: String { coreWrapper.editPayloadScript }
 
     /// Blocks the calling save thread until the web view has handed back the
     /// edits the user made.

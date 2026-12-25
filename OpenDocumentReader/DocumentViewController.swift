@@ -141,6 +141,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether the edit starts as soon as the page is up: a document New just made.
     var editsWhenShown = false
 
+    /// Keeps checkpoints while the document is edited - see DocumentViewController+Autosave.
+    var autosave: Autosave?
+    /// What there is to say about unsaved changes, under the bar.
+    let noticeBar = NoticeBar()
+
     /// Whether another app handed the document over, which gets the hint at What's new.
     var openedFromAnotherApp = false
 
@@ -274,6 +279,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         setUpEditToolBar()
         barStack.insertArrangedSubview(readAloud.bar, at: 2)
+        barStack.insertArrangedSubview(noticeBar, at: 3)
         setUpPageMessages()
         setUpPageTurning()
         setUpRenderCover()
@@ -304,6 +310,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             self, selector: #selector(reloadWhileReading), name: ReadingSettings.didChange, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(rememberPosition), name: UIApplication.willResignActiveNotification,
+            object: nil)
+        // before the app is in the background, where the page may not answer any more
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keepBeforeLeaving), name: UIApplication.willResignActiveNotification,
             object: nil)
 
         setUpMenu()
@@ -460,6 +470,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 if canEdit, document?.edit == false {
                     editDocument()
                 }
+            } else {
+                offerKeptChanges()
             }
 
             // a document opened from another app gets the trial's screens once it is up
@@ -821,7 +833,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 }
             },
             // a failed save left its edits in the open document
-            discard: { self.switchPage(to: index, reloading: doc.hasUnwrittenEdits) })
+            discard: {
+                let reloading = doc.hasUnwrittenEdits
+                self.dropChanges()
+                self.switchPage(to: index, reloading: reloading)
+            })
     }
 
     /// `reloading` renders the file again.
@@ -1257,6 +1273,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "editChange":
             hasUnsavedEdits = detail["dirty"] as? Bool ?? false || document?.hasUnwrittenEdits == true
             setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
+            autosave?.changed(isDirty: hasUnsavedEdits)
             // an undo can bring a sheet back, or take one
             readSheetNames()
             updateOverview()
@@ -1273,7 +1290,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         case "annotationChange":
             let count = detail["count"] as? Int ?? 0
-            hasUnsavedEdits = count > 0
+            hasUnsavedEdits = count > 0 || document?.hasUnwrittenEdits == true
+            autosave?.changed(isDirty: hasUnsavedEdits)
             setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
             updateOverview()
 
@@ -1353,7 +1371,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // the count as it is now, before the layout builds the strip
         editToolBar.trialDays = Trial.shared.daysLeft
         hasOfferedProForThisEdit = false
-        hasUnsavedEdits = false
+        hasUnsavedEdits = document?.hasUnwrittenEdits == true
+        noticeBar.hide()
+        startAutosave()
         staleCells = 0
         selectionHasHighlight = false
         isEditSessionReady = false
@@ -1494,7 +1514,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Whether the page holds edits or marks that only it has, which leaving
     /// would lose.
-    private var hasUnsavedEdits = false {
+    private(set) var hasUnsavedEdits = false {
         didSet {
             saveButton.isEnabled = hasUnsavedEdits
         }
@@ -2410,13 +2430,20 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     if success { self.closeCurrentDocument(then: finish) }
                 }
             },
-            discard: { self.closeCurrentDocument(then: finish) })
+            discard: {
+                self.dropChanges()
+                self.closeCurrentDocument(then: finish)
+            })
     }
 
     /// Close and release the document before dismissing the reader, so
     /// viewDidDisappear does not close it a second time.
     private func closeCurrentDocument(then finish: (() -> Void)? = nil) {
         rememberPosition()
+        // a restored document that never got to its edit keeps its changes, as does one that failed
+        if !hasGivenUp, document?.restored == nil || document?.edit == true { autosave?.settled() }
+        autosave?.end()
+        autosave = nil
         document?.close()
         document = nil
 
@@ -2637,6 +2664,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func discardChanges() {
         AnalyticsManager.shared.report("menu_edit_discard")
 
+        dropChanges()
         keepPlace { [weak self] in self?.document?.edit = false }
     }
 
@@ -2653,6 +2681,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             let message: String
             let color: UIColor
             var seconds = 1.5
+            if success { self.autosave?.settled() }
             if success, self.receivedAsCopy {
                 self.receivedAsCopy = false
                 message = NSLocalizedString("toast_edit_status_saved_copy", comment: "")
@@ -2988,6 +3017,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
+    /// The next render of `document` opens there.
+    func returnTo(_ position: ReadingPosition, in document: Document) {
+        positionToRestore = position
+        document.page = position.tab
+    }
+
     @objc func rememberPosition() {
         guard let file = document?.fileURL else { return }
 
@@ -3154,6 +3189,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             "if (window.odr) { if (odr.editing) { odr.editing.setTool(null); odr.editing.disable(); } if (odr.annotation) { odr.annotation.setTool(null); } }"
         )
         view.endEditing(true)
+        // what an open cell held goes with the edit
+        if doc.restored == nil { autosave?.settled() }
         isEditingDocument = false
         updateOverview()
 

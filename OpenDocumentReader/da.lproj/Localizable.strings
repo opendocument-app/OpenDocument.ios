@@ -348,3 +348,11 @@
 "edit_list_style" = "Tal eller punkttegn";
 "tool_group_sheets" = "Ark";
 "edit_done" = "Færdig";
+
+/* Autosave */
+"changes_kept" = "Ikke-gemte ændringer fra %@ er bevaret.";
+"changes_not_kept" = "Ændringer siden %@ kunne ikke bevares. Gem en kopi nu.";
+"save_copy" = "Gem en kopi";
+"changes_restore" = "Gendan";
+"changes_discard" = "Kassér";
+"original_changed" = "%@ er ændret siden da. Gem en kopi for at beholde begge.";

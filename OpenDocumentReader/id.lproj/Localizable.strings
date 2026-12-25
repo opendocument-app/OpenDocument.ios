@@ -349,3 +349,11 @@
 "edit_list_style" = "Nomor atau butir";
 "tool_group_sheets" = "Sheet";
 "edit_done" = "Selesai";
+
+/* Autosave */
+"changes_kept" = "Perubahan yang belum disimpan dari %@ tetap ada.";
+"changes_not_kept" = "Perubahan sejak %@ tidak dapat dipertahankan. Simpan salinan sekarang.";
+"save_copy" = "Simpan salinan";
+"changes_restore" = "Pulihkan";
+"changes_discard" = "Buang";
+"original_changed" = "%@ telah berubah sejak saat itu. Simpan salinan agar keduanya tetap ada.";

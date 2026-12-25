@@ -349,3 +349,11 @@
 "edit_list_style" = "संख्याएं या बुलेट";
 "tool_group_sheets" = "शीट";
 "edit_done" = "हो गया";
+
+/* Autosave */
+"changes_kept" = "%@ के सेव न किए गए बदलाव रखे गए हैं।";
+"changes_not_kept" = "%@ के बाद के बदलाव रखे नहीं जा सके। अभी एक कॉपी सेव करें।";
+"save_copy" = "कॉपी सेव करें";
+"changes_restore" = "वापस लाएँ";
+"changes_discard" = "छोड़ें";
+"original_changed" = "%@ तब से बदल चुकी है। दोनों रखने के लिए एक कॉपी सेव करें।";

@@ -349,3 +349,11 @@
 "edit_list_style" = "Numbrid või täpid";
 "tool_group_sheets" = "Lehed";
 "edit_done" = "Valmis";
+
+/* Autosave */
+"changes_kept" = "Salvestamata muudatused on alles (%@).";
+"changes_not_kept" = "Muudatusi alates %@ ei õnnestunud alles hoida. Salvesta kohe koopia.";
+"save_copy" = "Salvesta koopia";
+"changes_restore" = "Taasta";
+"changes_discard" = "Loobu";
+"original_changed" = "Fail %@ on vahepeal muutunud. Mõlema alleshoidmiseks salvesta koopia.";

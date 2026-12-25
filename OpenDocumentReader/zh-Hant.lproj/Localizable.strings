@@ -349,3 +349,11 @@
 "edit_list_style" = "編號或項目符號";
 "tool_group_sheets" = "工作表";
 "edit_done" = "完成";
+
+/* Autosave */
+"changes_kept" = "已保留 %@ 的未儲存變更。";
+"changes_not_kept" = "無法保留 %@ 之後的變更。請立即儲存副本。";
+"save_copy" = "儲存副本";
+"changes_restore" = "還原";
+"changes_discard" = "捨棄";
+"original_changed" = "%@ 在那之後已有變更。請儲存副本以保留兩者。";

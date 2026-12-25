@@ -105,6 +105,15 @@ loads nothing from outside, and the app keeps the ones near the visible part.
 `OpenedFile` keeps the file as it was opened and what was saved since. The page
 names its elements after that state, so rebuild from it, not from the saved file.
 
+## Autosave
+
+While a document is edited, `Autosave` keeps a checkpoint in the app's private
+storage (`Checkpoints`): the page's changes applied to a fresh decode of
+`OpenedFile`, off the main thread. It never writes the document's own file. A
+file with a password is only ever kept encrypted. What a stopped app left is
+offered in the browser and in the reader; `Document.restored` is then what the
+document reads from, while Save still goes to its own file.
+
 ## Search
 
 The search bar calls `odr.search`, and the page sends the count back as

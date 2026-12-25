@@ -349,3 +349,11 @@
 "edit_list_style" = "Számok vagy felsorolásjelek";
 "tool_group_sheets" = "Munkalapok";
 "edit_done" = "Kész";
+
+/* Autosave */
+"changes_kept" = "A nem mentett módosítások megmaradtak (%@).";
+"changes_not_kept" = "A módosításokat nem sikerült megőrizni ettől kezdve: %@. Mentsen most egy másolatot.";
+"save_copy" = "Másolat mentése";
+"changes_restore" = "Visszaállítás";
+"changes_discard" = "Elvetés";
+"original_changed" = "A(z) %@ azóta megváltozott. Mentsen másolatot, hogy mindkettő megmaradjon.";

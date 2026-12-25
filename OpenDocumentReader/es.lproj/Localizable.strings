@@ -348,3 +348,11 @@
 "edit_list_style" = "Números o viñetas";
 "tool_group_sheets" = "Hojas";
 "edit_done" = "Listo";
+
+/* Autosave */
+"changes_kept" = "Se conservaron los cambios sin guardar (%@).";
+"changes_not_kept" = "No se pudieron conservar los cambios desde: %@. Guarda una copia ahora.";
+"save_copy" = "Guardar una copia";
+"changes_restore" = "Restaurar";
+"changes_discard" = "Descartar";
+"original_changed" = "%@ ha cambiado desde entonces. Guarda una copia para conservar ambos.";

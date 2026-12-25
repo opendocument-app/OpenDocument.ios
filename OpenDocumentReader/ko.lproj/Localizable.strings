@@ -349,3 +349,11 @@
 "edit_list_style" = "번호 또는 글머리 기호";
 "tool_group_sheets" = "시트";
 "edit_done" = "완료";
+
+/* Autosave */
+"changes_kept" = "%@의 저장하지 않은 변경 내용이 보관되어 있습니다.";
+"changes_not_kept" = "%@ 이후의 변경 내용을 보관하지 못했습니다. 지금 사본을 저장하세요.";
+"save_copy" = "사본 저장";
+"changes_restore" = "복원";
+"changes_discard" = "버리기";
+"original_changed" = "%@ 파일이 그 후 변경되었습니다. 둘 다 유지하려면 사본을 저장하세요.";

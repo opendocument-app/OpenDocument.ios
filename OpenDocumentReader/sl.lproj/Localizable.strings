@@ -348,3 +348,11 @@
 "edit_list_style" = "Številke ali oznake";
 "tool_group_sheets" = "Listi";
 "edit_done" = "Končano";
+
+/* Autosave */
+"changes_kept" = "Neshranjene spremembe so ohranjene (%@).";
+"changes_not_kept" = "Sprememb od %@ ni bilo mogoče ohraniti. Shranite kopijo zdaj.";
+"save_copy" = "Shrani kopijo";
+"changes_restore" = "Obnovi";
+"changes_discard" = "Zavrzi";
+"original_changed" = "Datoteka %@ se je od takrat spremenila. Shranite kopijo, da ohranite oboje.";

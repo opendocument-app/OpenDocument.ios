@@ -348,3 +348,11 @@
 "edit_list_style" = "编号或项目符号";
 "tool_group_sheets" = "工作表";
 "edit_done" = "完成";
+
+/* Autosave */
+"changes_kept" = "已保留 %@ 的未保存修改。";
+"changes_not_kept" = "无法保留 %@ 之后的修改。请立即保存副本。";
+"save_copy" = "保存副本";
+"changes_restore" = "恢复";
+"changes_discard" = "放弃";
+"original_changed" = "%@ 此后已被更改。请保存副本以保留两者。";

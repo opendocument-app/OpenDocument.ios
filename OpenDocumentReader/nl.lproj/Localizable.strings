@@ -349,3 +349,11 @@
 "edit_list_style" = "Nummers of opsommingstekens";
 "tool_group_sheets" = "Bladen";
 "edit_done" = "Gereed";
+
+/* Autosave */
+"changes_kept" = "Niet-opgeslagen wijzigingen van %@ zijn bewaard.";
+"changes_not_kept" = "Wijzigingen sinds %@ konden niet worden bewaard. Sla nu een kopie op.";
+"save_copy" = "Kopie opslaan";
+"changes_restore" = "Herstellen";
+"changes_discard" = "Verwerpen";
+"original_changed" = "%@ is sindsdien gewijzigd. Sla een kopie op om beide te bewaren.";

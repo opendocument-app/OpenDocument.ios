@@ -101,6 +101,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     @objc private(set) var hasText = false
     /// Whether the file is a text document: page borders and the text size change how it reads.
     @objc private(set) var isTextDocument = false
+    /// Whether the file is a workbook, or a csv.
+    @objc private(set) var isSpreadsheet = false
     /// Whether the file is a presentation.
     @objc private(set) var isPresentation = false
     /// Whether the file is a pdf.
@@ -173,6 +175,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         isArchive = false
         isLockedByPassword = false
         isTextDocument = false
+        isSpreadsheet = false
         isPresentation = false
         isPdf = false
         isSinglePage = false
@@ -319,6 +322,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
         isTextDocument = documentType == .text && !file.isPdfFile
+        isSpreadsheet = documentType == .spreadsheet
         isPresentation = documentType == .presentation
         isPdf = file.isPdfFile
         isSinglePage = onePageAtATime
@@ -341,7 +345,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
     /// The document behind the file. A csv is a one-sheet spreadsheet and a markdown file a text
     /// document, but an encoding odrcore cannot decode leaves them only the text view.
-    private static func document(of file: DecodedFile) throws -> OdrCoreObjC.Document? {
+    static func document(of file: DecodedFile) throws -> OdrCoreObjC.Document? {
         if file.isDocumentFile {
             return try file.asDocumentFile().document()
         }
@@ -363,7 +367,9 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     /// Writes the file with `payload` applied - the page's operations, or its
     /// marks for a pdf. `applied` runs once the open document has the
     /// operations: the page must not hand them over again, even if the write fails.
-    @objc func save(_ payload: String, into outputPath: String, applied: () -> Void = {}) throws {
+    ///
+    /// `asCopy` leaves the edits unwritten: the output is not the document's file.
+    @objc func save(_ payload: String, into outputPath: String, asCopy: Bool = false, applied: () -> Void = {}) throws {
         lock.lock()
         defer { lock.unlock() }
 
@@ -399,7 +405,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         }
 
         try moveIntoPlace(from: temporary, to: output)
-        hasUnwrittenEdits = false
+        if !asCopy { hasUnwrittenEdits = false }
     }
 
     /// A directory on `output`'s own volume, because `replaceItemAt` cannot swap across one.
