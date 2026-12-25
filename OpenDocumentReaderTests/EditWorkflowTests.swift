@@ -1362,6 +1362,29 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(saved.page(at: 0)?.rotation, 90)
     }
 
+    /// A mark made and taken away leaves nothing to save, and both steps can still be undone.
+    func testUndoFollowsThePageAndNotTheChangesToSave() throws {
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        waitForPage(where: "document.querySelectorAll('[data-odr-space]').length > 0")
+        _ = evaluate(
+            """
+            getSelection().selectAllChildren(document.querySelector('[data-odr-space]'));
+            odr.annotation.setTool('highlight');
+            odr.annotation.mark();
+            odr.annotation.setTool(null);
+            """)
+        waitUntil { self.controller.saveButton.isEnabled && self.controller.undoButton.isEnabled }
+        _ = evaluate("odr.annotation.list().forEach(function (mark) { odr.annotation.remove(mark.id); })")
+        waitUntil { !self.controller.saveButton.isEnabled }
+        XCTAssertTrue(controller.undoButton.isEnabled)
+
+        _ = evaluate("odr.annotation.undo(); odr.annotation.undo()")
+        waitUntil { !self.controller.undoButton.isEnabled && self.controller.redoButton.isEnabled }
+    }
+
     /// A last strip of the page before is still the current one to odrcore.
     func testThePageToolsTakeThePageInView() throws {
         try openTheLongPdf()
