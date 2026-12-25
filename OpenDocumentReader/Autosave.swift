@@ -14,6 +14,8 @@ final class Autosave {
     /// The seconds after the last change, and at most after the first one not kept yet.
     static var pause: TimeInterval = 5
     static var limit: TimeInterval = 30
+    /// After a failure without a new change.
+    static var retry: TimeInterval = 30
     /// The part of the time that keeping may take.
     static let share = 0.1
 
@@ -27,7 +29,7 @@ final class Autosave {
     var openedFile: (() -> OpenedFile?)?
     var original: (() -> FileStamp?)?
     var position: ((@escaping (ReadingPosition?) -> Void) -> Void)?
-    /// Changes since then could not be kept. Called once.
+    /// Changes since then could not be kept. Called once until a checkpoint works again.
     var onFailure: ((Date) -> Void)?
 
     /// How long the last checkpoint took.
@@ -38,6 +40,8 @@ final class Autosave {
     private var firstChange = Date.distantPast
     private var lastChange = Date.distantPast
     private var lastEnd = Date.distantPast
+    /// A failure waits until then, unless something changes.
+    private var retryAt = Date.distantPast
     private var lastKept: Date?
     private var lastPayload: String?
     private var hasTold = false
@@ -71,6 +75,7 @@ final class Autosave {
         }
 
         lastChange = Date()
+        retryAt = .distantPast
         if !self.isDirty {
             self.isDirty = true
             firstChange = lastChange
@@ -123,7 +128,7 @@ final class Autosave {
         guard isDirty, !isKeeping else { return }
 
         let due = Self.due(firstChange: firstChange, lastChange: lastChange, lastEnd: lastEnd, duration: duration)
-        startTimer(after: max(0, due.timeIntervalSinceNow))
+        startTimer(after: max(0, max(due, retryAt).timeIntervalSinceNow))
     }
 
     /// A slow document waits longer, so that keeping it stays a small part of the time.
@@ -232,7 +237,14 @@ final class Autosave {
                     self.checkpoint = kept
                     self.lastPayload = payload
                     self.lastKept = asked
+                    self.hasTold = false
                 case .failure:
+                    // nothing holds these changes yet
+                    if !self.isDirty {
+                        self.isDirty = true
+                        self.firstChange = Date()
+                        self.retryAt = Date().addingTimeInterval(Self.retry)
+                    }
                     guard !self.hasTold else { return }
                     self.hasTold = true
                     self.onFailure?(self.lastKept ?? first)

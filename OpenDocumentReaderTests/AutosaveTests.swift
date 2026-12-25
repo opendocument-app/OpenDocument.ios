@@ -25,6 +25,7 @@ class AutosaveTests: XCTestCase {
 
     override func tearDown() {
         Autosave.pause = 5
+        Autosave.retry = 30
         leave()
         Self.removeCheckpoints()
         if let url { try? FileManager.default.removeItem(at: url) }
@@ -287,6 +288,40 @@ class AutosaveTests: XCTestCase {
         typeText("Again")
         pause(2)
         XCTAssertTrue(controller.noticeBar.isHidden)
+    }
+
+    func testAFailureIsTriedAgainWithoutANewChange() throws {
+        Autosave.retry = 1
+        try openForEditing("test", "odt")
+        let ask = try XCTUnwrap(controller.autosave?.ask)
+        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        typeText()
+        waitUntil { !self.controller.noticeBar.isHidden }
+        XCTAssertNil(Checkpoints.shared.all().first?.file)
+
+        controller.autosave?.ask = ask
+        waitForACheckpoint()
+
+        let kept = try XCTUnwrap(Checkpoints.shared.all().first.flatMap(Checkpoints.shared.url(of:)))
+        XCTAssertTrue(try text(of: kept).contains(Self.marker))
+    }
+
+    func testEachRunOfFailuresIsSaidOnce() throws {
+        try openForEditing("test", "odt")
+        let ask = try XCTUnwrap(controller.autosave?.ask)
+        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        typeText()
+        waitUntil { !self.controller.noticeBar.isHidden }
+        controller.noticeBar.hide()
+
+        controller.autosave?.ask = ask
+        typeText("Works")
+        waitForACheckpoint()
+        XCTAssertTrue(controller.noticeBar.isHidden)
+
+        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        typeText("Fails")
+        waitUntil { !self.controller.noticeBar.isHidden }
     }
 
     func testACopyOfTheDocumentLeavesTheFileAlone() throws {
