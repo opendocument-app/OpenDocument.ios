@@ -133,6 +133,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The tabs stand under the bar on a phone, and under the page in a wide window.
     private var topTabConstraints: [NSLayoutConstraint] = []
     private var bottomTabConstraints: [NSLayoutConstraint] = []
+    /// The hidden tools keep their width, so the tabs go over them.
+    private lazy var tabsReachTheEdge = pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.trailingAnchor)
+    private lazy var tabsReachTheTools = pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.leadingAnchor)
     /// Whether the window is wide enough for undo and redo in the strip, and for words in the bar.
     private(set) var isWideWindow = false
 
@@ -665,7 +668,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         view.addSubview(sheetTools)
         NSLayoutConstraint.activate([
             pageTabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.leadingAnchor),
+            tabsReachTheEdge,
             sheetTools.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             sheetTools.topAnchor.constraint(equalTo: pageTabBar.topAnchor),
             sheetTools.bottomAnchor.constraint(equalTo: pageTabBar.bottomAnchor),
@@ -1386,6 +1389,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // a single page needs no tab to switch to, but a workbook takes a second sheet
         pageTabBar.isHidden = count <= 1 && !offersTools
         sheetTools.isHidden = !offersTools
+        (offersTools ? tabsReachTheEdge : tabsReachTheTools).isActive = false
+        (offersTools ? tabsReachTheTools : tabsReachTheEdge).isActive = true
         sheetTools.show(sheet: document?.page ?? 0, of: count)
         updatePageTabBarHeight()
         placeTabs()
