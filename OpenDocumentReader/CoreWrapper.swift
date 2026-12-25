@@ -116,6 +116,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     /// Takes the edits of `document`. It knows what earlier saves created, so
     /// the page can stay after a save.
     private var editSession: HtmlEditSession?
+    /// What the file was before any save, for a file that takes edits.
+    private(set) var openedFile: OpenedFile?
     private var textFile: TextFile?
     private var pdfFile: PdfFile?
     private let lock = NSRecursiveLock()
@@ -165,6 +167,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         document = nil
         documentPassword = nil
         editSession = nil
+        openedFile = nil
         textFile = nil
         pdfFile = nil
         isArchive = false
@@ -307,6 +310,10 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         self.editSession = openedSession
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
+        if openedDocument != nil || openedTextFile != nil || openedPdfFile != nil {
+            openedFile = try? OpenedFile(
+                copying: URL(fileURLWithPath: inputPath), password: encrypted ? password : nil)
+        }
         isLockedByPassword = lockedByPassword
         pageSize = views[0].pageSize.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
@@ -371,6 +378,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
         if let document, let editSession {
             _ = try editSession.apply(payload)
+            openedFile?.remember(payload)
             hasUnwrittenEdits = true
             applied()
             if let documentPassword {
@@ -380,6 +388,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
             }
         } else if let textFile {
             try textFile.edit(operations: payload)
+            openedFile?.remember(payload)
             hasUnwrittenEdits = true
             applied()
             try textFile.save(to: temporary.path)

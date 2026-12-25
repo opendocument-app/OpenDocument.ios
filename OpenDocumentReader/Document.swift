@@ -120,6 +120,8 @@ class Document: UIDocument {
     public var isPdf = false
     /// See `CoreWrapper.isSinglePage`.
     public var isSinglePage = false
+    /// See `CoreWrapper.openedFile`.
+    var openedFile: OpenedFile? { coreWrapper.openedFile }
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
 

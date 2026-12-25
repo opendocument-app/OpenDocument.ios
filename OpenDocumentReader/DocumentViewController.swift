@@ -160,6 +160,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// Whether the Pro offer was shown during this edit, so it shows once.
     private var hasOfferedProForThisEdit = false
 
+    /// The overview while it is open, and what it needs - see DocumentViewController+Overview.
+    var overview: OverviewViewController?
+    var overviewConstraints: [NSLayoutConstraint] = []
+    /// The page at the window's edge, where no overview stands between them.
+    var pageLeading: NSLayoutConstraint?
+    /// The page a change leaves as the current one.
+    var overviewTarget: Int?
+    /// When the overview last moved the page, which then reports a page of its own.
+    var overviewJumped = Date.distantPast
+
     /// The pass came during this edit, and the page still has Lite's editing scope. The scope is
     /// decided while translating, so leaving the edit renders the page again.
     private var renderWhenEditEnds = false
@@ -435,6 +445,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             }
 
             hasRenderedDocument = true
+            overviewRenewed()
             // rendered while presenting: the show uncovers the page itself
             if isPresenting {
                 startSlideShow()
@@ -687,6 +698,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             webview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             webview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ]
+        pageLeading = readingConstraints[0]
         NSLayoutConstraint.activate(readingConstraints + topTabConstraints)
         presentingConstraints = [
             webview.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor),
@@ -721,6 +733,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         houseAdView.isHidden = true
         bannerSlot.isHidden = true
         bannerSlotHeight.constant = 0.0
+        placeOverview()
     }
 
     /// Show the local Pro promotion when no ad is available.
@@ -860,6 +873,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         readAloud.stop()
         hideSearchBar()
+        closeOverview()
         whatsNewHint?.removeFromSuperview()
         coverPage(with: .black)
         showPresenting(true)
@@ -1245,8 +1259,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
             // an undo can bring a sheet back, or take one
             readSheetNames()
+            updateOverview()
+            renderPicturesSoon()
 
         case "pageChange":
+            // the overview knows the page it went to
+            if overviewJumped.timeIntervalSinceNow < -1 { updateOverview(follows: true) }
             guard let document, document.sheetsShareOnePage, let page = detail["page"] as? Int else { break }
             if page != document.page {
                 readAloud.stop()
@@ -1257,6 +1275,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             let count = detail["count"] as? Int ?? 0
             hasUnsavedEdits = count > 0
             setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
+            updateOverview()
 
         case "cellsStale":
             let count = (detail["cells"] as? [Any])?.count ?? 0
@@ -1376,7 +1395,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// Whether the page adds, moves and removes sheets, which brings the tools at the tabs.
-    private var takesSheets = false {
+    private(set) var takesSheets = false {
         didSet { updateTabs() }
     }
 
@@ -1466,6 +1485,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The tools are up, which is what a screenshot of an edit waits for.
     private func editSessionReady() {
         isEditSessionReady = true
+        updateOverview()
 
         if ScreenshotMode.screen?.isEdit == true {
             ScreenshotMode.markReady(view)
@@ -1516,6 +1536,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             pickPicture()
         case .comment:
             askForComment()
+        case .pages:
+            openOverview()
         case .sign:
             pressSignature()
         default:
@@ -1669,8 +1691,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             run(editToolBar.layout == .text ? structure.textTableScript : structure.script)
         case (_, .table(let edit)):
             run(edit == .add ? "odr.editing.insertTable({ rows: 3, columns: 3 })" : "odr.editing.removeTable()")
-        case (_, .page(let edit)):
-            editPage(edit)
         case (_, .slide(let edit)):
             editSlide(edit)
         case (_, .customColor):
@@ -1784,7 +1804,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             webview.evaluateJavaScript("odr.editing.slideLayouts ? odr.editing.slideLayouts() : []") {
                 [weak self] names, _ in
                 guard let self, self.isEditingDocument, self.presentedViewController == nil else { return }
-                self.addSlide(layouts: (names as? [Any] ?? []).map { "\($0)" })
+                self.addSlide(
+                    layouts: (names as? [Any] ?? []).map { "\($0)" }, from: self.editToolBar.anchor(of: .add)
+                ) { [weak self] layout in self?.insertSlide(layout: layout) }
             }
         case .delete:
             runSlideEdit("odr.editing.removeSlide({ page: i });")
@@ -1799,12 +1821,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    private func addSlide(layouts: [String]) {
+    /// Asks for a layout where there is a choice, and hands it to `insert`.
+    func addSlide(layouts: [String], from anchor: UIView, insert: @escaping (Int) -> Void) {
         guard layouts.count > 1 else {
             if layouts.isEmpty {
                 editRefused(reason: "unsupportedEdit", inSheet: false)
             } else {
-                insertSlide(layout: 0)
+                insert(0)
             }
 
             return
@@ -1814,10 +1837,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             title: NSLocalizedString("slide_layout_title", comment: ""), message: nil, preferredStyle: .actionSheet)
         for (index, name) in layouts.enumerated() {
             sheet.addAction(
-                UIAlertAction(title: name, style: .default) { [weak self] _ in self?.insertSlide(layout: index) })
+                UIAlertAction(title: name, style: .default) { _ in insert(index) })
         }
         sheet.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
-        let anchor = editToolBar.anchor(of: .add)
         sheet.popoverPresentationController?.sourceView = anchor
         sheet.popoverPresentationController?.sourceRect = anchor.bounds
         present(sheet, animated: true)
@@ -1835,7 +1857,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The slide a slide tool acts on: the one holding the selection while it is on screen, else
     /// the one across the middle of the screen. The page's own default is the
     /// one at the top, which would delete a slide that is all but scrolled away.
-    private static let currentSlideScript = """
+    static let currentSlideScript = """
         var all = Array.prototype.slice.call(document.querySelectorAll('.odr-pages > [data-odr-page]'));
         var v = window.visualViewport;
         var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;
@@ -1858,10 +1880,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - a pdf's pages
 
-    /// The index `i` of the page a page tool acts on, null without pages. The page's own answer is
+    /// The index `i` of the page the overview starts at, null without pages. The page's own answer is
     /// the one at the top, even a last strip of it; once less than half of that shows, it is the
     /// page that shows the most.
-    private static let currentPageScript = """
+    static let currentPageScript = """
         var all = document.getElementsByClassName('odr-page'), i = odr.getPage();
         var v = window.visualViewport;
         var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;
@@ -1875,28 +1897,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             }
         }
         """
-
-    /// Turns, moves or deletes the page on screen, or adds an empty one behind it. Undo takes it
-    /// back, as it does a mark.
-    private func editPage(_ edit: EditToolBar.PageEdit) {
-        AnalyticsManager.shared.report("edit_page_\(edit)")
-
-        let body: String
-        switch edit {
-        case .rotate: body = "a.rotatePage(i);"
-        case .add: body = "a.insertPage(i + 1); odr.setPage(i + 1);"
-        case .delete: body = "a.removePage(i);"
-        case .earlier, .later:
-            body = """
-                var to = i + (\(edit == .earlier ? -1 : 1));
-                if (to < 0 || to >= a.getPages().length) return;
-                a.movePage(i, to);
-                odr.setPage(to);
-                """
-        }
-
-        run("(function () { var a = odr.annotation; \(Self.currentPageScript) if (i === null) return; \(body) })()")
-    }
 
     // MARK: - the signature
 
@@ -2100,7 +2100,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// The pass is active, but the page still has Lite's editing scope.
-    private func showUnlockedEditing() {
+    func showUnlockedEditing() {
         renderWhenEditEnds = true
 
         showToast(controller: self, message: NSLocalizedString("pass_on_editing", comment: ""), seconds: 2.5)
@@ -2141,7 +2141,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// A script whose answer nobody needs.
-    private func run(_ script: String) {
+    func run(_ script: String) {
         webview.evaluateJavaScript(script) { _, error in
             if let error {
                 CrashManager.shared.log(error)
@@ -2180,6 +2180,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             updateEditButtonRole()
             updateToolBar()
             placeTabs()
+            // the tabs of a wide window are the sheets' overview
+            if isWide, overview?.kind == .sheets { closeOverview() }
+            placeOverview()
         }
 
         layOutDocumentTitle()
@@ -2255,6 +2258,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         canEdit = isTranslatedPage && (editable || canMark)
         isEditingDocument = document?.edit ?? false
     }
+
+    /// Whether the web view shows the document, not a message or the system's own rendering.
+    var showsDocumentPage: Bool { webview.url.map(isDocumentPage) ?? false }
 
     /// An anchor in the document stays on the same page.
     private func isDocumentPage(_ url: URL) -> Bool {
@@ -2475,6 +2481,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     title: NSLocalizedString("menu_present", comment: ""),
                     image: UIImage(systemName: "play.rectangle")
                 ) { [weak self] _ in self?.startPresenting() })
+        }
+        if let overviewKind {
+            reading.append(
+                UIAction(title: overviewKind.title, image: UIImage(systemName: overviewKind.symbol)) {
+                    [weak self] _ in self?.openOverview()
+                })
         }
         reading.append(
             UIAction(
@@ -3143,6 +3155,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         )
         view.endEditing(true)
         isEditingDocument = false
+        updateOverview()
 
         // what waited for the edit to end
         DispatchQueue.main.async { [weak self] in
@@ -3157,6 +3170,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         pageTabBar.selectedIndex = pageNames.isEmpty ? nil : doc.page
 
         updateTabs()
+        updateOverview()
     }
 
     func documentSheetChanged(_ doc: Document) {
