@@ -83,35 +83,72 @@ class LockedDocumentTests: XCTestCase {
         XCTAssertNotNil(controller.document, "the reader let go of the document")
     }
 
-    /// odrcore edits an odt, but cannot save one it holds decrypted with its
-    /// password: Edit stays, dimmed, and only says why.
-    func testAPasswordProtectedOdtOpensButDoesNotEdit() throws {
-        let wrapper = CoreWrapper()
-
-        try wrapper.translate(
-            try copyFixture("test-password", ofType: "odt").path, into: temporaryDirectory,
-            with: odtPassword, editable: true, scope: .document)
-
-        XCTAssertFalse(wrapper.isEditable)
-        XCTAssertTrue(wrapper.isLockedByPassword)
-    }
-
-    /// odrcore 7.16.1 calls these savable, but would save them without their password.
-    func testAPasswordProtectedWorkbookOrDeckOpensButDoesNotEdit() throws {
-        for pathExtension in ["xlsx", "pptx"] {
+    /// A save keeps the password, and nothing of the file is left readable without it.
+    func testAPasswordProtectedFileIsSavedWithItsPassword() throws {
+        for (name, pathExtension, password) in [
+            ("test-password", "odt", odtPassword), ("test-encrypted", "xlsx", fixturePassword),
+            ("test-encrypted", "pptx", fixturePassword),
+        ] {
+            let url = try copyFixture(name, ofType: pathExtension)
+            let before = try Data(contentsOf: url)
             let wrapper = CoreWrapper()
-
             try wrapper.translate(
-                try copyFixture(ofType: pathExtension).path, into: temporaryDirectory,
-                with: fixturePassword, editable: true, scope: .document)
+                url.path, into: temporaryDirectory, with: password, editable: true, scope: .document)
+            XCTAssertTrue(wrapper.isEditable, pathExtension)
+            XCTAssertFalse(wrapper.isLockedByPassword, pathExtension)
 
-            XCTAssertFalse(wrapper.pageURLs.isEmpty, pathExtension)
-            XCTAssertFalse(wrapper.isEditable, pathExtension)
-            XCTAssertTrue(wrapper.isLockedByPassword, pathExtension)
+            try wrapper.save(#"{"version": 3, "ops": []}"#, into: url.path)
+            XCTAssertNotEqual(try Data(contentsOf: url), before, pathExtension)
+
+            let reopened = CoreWrapper()
+            XCTAssertThrowsError(
+                try reopened.translate(
+                    url.path, into: temporaryDirectory, with: nil, editable: true, scope: .document), pathExtension
+            ) { error in
+                XCTAssertEqual((error as NSError).code, CoreWrapperError.wrongPassword.rawValue)
+            }
+            try reopened.translate(
+                url.path, into: temporaryDirectory, with: password, editable: true, scope: .document)
+            XCTAssertTrue(reopened.isEditable, pathExtension)
         }
     }
 
-    func testEditOverAPasswordProtectedOdtSaysWhy() throws {
+    /// Typed on the page, saved by the button's own path, and read back with the password.
+    func testAnEditOfAPasswordProtectedOdtIsSaved() throws {
+        let url = try copyFixture("test-password", ofType: "odt")
+        try present(url)
+        document.password = odtPassword
+
+        let opened = expectation(description: "opened")
+        document.open { _ in opened.fulfill() }
+        wait(for: [opened], timeout: 60)
+        waitForPage(where: "document.querySelector('.odr-pagination-body x-s') !== null")
+
+        controller.editDocument()
+        waitForPage(where: "odr.editing.isEnabled()")
+        evaluate(
+            """
+            getSelection().collapse(document.querySelector('.odr-pagination-body x-s').firstChild, 0);
+            getSelection().anchorNode.parentElement.dispatchEvent(new InputEvent('beforeinput', {
+                inputType: 'insertText', data: 'Edited while locked ', bubbles: true, cancelable: true }));
+            """)
+
+        let saved = expectation(description: "saved")
+        controller.saveAndStay { success in
+            XCTAssertTrue(success)
+            saved.fulfill()
+        }
+        wait(for: [saved], timeout: 60)
+
+        let reopened = CoreWrapper()
+        try reopened.translate(
+            url.path, into: temporaryDirectory, with: odtPassword, editable: false, scope: .document)
+        let html = try String(contentsOf: try XCTUnwrap(reopened.pageURLs.first), encoding: .utf8)
+        XCTAssertTrue(html.contains("Edited while locked"))
+    }
+
+    /// No format is known to end here today; the answer stays for one that does.
+    func testEditOverAFileThatCannotKeepItsPasswordSaysWhy() throws {
         try present(try copyFixture("test-password", ofType: "odt"))
         document.password = odtPassword
 
@@ -120,9 +157,8 @@ class LockedDocumentTests: XCTestCase {
         wait(for: [opened], timeout: 60)
         waitForPage(where: "document.body.innerText.length > 0")
 
-        XCTAssertTrue(controller.canEdit)
-        XCTAssertEqual(
-            controller.editButton.accessibilityValue, NSLocalizedString("action_unavailable", comment: ""))
+        document.isLockedByPassword = true
+        controller.canEdit = true
 
         controller.editDocument()
 

@@ -84,8 +84,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     /// Whether the file is a pdf that takes marks.
     @objc var isAnnotatable: Bool { lock.withLock { pdfFile != nil } }
 
-    /// Whether the file is a format that edits, but opened with its password:
-    /// odrcore cannot save it encrypted again, so Edit only says why.
+    /// Whether the file is a format that edits, but odrcore cannot save it with the password it
+    /// opened with, so Edit only says why.
     @objc private(set) var isLockedByPassword = false
 
     /// Whether the file is plain text, which takes typing but no formatting.
@@ -108,6 +108,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     @objc private(set) var hasUnwrittenEdits = false
 
     private var document: OdrCoreObjC.Document?
+    /// What `document` opened with, and every save encrypts it with; nil for a file without one.
+    private var documentPassword: String?
     /// Takes the edits of `document`. It knows what earlier saves created, so
     /// the page can stay after a save.
     private var editSession: HtmlEditSession?
@@ -140,6 +142,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         pageNames = []
         pageURLs = []
         document = nil
+        documentPassword = nil
         editSession = nil
         textFile = nil
         pdfFile = nil
@@ -230,9 +233,10 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             documentType = document.documentType
             // the document's own answer: a format odrcore renders but cannot write
             // back would otherwise offer Edit and fail at the save
-            // odrcore 7.16.1 calls a decrypted xlsx or pptx savable, but drops its password
-            openedDocument = !encrypted && document.isEditable && document.isSavable ? document : nil
-            lockedByPassword = encrypted && document.isEditable
+            // a decrypted file is only ever written with its password, which must not be empty
+            let savable = encrypted ? document.isSavableEncrypted && password?.isEmpty == false : document.isSavable
+            openedDocument = document.isEditable && savable ? document : nil
+            lockedByPassword = encrypted && document.isEditable && !savable
             config.editable = editable && openedDocument != nil
             onePageAtATime = documentType == .text && ReadingSettings.textPageByPage
             Self.layOutPages(config, onePageAtATime: onePageAtATime)
@@ -272,6 +276,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         // only once nothing can throw any more: a save must not be handed a
         // file whose pages were never served
         self.document = openedDocument
+        self.documentPassword = encrypted ? password : nil
         self.editSession = openedSession
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
@@ -340,7 +345,11 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             _ = try editSession.apply(payload)
             hasUnwrittenEdits = true
             applied()
-            try document.save(to: temporary.path)
+            if let documentPassword {
+                try document.save(to: temporary.path, password: documentPassword)
+            } else {
+                try document.save(to: temporary.path)
+            }
         } else if let textFile {
             try textFile.edit(operations: payload)
             hasUnwrittenEdits = true

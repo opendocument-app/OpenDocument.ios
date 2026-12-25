@@ -1188,7 +1188,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case "annotationChange":
             let count = detail["count"] as? Int ?? 0
             hasUnsavedEdits = count > 0
-            undoButton.isEnabled = count > 0
+            undoButton.isEnabled = detail["canUndo"] as? Bool ?? false
             redoButton.isEnabled = detail["canRedo"] as? Bool ?? false
 
         case "cellsStale":
