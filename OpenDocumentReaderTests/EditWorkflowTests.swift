@@ -1362,6 +1362,22 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(saved.page(at: 0)?.rotation, 90)
     }
 
+    /// Turned there and back, nothing is left to save, and both turns can still be undone.
+    func testUndoFollowsThePageAndNotTheChangesToSave() throws {
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        _ = evaluate("odr.annotation.rotatePage(0)")
+        waitUntil { self.controller.saveButton.isEnabled && self.controller.undoButton.isEnabled }
+        _ = evaluate("odr.annotation.rotatePage(0, -90)")
+        waitUntil { !self.controller.saveButton.isEnabled }
+        XCTAssertTrue(controller.undoButton.isEnabled)
+
+        _ = evaluate("odr.annotation.undo(); odr.annotation.undo()")
+        waitUntil { !self.controller.undoButton.isEnabled && self.controller.redoButton.isEnabled }
+    }
+
     /// A last strip of the page before is still the current one to odrcore.
     func testThePageToolsTakeThePageInView() throws {
         try openTheLongPdf()
