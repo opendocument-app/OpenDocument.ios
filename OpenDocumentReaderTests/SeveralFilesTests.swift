@@ -148,7 +148,7 @@ class SeveralFilesTests: XCTestCase {
 
         XCTAssertEqual(documents.documents.first?.name, "several-one")
         let items = browser.additionalTrailingNavigationBarButtonItems
-        XCTAssertEqual(items.last?.accessibilityValue, "1")
+        XCTAssertEqual(items.first?.accessibilityValue, "1")
 
         // the number brings it back
         documents.pick(documents.documents[0])
