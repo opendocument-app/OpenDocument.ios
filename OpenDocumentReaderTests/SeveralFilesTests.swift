@@ -200,6 +200,24 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: first), before)
     }
 
+    func testAReaderStaysWhenItsEditsCannotBeKept() throws {
+        start()
+        let first = try file("one", "odt")
+        open(first)
+        let reader = front
+        edit(reader, "Unsaved")
+        reader.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        open(try file("two", "pdf"))
+        pause(2)
+
+        let hidden = try XCTUnwrap(documents.document(at: first))
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        pause(3)
+
+        XCTAssertTrue(hidden.reader === reader)
+        XCTAssertTrue(reader.hasUnsavedEdits)
+    }
+
     func testAPasswordIsNotAskedAgainOnTheWayBack() throws {
         start()
         let locked = try file("one", "odt", from: "test-password")
