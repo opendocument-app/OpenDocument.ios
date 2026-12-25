@@ -140,6 +140,7 @@ final class DocumentsViewController: UIViewController {
         reader.document?.open { [weak self, weak document] success in
             guard !success, let self, let document else { return }
 
+            document.reader?.letGo()
             self.remove(document)
             self.showNextOrLeave {}
             self.failureHost.presentFailure(.broken)
@@ -250,24 +251,33 @@ final class DocumentsViewController: UIViewController {
 
     // MARK: - closing
 
-    /// Closes `document`, and asks first where it has unsaved edits.
+    /// Closes `document`, and asks first where it has unsaved edits. The question goes over it.
     func close(_ document: OpenDocument) {
-        if let reader = document.reader {
-            // its question goes over what is on screen
-            if document.hasUnsavedEdits, !shown.contains(where: { $0 === document }) { show(document) }
-            reader.requestClose(goesHome: false)
-
-            return
-        }
         guard document.hasUnsavedEdits else {
+            if let reader = document.reader { return reader.requestClose(goesHome: false) }
             remove(document)
             showNextOrLeave {}
 
             return
         }
 
-        show(document)
-        document.reader?.whenEditIsReady = { [weak document] in document?.reader?.requestClose(goesHome: false) }
+        // from the browser's list the way back leads to the browser
+        let goesHome = !isOnScreen
+        let changed = document.reader == nil ? document.takeChanges() : nil
+        let ask = { [weak self, weak document] in
+            guard let self, let document, let reader = document.reader else { return }
+            guard let changed else { return reader.requestClose(goesHome: goesHome) }
+
+            // the file is another one by now, so the changes only go into a copy
+            reader.offerCopy(of: changed) { [weak reader] in
+                guard
+                    Checkpoints.shared.url(of: changed).map({ !FileManager.default.fileExists(atPath: $0.path) })
+                        == true
+                else { return }
+                reader?.requestClose(goesHome: goesHome)
+            }
+        }
+        if isOnScreen, shown.contains(where: { $0 === document }) { ask() } else { pick(document, then: ask) }
     }
 
     /// The reader has closed its document. `goesHome` is Back, which leaves the others open.
@@ -381,11 +391,15 @@ final class DocumentsViewController: UIViewController {
     }
 
     /// Shows `document`, from the browser too.
-    func pick(_ document: OpenDocument) {
+    func pick(_ document: OpenDocument, then: (() -> Void)? = nil) {
         show(document)
-        guard !isOnScreen, documents.contains(where: { $0 === document }) else { return }
+        guard !isOnScreen, documents.contains(where: { $0 === document }) else {
+            then?()
 
-        browser?.present(self, animated: true)
+            return
+        }
+
+        browser?.present(self, animated: true, completion: then)
     }
 
     // MARK: - another file

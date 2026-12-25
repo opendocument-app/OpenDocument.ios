@@ -130,9 +130,7 @@ final class OpenDocumentsList: UITableViewController {
 
         guard !document.hasUnsavedEdits else {
             dismiss(animated: true) { [weak owner] in
-                guard let owner else { return }
-                owner.pick(document)
-                owner.close(document)
+                owner?.close(document)
             }
 
             return

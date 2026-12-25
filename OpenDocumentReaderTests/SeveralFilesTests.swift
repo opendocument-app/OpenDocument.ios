@@ -200,6 +200,216 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: first), before)
     }
 
+    // MARK: - coming back from a checkpoint
+
+    /// Two documents, the first unloaded with unsaved edits.
+    private func unloadOneWithEdits(from fixture: String = "test", password: String? = nil) throws -> OpenDocument {
+        start()
+        let first = try file("one", "odt", from: fixture)
+        browser.presentDocument(at: first)
+        if let password {
+            waitUntil { self.documents.presentedViewController is UIAlertController }
+            (documents.presentedViewController as? UIAlertController)?.textFields?.first?.text = password
+            try answer(NSLocalizedString("ok", comment: ""))
+        }
+        waitUntil { self.isUp(first) }
+        edit(front, "Unsaved")
+        open(try file("two", "pdf"))
+        let hidden = try XCTUnwrap(documents.document(at: first))
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        waitUntil { hidden.reader == nil }
+
+        return hidden
+    }
+
+    func testAReturningDocumentIsUnsavedFromTheStart() throws {
+        let hidden = try unloadOneWithEdits()
+
+        documents.show(hidden)
+        XCTAssertFalse(front.isEditSessionReady)
+        XCTAssertTrue(hidden.hasUnsavedEdits)
+        XCTAssertEqual(front.documentTabs.tabs.map(\.isUnsaved), [true, false])
+
+        documents.close(hidden)
+        XCTAssertEqual(question()?.title, NSLocalizedString("alert_unsaved_changes", comment: ""))
+        XCTAssertEqual(documents.documents.count, 2)
+    }
+
+    func testAnUnloadBeforeTheEditIsReadyKeepsTheEdits() throws {
+        let hidden = try unloadOneWithEdits()
+        documents.show(hidden)
+        // it renders and does not get to its edit
+        front.editsWhenShown = false
+        waitUntil { hidden.reader?.hasRenderedDocument == true }
+
+        documents.show(documents.documents[1])
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        waitUntil { hidden.reader == nil }
+        XCTAssertTrue(hidden.hasUnsavedEdits)
+        XCTAssertTrue(Checkpoints.shared.left().isEmpty, "offered while its document is open")
+
+        documents.show(hidden)
+        pause(5)
+        XCTAssertTrue(front.isEditSessionReady && front.hasUnsavedEdits)
+        XCTAssertTrue(shows("Unsaved", in: front))
+    }
+
+    func testSavingBeforeTheEditIsReadyWaitsForIt() throws {
+        let hidden = try unloadOneWithEdits()
+        documents.close(hidden)
+        try answer(NSLocalizedString("yes", comment: ""))
+        waitUntil { self.documents.documents.count == 1 }
+
+        let wrapper = CoreWrapper()
+        try wrapper.translate(
+            hidden.url.path, into: NSTemporaryDirectory(), with: nil, editable: false, scope: .document)
+        let page = try String(contentsOf: try XCTUnwrap(wrapper.pageURLs.first), encoding: .utf8)
+        XCTAssertTrue(page.contains("Unsaved"))
+        waitUntil { Checkpoints.shared.all().isEmpty }
+    }
+
+    func testDiscardingBeforeTheEditIsReadyRemovesTheCheckpoint() throws {
+        let hidden = try unloadOneWithEdits()
+        let before = try Data(contentsOf: hidden.url)
+        documents.close(hidden)
+        try answer(NSLocalizedString("no", comment: ""))
+        waitUntil { self.documents.documents.count == 1 }
+
+        XCTAssertTrue(Checkpoints.shared.all().isEmpty)
+        XCTAssertEqual(try Data(contentsOf: hidden.url), before)
+    }
+
+    func testAReaderThatGoesOffersTheChangesAgain() throws {
+        let hidden = try unloadOneWithEdits()
+        documents.show(hidden)
+        documents.closeUnshown(hidden)
+
+        XCTAssertEqual(Checkpoints.shared.left().count, 1)
+    }
+
+    func testACheckpointThatDoesNotOpenIsOfferedAgain() throws {
+        let hidden = try unloadOneWithEdits()
+        let kept = try XCTUnwrap(Checkpoints.shared.all().first.flatMap(Checkpoints.shared.url(of:)))
+        // no format odrcore knows
+        try Data((0..<2).flatMap { _ in (0...255).map(UInt8.init) }).write(to: kept)
+
+        documents.show(hidden)
+        waitUntil { self.documents.documents.count == 1 }
+        pause(1)
+
+        XCTAssertEqual(Checkpoints.shared.left().count, 1)
+    }
+
+    /// The app was stopped, and the first document has changes on disk.
+    private func restartWithEdits(from fixture: String = "test", password: String? = nil) throws -> OpenDocument {
+        let hidden = try unloadOneWithEdits(from: fixture, password: password)
+        let url = hidden.url
+        documents.documents.forEach { $0.reader?.letGo() }
+        Checkpoints.shared.all().forEach { Checkpoints.shared.setOpen($0.id, false) }
+        let gone = expectation(description: "gone")
+        browser.dismiss(animated: false) { gone.fulfill() }
+        wait(for: [gone], timeout: 10)
+        window.isHidden = true
+
+        start()
+        documents.pick(documents.documents[1])
+        waitUntil { self.isUp(self.documents.documents[1].url) }
+
+        return try XCTUnwrap(documents.document(at: url))
+    }
+
+    func testClosingAfterARestartAsksStraightAway() throws {
+        let left = try restartWithEdits()
+        XCTAssertNil(left.reader)
+        XCTAssertTrue(left.hasUnsavedEdits)
+
+        documents.close(left)
+        XCTAssertEqual(question()?.title, NSLocalizedString("alert_unsaved_changes", comment: ""))
+    }
+
+    /// The edit that starts afterwards does not close the document.
+    func testAnEditAfterACancelledCloseStaysOpen() throws {
+        let left = try restartWithEdits()
+        documents.close(left)
+        try answer(NSLocalizedString("cancel", comment: ""))
+        waitUntil { self.front.isEditSessionReady }
+        pause(3)
+
+        XCTAssertNil(documents.presentedViewController)
+        XCTAssertEqual(documents.documents.count, 2)
+        XCTAssertTrue(shows("Unsaved", in: front))
+    }
+
+    func testClosingFromTheBrowserAsksAndLeadsBack() throws {
+        let hidden = try unloadOneWithEdits()
+        front.returnToDocuments(self)
+        waitUntil { self.browser.presentedViewController == nil && self.documents.documents.count == 1 }
+
+        documents.close(hidden)
+        waitUntil { self.documents.presentedViewController is UIAlertController }
+        try answer(NSLocalizedString("no", comment: ""))
+        waitUntil { self.browser.presentedViewController == nil && self.documents.documents.isEmpty }
+        XCTAssertTrue(Checkpoints.shared.all().isEmpty)
+    }
+
+    func testClosingWithAChangedOriginalOffersACopy() throws {
+        let left = try restartWithEdits()
+        let changed = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "test-long", withExtension: "odt"))
+        try Data(contentsOf: changed).write(to: left.url)
+
+        documents.close(left)
+        XCTAssertEqual(
+            question()?.message,
+            String(format: NSLocalizedString("original_changed", comment: ""), left.url.lastPathComponent))
+        try answer(NSLocalizedString("cancel", comment: ""))
+        XCTAssertEqual(documents.documents.count, 2)
+        XCTAssertEqual(Checkpoints.shared.left().count, 1)
+    }
+
+    /// The question comes first, and Save then needs the password.
+    func testSavingAfterARestartAsksForThePassword() throws {
+        let left = try restartWithEdits(from: "test-password", password: "passwort")
+        documents.close(left)
+        try answer(NSLocalizedString("yes", comment: ""))
+        waitUntil { (self.documents.presentedViewController as? UIAlertController)?.textFields?.isEmpty == false }
+        (documents.presentedViewController as? UIAlertController)?.textFields?.first?.text = "passwort"
+        try answer(NSLocalizedString("ok", comment: ""))
+        waitUntil { self.documents.documents.count == 1 }
+
+        XCTAssertNoThrow(try OpenedFile(reading: left.url, password: "passwort").decode())
+        XCTAssertThrowsError(try OpenedFile(reading: left.url, password: "wrong").decode())
+        waitUntil { Checkpoints.shared.all().isEmpty }
+    }
+
+    private func question() -> UIAlertController? {
+        pause(1)
+
+        return documents.presentedViewController as? UIAlertController
+    }
+
+    /// Taps the answer of the question on screen.
+    private func answer(_ title: String) throws {
+        let alert = try XCTUnwrap(question())
+        let action = try XCTUnwrap(alert.actions.first { $0.title == title })
+        let handler = try XCTUnwrap(action.value(forKey: "handler"))
+        let gone = expectation(description: "gone")
+        alert.dismiss(animated: false) { gone.fulfill() }
+        wait(for: [gone], timeout: 10)
+        unsafeBitCast(handler as AnyObject, to: (@convention(block) (UIAlertAction) -> Void).self)(action)
+    }
+
+    private func shows(_ text: String, in reader: DocumentViewController) -> Bool {
+        let done = expectation(description: "evaluated")
+        var result = false
+        reader.webview.evaluateJavaScript("document.body.textContent.indexOf('\(text)') >= 0") { value, _ in
+            result = value as? Bool == true
+            done.fulfill()
+        }
+        wait(for: [done], timeout: Self.patience)
+
+        return result
+    }
+
     func testAReaderStaysWhenItsEditsCannotBeKept() throws {
         start()
         let first = try file("one", "odt")

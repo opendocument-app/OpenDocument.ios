@@ -32,7 +32,7 @@ final class OpenDocument {
     var name: String { url.deletingPathExtension().lastPathComponent }
 
     var hasUnsavedEdits: Bool {
-        if let reader { return reader.hasUnsavedEdits }
+        if let reader { return reader.holdsUnsavedEdits }
 
         return kept != nil || !Checkpoints.shared.left(of: url).isEmpty
     }
@@ -86,7 +86,7 @@ final class OpenDocument {
 
             self.kept = kept
             self.password = document.password
-            reader.letGo()
+            reader.letGo(offersChanges: false)
             self.reader = nil
             done(true)
         }
@@ -95,6 +95,17 @@ final class OpenDocument {
     /// The next reader opens with these edits.
     func restoreNext(_ kept: Checkpoint) {
         self.kept = kept
+    }
+
+    /// Lets the next reader open with the newest changes, or returns them where the file changed
+    /// since and they no longer fit.
+    func takeChanges() -> Checkpoint? {
+        guard let changes = kept ?? Checkpoints.shared.left(of: url).first else { return nil }
+        guard changes.original == FileStamp(of: url) else { return changes }
+
+        kept = changes
+
+        return nil
     }
 
     /// The edits are not wanted any more.

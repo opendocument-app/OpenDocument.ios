@@ -865,8 +865,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         if isBeingDismissed || isMovingFromParent {
             readAloud.stop()
-            document?.close()
-            document = nil
+            if document != nil { letGo() }
         }
     }
 
@@ -1220,7 +1219,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             title: NSLocalizedString("alert_unsaved_changes", comment: ""),
             message: NSLocalizedString("alert_save_now", comment: ""), preferredStyle: .alert)
         alert.addAction(
-            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
+            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { [weak self] _ in
+                self?.askAgainForThePassword()
+            })
         alert.addAction(
             UIAlertAction(
                 title: NSLocalizedString("no", comment: ""), style: .destructive,
@@ -2491,7 +2492,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
-        guard document?.edit == true, hasUnsavedEdits else {
+        guard holdsUnsavedEdits else {
             closeCurrentDocument(goesHome: goesHome, then: finish)
 
             return
@@ -2499,8 +2500,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         confirmLeavingEdits(
             save: {
-                self.saveContent { success in
-                    if success { self.closeCurrentDocument(goesHome: goesHome, then: finish) }
+                self.afterRestoring {
+                    self.saveContent { success in
+                        if success { self.closeCurrentDocument(goesHome: goesHome, then: finish) }
+                    }
                 }
             },
             discard: {
@@ -2515,8 +2518,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         rememberPosition()
         // a restored document that never got to its edit keeps its changes, as does one that failed
         if !hasGivenUp, document?.restored == nil || document?.edit == true { autosave?.settled() }
-        autosave?.end()
-        autosave = nil
+        releaseChanges()
+        whenEditIsReady = nil
         document?.close()
         document = nil
 
@@ -3162,8 +3165,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         alert.addAction(
             UIAlertAction(
                 title: NSLocalizedString("cancel", comment: ""), style: .cancel,
-                handler: { [weak self] action in
-                    self?.returnToDocuments(action)
+                handler: { [weak self] _ in
+                    // nothing was opened, so there is nothing to ask about
+                    self?.closeCurrentDocument()
                 }))
         alert.addAction(
             UIAlertAction(

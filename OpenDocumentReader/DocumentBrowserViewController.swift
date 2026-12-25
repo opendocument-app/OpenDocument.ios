@@ -669,6 +669,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             guard let self else { return }
             guard success else {
                 CrashManager.shared.log("opening \(doc.shortenedDocumentUrl) failed")
+                documentViewController.letGo()
                 self.showGenericError()
 
                 return

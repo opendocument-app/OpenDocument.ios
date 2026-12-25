@@ -28,15 +28,20 @@ extension DocumentViewController {
 
     /// Keeps what the document needs to come back. `isSafe` says that nothing would be lost.
     func keepForReturn(_ then: @escaping (_ kept: Checkpoint?, _ isSafe: Bool) -> Void) {
-        guard document?.edit == true, hasUnsavedEdits else { return then(nil, true) }
-        guard let autosave else { return then(nil, false) }
+        // it never got to its edit, so its checkpoint is still the whole of it
+        if autosave == nil, let restored = document?.restored { return then(restored, true) }
+        guard holdsUnsavedEdits else { return then(nil, true) }
+        guard document?.edit == true, let autosave else { return then(nil, false) }
 
         autosave.keepForReturn { then($0, $0 != nil) }
     }
 
-    /// Closes the document without a word, for a reader that goes. Its checkpoint stays.
-    func letGo() {
+    /// Closes the document without a word, for a reader that goes. Its checkpoint stays, and is
+    /// offered again unless the document stays open without a reader.
+    func letGo(offersChanges: Bool = true) {
+        if offersChanges { releaseChanges() }
         autosave = nil
+        whenEditIsReady = nil
         document?.close()
         document = nil
     }
