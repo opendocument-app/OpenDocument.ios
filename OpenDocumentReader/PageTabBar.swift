@@ -83,6 +83,9 @@ final class PageTabBar: UIControl {
         laidOutSize = bounds.size
         resizeTabs()
         layout.invalidateLayout()
+        // a selection made at another width scrolled for that width
+        collectionView.layoutIfNeeded()
+        showSelection(animated: false)
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
