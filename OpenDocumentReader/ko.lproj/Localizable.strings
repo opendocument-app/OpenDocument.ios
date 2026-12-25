@@ -300,9 +300,9 @@
 "edit_subscript" = "아래 첨자";
 "edit_bullets" = "글머리 기호";
 "edit_numbering" = "번호 매기기";
-"edit_indent" = "목록 수준 높이기";
-"edit_outdent" = "목록 수준 낮추기";
-"tool_group_lists" = "목록";
+"edit_indent" = "들여쓰기";
+"edit_outdent" = "내어쓰기";
+"tool_group_lists" = "목록 및 들여쓰기";
 "tool_group_insert" = "삽입";
 "edit_insert_picture" = "그림 삽입";
 "edit_insert_comment" = "코멘트 삽입";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "삭제";
 "sign_none_kept" = "보관한 서명 없음";
 "tool_group_pages" = "페이지";
-"page_rotate" = "페이지 회전";
-"page_add" = "이 페이지 뒤에 빈 페이지 추가";
-"page_delete" = "페이지 삭제";
+"page_rotate" = "회전";
+"page_add" = "빈 페이지";
+"page_delete" = "삭제";
 "page_move_earlier" = "페이지 위로 이동";
 "page_move_later" = "페이지 아래로 이동";
 "edit_refused_last_page" = "PDF에는 원래 있던 페이지가 하나 이상 남아 있어야 합니다.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "번호 다시 매기기";
+"mark_eraser" = "지우개";
+"tool_group_lines" = "밑줄 및 취소선";
+"sheet_new" = "새 시트";
+"sheet_move_left" = "시트를 왼쪽으로 이동";
+"sheet_move_right" = "시트를 오른쪽으로 이동";
+"sheet_delete" = "시트 삭제";
+"edit_font" = "글꼴";
+"edit_list_style" = "번호 또는 글머리 기호";
+"tool_group_sheets" = "시트";
+"edit_done" = "완료";

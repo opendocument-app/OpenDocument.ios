@@ -299,9 +299,9 @@
 "edit_subscript" = "Dolní index";
 "edit_bullets" = "Odrážky";
 "edit_numbering" = "Číslování";
-"edit_indent" = "Zvýšit úroveň seznamu";
-"edit_outdent" = "Snížit úroveň seznamu";
-"tool_group_lists" = "Seznamy";
+"edit_indent" = "Zvětšit odsazení";
+"edit_outdent" = "Zmenšit odsazení";
+"tool_group_lists" = "Seznamy a odsazení";
 "tool_group_insert" = "Vložit";
 "edit_insert_picture" = "Vložit obrázek";
 "edit_insert_comment" = "Vložit komentář";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Odstranit";
 "sign_none_kept" = "Žádný uchovaný podpis";
 "tool_group_pages" = "Stránky";
-"page_rotate" = "Otočit stránku";
-"page_add" = "Přidat prázdnou stránku za tuto";
-"page_delete" = "Odstranit stránku";
+"page_rotate" = "Otočit";
+"page_add" = "Prázdná stránka";
+"page_delete" = "Odstranit";
 "page_move_earlier" = "Posunout stránku výš";
 "page_move_later" = "Posunout stránku níž";
 "edit_refused_last_page" = "PDF musí mít alespoň jednu vlastní stránku.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Začít číslovat znovu";
+"mark_eraser" = "Guma";
+"tool_group_lines" = "Podtrhnout a přeškrtnout";
+"sheet_new" = "Nový list";
+"sheet_move_left" = "Přesunout list doleva";
+"sheet_move_right" = "Přesunout list doprava";
+"sheet_delete" = "Odstranit list";
+"edit_font" = "Písmo";
+"edit_list_style" = "Čísla nebo odrážky";
+"tool_group_sheets" = "Listy";
+"edit_done" = "Hotovo";

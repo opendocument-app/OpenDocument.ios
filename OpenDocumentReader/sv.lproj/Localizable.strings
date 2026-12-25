@@ -300,9 +300,9 @@
 "edit_subscript" = "Nedsänkt";
 "edit_bullets" = "Punkter";
 "edit_numbering" = "Numrering";
-"edit_indent" = "Öka listnivå";
-"edit_outdent" = "Minska listnivå";
-"tool_group_lists" = "Listor";
+"edit_indent" = "Öka indrag";
+"edit_outdent" = "Minska indrag";
+"tool_group_lists" = "Listor och indrag";
 "tool_group_insert" = "Infoga";
 "edit_insert_picture" = "Infoga bild";
 "edit_insert_comment" = "Infoga kommentar";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Ta bort";
 "sign_none_kept" = "Ingen signatur sparad";
 "tool_group_pages" = "Sidor";
-"page_rotate" = "Rotera sida";
-"page_add" = "Lägg till tom sida efter den här";
-"page_delete" = "Ta bort sida";
+"page_rotate" = "Rotera";
+"page_add" = "Tom sida";
+"page_delete" = "Ta bort";
 "page_move_earlier" = "Flytta sidan uppåt";
 "page_move_later" = "Flytta sidan nedåt";
 "edit_refused_last_page" = "En PDF måste behålla minst en av sina ursprungliga sidor.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Börja om numreringen";
+"mark_eraser" = "Suddgummi";
+"tool_group_lines" = "Understrykning och genomstrykning";
+"sheet_new" = "Nytt blad";
+"sheet_move_left" = "Flytta bladet åt vänster";
+"sheet_move_right" = "Flytta bladet åt höger";
+"sheet_delete" = "Ta bort bladet";
+"edit_font" = "Teckensnitt";
+"edit_list_style" = "Nummer eller punkter";
+"tool_group_sheets" = "Blad";
+"edit_done" = "Klar";

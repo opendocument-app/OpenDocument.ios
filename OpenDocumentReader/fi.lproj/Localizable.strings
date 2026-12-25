@@ -300,9 +300,9 @@
 "edit_subscript" = "Alaindeksi";
 "edit_bullets" = "Luettelomerkit";
 "edit_numbering" = "Numerointi";
-"edit_indent" = "Nosta luettelotasoa";
-"edit_outdent" = "Laske luettelotasoa";
-"tool_group_lists" = "Luettelot";
+"edit_indent" = "Suurenna sisennystä";
+"edit_outdent" = "Pienennä sisennystä";
+"tool_group_lists" = "Luettelot ja sisennykset";
 "tool_group_insert" = "Lisää";
 "edit_insert_picture" = "Lisää kuva";
 "edit_insert_comment" = "Lisää kommentti";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Poista";
 "sign_none_kept" = "Allekirjoitusta ei ole säilytetty";
 "tool_group_pages" = "Sivut";
-"page_rotate" = "Kierrä sivua";
-"page_add" = "Lisää tyhjä sivu tämän jälkeen";
-"page_delete" = "Poista sivu";
+"page_rotate" = "Kierrä";
+"page_add" = "Tyhjä sivu";
+"page_delete" = "Poista";
 "page_move_earlier" = "Siirrä sivua ylöspäin";
 "page_move_later" = "Siirrä sivua alaspäin";
 "edit_refused_last_page" = "PDF:ään on jäätävä vähintään yksi sen alkuperäisistä sivuista.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Aloita numerointi alusta";
+"mark_eraser" = "Pyyhekumi";
+"tool_group_lines" = "Alleviivaa ja yliviivaa";
+"sheet_new" = "Uusi taulukko";
+"sheet_move_left" = "Siirrä taulukko vasemmalle";
+"sheet_move_right" = "Siirrä taulukko oikealle";
+"sheet_delete" = "Poista taulukko";
+"edit_font" = "Fontti";
+"edit_list_style" = "Numerot tai luettelomerkit";
+"tool_group_sheets" = "Taulukot";
+"edit_done" = "Valmis";

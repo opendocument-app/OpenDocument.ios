@@ -300,9 +300,9 @@
 "edit_subscript" = "Subskrip";
 "edit_bullets" = "Butir";
 "edit_numbering" = "Penomoran";
-"edit_indent" = "Naikkan tingkat daftar";
-"edit_outdent" = "Turunkan tingkat daftar";
-"tool_group_lists" = "Daftar";
+"edit_indent" = "Tambah indentasi";
+"edit_outdent" = "Kurangi indentasi";
+"tool_group_lists" = "Daftar dan indentasi";
 "tool_group_insert" = "Sisipkan";
 "edit_insert_picture" = "Sisipkan gambar";
 "edit_insert_comment" = "Sisipkan komentar";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Hapus";
 "sign_none_kept" = "Tidak ada tanda tangan yang disimpan";
 "tool_group_pages" = "Halaman";
-"page_rotate" = "Putar halaman";
-"page_add" = "Tambahkan halaman kosong setelah ini";
-"page_delete" = "Hapus halaman";
+"page_rotate" = "Putar";
+"page_add" = "Halaman kosong";
+"page_delete" = "Hapus";
 "page_move_earlier" = "Pindahkan halaman ke atas";
 "page_move_later" = "Pindahkan halaman ke bawah";
 "edit_refused_last_page" = "PDF harus tetap memiliki setidaknya satu halaman aslinya.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Mulai ulang penomoran";
+"mark_eraser" = "Penghapus";
+"tool_group_lines" = "Garis bawah dan coret";
+"sheet_new" = "Sheet baru";
+"sheet_move_left" = "Pindahkan sheet ke kiri";
+"sheet_move_right" = "Pindahkan sheet ke kanan";
+"sheet_delete" = "Hapus sheet";
+"edit_font" = "Font";
+"edit_list_style" = "Nomor atau butir";
+"tool_group_sheets" = "Sheet";
+"edit_done" = "Selesai";

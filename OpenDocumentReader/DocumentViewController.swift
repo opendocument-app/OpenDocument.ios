@@ -86,6 +86,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
             if !isEditingDocument {
                 editToolBar.layout = nil
+                takesSheets = false
             }
         }
     }
@@ -126,6 +127,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// The strip of tools under the bar while a document is edited.
     let editToolBar = EditToolBar()
+
+    /// New, move and delete, at the end of the sheet tabs while a workbook is edited.
+    let sheetTools = SheetTools()
+    /// The tabs stand under the bar on a phone, and under the page in a wide window.
+    private var topTabConstraints: [NSLayoutConstraint] = []
+    private var bottomTabConstraints: [NSLayoutConstraint] = []
+    /// Whether the window is wide enough for undo and redo in the strip, and for words in the bar.
+    private(set) var isWideWindow = false
 
     private(set) lazy var readAloud = ReadAloud(webview: webview)
 
@@ -653,19 +662,32 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         searchBar.topAnchor.constraint(equalTo: barStack.bottomAnchor, constant: Self.toolBarMargin).isActive =
             true
 
-        // Place tabs below search, outside the toolbar stack.
-        pageTabBar.topAnchor.constraint(equalTo: searchBar.bottomAnchor).isActive = true
-        pageTabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor).isActive = true
-        pageTabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor).isActive = true
-        pageTabBarHeight.isActive = true
+        view.addSubview(sheetTools)
+        NSLayoutConstraint.activate([
+            pageTabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.leadingAnchor),
+            sheetTools.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            sheetTools.topAnchor.constraint(equalTo: pageTabBar.topAnchor),
+            sheetTools.bottomAnchor.constraint(equalTo: pageTabBar.bottomAnchor),
+            pageTabBarHeight,
+        ])
 
-        readingConstraints = [
+        // outside the toolbar stack: below search, or below the page
+        topTabConstraints = [
+            pageTabBar.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
             webview.topAnchor.constraint(equalTo: pageTabBar.bottomAnchor),
-            webview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             webview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
-        NSLayoutConstraint.activate(readingConstraints)
+        bottomTabConstraints = [
+            webview.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
+            webview.bottomAnchor.constraint(equalTo: pageTabBar.topAnchor),
+            pageTabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+        ]
+        readingConstraints = [
+            webview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ]
+        NSLayoutConstraint.activate(readingConstraints + topTabConstraints)
         presentingConstraints = [
             webview.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor),
             webview.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
@@ -679,6 +701,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             stopPresentingButton.leadingAnchor.constraint(
                 equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
         ])
+    }
+
+    /// Under the page only where there are tabs: without them the page reaches the window's edge.
+    private func placeTabs() {
+        guard !isPresenting else { return }
+
+        let atBottom = isWideWindow && !pageTabBar.isHidden
+        NSLayoutConstraint.deactivate(atBottom ? topTabConstraints : bottomTabConstraints)
+        NSLayoutConstraint.activate(atBottom ? bottomTabConstraints : topTabConstraints)
+        pageTabBar.fillsWidth = !isWideWindow
     }
 
     /// The paid app and the pass have no ad and no house ad either, so the slot collapses.
@@ -755,6 +787,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     @objc func pageSelected(sender: PageTabBar) {
         guard let doc = document, let index = sender.selectedIndex, index != doc.page else { return }
+
+        // the page holds the other sheet, and the edits of this one stay in it
+        if doc.sheetsShareOnePage {
+            doc.page = index
+            return
+        }
 
         guard doc.edit, hasUnsavedEdits else {
             switchPage(to: index)
@@ -865,8 +903,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func showPresenting(_ presenting: Bool) {
         isPresenting = presenting
 
-        NSLayoutConstraint.deactivate(presenting ? readingConstraints : presentingConstraints)
-        NSLayoutConstraint.activate(presenting ? presentingConstraints : readingConstraints)
+        if presenting {
+            NSLayoutConstraint.deactivate(readingConstraints + topTabConstraints + bottomTabConstraints)
+            NSLayoutConstraint.activate(presentingConstraints)
+        } else {
+            NSLayoutConstraint.deactivate(presentingConstraints)
+            NSLayoutConstraint.activate(readingConstraints)
+            placeTabs()
+        }
 
         barStack.isHidden = presenting
         stopPresentingButton.isHidden = !presenting
@@ -1154,8 +1198,24 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         editToolBar.onBadgeTap = { [weak self] in self?.proBadgeTapped() }
         editToolBar.onChoice = { [weak self] tool, choice in self?.editToolChose(tool, choice) }
         editToolBar.onPalette = { [weak self] tool, source in self?.toolHeld(tool, from: source) }
+        editToolBar.onUndo = { [weak self] in
+            guard let self else { return }
+            self.undoTapped(self.undoButton)
+        }
+        editToolBar.onRedo = { [weak self] in
+            guard let self else { return }
+            self.redoTapped(self.redoButton)
+        }
+        sheetTools.onEdit = { [weak self] edit in self?.editSheet(edit) }
+        sheetTools.isHidden = true
 
         barStack.insertArrangedSubview(editToolBar, at: 1)
+    }
+
+    private func setHistory(canUndo: Bool, canRedo: Bool) {
+        undoButton.isEnabled = canUndo
+        redoButton.isEnabled = canRedo
+        editToolBar.setHistory(canUndo: canUndo, canRedo: canRedo)
     }
 
     /// Hears from the page: the log, a refusal, the style under the caret.
@@ -1182,14 +1242,21 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         case "editChange":
             hasUnsavedEdits = detail["dirty"] as? Bool ?? false || document?.hasUnwrittenEdits == true
-            undoButton.isEnabled = detail["canUndo"] as? Bool ?? false
-            redoButton.isEnabled = detail["canRedo"] as? Bool ?? false
+            setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
+            // an undo can bring a sheet back, or take one
+            readSheetNames()
+
+        case "pageChange":
+            guard let document, document.sheetsShareOnePage, let page = detail["page"] as? Int else { break }
+            if page != document.page {
+                readAloud.stop()
+                document.sheetsChanged(document.pageNames ?? [], page: page)
+            }
 
         case "annotationChange":
             let count = detail["count"] as? Int ?? 0
             hasUnsavedEdits = count > 0
-            undoButton.isEnabled = detail["canUndo"] as? Bool ?? false
-            redoButton.isEnabled = detail["canRedo"] as? Bool ?? false
+            setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
 
         case "cellsStale":
             let count = (detail["cells"] as? [Any])?.count ?? 0
@@ -1247,7 +1314,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             editToolBar.setPressed(.lowered, style["position"] as? String == "sub")
             editToolBar.setPressed(.bullets, style["list"] as? String == "unordered")
             editToolBar.setPressed(.numbering, style["list"] as? String == "ordered")
-            editToolBar.setListLevel(style["level"] as? Int)
+            editToolBar.setListLevel(style["list"] is String ? style["level"] as? Int : nil)
+            editToolBar.setList(
+                style: (style["listLabel"] as? [String: Any]).flatMap(EditToolBar.ListStyle.init),
+                // a key without a number counts on; no key has no numbers to start
+                restarts: style.keys.contains("listStart") ? style["listStart"] is Int : nil)
+            editToolBar.setFont(style["font"] as? String)
+            findTable()
 
         default:
             break
@@ -1265,11 +1338,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         staleCells = 0
         selectionHasHighlight = false
         isEditSessionReady = false
-        undoButton.isEnabled = false
-        redoButton.isEnabled = false
+        setHistory(canUndo: false, canRedo: false)
 
         if document?.isAnnotatable == true {
             editToolBar.layout = .pdf
+            updateToolBar()
             showToast(controller: self, message: NSLocalizedString("mark_hint", comment: ""), seconds: 2)
             editSessionReady()
 
@@ -1278,16 +1351,103 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         let script = """
             odr.editing.enable();
-            (function (page) { return { sheets: page.sheets, formats: page.editing.formats }; })(odr.getCapabilities())
+            (function (page) {
+                return { sheets: page.sheets, formats: page.editing.formats, gestures: page.editing.gestures };
+            })(odr.getCapabilities())
             """
 
         webview.evaluateJavaScript(script) { [weak self] page, _ in
             guard let self, self.isEditingDocument else { return }
 
             let page = page as? [String: Any]
+            let formats = page?["formats"] as? [String] ?? []
+            let gestures = Set(page?["gestures"] as? [String] ?? [])
+            self.editToolBar.abilities = EditToolBar.Abilities(gestures: gestures, formats: Set(formats))
             self.editToolBar.layout = self.editLayout(
-                hasSheets: page?["sheets"] as? Bool == true, formats: page?["formats"] as? [String] ?? [])
+                hasSheets: page?["sheets"] as? Bool == true, formats: formats)
+            // Lite's scope takes no sheet tools, which then offer Pro
+            self.sheetTools.isLocked = !self.editToolBar.advancedEditing
+            self.takesSheets =
+                self.document?.sheetsShareOnePage == true
+                && (gestures.contains("insertSheet") || self.sheetTools.isLocked)
+            self.updateToolBar()
             self.editSessionReady()
+        }
+    }
+
+    /// Whether the page adds, moves and removes sheets, which brings the tools at the tabs.
+    private var takesSheets = false {
+        didSet { updateTabs() }
+    }
+
+    private func updateTabs() {
+        let count = pageTabBar.titles.count
+        let offersTools = takesSheets && isEditingDocument
+        // a single page needs no tab to switch to, but a workbook takes a second sheet
+        pageTabBar.isHidden = count <= 1 && !offersTools
+        sheetTools.isHidden = !offersTools
+        sheetTools.show(sheet: document?.page ?? 0, of: count)
+        updatePageTabBarHeight()
+        placeTabs()
+    }
+
+    /// The names and the sheet shown, as the page has them after an edit.
+    private func readSheetNames() {
+        guard takesSheets, let document else { return }
+
+        webview.evaluateJavaScript("[odr.editing.sheetNames(), odr.getPage()]") {
+            [weak self, weak document] answer, _ in
+            guard let self, let document, document === self.document, document.sheetsShareOnePage,
+                let answer = answer as? [Any], answer.count == 2,
+                let names = answer[0] as? [String], !names.isEmpty
+            else { return }
+
+            let page = answer[1] as? Int ?? document.page
+            if names != document.pageNames || page != document.page {
+                document.sheetsChanged(names, page: page)
+            }
+        }
+    }
+
+    /// A new sheet behind the one shown, or that one moved or gone. Undo takes it back.
+    private func editSheet(_ edit: SheetTools.Edit) {
+        guard editToolBar.advancedEditing else {
+            if Features.advancedEditing {
+                showUnlockedEditing()
+            } else {
+                offerPro(.sheet)
+            }
+
+            return
+        }
+        guard let document else { return }
+
+        AnalyticsManager.shared.report("edit_sheet_\(edit)")
+
+        let page = document.page
+        switch edit {
+        case .add: run("odr.editing.insertSheet({ index: \(page + 1) })")
+        case .left: run("odr.editing.moveSheet({ sheet: \(page), index: \(page - 1) })")
+        case .right: run("odr.editing.moveSheet({ sheet: \(page), index: \(page + 1) })")
+        case .delete: run("odr.editing.removeSheet({ sheet: \(page) })")
+        }
+    }
+
+    /// Whether the caret is in a table of a text, which the page does not report.
+    private func findTable() {
+        guard editToolBar.layout == .text else { return }
+
+        let script = """
+            (function () {
+                var s = getSelection(), n = s && s.rangeCount ? s.getRangeAt(0).startContainer : null;
+                var e = n && (n.nodeType === 1 ? n : n.parentElement);
+                return !!(e && e.closest('table'));
+            })()
+            """
+        webview.evaluateJavaScript(script) { [weak self] inside, _ in
+            guard let self, self.editToolBar.layout == .text else { return }
+
+            self.editToolBar.isInTable = inside as? Bool ?? false
         }
     }
 
@@ -1344,11 +1504,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             run(
                 "odr.editing.format({ \(paintKey(of: tool)): \(selectionHasHighlight ? "null" : "'\(editToolBar.color(of: tool).hexString)'") })"
             )
-        case .markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw:
+        case .markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw, .markErase:
             pressMarker(tool, recolor: false)
         case .outdent, .indent:
-            guard let level = editToolBar.listLevel else { break }
-            run("odr.editing.format({ level: \(level + (tool == .indent ? 1 : -1)) })")
+            run("odr.editing.shiftIndent(\(tool == .outdent))")
+        case .restart:
+            run("odr.editing.format({ listStart: \(editToolBar.restartsNumbering == true ? "null" : "1") })")
+        case .draw, .erase:
+            pressPen(tool)
         case .picture:
             pickPicture()
         case .comment:
@@ -1435,8 +1598,37 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
+    /// Arms the pen or the eraser of a document, or puts it down where it is armed.
+    private func pressPen(_ tool: EditToolBar.Tool, keepsArmed: Bool = false) {
+        guard let name = tool.pageName else { return }
+
+        // the caret goes with the keyboard, which would stand over the page that is drawn on
+        let script = """
+            (function () {
+                var e = odr.editing, on = \(keepsArmed) || e.getTool() !== '\(name)';
+                e.setPen({ color: '\(editToolBar.color(of: .draw).hexString)', width: '2pt' });
+                e.setTool(on ? '\(name)' : null);
+                if (e.getTool() && document.activeElement) { document.activeElement.blur(); }
+                return e.getTool();
+            })()
+            """
+        webview.evaluateJavaScript(script) { [weak self] armed, error in
+            if let error {
+                CrashManager.shared.log(error)
+            }
+
+            self?.showArmedPen(armed as? String)
+        }
+    }
+
+    private func showArmedPen(_ armed: String?) {
+        for tool in [EditToolBar.Tool.draw, .erase] {
+            editToolBar.setPressed(tool, tool.pageName == armed)
+        }
+    }
+
     private func showArmedMarker(_ armed: String?) {
-        for tool in EditToolBar.Layout.pdf.tools {
+        for tool in EditToolBar.Layout.marks {
             editToolBar.setPressed(tool, tool.pageName != nil && tool.pageName == armed)
         }
     }
@@ -1448,6 +1640,17 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case (.textColor, .color(let hex?)):
             editToolBar.setColor(.textColor, UIColor(hex: hex))
             run("odr.editing.format({ color: '\(hex)' })")
+        case (.font, .font(let name)):
+            let quoted = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+            run("odr.editing.format({ font: '\(quoted)' })")
+        case (.listStyle, .listStyle(let style)):
+            // outside a list of its kind, the style starts one
+            let kind = style.format == nil ? "unordered" : "ordered"
+            let starts = !editToolBar.isPressed(style.format == nil ? .bullets : .numbering)
+            run("odr.editing.format({ \(starts ? "list: '\(kind)', " : "")listLabel: \(style.script) })")
+        case (.draw, .color(let hex?)):
+            editToolBar.setColor(.draw, UIColor(hex: hex))
+            pressPen(.draw, keepsArmed: true)
         case (.align, .align(let alignment)):
             run("odr.editing.format({ align: '\(alignment.rawValue)' })")
         case (.highlight, .color(let hex)), (.fill, .color(let hex)):
@@ -1971,14 +2174,30 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
+        let isWide = view.bounds.width >= EditToolBar.wideWidth
+        if isWide != isWideWindow {
+            isWideWindow = isWide
+            updateEditButtonRole()
+            updateToolBar()
+            placeTabs()
+        }
+
         layOutDocumentTitle()
     }
 
     /// Fit the title between the back button and trailing actions.
     private func layOutDocumentTitle() {
-        let buttons = (toolBar.items ?? []).filter { $0.image != nil }
+        let buttons = (toolBar.items ?? []).filter { $0.image != nil || $0.title != nil }
         let start = Self.toolBarButtonWidth + Self.toolBarTitleGap
-        let end = toolBar.bounds.width - CGFloat(buttons.count - 1) * Self.toolBarButtonWidth - Self.toolBarTitleGap
+        // the first is Back; a word takes its letters more than a glyph
+        let taken = buttons.dropFirst().reduce(0) { taken, item in
+            let word = item.image == nil ? item.title ?? "" : ""
+            let letters = (word as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .headline)]
+            )
+
+            return taken + max(Self.toolBarButtonWidth, letters.width + 40)
+        }
+        let end = toolBar.bounds.width - taken - Self.toolBarTitleGap
 
         documentTitleLabel.frame = CGRect(
             x: start, y: 0, width: max(0, end - start), height: toolBar.bounds.height)
@@ -1999,16 +2218,24 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Show edit actions while editing; hide search and title.
     private func updateToolBar() {
-        documentTitleLabel.isHidden = isEditingDocument
+        // a phone's bar has no room for the name beside the tools
+        documentTitleLabel.isHidden = isEditingDocument && !isWideWindow
+        // words in a wide window: the pen pressed again to stop is easy to miss
+        saveButton.image = isWideWindow ? nil : UIImage(systemName: "square.and.arrow.down")
+        saveButton.title = isWideWindow ? NSLocalizedString("action_edit_save", comment: "") : nil
         view.setNeedsLayout()
+
+        // a wide strip has undo and redo at its end; plain text has no strip
+        let historyInStrip = isWideWindow && editToolBar.layout != nil
 
         toolBar.items = toolBarItems.filter { item in
             if item === editButton || item === editButtonSpacer {
                 return canEdit
             }
-            if [undoButton, undoButtonSpacer, redoButton, redoButtonSpacer, saveButton, saveButtonSpacer]
-                .contains(item)
-            {
+            if [undoButton, undoButtonSpacer, redoButton, redoButtonSpacer].contains(item) {
+                return canEdit && isEditingDocument && !historyInStrip
+            }
+            if item === saveButton || item === saveButtonSpacer {
                 return canEdit && isEditingDocument
             }
             if item === searchButton || item === searchButtonSpacer {
@@ -2038,9 +2265,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Use the pencil for editing and PDF markup, with a distinct accessibility label.
     private func updateEditButtonRole() {
-        editButton.image = UIImage(systemName: "pencil")
-        editButton.accessibilityLabel = NSLocalizedString(canMark ? "mark_pdf" : "menu_edit", comment: "")
-        editButton.isSelected = isEditingDocument
+        let saysDone = isWideWindow && isEditingDocument
+        editButton.image = saysDone ? nil : UIImage(systemName: "pencil")
+        editButton.title = saysDone ? NSLocalizedString("edit_done", comment: "") : nil
+        editButton.accessibilityLabel =
+            saysDone ? nil : NSLocalizedString(canMark ? "mark_pdf" : "menu_edit", comment: "")
+        editButton.isSelected = isEditingDocument && !saysDone
         // dimmed rather than hidden, so the reader learns why it does not edit
         let locked = document?.isLockedByPassword == true
         editButton.tintColor = locked ? .tertiaryLabel : nil
@@ -2550,8 +2780,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             positionToRestore = nil
         }
         isGoingToPlace = false
-        // its first paint is at the page already
-        let page = positionToRestore?.place.pageToOpen
+        // its first paint is at the page already, or at the sheet
+        let page = doc.sheetsShareOnePage ? (doc.page > 0 ? doc.page : nil) : positionToRestore?.place.pageToOpen
+        if doc.sheetsShareOnePage {
+            // 1.57 and before had a page per sheet, so its place says no sheet
+            positionToRestore?.place.page = doc.page
+        }
 
         // the system gets the first go, with odrcore's page kept in reserve
         if systemDrawsItBetter(doc) {
@@ -2905,7 +3139,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     func documentEditingEnded(_ doc: Document) {
         run(
-            "if (window.odr) { if (odr.editing) { odr.editing.disable(); } if (odr.annotation) { odr.annotation.setTool(null); } }"
+            "if (window.odr) { if (odr.editing) { odr.editing.setTool(null); odr.editing.disable(); } if (odr.annotation) { odr.annotation.setTool(null); } }"
         )
         view.endEditing(true)
         isEditingDocument = false
@@ -2922,9 +3156,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         pageTabBar.titles = pageNames
         pageTabBar.selectedIndex = pageNames.isEmpty ? nil : doc.page
 
-        // a single page needs no tab to switch to
-        pageTabBar.isHidden = pageNames.count <= 1
-        updatePageTabBarHeight()
+        updateTabs()
+    }
+
+    func documentSheetChanged(_ doc: Document) {
+        readAloud.stop()
+        run("odr.setPage(\(doc.page))")
+        pageTabBar.selectedIndex = doc.page
+        updateTabs()
     }
 
     /// The tab bar scales with the text size, so its height is whatever it

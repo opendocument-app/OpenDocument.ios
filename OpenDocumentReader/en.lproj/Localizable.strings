@@ -300,9 +300,9 @@
 "edit_subscript" = "Subscript";
 "edit_bullets" = "Bullets";
 "edit_numbering" = "Numbering";
-"edit_indent" = "Increase list level";
-"edit_outdent" = "Decrease list level";
-"tool_group_lists" = "Lists";
+"edit_indent" = "More indent";
+"edit_outdent" = "Less indent";
+"tool_group_lists" = "Lists and indents";
 "tool_group_insert" = "Insert";
 "edit_insert_picture" = "Insert picture";
 "edit_insert_comment" = "Insert comment";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Delete";
 "sign_none_kept" = "No signature kept";
 "tool_group_pages" = "Pages";
-"page_rotate" = "Rotate page";
-"page_add" = "Add empty page after this one";
-"page_delete" = "Delete page";
+"page_rotate" = "Turn";
+"page_add" = "Blank page";
+"page_delete" = "Delete";
 "page_move_earlier" = "Move page up";
 "page_move_later" = "Move page down";
 "edit_refused_last_page" = "A PDF needs at least one of its own pages.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Restart numbering";
+"mark_eraser" = "Eraser";
+"tool_group_lines" = "Underline and strike out";
+"sheet_new" = "New sheet";
+"sheet_move_left" = "Move sheet left";
+"sheet_move_right" = "Move sheet right";
+"sheet_delete" = "Delete sheet";
+"edit_font" = "Font";
+"edit_list_style" = "Numbers or bullets";
+"tool_group_sheets" = "Sheets";
+"edit_done" = "Done";

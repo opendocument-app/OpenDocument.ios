@@ -299,9 +299,9 @@
 "edit_subscript" = "Podpisano";
 "edit_bullets" = "Označeni seznam";
 "edit_numbering" = "Oštevilčeni seznam";
-"edit_indent" = "Povečaj raven seznama";
-"edit_outdent" = "Zmanjšaj raven seznama";
-"tool_group_lists" = "Seznami";
+"edit_indent" = "Povečaj zamik";
+"edit_outdent" = "Zmanjšaj zamik";
+"tool_group_lists" = "Seznami in zamiki";
 "tool_group_insert" = "Vstavi";
 "edit_insert_picture" = "Vstavi sliko";
 "edit_insert_comment" = "Vstavi komentar";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Izbriši";
 "sign_none_kept" = "Ni ohranjenega podpisa";
 "tool_group_pages" = "Strani";
-"page_rotate" = "Zasukaj stran";
-"page_add" = "Dodaj prazno stran za to";
-"page_delete" = "Izbriši stran";
+"page_rotate" = "Zasukaj";
+"page_add" = "Prazna stran";
+"page_delete" = "Izbriši";
 "page_move_earlier" = "Premakni stran gor";
 "page_move_later" = "Premakni stran dol";
 "edit_refused_last_page" = "PDF mora imeti vsaj eno svojo stran.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Začni oštevilčevanje znova";
+"mark_eraser" = "Radirka";
+"tool_group_lines" = "Podčrtaj in prečrtaj";
+"sheet_new" = "Nov list";
+"sheet_move_left" = "Premakni list v levo";
+"sheet_move_right" = "Premakni list v desno";
+"sheet_delete" = "Izbriši list";
+"edit_font" = "Pisava";
+"edit_list_style" = "Številke ali oznake";
+"tool_group_sheets" = "Listi";
+"edit_done" = "Končano";

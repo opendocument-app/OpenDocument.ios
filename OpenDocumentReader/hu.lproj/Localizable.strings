@@ -300,9 +300,9 @@
 "edit_subscript" = "Alsó index";
 "edit_bullets" = "Felsorolásjelek";
 "edit_numbering" = "Számozás";
-"edit_indent" = "Listaszint növelése";
-"edit_outdent" = "Listaszint csökkentése";
-"tool_group_lists" = "Listák";
+"edit_indent" = "Behúzás növelése";
+"edit_outdent" = "Behúzás csökkentése";
+"tool_group_lists" = "Listák és behúzások";
 "tool_group_insert" = "Beszúrás";
 "edit_insert_picture" = "Kép beszúrása";
 "edit_insert_comment" = "Megjegyzés beszúrása";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Törlés";
 "sign_none_kept" = "Nincs megtartott aláírás";
 "tool_group_pages" = "Oldalak";
-"page_rotate" = "Oldal elforgatása";
-"page_add" = "Üres oldal hozzáadása ez után";
-"page_delete" = "Oldal törlése";
+"page_rotate" = "Elforgatás";
+"page_add" = "Üres oldal";
+"page_delete" = "Törlés";
 "page_move_earlier" = "Oldal mozgatása feljebb";
 "page_move_later" = "Oldal mozgatása lejjebb";
 "edit_refused_last_page" = "Egy PDF-nek legalább egy saját oldalt kell tartalmaznia.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Számozás újrakezdése";
+"mark_eraser" = "Radír";
+"tool_group_lines" = "Aláhúzás és áthúzás";
+"sheet_new" = "Új munkalap";
+"sheet_move_left" = "Munkalap mozgatása balra";
+"sheet_move_right" = "Munkalap mozgatása jobbra";
+"sheet_delete" = "Munkalap törlése";
+"edit_font" = "Betűtípus";
+"edit_list_style" = "Számok vagy felsorolásjelek";
+"tool_group_sheets" = "Munkalapok";
+"edit_done" = "Kész";

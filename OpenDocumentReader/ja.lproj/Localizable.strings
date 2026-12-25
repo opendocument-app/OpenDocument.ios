@@ -301,7 +301,7 @@
 "edit_numbering" = "番号付きリスト";
 "edit_indent" = "インデントを増やす";
 "edit_outdent" = "インデントを減らす";
-"tool_group_lists" = "リスト";
+"tool_group_lists" = "リストとインデント";
 "tool_group_insert" = "挿入";
 "edit_insert_picture" = "画像を挿入";
 "edit_insert_comment" = "コメントを挿入";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "削除";
 "sign_none_kept" = "保存した署名はありません";
 "tool_group_pages" = "ページ";
-"page_rotate" = "ページを回転";
-"page_add" = "このページの後に空白ページを追加";
-"page_delete" = "ページを削除";
+"page_rotate" = "回転";
+"page_add" = "空白ページ";
+"page_delete" = "削除";
 "page_move_earlier" = "ページを前へ移動";
 "page_move_later" = "ページを後ろへ移動";
 "edit_refused_last_page" = "PDF には元のページが少なくとも 1 ページ必要です。";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "番号を振り直す";
+"mark_eraser" = "消しゴム";
+"tool_group_lines" = "下線と取り消し線";
+"sheet_new" = "新しいシート";
+"sheet_move_left" = "シートを左へ移動";
+"sheet_move_right" = "シートを右へ移動";
+"sheet_delete" = "シートを削除";
+"edit_font" = "フォント";
+"edit_list_style" = "番号または記号";
+"tool_group_sheets" = "シート";
+"edit_done" = "完了";

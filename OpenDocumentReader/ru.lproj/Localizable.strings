@@ -301,7 +301,7 @@
 "edit_numbering" = "Нумерация";
 "edit_indent" = "Увеличить отступ";
 "edit_outdent" = "Уменьшить отступ";
-"tool_group_lists" = "Списки";
+"tool_group_lists" = "Списки и отступы";
 "tool_group_insert" = "Вставить";
 "edit_insert_picture" = "Вставить изображение";
 "edit_insert_comment" = "Вставить комментарий";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Удалить";
 "sign_none_kept" = "Подпись не сохранена";
 "tool_group_pages" = "Страницы";
-"page_rotate" = "Повернуть страницу";
-"page_add" = "Добавить пустую страницу после текущей";
-"page_delete" = "Удалить страницу";
+"page_rotate" = "Повернуть";
+"page_add" = "Пустая страница";
+"page_delete" = "Удалить";
 "page_move_earlier" = "Переместить страницу вверх";
 "page_move_later" = "Переместить страницу вниз";
 "edit_refused_last_page" = "В PDF должна остаться хотя бы одна его собственная страница.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Начать нумерацию заново";
+"mark_eraser" = "Ластик";
+"tool_group_lines" = "Подчеркнуть и зачеркнуть";
+"sheet_new" = "Новый лист";
+"sheet_move_left" = "Переместить лист влево";
+"sheet_move_right" = "Переместить лист вправо";
+"sheet_delete" = "Удалить лист";
+"edit_font" = "Шрифт";
+"edit_list_style" = "Номера или маркеры";
+"tool_group_sheets" = "Листы";
+"edit_done" = "Готово";

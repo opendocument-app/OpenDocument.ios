@@ -299,9 +299,9 @@
 "edit_subscript" = "下标";
 "edit_bullets" = "项目符号";
 "edit_numbering" = "编号";
-"edit_indent" = "增加列表级别";
-"edit_outdent" = "降低列表级别";
-"tool_group_lists" = "列表";
+"edit_indent" = "增加缩进";
+"edit_outdent" = "减少缩进";
+"tool_group_lists" = "列表和缩进";
 "tool_group_insert" = "插入";
 "edit_insert_picture" = "插入图片";
 "edit_insert_comment" = "插入批注";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "删除";
 "sign_none_kept" = "未保存签名";
 "tool_group_pages" = "页面";
-"page_rotate" = "旋转页面";
-"page_add" = "在此页后添加空白页";
-"page_delete" = "删除页面";
+"page_rotate" = "旋转";
+"page_add" = "空白页";
+"page_delete" = "删除";
 "page_move_earlier" = "上移页面";
 "page_move_later" = "下移页面";
 "edit_refused_last_page" = "PDF 至少需要保留一个原有页面。";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "重新开始编号";
+"mark_eraser" = "橡皮擦";
+"tool_group_lines" = "下划线和删除线";
+"sheet_new" = "新建工作表";
+"sheet_move_left" = "左移工作表";
+"sheet_move_right" = "右移工作表";
+"sheet_delete" = "删除工作表";
+"edit_font" = "字体";
+"edit_list_style" = "编号或项目符号";
+"tool_group_sheets" = "工作表";
+"edit_done" = "完成";

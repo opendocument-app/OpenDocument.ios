@@ -299,9 +299,9 @@
 "edit_subscript" = "Pedice";
 "edit_bullets" = "Elenco puntato";
 "edit_numbering" = "Elenco numerato";
-"edit_indent" = "Aumenta livello elenco";
-"edit_outdent" = "Riduci livello elenco";
-"tool_group_lists" = "Elenchi";
+"edit_indent" = "Aumenta rientro";
+"edit_outdent" = "Riduci rientro";
+"tool_group_lists" = "Elenchi e rientri";
 "tool_group_insert" = "Inserisci";
 "edit_insert_picture" = "Inserisci immagine";
 "edit_insert_comment" = "Inserisci commento";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Elimina";
 "sign_none_kept" = "Nessuna firma conservata";
 "tool_group_pages" = "Pagine";
-"page_rotate" = "Ruota pagina";
-"page_add" = "Aggiungi pagina vuota dopo questa";
-"page_delete" = "Elimina pagina";
+"page_rotate" = "Ruota";
+"page_add" = "Pagina vuota";
+"page_delete" = "Elimina";
 "page_move_earlier" = "Sposta pagina su";
 "page_move_later" = "Sposta pagina giù";
 "edit_refused_last_page" = "Un PDF deve avere almeno una delle sue pagine.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Ricomincia la numerazione";
+"mark_eraser" = "Gomma";
+"tool_group_lines" = "Sottolinea e barra";
+"sheet_new" = "Nuovo foglio";
+"sheet_move_left" = "Sposta foglio a sinistra";
+"sheet_move_right" = "Sposta foglio a destra";
+"sheet_delete" = "Elimina foglio";
+"edit_font" = "Carattere";
+"edit_list_style" = "Numeri o punti elenco";
+"tool_group_sheets" = "Fogli";
+"edit_done" = "Fine";

@@ -300,9 +300,9 @@
 "edit_subscript" = "Alaindeks";
 "edit_bullets" = "Täpploend";
 "edit_numbering" = "Nummerdus";
-"edit_indent" = "Suurenda loenditaset";
-"edit_outdent" = "Vähenda loenditaset";
-"tool_group_lists" = "Loendid";
+"edit_indent" = "Suurenda taanet";
+"edit_outdent" = "Vähenda taanet";
+"tool_group_lists" = "Loendid ja taanded";
 "tool_group_insert" = "Lisa";
 "edit_insert_picture" = "Lisa pilt";
 "edit_insert_comment" = "Lisa kommentaar";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Kustuta";
 "sign_none_kept" = "Allkirja ei hoita";
 "tool_group_pages" = "Lehed";
-"page_rotate" = "Pööra lehte";
-"page_add" = "Lisa selle järele tühi leht";
-"page_delete" = "Kustuta leht";
+"page_rotate" = "Pööra";
+"page_add" = "Tühi leht";
+"page_delete" = "Kustuta";
 "page_move_earlier" = "Liiguta leht üles";
 "page_move_later" = "Liiguta leht alla";
 "edit_refused_last_page" = "PDF-i enda lehtedest peab alles jääma vähemalt üks.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Alusta nummerdust uuesti";
+"mark_eraser" = "Kustutuskumm";
+"tool_group_lines" = "Allajoonimine ja läbikriipsutus";
+"sheet_new" = "Uus tööleht";
+"sheet_move_left" = "Liiguta tööleht vasakule";
+"sheet_move_right" = "Liiguta tööleht paremale";
+"sheet_delete" = "Kustuta tööleht";
+"edit_font" = "Font";
+"edit_list_style" = "Numbrid või täpid";
+"tool_group_sheets" = "Lehed";
+"edit_done" = "Valmis";
