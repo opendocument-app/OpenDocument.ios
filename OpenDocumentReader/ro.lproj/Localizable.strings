@@ -357,3 +357,10 @@
 "changes_restore" = "Restaurează";
 "changes_discard" = "Renunță";
 "original_changed" = "%@ s-a schimbat de atunci. Salvează o copie ca să le păstrezi pe amândouă.";
+
+/* Several files */
+"open_documents" = "Documente deschise";
+"open_another_file" = "Deschide alt fișier";
+"open_a_file" = "Deschide un fișier";
+"close_document" = "Închide";
+"side_by_side" = "Alăturat";

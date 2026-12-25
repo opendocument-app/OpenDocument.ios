@@ -106,6 +106,14 @@ final class AdSlot: NSObject, BannerViewDelegate {
         }
     }
 
+    /// Takes the banner along to the slot of another reader, without asking for a new one.
+    func move(to slot: UIView, from viewController: UIViewController) {
+        host = viewController
+        bannerView.rootViewController = viewController
+        bannerView.removeFromSuperview()
+        attach(to: slot)
+    }
+
     private func attach(to slot: UIView) {
         bannerView.translatesAutoresizingMaskIntoConstraints = false
 

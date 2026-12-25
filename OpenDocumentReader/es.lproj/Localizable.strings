@@ -356,3 +356,10 @@
 "changes_restore" = "Restaurar";
 "changes_discard" = "Descartar";
 "original_changed" = "%@ ha cambiado desde entonces. Guarda una copia para conservar ambos.";
+
+/* Several files */
+"open_documents" = "Documentos abiertos";
+"open_another_file" = "Abrir otro archivo";
+"open_a_file" = "Abrir un archivo";
+"close_document" = "Cerrar";
+"side_by_side" = "En paralelo";

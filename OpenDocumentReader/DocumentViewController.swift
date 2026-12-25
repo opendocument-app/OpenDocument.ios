@@ -133,8 +133,25 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The tabs stand under the bar on a phone, and under the page in a wide window.
     private var topTabConstraints: [NSLayoutConstraint] = []
     private var bottomTabConstraints: [NSLayoutConstraint] = []
+    /// The hidden tools keep their width, so the tabs go over them.
+    private lazy var tabsReachTheEdge = pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.trailingAnchor)
+    private lazy var tabsReachTheTools = pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.leadingAnchor)
     /// Whether the window is wide enough for undo and redo in the strip, and for words in the bar.
     private(set) var isWideWindow = false
+    /// Whether the page has a wide window for itself, not one half of it.
+    var isWidePage: Bool { isWideWindow && pageAreaInsets.leading == 0 && pageAreaInsets.trailing == 0 }
+    /// Where the page is: under the bar, and one half of a window with two documents.
+    let pageArea = UILayoutGuide()
+    private var pageAreaEdges: [NSLayoutConstraint] = []
+    private(set) var pageAreaInsets = NSDirectionalEdgeInsets.zero
+
+    /// The tabs of a wide window and the number of a phone - see DocumentViewController+Documents.
+    let documentTabs = DocumentTabs()
+    let documentNumber = DocumentNumber()
+    /// Runs once the edit is ready.
+    var whenEditIsReady: (() -> Void)?
+    /// The password prompt went away without an answer.
+    private var waitsForThePassword = false
 
     private(set) lazy var readAloud = ReadAloud(webview: webview)
 
@@ -557,7 +574,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The banner, and the consent form in front of it where no answer is on file. Once per
     /// reader: this runs again on every reappearance, and after "Support us with ads".
     func startAds() {
-        guard Features.showsAds, adSlot == nil else { return }
+        // one banner per screen: it belongs to the reader in front
+        guard Features.showsAds, adSlot == nil, isInFront, viewIfLoaded?.window != nil else { return }
 
         let slot = AdSlot()
         slot.onNoAd = { [weak self] in self?.showHouseAd() }
@@ -570,12 +588,29 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         slot.start(in: bannerSlot, from: self)
     }
 
+    /// Gives the banner to the reader that comes in front, as it is.
+    func handOverBanner(to other: DocumentViewController) {
+        guard let slot = adSlot, other !== self, other.adSlot == nil else { return }
+
+        adSlot = nil
+        other.adSlot = slot
+        slot.onNoAd = { [weak other] in other?.showHouseAd() }
+        slot.onAd = { [weak other] in other?.houseAdView.isHidden = true }
+        other.bannerSlot.isHidden = false
+        other.bannerSlotHeight.constant = other.bannerSlotShownHeight
+        slot.move(to: other.bannerSlot, from: other)
+        if !houseAdView.isHidden { other.showHouseAd() }
+        houseAdView.isHidden = true
+    }
+
     /// Whether a trial screen may go over the document: it has rendered, is not edited, and nothing
     /// else is over it.
     var isReadyForTrialScreen: Bool {
-        hasRenderedDocument && !isEditingDocument && document?.edit != true && !isPresenting
+        let outer = parent ?? self
+
+        return hasRenderedDocument && !isEditingDocument && document?.edit != true && !isPresenting
             && presentedViewController == nil
-            && !isBeingPresented && !isBeingDismissed && viewIfLoaded?.window != nil
+            && !outer.isBeingPresented && !outer.isBeingDismissed && viewIfLoaded?.window != nil
     }
 
     private func trialScreenMayBeDue() {
@@ -685,11 +720,20 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         searchBar.topAnchor.constraint(equalTo: barStack.bottomAnchor, constant: Self.toolBarMargin).isActive =
             true
 
+        view.addLayoutGuide(pageArea)
+        pageAreaEdges = [
+            pageArea.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor),
+            pageArea.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
+            pageArea.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ]
+        NSLayoutConstraint.activate(pageAreaEdges)
+
         view.addSubview(sheetTools)
         NSLayoutConstraint.activate([
-            pageTabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.leadingAnchor),
-            sheetTools.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            pageTabBar.leadingAnchor.constraint(equalTo: pageArea.leadingAnchor),
+            tabsReachTheEdge,
+            sheetTools.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor),
             sheetTools.topAnchor.constraint(equalTo: pageTabBar.topAnchor),
             sheetTools.bottomAnchor.constraint(equalTo: pageTabBar.bottomAnchor),
             pageTabBarHeight,
@@ -697,18 +741,18 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // outside the toolbar stack: below search, or below the page
         topTabConstraints = [
-            pageTabBar.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
+            pageTabBar.topAnchor.constraint(equalTo: pageArea.topAnchor),
             webview.topAnchor.constraint(equalTo: pageTabBar.bottomAnchor),
             webview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
         bottomTabConstraints = [
-            webview.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
+            webview.topAnchor.constraint(equalTo: pageArea.topAnchor),
             webview.bottomAnchor.constraint(equalTo: pageTabBar.topAnchor),
             pageTabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ]
         readingConstraints = [
-            webview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webview.leadingAnchor.constraint(equalTo: pageArea.leadingAnchor),
+            webview.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor),
         ]
         pageLeading = readingConstraints[0]
         NSLayoutConstraint.activate(readingConstraints + topTabConstraints)
@@ -725,6 +769,22 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             stopPresentingButton.leadingAnchor.constraint(
                 equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
         ])
+    }
+
+    /// How far down the bar reaches.
+    var barBottom: CGFloat { searchBar.frame.maxY }
+
+    /// Keeps the page off the window's edges, and `top` below the bar.
+    func setPageArea(leading: CGFloat, trailing: CGFloat, top: CGFloat) {
+        let insets = NSDirectionalEdgeInsets(top: top, leading: leading, bottom: 0, trailing: trailing)
+        guard insets != pageAreaInsets else { return }
+
+        let wasWide = isWidePage
+        pageAreaInsets = insets
+        pageAreaEdges[0].constant = leading
+        pageAreaEdges[1].constant = trailing
+        pageAreaEdges[2].constant = top
+        if wasWide != isWidePage { placeOverview() }
     }
 
     /// Under the page only where there are tabs: without them the page reaches the window's edge.
@@ -873,7 +933,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     override var keyCommands: [UIKeyCommand]? {
-        guard isPresenting else { return nil }
+        guard isPresenting else { return super.keyCommands }
 
         return [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(stopPresenting))]
     }
@@ -948,6 +1008,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         view.backgroundColor = presenting ? .black : readingBackground
 
         setNeedsStatusBarAppearanceUpdate()
+        documents?.layOut()
+        documents?.updateSystemBars()
         setNeedsUpdateOfHomeIndicatorAutoHidden()
         presentingViewController?.setNeedsUpdateOfHomeIndicatorAutoHidden()
         if #available(iOS 16.0, *) {
@@ -1425,6 +1487,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // a single page needs no tab to switch to, but a workbook takes a second sheet
         pageTabBar.isHidden = count <= 1 && !offersTools
         sheetTools.isHidden = !offersTools
+        (offersTools ? tabsReachTheEdge : tabsReachTheTools).isActive = false
+        (offersTools ? tabsReachTheTools : tabsReachTheEdge).isActive = true
         sheetTools.show(sheet: document?.page ?? 0, of: count)
         updatePageTabBarHeight()
         placeTabs()
@@ -1506,6 +1570,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func editSessionReady() {
         isEditSessionReady = true
         updateOverview()
+        if let run = whenEditIsReady {
+            whenEditIsReady = nil
+            DispatchQueue.main.async(execute: run)
+        }
 
         if ScreenshotMode.screen?.isEdit == true {
             ScreenshotMode.markReady(view)
@@ -1517,6 +1585,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private(set) var hasUnsavedEdits = false {
         didSet {
             saveButton.isEnabled = hasUnsavedEdits
+            if hasUnsavedEdits != oldValue { documents?.changed() }
         }
     }
 
@@ -2182,6 +2251,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// the name has to give way to them instead.
     private func setUpDocumentTitle() {
         toolBar.addSubview(documentTitleLabel)
+        setUpOpenDocuments()
 
         updateDocumentTitle()
     }
@@ -2206,6 +2276,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
 
         layOutDocumentTitle()
+        documents?.view.setNeedsLayout()
     }
 
     /// Fit the title between the back button and trailing actions.
@@ -2222,8 +2293,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
         let end = toolBar.bounds.width - taken - Self.toolBarTitleGap
 
-        documentTitleLabel.frame = CGRect(
-            x: start, y: 0, width: max(0, end - start), height: toolBar.bounds.height)
+        let room = CGRect(x: start, y: 0, width: max(0, end - start), height: toolBar.bounds.height)
+        documentTitleLabel.frame = room
+        layOutOpenDocuments(in: room)
     }
 
     /// What one button takes of the bar. From iOS 26 a glass capsule with air
@@ -2411,15 +2483,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Back and opening another document share the same choice. Cancel or a failed save
     /// keeps this document open and never starts the next one.
-    func requestClose(then finish: (() -> Void)? = nil) {
+    /// `goesHome`: Back leaves the other open documents behind, and a tab's cross shows the next.
+    func requestClose(goesHome: Bool = true, then finish: (() -> Void)? = nil) {
         if let sheet = presentedViewController {
-            sheet.dismiss(animated: false) { [weak self] in self?.requestClose(then: finish) }
+            sheet.dismiss(animated: false) { [weak self] in self?.requestClose(goesHome: goesHome, then: finish) }
 
             return
         }
 
         guard document?.edit == true, hasUnsavedEdits else {
-            closeCurrentDocument(then: finish)
+            closeCurrentDocument(goesHome: goesHome, then: finish)
 
             return
         }
@@ -2427,18 +2500,18 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         confirmLeavingEdits(
             save: {
                 self.saveContent { success in
-                    if success { self.closeCurrentDocument(then: finish) }
+                    if success { self.closeCurrentDocument(goesHome: goesHome, then: finish) }
                 }
             },
             discard: {
                 self.dropChanges()
-                self.closeCurrentDocument(then: finish)
+                self.closeCurrentDocument(goesHome: goesHome, then: finish)
             })
     }
 
     /// Close and release the document before dismissing the reader, so
     /// viewDidDisappear does not close it a second time.
-    private func closeCurrentDocument(then finish: (() -> Void)? = nil) {
+    private func closeCurrentDocument(goesHome: Bool = true, then finish: (() -> Void)? = nil) {
         rememberPosition()
         // a restored document that never got to its edit keeps its changes, as does one that failed
         if !hasGivenUp, document?.restored == nil || document?.edit == true { autosave?.settled() }
@@ -2450,8 +2523,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let browser = presentingViewController as? DocumentBrowserViewController
         // a file that never showed, or would not open, is no moment to ask for a rating
         let wasRead = hasRenderedDocument && !hasGivenUp
-        self.dismiss(animated: true) {
+        let closed = { (isHome: Bool) in
             finish?()
+            guard isHome else { return }
 
             // what waited for the document to close; the trial may end here too
             Trial.shared.refresh()
@@ -2460,6 +2534,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 StoreReviewHelper.noteDocumentRead()
                 browser?.askForReviewIfEarned()
             }
+        }
+        if let documents {
+            documents.closed(self, goesHome: goesHome, then: closed)
+        } else {
+            dismiss(animated: true) { closed(true) }
         }
     }
 
@@ -2546,7 +2625,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
 
         var sections: [UIMenuElement] = [file]
-        for group in [reading, look] where !group.isEmpty {
+        for group in [openDocumentsMenu(), reading, look] where !group.isEmpty {
             sections.append(UIMenu(options: .displayInline, children: group))
         }
         if document?.isTextDocument == true, !isEditingDocument {
@@ -3053,7 +3132,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// odrcore's page, held back while the system has the first go.
     private var corePageInReserve: URL?
 
+    /// The question went away with what came over it.
+    func askAgainForThePassword() {
+        if waitsForThePassword, presentedViewController == nil, let document { documentEncrypted(document) }
+    }
+
     func documentEncrypted(_ doc: Document) {
+        // asked once it is in front
+        waitsForThePassword = true
+        guard isInFront else { return }
+
         // the document is opened before this controller is presented, so the
         // first attempt has nothing to present the prompt on
         if viewIfLoaded?.window == nil {
@@ -3081,6 +3169,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             UIAlertAction(
                 title: NSLocalizedString("ok", comment: ""), style: .default,
                 handler: { [weak self, weak alert] _ in
+                    self?.waitsForThePassword = false
                     self?.document?.password = alert?.textFields?.first?.text ?? ""
                 }))
 
@@ -3138,9 +3227,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // taken before the dismiss, which is what takes this controller off it
         let host = presentingViewController
+        let documents = documents
 
-        closeCurrentDocument {
-            (host ?? self).presentFailure(outcome)
+        closeCurrentDocument(goesHome: documents.map { $0.documents.count < 2 } ?? true) {
+            (documents?.failureHost ?? host ?? self).presentFailure(outcome)
         }
     }
 
@@ -3201,6 +3291,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     func documentPagesChanged(_ doc: Document) {
+        waitsForThePassword = false
+        documents?.changed()
         let pageNames = doc.pageNames ?? []
 
         pageTabBar.titles = pageNames

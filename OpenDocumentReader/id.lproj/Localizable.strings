@@ -357,3 +357,10 @@
 "changes_restore" = "Pulihkan";
 "changes_discard" = "Buang";
 "original_changed" = "%@ telah berubah sejak saat itu. Simpan salinan agar keduanya tetap ada.";
+
+/* Several files */
+"open_documents" = "Dokumen terbuka";
+"open_another_file" = "Buka file lain";
+"open_a_file" = "Buka file";
+"close_document" = "Tutup";
+"side_by_side" = "Berdampingan";

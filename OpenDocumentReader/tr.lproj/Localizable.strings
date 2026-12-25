@@ -356,3 +356,10 @@
 "changes_restore" = "Geri yükle";
 "changes_discard" = "Vazgeç";
 "original_changed" = "%@ o zamandan beri değişti. İkisini de korumak için bir kopya kaydedin.";
+
+/* Several files */
+"open_documents" = "Açık belgeler";
+"open_another_file" = "Başka dosya aç";
+"open_a_file" = "Dosya aç";
+"close_document" = "Kapat";
+"side_by_side" = "Yan yana";

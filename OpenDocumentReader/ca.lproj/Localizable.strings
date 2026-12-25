@@ -356,3 +356,10 @@
 "changes_restore" = "Restaura";
 "changes_discard" = "Descarta";
 "original_changed" = "%@ ha canviat des de llavors. Desa una còpia per conservar tots dos.";
+
+/* Several files */
+"open_documents" = "Documents oberts";
+"open_another_file" = "Obre un altre fitxer";
+"open_a_file" = "Obre un fitxer";
+"close_document" = "Tanca";
+"side_by_side" = "De costat";

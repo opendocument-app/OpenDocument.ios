@@ -357,3 +357,10 @@
 "changes_restore" = "Επαναφορά";
 "changes_discard" = "Απόρριψη";
 "original_changed" = "Το %@ έχει αλλάξει από τότε. Αποθηκεύστε ένα αντίγραφο για να κρατήσετε και τα δύο.";
+
+/* Several files */
+"open_documents" = "Ανοιχτά έγγραφα";
+"open_another_file" = "Άνοιγμα άλλου αρχείου";
+"open_a_file" = "Άνοιγμα αρχείου";
+"close_document" = "Κλείσιμο";
+"side_by_side" = "Δίπλα δίπλα";

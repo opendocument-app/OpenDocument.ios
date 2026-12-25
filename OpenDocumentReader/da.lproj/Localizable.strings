@@ -356,3 +356,10 @@
 "changes_restore" = "Gendan";
 "changes_discard" = "Kassér";
 "original_changed" = "%@ er ændret siden da. Gem en kopi for at beholde begge.";
+
+/* Several files */
+"open_documents" = "Åbne dokumenter";
+"open_another_file" = "Åbn en anden fil";
+"open_a_file" = "Åbn en fil";
+"close_document" = "Luk";
+"side_by_side" = "Side om side";

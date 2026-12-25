@@ -114,6 +114,15 @@ file with a password is only ever kept encrypted. What a stopped app left is
 offered in the browser and in the reader; `Document.restored` is then what the
 document reads from, while Save still goes to its own file.
 
+## Several open documents
+
+`DocumentsViewController` holds the open documents over the browser, each with a
+reader (`DocumentViewController`) of its own. The one touched last is in front:
+it has the bar, the keys and the banner. Side by side, both readers fill the
+window and each keeps its page in its half. Readers that are not shown may go to
+free memory; `OpenDocument` brings them back, with their edits from a checkpoint.
+The list survives a restart in `open-documents.json`.
+
 ## Search
 
 The search bar calls `odr.search`, and the page sends the count back as

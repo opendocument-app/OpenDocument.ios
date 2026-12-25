@@ -356,3 +356,10 @@
 "changes_restore" = "恢复";
 "changes_discard" = "放弃";
 "original_changed" = "%@ 此后已被更改。请保存副本以保留两者。";
+
+/* Several files */
+"open_documents" = "打开的文档";
+"open_another_file" = "打开另一个文件";
+"open_a_file" = "打开文件";
+"close_document" = "关闭";
+"side_by_side" = "并排显示";

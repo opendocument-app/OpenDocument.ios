@@ -357,3 +357,10 @@
 "changes_restore" = "Herstellen";
 "changes_discard" = "Verwerpen";
 "original_changed" = "%@ is sindsdien gewijzigd. Sla een kopie op om beide te bewaren.";
+
+/* Several files */
+"open_documents" = "Geopende documenten";
+"open_another_file" = "Nog een bestand openen";
+"open_a_file" = "Bestand openen";
+"close_document" = "Sluiten";
+"side_by_side" = "Naast elkaar";

@@ -357,3 +357,10 @@
 "changes_restore" = "Taasta";
 "changes_discard" = "Loobu";
 "original_changed" = "Fail %@ on vahepeal muutunud. Mõlema alleshoidmiseks salvesta koopia.";
+
+/* Several files */
+"open_documents" = "Avatud dokumendid";
+"open_another_file" = "Ava veel üks fail";
+"open_a_file" = "Ava fail";
+"close_document" = "Sulge";
+"side_by_side" = "Kõrvuti";

@@ -356,3 +356,10 @@
 "changes_restore" = "Athchóirigh";
 "changes_discard" = "Caith uait";
 "original_changed" = "Tá %@ athraithe ó shin. Sábháil cóip chun an dá cheann a choinneáil.";
+
+/* Several files */
+"open_documents" = "Doiciméid oscailte";
+"open_another_file" = "Oscail comhad eile";
+"open_a_file" = "Oscail comhad";
+"close_document" = "Dún";
+"side_by_side" = "Taobh le taobh";

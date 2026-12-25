@@ -356,3 +356,10 @@
 "changes_restore" = "Obnovi";
 "changes_discard" = "Zavrzi";
 "original_changed" = "Datoteka %@ se je od takrat spremenila. Shranite kopijo, da ohranite oboje.";
+
+/* Several files */
+"open_documents" = "Odprti dokumenti";
+"open_another_file" = "Odpri drugo datoteko";
+"open_a_file" = "Odpri datoteko";
+"close_document" = "Zapri";
+"side_by_side" = "Drug ob drugem";

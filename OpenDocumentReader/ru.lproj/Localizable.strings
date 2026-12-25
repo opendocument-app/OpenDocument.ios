@@ -356,3 +356,10 @@
 "changes_restore" = "Восстановить";
 "changes_discard" = "Отбросить";
 "original_changed" = "Файл %@ с тех пор изменился. Сохраните копию, чтобы не потерять ни одну версию.";
+
+/* Several files */
+"open_documents" = "Открытые документы";
+"open_another_file" = "Открыть ещё один файл";
+"open_a_file" = "Открыть файл";
+"close_document" = "Закрыть";
+"side_by_side" = "Рядом";

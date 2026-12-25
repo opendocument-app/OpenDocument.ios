@@ -357,3 +357,10 @@
 "changes_restore" = "Visszaállítás";
 "changes_discard" = "Elvetés";
 "original_changed" = "A(z) %@ azóta megváltozott. Mentsen másolatot, hogy mindkettő megmaradjon.";
+
+/* Several files */
+"open_documents" = "Megnyitott dokumentumok";
+"open_another_file" = "Másik fájl megnyitása";
+"open_a_file" = "Fájl megnyitása";
+"close_document" = "Bezárás";
+"side_by_side" = "Egymás mellett";

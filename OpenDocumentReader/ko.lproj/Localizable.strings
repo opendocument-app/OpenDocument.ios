@@ -357,3 +357,10 @@
 "changes_restore" = "복원";
 "changes_discard" = "버리기";
 "original_changed" = "%@ 파일이 그 후 변경되었습니다. 둘 다 유지하려면 사본을 저장하세요.";
+
+/* Several files */
+"open_documents" = "열린 문서";
+"open_another_file" = "다른 파일 열기";
+"open_a_file" = "파일 열기";
+"close_document" = "닫기";
+"side_by_side" = "나란히 보기";

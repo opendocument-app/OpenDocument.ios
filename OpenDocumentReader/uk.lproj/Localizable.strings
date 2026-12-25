@@ -357,3 +357,10 @@
 "changes_restore" = "Відновити";
 "changes_discard" = "Відкинути";
 "original_changed" = "Файл %@ відтоді змінився. Збережіть копію, щоб не втратити жодної версії.";
+
+/* Several files */
+"open_documents" = "Відкриті документи";
+"open_another_file" = "Відкрити інший файл";
+"open_a_file" = "Відкрити файл";
+"close_document" = "Закрити";
+"side_by_side" = "Поруч";
