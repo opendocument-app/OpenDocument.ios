@@ -97,20 +97,20 @@
 "edit_text_color" = "Colore del testo";
 "edit_highlight" = "Evidenzia";
 "edit_font_size" = "Dimensione del testo";
-"edit_fill" = "Colore di riempimento";
+"edit_fill" = "Riempimento";
 "edit_align" = "Allinea";
-"edit_align_left" = "Sinistra";
+"edit_align_left" = "Allinea a sinistra";
 "edit_align_center" = "Centro";
-"edit_align_right" = "Destra";
+"edit_align_right" = "Allinea a destra";
 "edit_align_justify" = "Giustificato";
 "edit_rows" = "Righe";
 "edit_columns" = "Colonne";
-"edit_insert_rows_above" = "Inserisci riga sopra";
-"edit_insert_rows_below" = "Inserisci riga sotto";
-"edit_delete_rows" = "Elimina riga";
-"edit_insert_columns_left" = "Inserisci colonna a sinistra";
-"edit_insert_columns_right" = "Inserisci colonna a destra";
-"edit_delete_columns" = "Elimina colonna";
+"edit_insert_rows_above" = "Inserisci righe sopra";
+"edit_insert_rows_below" = "Inserisci righe sotto";
+"edit_delete_rows" = "Elimina righe";
+"edit_insert_columns_left" = "Inserisci colonne a sinistra";
+"edit_insert_columns_right" = "Inserisci colonne a destra";
+"edit_delete_columns" = "Elimina colonne";
 "edit_undo" = "Annulla";
 "edit_redo" = "Ripeti";
 "edit_frame_prompt" = "Tocca per aggiungere testo";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funzione Pro";
-"pro_feature_formatting" = "Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, tabelle, commenti e paragrafi nuovi o uniti sono funzioni Pro. L'evidenziatore è gratuito.";
+"pro_feature_formatting" = "Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, tabelle, commenti, disegno e paragrafi nuovi o uniti sono funzioni Pro. L'evidenziatore è gratuito.";
 "pro_feature_pdf" = "Sottolineare, barrare, disegnare e firmare su un PDF, oltre a ruotare, spostare, aggiungere o eliminare pagine, sono funzioni Pro. L'evidenziatore è gratuito.";
-"pro_feature_sheet" = "Grassetto, corsivo, colori, dimensione del testo, allineamento, formule e l'inserimento o l'eliminazione di righe e colonne sono funzioni Pro. Il riempimento è gratuito.";
+"pro_feature_sheet" = "Grassetto, corsivo, colori, dimensione del testo, allineamento, formule, disegno e modifica di righe, colonne e fogli sono funzioni Pro. Il riempimento è gratuito.";
 "not_now" = "Non ora";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Termina la presentazione";
 "menu_page_by_page" = "Pagina per pagina";
 "tool_group_slides" = "Diapositive";
-"tool_add_slide" = "Aggiungi diapositiva dopo questa";
+"tool_add_slide" = "Nuova diapositiva";
 "tool_delete_slide" = "Elimina diapositiva";
 "tool_move_slide_earlier" = "Sposta diapositiva su";
 "tool_move_slide_later" = "Sposta diapositiva giù";
-"tool_add_text_box" = "Aggiungi casella di testo";
+"tool_add_text_box" = "Casella di testo";
 "slide_layout_title" = "Layout della nuova diapositiva";
-"pro_feature_slides" = "Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, paragrafi nuovi o uniti e l'aggiunta, l'eliminazione o lo spostamento di diapositive sono funzioni Pro. L'evidenziatore è gratuito.";
+"pro_feature_slides" = "Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, disegno, paragrafi nuovi o uniti e aggiunta, eliminazione o spostamento di diapositive sono funzioni Pro. L'evidenziatore è gratuito.";
 "edit_refused_last_slide" = "Una presentazione deve avere almeno una diapositiva.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "L'app è stata aggiornata";
@@ -303,9 +303,9 @@
 "edit_outdent" = "Riduci rientro";
 "tool_group_lists" = "Elenchi e rientri";
 "tool_group_insert" = "Inserisci";
-"edit_insert_picture" = "Inserisci immagine";
-"edit_insert_comment" = "Inserisci commento";
-"edit_insert_table" = "Inserisci tabella";
+"edit_insert_picture" = "Immagine";
+"edit_insert_comment" = "Commento";
+"edit_insert_table" = "Tabella";
 "edit_delete_table" = "Elimina tabella";
 "comment_text" = "Commento";
 "comment_author" = "Il tuo nome";

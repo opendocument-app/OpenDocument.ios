@@ -97,20 +97,20 @@
 "edit_text_color" = "Color del texto";
 "edit_highlight" = "Resaltar";
 "edit_font_size" = "Tamaño del texto";
-"edit_fill" = "Color de relleno";
+"edit_fill" = "Relleno";
 "edit_align" = "Alinear";
-"edit_align_left" = "Izquierda";
+"edit_align_left" = "Alinear a la izquierda";
 "edit_align_center" = "Centro";
-"edit_align_right" = "Derecha";
+"edit_align_right" = "Alinear a la derecha";
 "edit_align_justify" = "Justificado";
 "edit_rows" = "Filas";
 "edit_columns" = "Columnas";
-"edit_insert_rows_above" = "Insertar fila encima";
-"edit_insert_rows_below" = "Insertar fila debajo";
-"edit_delete_rows" = "Eliminar fila";
-"edit_insert_columns_left" = "Insertar columna a la izquierda";
-"edit_insert_columns_right" = "Insertar columna a la derecha";
-"edit_delete_columns" = "Eliminar columna";
+"edit_insert_rows_above" = "Insertar filas encima";
+"edit_insert_rows_below" = "Insertar filas debajo";
+"edit_delete_rows" = "Eliminar filas";
+"edit_insert_columns_left" = "Insertar columnas a la izquierda";
+"edit_insert_columns_right" = "Insertar columnas a la derecha";
+"edit_delete_columns" = "Eliminar columnas";
 "edit_undo" = "Deshacer";
 "edit_redo" = "Rehacer";
 "edit_frame_prompt" = "Toque para añadir texto";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Función Pro";
-"pro_feature_formatting" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, las tablas, los comentarios y crear o unir párrafos son funciones Pro. El resaltador es gratuito.";
+"pro_feature_formatting" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, las tablas, los comentarios, el dibujo y crear o unir párrafos son funciones Pro. El resaltador es gratuito.";
 "pro_feature_pdf" = "Subrayar, tachar, dibujar y firmar en un PDF, así como girar, mover, añadir o eliminar páginas, son funciones Pro. El resaltador es gratuito.";
-"pro_feature_sheet" = "La negrita, la cursiva, los colores, el tamaño del texto, la alineación, las fórmulas y la inserción o eliminación de filas y columnas son funciones Pro. El relleno es gratuito.";
+"pro_feature_sheet" = "La negrita, la cursiva, los colores, el tamaño del texto, la alineación, las fórmulas, el dibujo y modificar filas, columnas y hojas son funciones Pro. El relleno es gratuito.";
 "not_now" = "Ahora no";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Finalizar la presentación";
 "menu_page_by_page" = "Página a página";
 "tool_group_slides" = "Diapositivas";
-"tool_add_slide" = "Añadir diapositiva después de esta";
+"tool_add_slide" = "Nueva diapositiva";
 "tool_delete_slide" = "Eliminar diapositiva";
 "tool_move_slide_earlier" = "Subir diapositiva";
 "tool_move_slide_later" = "Bajar diapositiva";
-"tool_add_text_box" = "Añadir cuadro de texto";
+"tool_add_text_box" = "Cuadro de texto";
 "slide_layout_title" = "Diseño de la nueva diapositiva";
-"pro_feature_slides" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.";
+"pro_feature_slides" = "La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, el dibujo, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.";
 "edit_refused_last_slide" = "Una presentación necesita al menos una diapositiva.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "La aplicación se ha actualizado";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Superíndice";
 "edit_subscript" = "Subíndice";
-"edit_bullets" = "Viñetas";
-"edit_numbering" = "Numeración";
+"edit_bullets" = "Lista con viñetas";
+"edit_numbering" = "Lista numerada";
 "edit_indent" = "Aumentar sangría";
 "edit_outdent" = "Reducir sangría";
 "tool_group_lists" = "Listas y sangrías";
 "tool_group_insert" = "Insertar";
-"edit_insert_picture" = "Insertar imagen";
-"edit_insert_comment" = "Insertar comentario";
-"edit_insert_table" = "Insertar tabla";
+"edit_insert_picture" = "Imagen";
+"edit_insert_comment" = "Comentario";
+"edit_insert_table" = "Tabla";
 "edit_delete_table" = "Eliminar tabla";
 "comment_text" = "Comentario";
 "comment_author" = "Su nombre";

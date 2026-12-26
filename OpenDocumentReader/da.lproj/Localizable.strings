@@ -97,20 +97,20 @@
 "edit_text_color" = "Tekstfarve";
 "edit_highlight" = "Fremhæv";
 "edit_font_size" = "Tekststørrelse";
-"edit_fill" = "Fyldfarve";
+"edit_fill" = "Fyld";
 "edit_align" = "Juster";
-"edit_align_left" = "Venstre";
+"edit_align_left" = "Venstrejuster";
 "edit_align_center" = "Centreret";
-"edit_align_right" = "Højre";
+"edit_align_right" = "Højrejuster";
 "edit_align_justify" = "Lige margener";
 "edit_rows" = "Rækker";
 "edit_columns" = "Kolonner";
-"edit_insert_rows_above" = "Indsæt række over";
-"edit_insert_rows_below" = "Indsæt række under";
-"edit_delete_rows" = "Slet række";
-"edit_insert_columns_left" = "Indsæt kolonne til venstre";
-"edit_insert_columns_right" = "Indsæt kolonne til højre";
-"edit_delete_columns" = "Slet kolonne";
+"edit_insert_rows_above" = "Indsæt rækker ovenover";
+"edit_insert_rows_below" = "Indsæt rækker nedenunder";
+"edit_delete_rows" = "Slet rækker";
+"edit_insert_columns_left" = "Indsæt kolonner til venstre";
+"edit_insert_columns_right" = "Indsæt kolonner til højre";
+"edit_delete_columns" = "Slet kolonner";
 "edit_undo" = "Fortryd";
 "edit_redo" = "Gentag";
 "edit_frame_prompt" = "Tryk for at tilføje tekst";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro-funktion";
-"pro_feature_formatting" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, tabeller, kommentarer samt nye eller sammenlagte afsnit er Pro-funktioner. Fremhævning er gratis.";
+"pro_feature_formatting" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, tabeller, kommentarer, tegning og nye eller sammenføjede afsnit er Pro-funktioner. Fremhævning er gratis.";
 "pro_feature_pdf" = "Understregning, gennemstregning, tegning og underskrift på en PDF samt rotation, flytning, tilføjelse og sletning af sider er Pro-funktioner. Fremhævning er gratis.";
-"pro_feature_sheet" = "Fed, kursiv, farver, tekststørrelse, justering, formler samt indsættelse og sletning af rækker og kolonner er Pro-funktioner. Fyld er gratis.";
+"pro_feature_sheet" = "Fed, kursiv, farver, tekststørrelse, justering, formler, tegning og ændring af rækker, kolonner og ark er Pro-funktioner. Fyldfarve er gratis.";
 "not_now" = "Ikke nu";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Afslut præsentationen";
 "menu_page_by_page" = "Side for side";
 "tool_group_slides" = "Dias";
-"tool_add_slide" = "Tilføj dias efter dette";
+"tool_add_slide" = "Nyt dias";
 "tool_delete_slide" = "Slet dias";
 "tool_move_slide_earlier" = "Flyt dias op";
 "tool_move_slide_later" = "Flyt dias ned";
-"tool_add_text_box" = "Tilføj tekstfelt";
+"tool_add_text_box" = "Tekstfelt";
 "slide_layout_title" = "Layout til det nye dias";
-"pro_feature_slides" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, nye eller sammenlagte afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.";
+"pro_feature_slides" = "Fed, kursiv, farver, tekststørrelse, lister, billeder, tegning, nye eller sammenføjede afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.";
 "edit_refused_last_slide" = "En præsentation skal have mindst ét dias.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Appen er blevet opdateret";
@@ -298,14 +298,14 @@
 "edit_superscript" = "Hævet skrift";
 "edit_subscript" = "Sænket skrift";
 "edit_bullets" = "Punktopstilling";
-"edit_numbering" = "Nummerering";
+"edit_numbering" = "Nummereret liste";
 "edit_indent" = "Større indrykning";
 "edit_outdent" = "Mindre indrykning";
 "tool_group_lists" = "Lister og indrykning";
 "tool_group_insert" = "Indsæt";
-"edit_insert_picture" = "Indsæt billede";
-"edit_insert_comment" = "Indsæt kommentar";
-"edit_insert_table" = "Indsæt tabel";
+"edit_insert_picture" = "Billede";
+"edit_insert_comment" = "Kommentar";
+"edit_insert_table" = "Tabel";
 "edit_delete_table" = "Slet tabel";
 "comment_text" = "Kommentar";
 "comment_author" = "Dit navn";

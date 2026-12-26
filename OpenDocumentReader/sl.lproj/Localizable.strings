@@ -97,20 +97,20 @@
 "edit_text_color" = "Barva besedila";
 "edit_highlight" = "Označevanje";
 "edit_font_size" = "Velikost besedila";
-"edit_fill" = "Barva polnila";
+"edit_fill" = "Polnilo";
 "edit_align" = "Poravnaj";
-"edit_align_left" = "Levo";
+"edit_align_left" = "Poravnaj levo";
 "edit_align_center" = "Sredinsko";
-"edit_align_right" = "Desno";
+"edit_align_right" = "Poravnaj desno";
 "edit_align_justify" = "Obojestransko";
 "edit_rows" = "Vrstice";
 "edit_columns" = "Stolpci";
-"edit_insert_rows_above" = "Vstavi vrstico zgoraj";
-"edit_insert_rows_below" = "Vstavi vrstico spodaj";
-"edit_delete_rows" = "Izbriši vrstico";
-"edit_insert_columns_left" = "Vstavi stolpec levo";
-"edit_insert_columns_right" = "Vstavi stolpec desno";
-"edit_delete_columns" = "Izbriši stolpec";
+"edit_insert_rows_above" = "Vstavi vrstice zgoraj";
+"edit_insert_rows_below" = "Vstavi vrstice spodaj";
+"edit_delete_rows" = "Izbriši vrstice";
+"edit_insert_columns_left" = "Vstavi stolpce levo";
+"edit_insert_columns_right" = "Vstavi stolpce desno";
+"edit_delete_columns" = "Izbriši stolpce";
 "edit_undo" = "Razveljavi";
 "edit_redo" = "Ponovi";
 "edit_frame_prompt" = "Tapnite za dodajanje besedila";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funkcija Pro";
-"pro_feature_formatting" = "Krepko, ležeče, barve, velikost besedila, seznami, slike, tabele, komentarji ter novi ali združeni odstavki so funkcije Pro. Označevanje je brezplačno.";
+"pro_feature_formatting" = "Krepko, ležeče, barve, velikost besedila, seznami, slike, tabele, komentarji, risanje ter novi ali združeni odstavki so funkcije Pro. Označevanje je brezplačno.";
 "pro_feature_pdf" = "Podčrtovanje, prečrtovanje, risanje in podpisovanje v PDF-ju ter sukanje, premikanje, dodajanje in brisanje strani so funkcije Pro. Označevanje je brezplačno.";
-"pro_feature_sheet" = "Krepko, ležeče, barve, velikost besedila, poravnava, formule ter vstavljanje in brisanje vrstic in stolpcev so funkcije Pro. Polnilo je brezplačno.";
+"pro_feature_sheet" = "Krepko, ležeče, barve, velikost besedila, poravnava, formule, risanje ter spreminjanje vrstic, stolpcev in listov so funkcije Pro. Polnilo je brezplačno.";
 "not_now" = "Ne zdaj";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Končaj predstavitev";
 "menu_page_by_page" = "Stran za stranjo";
 "tool_group_slides" = "Diapozitivi";
-"tool_add_slide" = "Dodaj diapozitiv za tem";
+"tool_add_slide" = "Nov diapozitiv";
 "tool_delete_slide" = "Izbriši diapozitiv";
 "tool_move_slide_earlier" = "Premakni diapozitiv gor";
 "tool_move_slide_later" = "Premakni diapozitiv dol";
-"tool_add_text_box" = "Dodaj besedilno polje";
+"tool_add_text_box" = "Besedilno polje";
 "slide_layout_title" = "Postavitev novega diapozitiva";
-"pro_feature_slides" = "Krepko, ležeče, barve, velikost besedila, seznami, slike, novi ali združeni odstavki ter dodajanje, brisanje in premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.";
+"pro_feature_slides" = "Krepko, ležeče, barve, velikost besedila, seznami, slike, risanje, novi ali združeni odstavki ter dodajanje, brisanje ali premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.";
 "edit_refused_last_slide" = "Predstavitev mora imeti vsaj en diapozitiv.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikacija je posodobljena";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Nadpisano";
 "edit_subscript" = "Podpisano";
-"edit_bullets" = "Označeni seznam";
-"edit_numbering" = "Oštevilčeni seznam";
+"edit_bullets" = "Seznam z oznakami";
+"edit_numbering" = "Oštevilčen seznam";
 "edit_indent" = "Povečaj zamik";
 "edit_outdent" = "Zmanjšaj zamik";
 "tool_group_lists" = "Seznami in zamiki";
 "tool_group_insert" = "Vstavi";
-"edit_insert_picture" = "Vstavi sliko";
-"edit_insert_comment" = "Vstavi komentar";
-"edit_insert_table" = "Vstavi tabelo";
+"edit_insert_picture" = "Slika";
+"edit_insert_comment" = "Komentar";
+"edit_insert_table" = "Tabela";
 "edit_delete_table" = "Izbriši tabelo";
 "comment_text" = "Komentar";
 "comment_author" = "Vaše ime";

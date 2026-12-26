@@ -97,20 +97,20 @@
 "edit_text_color" = "Textfarbe";
 "edit_highlight" = "Hervorheben";
 "edit_font_size" = "Textgröße";
-"edit_fill" = "Füllfarbe";
+"edit_fill" = "Füllung";
 "edit_align" = "Ausrichten";
-"edit_align_left" = "Links";
+"edit_align_left" = "Linksbündig";
 "edit_align_center" = "Zentriert";
-"edit_align_right" = "Rechts";
+"edit_align_right" = "Rechtsbündig";
 "edit_align_justify" = "Blocksatz";
 "edit_rows" = "Zeilen";
 "edit_columns" = "Spalten";
-"edit_insert_rows_above" = "Zeile oberhalb einfügen";
-"edit_insert_rows_below" = "Zeile unterhalb einfügen";
-"edit_delete_rows" = "Zeile löschen";
-"edit_insert_columns_left" = "Spalte links einfügen";
-"edit_insert_columns_right" = "Spalte rechts einfügen";
-"edit_delete_columns" = "Spalte löschen";
+"edit_insert_rows_above" = "Zeilen oberhalb einfügen";
+"edit_insert_rows_below" = "Zeilen unterhalb einfügen";
+"edit_delete_rows" = "Zeilen löschen";
+"edit_insert_columns_left" = "Spalten links einfügen";
+"edit_insert_columns_right" = "Spalten rechts einfügen";
+"edit_delete_columns" = "Spalten löschen";
 "edit_undo" = "Rückgängig";
 "edit_redo" = "Wiederholen";
 "edit_frame_prompt" = "Tippen, um Text hinzuzufügen";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro-Funktion";
-"pro_feature_formatting" = "Fett, kursiv, Farben, Textgröße, Listen, Bilder, Tabellen, Kommentare sowie neue oder verbundene Absätze sind Pro-Funktionen. Der Textmarker ist kostenlos.";
+"pro_feature_formatting" = "Fett, Kursiv, Farben, Schriftgröße, Listen, Bilder, Tabellen, Kommentare, Zeichnen sowie neue oder zusammengefügte Absätze sind Pro-Funktionen. Der Textmarker ist kostenlos.";
 "pro_feature_pdf" = "Unterstreichen, Durchstreichen, Zeichnen und Unterschreiben in einem PDF sowie das Drehen, Verschieben, Hinzufügen oder Löschen von Seiten sind Pro-Funktionen. Der Textmarker ist kostenlos.";
-"pro_feature_sheet" = "Fett, kursiv, Farben, Textgröße, Ausrichtung, Formeln sowie das Einfügen oder Löschen von Zeilen und Spalten sind Pro-Funktionen. Die Füllfarbe ist kostenlos.";
+"pro_feature_sheet" = "Fett, Kursiv, Farben, Schriftgröße, Ausrichtung, Formeln, Zeichnen sowie das Ändern von Zeilen, Spalten und Tabellenblättern sind Pro-Funktionen. Die Füllfarbe ist kostenlos.";
 "not_now" = "Nicht jetzt";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Präsentation beenden";
 "menu_page_by_page" = "Seite für Seite";
 "tool_group_slides" = "Folien";
-"tool_add_slide" = "Folie nach dieser einfügen";
+"tool_add_slide" = "Neue Folie";
 "tool_delete_slide" = "Folie löschen";
 "tool_move_slide_earlier" = "Folie nach oben verschieben";
 "tool_move_slide_later" = "Folie nach unten verschieben";
-"tool_add_text_box" = "Textfeld einfügen";
+"tool_add_text_box" = "Textfeld";
 "slide_layout_title" = "Layout der neuen Folie";
-"pro_feature_slides" = "Fett, kursiv, Farben, Textgröße, Listen, Bilder, neue oder verbundene Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.";
+"pro_feature_slides" = "Fett, Kursiv, Farben, Schriftgröße, Listen, Bilder, Zeichnen, neue oder zusammengefügte Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.";
 "edit_refused_last_slide" = "Eine Präsentation braucht mindestens eine Folie.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Die App wurde aktualisiert";
@@ -298,14 +298,14 @@
 "edit_superscript" = "Hochgestellt";
 "edit_subscript" = "Tiefgestellt";
 "edit_bullets" = "Aufzählung";
-"edit_numbering" = "Nummerierung";
+"edit_numbering" = "Nummerierte Liste";
 "edit_indent" = "Einzug vergrößern";
 "edit_outdent" = "Einzug verkleinern";
 "tool_group_lists" = "Listen und Einzüge";
 "tool_group_insert" = "Einfügen";
-"edit_insert_picture" = "Bild einfügen";
-"edit_insert_comment" = "Kommentar einfügen";
-"edit_insert_table" = "Tabelle einfügen";
+"edit_insert_picture" = "Bild";
+"edit_insert_comment" = "Kommentar";
+"edit_insert_table" = "Tabelle";
 "edit_delete_table" = "Tabelle löschen";
 "comment_text" = "Kommentar";
 "comment_author" = "Ihr Name";

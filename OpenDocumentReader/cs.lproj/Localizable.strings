@@ -97,20 +97,20 @@
 "edit_text_color" = "Barva textu";
 "edit_highlight" = "Zvýraznit";
 "edit_font_size" = "Velikost textu";
-"edit_fill" = "Barva výplně";
+"edit_fill" = "Výplň";
 "edit_align" = "Zarovnat";
-"edit_align_left" = "Vlevo";
+"edit_align_left" = "Zarovnat vlevo";
 "edit_align_center" = "Na střed";
-"edit_align_right" = "Vpravo";
+"edit_align_right" = "Zarovnat vpravo";
 "edit_align_justify" = "Do bloku";
 "edit_rows" = "Řádky";
 "edit_columns" = "Sloupce";
-"edit_insert_rows_above" = "Vložit řádek nad";
-"edit_insert_rows_below" = "Vložit řádek pod";
-"edit_delete_rows" = "Odstranit řádek";
-"edit_insert_columns_left" = "Vložit sloupec vlevo";
-"edit_insert_columns_right" = "Vložit sloupec vpravo";
-"edit_delete_columns" = "Odstranit sloupec";
+"edit_insert_rows_above" = "Vložit řádky nad";
+"edit_insert_rows_below" = "Vložit řádky pod";
+"edit_delete_rows" = "Odstranit řádky";
+"edit_insert_columns_left" = "Vložit sloupce vlevo";
+"edit_insert_columns_right" = "Vložit sloupce vpravo";
+"edit_delete_columns" = "Odstranit sloupce";
 "edit_undo" = "Zpět";
 "edit_redo" = "Znovu";
 "edit_frame_prompt" = "Klepnutím přidáte text";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funkce Pro";
-"pro_feature_formatting" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, tabulky, komentáře a nové nebo spojené odstavce jsou funkce Pro. Zvýrazňovač je zdarma.";
+"pro_feature_formatting" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, tabulky, komentáře, kreslení a nové nebo spojené odstavce jsou funkce Pro. Zvýrazňovač je zdarma.";
 "pro_feature_pdf" = "Podtržení, přeškrtnutí, kreslení a podepisování v PDF a otáčení, přesouvání, přidávání nebo odstraňování stránek jsou funkce Pro. Zvýrazňovač je zdarma.";
-"pro_feature_sheet" = "Tučné písmo, kurzíva, barvy, velikost textu, zarovnání, vzorce a vkládání nebo odstraňování řádků a sloupců jsou funkce Pro. Výplň je zdarma.";
+"pro_feature_sheet" = "Tučné písmo, kurzíva, barvy, velikost textu, zarovnání, vzorce, kreslení a změny řádků, sloupců a listů jsou funkce Pro. Výplň je zdarma.";
 "not_now" = "Teď ne";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Ukončit prezentaci";
 "menu_page_by_page" = "Po stránkách";
 "tool_group_slides" = "Snímky";
-"tool_add_slide" = "Přidat snímek za tento";
+"tool_add_slide" = "Nový snímek";
 "tool_delete_slide" = "Odstranit snímek";
 "tool_move_slide_earlier" = "Posunout snímek výš";
 "tool_move_slide_later" = "Posunout snímek níž";
-"tool_add_text_box" = "Přidat textové pole";
+"tool_add_text_box" = "Textové pole";
 "slide_layout_title" = "Rozložení nového snímku";
-"pro_feature_slides" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.";
+"pro_feature_slides" = "Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, kreslení, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.";
 "edit_refused_last_slide" = "Prezentace musí mít alespoň jeden snímek.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikace byla aktualizována";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Horní index";
 "edit_subscript" = "Dolní index";
-"edit_bullets" = "Odrážky";
-"edit_numbering" = "Číslování";
+"edit_bullets" = "Seznam s odrážkami";
+"edit_numbering" = "Číslovaný seznam";
 "edit_indent" = "Zvětšit odsazení";
 "edit_outdent" = "Zmenšit odsazení";
 "tool_group_lists" = "Seznamy a odsazení";
 "tool_group_insert" = "Vložit";
-"edit_insert_picture" = "Vložit obrázek";
-"edit_insert_comment" = "Vložit komentář";
-"edit_insert_table" = "Vložit tabulku";
+"edit_insert_picture" = "Obrázek";
+"edit_insert_comment" = "Komentář";
+"edit_insert_table" = "Tabulka";
 "edit_delete_table" = "Odstranit tabulku";
 "comment_text" = "Komentář";
 "comment_author" = "Vaše jméno";
