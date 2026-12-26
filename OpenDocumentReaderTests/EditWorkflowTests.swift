@@ -707,6 +707,36 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
     }
 
+    /// A tap on the text colour opens the palette where the bar's colour would show no change.
+    func testTheTextColorToolOpensThePaletteWhereItWouldShowNoChange() throws {
+        openDocument()
+
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+        waitForTools()
+        selectTheFirstRun()
+
+        var opened: [EditToolBar.Tool] = []
+        controller.editToolBar.onPalette = { tool, _ in opened.append(tool) }
+
+        // nothing picked yet
+        controller.editToolBar.onTap?(.textColor)
+        XCTAssertEqual(opened, [.textColor])
+
+        // the text has the picked colour
+        controller.editToolBar.onChoice?(.textColor, .color("#1e88e5"))
+        _ = evaluate("odr.onSelectionChange({ color: '#1e88e5', bold: true })")
+        waitUntil { self.controller.editToolBar.isPressed(.bold) }
+        controller.editToolBar.onTap?(.textColor)
+        XCTAssertEqual(opened, [.textColor, .textColor])
+
+        // other text takes it
+        _ = evaluate("odr.onSelectionChange({ color: '#e53935' })")
+        waitUntil { !self.controller.editToolBar.isPressed(.bold) }
+        controller.editToolBar.onTap?(.textColor)
+        XCTAssertEqual(opened.count, 2)
+    }
+
     /// The alignment tool shows the alignment the selection has.
     func testTheSelectionAlignmentReachesTheTool() throws {
         openDocument()

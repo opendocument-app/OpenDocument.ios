@@ -1017,6 +1017,13 @@ final class EditToolBar: UIView {
         onPalette?(tool, button)
     }
 
+    /// Opens the palette of `tool`, as a long press on it does.
+    func openPalette(_ tool: Tool) {
+        guard let button = buttons[.tool(tool)] else { return }
+
+        onPalette?(tool, button)
+    }
+
     /// One size up or down the list from the selection's, from 12 where the runs disagree.
     private func step(up: Bool) {
         let current = selectionSize.flatMap(Double.init) ?? 12
