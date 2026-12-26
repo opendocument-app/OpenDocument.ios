@@ -19,7 +19,7 @@ final class EditToolBar: UIView {
         case rows, columns
         case slides
         case markHighlight, markUnderline, markStrikeOut, markSquiggly, markDraw, markErase
-        case sign, pages
+        case sign, pages, slideOverview
 
         var symbol: String {
             switch self {
@@ -54,7 +54,7 @@ final class EditToolBar: UIView {
             case .markDraw, .draw: return "scribble.variable"
             case .markErase, .erase: return "eraser"
             case .sign: return "signature"
-            case .pages: return "doc.on.doc"
+            case .pages, .slideOverview: return "doc.on.doc"
             }
         }
 
@@ -88,7 +88,7 @@ final class EditToolBar: UIView {
             case .table: return NSLocalizedString("tool_group_table", comment: "")
             case .rows: return NSLocalizedString("edit_rows", comment: "")
             case .columns: return NSLocalizedString("edit_columns", comment: "")
-            case .slides: return NSLocalizedString("tool_group_slides", comment: "")
+            case .slides, .slideOverview: return NSLocalizedString("tool_group_slides", comment: "")
             case .markHighlight: return NSLocalizedString("mark_highlight", comment: "")
             case .markUnderline: return NSLocalizedString("mark_underline", comment: "")
             case .markStrikeOut: return NSLocalizedString("mark_strike_out", comment: "")
@@ -125,10 +125,10 @@ final class EditToolBar: UIView {
             }
         }
 
-        /// The one tool a locked strip still works, under its three names: the
-        /// formatting style, the fill of a cell, and the pdf's marking tool.
+        /// What a locked strip still works: the highlighter, under its three names, and the
+        /// overview, which locks its own changes.
         var isFree: Bool {
-            self == .highlight || self == .fill || self == .markHighlight
+            [.highlight, .fill, .markHighlight, .pages, .slideOverview].contains(self)
         }
 
         /// What the tool's buttons insert or delete; empty for a tool that
@@ -211,8 +211,6 @@ final class EditToolBar: UIView {
         case lines
         /// adding, deleting and moving slides
         case slides
-        /// turning, moving, adding and deleting a pdf's pages
-        case pages
 
         var label: String {
             switch self {
@@ -221,7 +219,6 @@ final class EditToolBar: UIView {
             case .insert: return NSLocalizedString("tool_group_insert", comment: "")
             case .draw: return NSLocalizedString("mark_draw", comment: "")
             case .lines: return NSLocalizedString("tool_group_lines", comment: "")
-            case .pages: return NSLocalizedString("tool_group_pages", comment: "")
             case .table: return NSLocalizedString("tool_group_table", comment: "")
             case .slides: return NSLocalizedString("tool_group_slides", comment: "")
             }
@@ -351,31 +348,6 @@ final class EditToolBar: UIView {
         }
     }
 
-    /// What a page tool does to the pdf's page on screen.
-    enum PageEdit: CaseIterable {
-        case rotate, add, delete, earlier, later
-
-        var symbol: String {
-            switch self {
-            case .rotate: return "rotate.right"
-            case .add: return "doc.badge.plus"
-            case .delete: return "trash"
-            case .earlier: return "arrow.up"
-            case .later: return "arrow.down"
-            }
-        }
-
-        var label: String {
-            switch self {
-            case .rotate: return NSLocalizedString("page_rotate", comment: "")
-            case .add: return NSLocalizedString("page_add", comment: "")
-            case .delete: return NSLocalizedString("page_delete", comment: "")
-            case .earlier: return NSLocalizedString("page_move_earlier", comment: "")
-            case .later: return NSLocalizedString("page_move_later", comment: "")
-            }
-        }
-    }
-
     /// How the items of a list are marked, as `listLabel` of the page names it.
     struct ListStyle: Equatable {
         let title: String
@@ -432,7 +404,6 @@ final class EditToolBar: UIView {
         case structure(Structure)
         case slide(SlideEdit)
         case table(TableEdit)
-        case page(PageEdit)
     }
 
     /// One button of the strip.
@@ -442,7 +413,6 @@ final class EditToolBar: UIView {
         case structure(Structure)
         case slide(SlideEdit)
         case table(TableEdit)
-        case page(PageEdit)
         case group(Group)
         case back
         /// the text size stepper, either side of the size
@@ -709,7 +679,7 @@ final class EditToolBar: UIView {
         switch layout {
         case .text, .presentation: order = [.insert, .lists, .table, .slides, .text]
         case .sheet: order = [.draw, .table, .text]
-        case .pdf: order = [.pages, .lines]
+        case .pdf: order = [.lines]
         case .markdown, .values: order = []
         }
         let present = sections(of: layout).compactMap(\.group)
@@ -767,6 +737,7 @@ final class EditToolBar: UIView {
                 Section(items: quick), text, Section(group: .lists, items: lists),
                 Section(group: .slides, items: SlideEdit.allCases.map(Item.slide)),
                 Section(group: .insert, items: [.tool(.picture)] + pen),
+                Section(items: [.tool(.slideOverview)]),
             ]
         case .sheet:
             all = [
@@ -787,7 +758,7 @@ final class EditToolBar: UIView {
                 Section(
                     group: .lines, items: [.tool(.markUnderline), .tool(.markStrikeOut), .tool(.markSquiggly)]),
                 Section(items: [.tool(.markDraw), .tool(.markErase), .tool(.sign)]),
-                Section(group: .pages, items: PageEdit.allCases.map(Item.page)),
+                Section(items: [.tool(.pages)]),
             ]
         }
 
@@ -1014,7 +985,6 @@ final class EditToolBar: UIView {
         case .structure(let structure): return structure.tool
         case .slide: return .slides
         case .table: return .table
-        case .page: return .pages
         case .smaller, .larger: return .fontSize
         case .group, .back, .divider: return nil
         }
@@ -1027,7 +997,6 @@ final class EditToolBar: UIView {
         case .structure(let structure): return structure.label
         case .slide(let edit): return edit.label
         case .table(let edit): return edit.label
-        case .page(let edit): return edit.label
         case .group(let group): return group.label
         case .back: return NSLocalizedString("tool_group_back", comment: "")
         case .smaller: return NSLocalizedString("tool_size_smaller", comment: "")
@@ -1043,10 +1012,8 @@ final class EditToolBar: UIView {
         case .structure(let structure): return UIImage(systemName: structure.symbol)
         case .slide(let edit): return UIImage(systemName: edit.symbol)
         case .table(let edit): return UIImage(systemName: edit.symbol)
-        case .page(let edit): return UIImage(systemName: edit.symbol)
         case .group(.lists): return UIImage(systemName: Tool.bullets.symbol)
         case .group(.insert): return UIImage(systemName: "plus")
-        case .group(.pages): return UIImage(systemName: Tool.pages.symbol)
         case .group(.draw): return UIImage(systemName: Tool.draw.symbol)
         case .group(.lines): return UIImage(systemName: Tool.markUnderline.symbol)
         case .group(.table): return UIImage(systemName: "tablecells")
@@ -1066,7 +1033,6 @@ final class EditToolBar: UIView {
         case .structure(let structure): return "\(structure)"
         case .slide(let edit): return "slide-\(edit)"
         case .table(let edit): return "table-\(edit)"
-        case .page(let edit): return "page-\(edit)"
         case .group(let group): return "group-\(group)"
         case .back: return "back"
         case .smaller: return "smaller"
@@ -1233,8 +1199,6 @@ final class EditToolBar: UIView {
             action = { [weak self] in self?.onChoice?(.slides, .slide(edit)) }
         case .table(let edit):
             action = { [weak self] in self?.onChoice?(.table, .table(edit)) }
-        case .page(let edit):
-            action = { [weak self] in self?.onChoice?(.pages, .page(edit)) }
         case .group(let group):
             action = { [weak self] in self?.open(group) }
         case .back:

@@ -1555,34 +1555,213 @@ class EditWorkflowTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: Signature.keepingKey)
     }
 
-    func testThePageToolsChangeThePdfsPages() throws {
+    /// Opens the overview of what is on screen, with its pages read.
+    private func openOverview() throws -> OverviewViewController {
+        controller.openOverview()
+        let overview = try XCTUnwrap(controller.overview)
+        waitUntil { !overview.entries.isEmpty }
+
+        return overview
+    }
+
+    func testTheOverviewChangesThePdfsPages() throws {
         try openTheLongPdf()
         let before = try XCTUnwrap(PDFDocument(url: documentURL)).pageCount
         controller.toggleEdit(controller.editButton)
         waitForTools()
+        let overview = try openOverview()
+        XCTAssertEqual(overview.entries.count, before)
+        XCTAssertTrue(overview.canChange)
 
-        controller.editToolBar.onChoice?(.pages, .page(.rotate))
-        waitForPage(where: "odr.annotation.getPages()[0].rotate === 90")
-        aMenuLater()
-        controller.editToolBar.onChoice?(.pages, .page(.later))
-        waitForPage(where: "odr.annotation.getPages()[1].page === 0 && odr.getPage() === 1")
-        aMenuLater()
-        controller.editToolBar.onChoice?(.pages, .page(.add))
-        waitForPage(where: "odr.annotation.getPages()[2].blank === true && odr.getPage() === 2")
-        aMenuLater()
-        controller.editToolBar.onChoice?(.pages, .page(.delete))
-        waitForPage(where: "odr.annotation.getPages().length === \(before)")
-        _ = evaluate("odr.setPage(0)")
-        waitForPage(where: "odr.getPage() === 0")
-        aMenuLater()
-        controller.editToolBar.onChoice?(.pages, .page(.delete))
-        waitForPage(where: "odr.annotation.getPages().length === \(before - 1)")
+        overview.onEdit?(.turn, 0)
+        waitUntil { overview.entries[0].turn == 90 }
+        overview.onEdit?(.later, 0)
+        waitUntil { overview.entries[1].key == "0" && overview.current == 1 }
+        XCTAssertEqual(overview.entries[1].turn, 90)
+        overview.onEdit?(.add, 1)
+        waitUntil { overview.entries.count == before + 1 && overview.current == 2 }
+        XCTAssertNil(overview.entries[2].key)
+        overview.onEdit?(.delete, 2)
+        waitUntil { overview.entries.count == before }
+        overview.onMove?(0, 3)
+        waitUntil { overview.entries[3].key == "1" && overview.current == 3 }
+        // each change is one step back
+        overview.onUndo?()
+        waitUntil { overview.entries[0].key == "1" }
+        overview.onEdit?(.delete, 0)
+        waitUntil { overview.entries.count == before - 1 && overview.entries[0].key == "0" }
 
-        waitUntil { self.controller.presentedViewController == nil }
         save()
         let saved = try XCTUnwrap(PDFDocument(url: documentURL))
         XCTAssertEqual(saved.pageCount, before - 1)
         XCTAssertEqual(saved.page(at: 0)?.rotation, 90)
+    }
+
+    /// Reading, a phone goes back to the page tapped, and nothing changes the pages.
+    func testTheOverviewJumpsWhileReading() throws {
+        try openTheLongPdf()
+        try putTheWindowOnScreen()
+        let overview = try openOverview()
+        XCTAssertFalse(overview.canChange)
+        XCTAssertFalse(overview.offers(.delete, at: 0))
+        waitUntil { overview.pictures?.picture(of: "0") != nil }
+
+        overview.onJump?(5)
+        waitForPage(where: "odr.getPage() === 5")
+        XCTAssertNil(controller.overview)
+        XCTAssertTrue(overview.view.superview == nil)
+    }
+
+    /// While editing, the first tap picks a page for the tools and the next one goes to it.
+    func testATapInTheOverviewPicksAndASecondOneGoesThere() throws {
+        try openTheLongPdf()
+        try putTheWindowOnScreen()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        let overview = try openOverview()
+        let tap = { (index: Int) in
+            overview.collectionView(overview.collectionView, didSelectItemAt: IndexPath(item: index, section: 0))
+        }
+
+        tap(3)
+        XCTAssertEqual(overview.current, 3)
+        waitForPage(where: "odr.getPage() === 3")
+        XCTAssertNotNil(controller.overview)
+        tap(3)
+        XCTAssertNil(controller.overview)
+    }
+
+    /// The overview's button ends the strip of slides, as it does a pdf's.
+    func testTheStripOfSlidesOpensTheOverview() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        XCTAssertTrue(controller.editToolBar.shows(.slideOverview))
+        controller.editToolBar.onTap?(.slideOverview)
+        XCTAssertEqual(controller.overview?.kind, .slides)
+    }
+
+    func testTheOverviewStandsBesideThePageInAWideWindow() throws {
+        try openTheLongPdf()
+        window.frame.size.width = 1194
+        window.layoutIfNeeded()
+        let overview = try openOverview()
+        window.layoutIfNeeded()
+        XCTAssertEqual(controller.webview.frame.minX, overview.view.frame.maxX, accuracy: 0.5)
+
+        overview.onJump?(3)
+        waitForPage(where: "odr.getPage() === 3")
+        XCTAssertNotNil(controller.overview)
+
+        controller.closeOverview()
+        window.layoutIfNeeded()
+        XCTAssertEqual(controller.webview.frame.minX, 0, accuracy: 0.5)
+    }
+
+    func testTheOverviewMovesAddsAndDeletesSlides() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        let overview = try openOverview()
+        let first = overview.entries.compactMap(\.key)
+        XCTAssertEqual(first.count, 2)
+
+        overview.onEdit?(.later, 0)
+        waitUntil { overview.entries.compactMap(\.key) == first.reversed() && overview.current == 1 }
+        controller.insertSlide(layout: 0)
+        waitUntil { overview.entries.count == 3 }
+        let new = try XCTUnwrap(overview.entries.firstIndex { !first.contains($0.key ?? "") })
+        overview.onEdit?(.delete, new)
+        waitUntil { overview.entries.compactMap(\.key) == first.reversed() }
+
+        save()
+        XCTAssertFalse(controller.saveButton.isEnabled)
+        XCTAssertEqual(overview.entries.compactMap(\.key), first.reversed())
+    }
+
+    /// Also after a save, which the file's own names of the slides do not outlive.
+    func testThePicturesShowTheEditsOfASlide() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        try putTheWindowOnScreen()
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        let overview = try openOverview()
+        let first = try XCTUnwrap(overview.entries.first?.key)
+        waitUntil { overview.pictures?.picture(of: first) != nil }
+        let before = overview.pictures?.picture(of: first)?.pngData()
+
+        controller.insertSlide(layout: 0)
+        waitUntil { overview.entries.count == 3 }
+        let new = try XCTUnwrap(overview.entries[1].key)
+        waitUntil { overview.pictures?.picture(of: new) != nil }
+
+        save()
+        _ = evaluate("getSelection().selectAllChildren(document.querySelector('.odr-page x-s'))")
+        input("insertText", "MMMMMMMMMMMM")
+        waitUntil { overview.pictures?.picture(of: first)?.pngData() != before }
+    }
+
+    /// WebKit takes a picture only of what is in a scene.
+    private func putTheWindowOnScreen() throws {
+        window.windowScene = try XCTUnwrap(
+            UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.layoutIfNeeded()
+    }
+
+    /// Nothing the document names is fetched, and nothing leads out of the picture's page.
+    func testThePicturesFetchNothingAndFollowNoLink() throws {
+        let pictures = PagePictures(file: OpenedFile(reading: documentURL, password: nil))
+        let decided = expectation(description: "decided")
+        decided.expectedFulfillmentCount = 2
+        for (address, policy) in [("https://example.com/", WKNavigationActionPolicy.cancel), ("about:blank", .allow)] {
+            pictures.webView(
+                pictures.webView, decidePolicyFor: NavigationTo(URL(string: address)!)
+            ) {
+                XCTAssertEqual($0, policy, address)
+                decided.fulfill()
+            }
+        }
+        wait(for: [decided], timeout: Self.patience)
+    }
+
+    private final class NavigationTo: WKNavigationAction {
+        private let url: URL
+        init(_ url: URL) { self.url = url }
+        override var request: URLRequest { URLRequest(url: url) }
+        override var navigationType: WKNavigationType { .other }
+    }
+
+    /// The system ends a page's process when memory is short.
+    func testThePicturesComeAfterTheirProcessEnded() throws {
+        try openTheLongPdf()
+        try putTheWindowOnScreen()
+        let overview = try openOverview()
+        let pictures = try XCTUnwrap(overview.pictures)
+        for _ in 0..<2 { pictures.webViewWebContentProcessDidTerminate(pictures.webView) }
+
+        waitUntil { pictures.picture(of: "0") != nil && pictures.picture(of: "1") != nil }
+    }
+
+    /// A phone lists the sheets, and a tap shows one.
+    func testTheOverviewListsTheSheets() throws {
+        try openSheetForEditing()
+        let overview = try openOverview()
+        XCTAssertEqual(overview.kind, .sheets)
+        let names = overview.entries.compactMap(\.name)
+        XCTAssertEqual(names, document.pageNames)
+
+        overview.onEdit?(.later, 0)
+        waitUntil { overview.entries.first?.name == names[1] }
+        overview.onJump?(2)
+        waitUntil { self.document.page == 2 }
     }
 
     /// A mark made and taken away leaves nothing to save, and both steps can still be undone.
@@ -1609,20 +1788,13 @@ class EditWorkflowTests: XCTestCase {
     }
 
     /// A last strip of the page before is still the current one to odrcore.
-    func testThePageToolsTakeThePageInView() throws {
+    func testTheOverviewStartsAtThePageInView() throws {
         try openTheLongPdf()
-        controller.toggleEdit(controller.editButton)
-        waitForTools()
-        waitUntil { self.controller.presentedViewController == nil }
-        aMenuLater()
-
         _ = evaluate("scrollBy(0, document.getElementsByClassName('odr-page')[1].getBoundingClientRect().top - 30)")
         aMenuLater()
         XCTAssertEqual(evaluate("odr.getPage()") as? Int, 0)
 
-        controller.editToolBar.onChoice?(.pages, .page(.delete))
-        waitForPage(where: "odr.annotation.getPages()[1].page === 2")
-        XCTAssertEqual(evaluate("odr.annotation.getPages()[0].page") as? Int, 0)
+        XCTAssertEqual(try openOverview().current, 1)
     }
 
     func testASwipeTurnsThePageOfAPdfInAnEditUnlessItMarksOrSelects() throws {
@@ -1694,8 +1866,13 @@ class EditWorkflowTests: XCTestCase {
             _ = evaluate("odr.annotation.removePage(0)")
         }
 
-        controller.editToolBar.onChoice?(.pages, .page(.delete))
+        let overview = try openOverview()
+        waitUntil { overview.entries.count == 1 }
+        XCTAssertFalse(overview.offers(.delete, at: 0))
+        overview.onEdit?(.delete, 0)
         waitForTheToast("edit_refused_last_page")
+        // the next change does not go by the page this one would have left
+        XCTAssertNil(controller.overviewTarget)
     }
 
     /// No one opens the menu again sooner. odrcore holds the page where it was for half a second
