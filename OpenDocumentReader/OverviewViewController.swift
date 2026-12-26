@@ -57,6 +57,8 @@ final class OverviewViewController: UIViewController {
     private(set) var isLocked = false
 
     var onJump: ((Int) -> Void)?
+    /// A page the tools act on from now, with the overview still open.
+    var onPick: ((Int) -> Void)?
     var onEdit: ((Edit, Int) -> Void)?
     var onMove: ((Int, Int) -> Void)?
     var onUndo: (() -> Void)?
@@ -403,12 +405,14 @@ extension OverviewViewController: UICollectionViewDataSource, UICollectionViewDe
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        // while editing, only the page picked already is one to go to
+        let picks = canChange && current != indexPath.item
         current = indexPath.item
         for path in collectionView.indexPathsForVisibleItems {
             (collectionView.cellForItem(at: path) as? OverviewCell)?.isCurrent = path.item == current
         }
         showTools()
-        onJump?(indexPath.item)
+        (picks ? onPick : onJump)?(indexPath.item)
     }
 
     func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {

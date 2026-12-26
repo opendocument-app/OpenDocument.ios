@@ -97,20 +97,20 @@
 "edit_text_color" = "Tekstin väri";
 "edit_highlight" = "Korostus";
 "edit_font_size" = "Tekstin koko";
-"edit_fill" = "Täyttöväri";
+"edit_fill" = "Täyttö";
 "edit_align" = "Tasaus";
-"edit_align_left" = "Vasen";
+"edit_align_left" = "Tasaa vasemmalle";
 "edit_align_center" = "Keskitetty";
-"edit_align_right" = "Oikea";
+"edit_align_right" = "Tasaa oikealle";
 "edit_align_justify" = "Molemmat reunat";
 "edit_rows" = "Rivit";
 "edit_columns" = "Sarakkeet";
-"edit_insert_rows_above" = "Lisää rivi yläpuolelle";
-"edit_insert_rows_below" = "Lisää rivi alapuolelle";
-"edit_delete_rows" = "Poista rivi";
-"edit_insert_columns_left" = "Lisää sarake vasemmalle";
-"edit_insert_columns_right" = "Lisää sarake oikealle";
-"edit_delete_columns" = "Poista sarake";
+"edit_insert_rows_above" = "Lisää rivejä yläpuolelle";
+"edit_insert_rows_below" = "Lisää rivejä alapuolelle";
+"edit_delete_rows" = "Poista rivit";
+"edit_insert_columns_left" = "Lisää sarakkeita vasemmalle";
+"edit_insert_columns_right" = "Lisää sarakkeita oikealle";
+"edit_delete_columns" = "Poista sarakkeet";
 "edit_undo" = "Kumoa";
 "edit_redo" = "Tee uudelleen";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro-ominaisuus";
-"pro_feature_formatting" = "Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, taulukot, kommentit sekä uudet tai yhdistetyt kappaleet ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.";
+"pro_feature_formatting" = "Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, taulukot, kommentit, piirtäminen sekä uudet tai yhdistetyt kappaleet ovat Pro-ominaisuuksia. Korostus on ilmainen.";
 "pro_feature_pdf" = "Alleviivaus, yliviivaus, piirtäminen, allekirjoittaminen sekä PDF:n sivujen kääntäminen, siirtäminen, lisääminen tai poistaminen ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.";
-"pro_feature_sheet" = "Lihavointi, kursivointi, värit, tekstin koko, tasaus, kaavat sekä rivien ja sarakkeiden lisääminen tai poistaminen ovat Pro-ominaisuuksia. Täyttö on ilmainen.";
+"pro_feature_sheet" = "Lihavointi, kursivointi, värit, tekstin koko, tasaus, kaavat, piirtäminen sekä rivien, sarakkeiden ja taulukoiden muuttaminen ovat Pro-ominaisuuksia. Täyttö on ilmainen.";
 "not_now" = "Ei nyt";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Lopeta diaesitys";
 "menu_page_by_page" = "Sivu kerrallaan";
 "tool_group_slides" = "Diat";
-"tool_add_slide" = "Lisää dia tämän jälkeen";
+"tool_add_slide" = "Uusi dia";
 "tool_delete_slide" = "Poista dia";
 "tool_move_slide_earlier" = "Siirrä diaa ylöspäin";
 "tool_move_slide_later" = "Siirrä diaa alaspäin";
-"tool_add_text_box" = "Lisää tekstiruutu";
+"tool_add_text_box" = "Tekstiruutu";
 "slide_layout_title" = "Uuden dian asettelu";
-"pro_feature_slides" = "Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, uudet tai yhdistetyt kappaleet sekä diojen lisääminen, poistaminen tai siirtäminen ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.";
+"pro_feature_slides" = "Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, piirtäminen, uudet tai yhdistetyt kappaleet sekä diojen lisääminen, poistaminen ja siirtäminen ovat Pro-ominaisuuksia. Korostus on ilmainen.";
 "edit_refused_last_slide" = "Esityksessä on oltava vähintään yksi dia.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Appi päivitettiin";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Yläindeksi";
 "edit_subscript" = "Alaindeksi";
-"edit_bullets" = "Luettelomerkit";
-"edit_numbering" = "Numerointi";
+"edit_bullets" = "Numeroimaton luettelo";
+"edit_numbering" = "Numeroitu luettelo";
 "edit_indent" = "Suurenna sisennystä";
 "edit_outdent" = "Pienennä sisennystä";
 "tool_group_lists" = "Luettelot ja sisennykset";
 "tool_group_insert" = "Lisää";
-"edit_insert_picture" = "Lisää kuva";
-"edit_insert_comment" = "Lisää kommentti";
-"edit_insert_table" = "Lisää taulukko";
+"edit_insert_picture" = "Kuva";
+"edit_insert_comment" = "Kommentti";
+"edit_insert_table" = "Taulukko";
 "edit_delete_table" = "Poista taulukko";
 "comment_text" = "Kommentti";
 "comment_author" = "Nimesi";

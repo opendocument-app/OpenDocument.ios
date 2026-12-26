@@ -317,6 +317,16 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(saved.pageNames, [added] + names)
     }
 
+    /// The view of the whole workbook has that name too.
+    func testASheetNamedDocumentHasItsTab() throws {
+        documentURL = try copyFixture(named: "test-sheet-names", ofType: "ods")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('td').length > 0")
+
+        XCTAssertEqual(document.pageNames, ["A", "document", "B"])
+        XCTAssertEqual(evaluate("odr.editing.sheetNames()") as? [String], document.pageNames)
+    }
+
     func testAnEditableDocumentOffersThePencil() throws {
         openDocument()
 
@@ -572,6 +582,10 @@ class EditWorkflowTests: XCTestCase {
 
         waitForPage(where: "document.querySelectorAll('tr').length === \(rows + 1)")
         waitUntil { self.controller.saveButton.isEnabled }
+    }
+
+    func testTheSlideToolsStandInTheCommonOrder() {
+        XCTAssertEqual(EditToolBar.SlideEdit.allCases, [.add, .textBox, .earlier, .later, .delete])
     }
 
     /// A presentation's slides are deleted down to the last, added and moved from the strip.
@@ -1215,6 +1229,64 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "\(rows) === 0")
     }
 
+    /// The page says nothing where both sides look the same.
+    func testTheTableToolsFollowTheCaret() throws {
+        editWithTheCaretInTheText()
+        controller.editToolBar.onChoice?(.table, .table(.add))
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
+
+        let cells = "document.querySelectorAll('.odr-pagination-body td')"
+        XCTAssertGreaterThan(evaluate("\(cells).length") as? Int ?? 0, 0)
+        _ = evaluate(
+            "getSelection().collapse(Array.from(document.querySelectorAll('.odr-pagination-body x-p')).filter(function (p) { return !p.closest('table'); })[0], 0)"
+        )
+        waitUntil { !self.controller.editToolBar.shows(EditToolBar.Group.table) }
+
+        _ = evaluate("getSelection().collapse(\(cells)[0].querySelector('x-p'), 0)")
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
+
+        // the edit starts with the caret in the table
+        controller.editToolBar.isInTable = false
+        controller.document?.endEdit(renderingAgain: false)
+        waitUntil { !self.document.edit }
+        _ = evaluate("getSelection().collapse(\(cells)[1].querySelector('x-p'), 0)")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
+    }
+
+    /// The page puts its tool down when an edit ends, and the strip shows it.
+    func testAPenIsNotShownArmedInTheNextEdit() throws {
+        editWithTheCaretInTheText()
+        controller.editToolBar.open(.insert)
+        controller.editToolBar.onTap?(.draw)
+        waitUntil { self.controller.editToolBar.isPressed(.draw) }
+
+        controller.leaveEdit()
+        waitUntil { !self.document.edit }
+
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        controller.editToolBar.open(.insert)
+        XCTAssertFalse(controller.editToolBar.isPressed(.draw))
+    }
+
+    /// Rendering again after the save drops the tool in the page.
+    func testAMarkerIsNotShownArmedAfterTheSaveOfAPdf() throws {
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        controller.editToolBar.onTap?(.markDraw)
+        waitUntil { self.controller.editToolBar.isPressed(.markDraw) }
+        _ = evaluate("odr.annotation.rotatePage(0)")
+        waitUntil { self.controller.saveButton.isEnabled }
+
+        saveAndStay()
+        waitUntil { self.controller.isEditSessionReady && !self.controller.saveButton.isEnabled }
+        XCTAssertNil(evaluate("odr.annotation.getTool()") as? String)
+        XCTAssertFalse(controller.editToolBar.isPressed(.markDraw))
+    }
+
     func testAPictureAndACommentGoIntoTheText() throws {
         editWithTheCaretInTheText()
         let picture = try XCTUnwrap(InsertedPicture(data: Self.picture(width: 300, height: 100).pngData() ?? Data()))
@@ -1540,6 +1612,38 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(overview.view.superview == nil)
     }
 
+    /// While editing, the first tap picks a page for the tools and the next one goes to it.
+    func testATapInTheOverviewPicksAndASecondOneGoesThere() throws {
+        try openTheLongPdf()
+        try putTheWindowOnScreen()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        let overview = try openOverview()
+        let tap = { (index: Int) in
+            overview.collectionView(overview.collectionView, didSelectItemAt: IndexPath(item: index, section: 0))
+        }
+
+        tap(3)
+        XCTAssertEqual(overview.current, 3)
+        waitForPage(where: "odr.getPage() === 3")
+        XCTAssertNotNil(controller.overview)
+        tap(3)
+        XCTAssertNil(controller.overview)
+    }
+
+    /// The overview's button ends the strip of slides, as it does a pdf's.
+    func testTheStripOfSlidesOpensTheOverview() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        XCTAssertTrue(controller.editToolBar.shows(.slideOverview))
+        controller.editToolBar.onTap?(.slideOverview)
+        XCTAssertEqual(controller.overview?.kind, .slides)
+    }
+
     func testTheOverviewStandsBesideThePageInAWideWindow() throws {
         try openTheLongPdf()
         window.frame.size.width = 1194
@@ -1723,6 +1827,27 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "odr.getPage() === 0")
     }
 
+    func testTheStrokeOfThePenDoesNotTurnThePage() throws {
+        ReadingSettings.textPageByPage = true
+        defer { ReadingSettings.textPageByPage = false }
+        documentURL = try copyFixture(named: "test-long", ofType: "odt")
+        try present(documentURL)
+        openDocument()
+        waitForPage(where: "document.querySelector('.odr-page-current') !== null")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        controller.editToolBar.onTap?(.draw)
+        waitForPage(where: "odr.editing.getTool() === 'pen'")
+
+        controller.swipePage(by: 1)
+        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 0)
+
+        controller.editToolBar.onTap?(.draw)
+        waitForPage(where: "odr.editing.getTool() === null")
+        controller.swipePage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
+    }
+
     /// The message of a refused edit, until it goes.
     private func waitForTheToast(_ key: String) {
         let message = NSLocalizedString(key, comment: "")
@@ -1746,6 +1871,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(overview.offers(.delete, at: 0))
         overview.onEdit?(.delete, 0)
         waitForTheToast("edit_refused_last_page")
+        // the next change does not go by the page this one would have left
+        XCTAssertNil(controller.overviewTarget)
     }
 
     /// No one opens the menu again sooner. odrcore holds the page where it was for half a second

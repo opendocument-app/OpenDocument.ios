@@ -97,11 +97,11 @@
 "edit_text_color" = "Warna teks";
 "edit_highlight" = "Sorot";
 "edit_font_size" = "Ukuran teks";
-"edit_fill" = "Warna isian";
+"edit_fill" = "Isian";
 "edit_align" = "Perataan";
-"edit_align_left" = "Kiri";
+"edit_align_left" = "Rata kiri";
 "edit_align_center" = "Tengah";
-"edit_align_right" = "Kanan";
+"edit_align_right" = "Rata kanan";
 "edit_align_justify" = "Rata kiri-kanan";
 "edit_rows" = "Baris";
 "edit_columns" = "Kolom";
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Fitur Pro";
-"pro_feature_formatting" = "Tebal, miring, warna, ukuran teks, daftar, gambar, tabel, komentar, serta paragraf baru atau gabungan adalah fitur Pro. Penyorot gratis.";
+"pro_feature_formatting" = "Tebal, miring, warna, ukuran teks, daftar, gambar, tabel, komentar, menggambar, serta membuat atau menggabungkan paragraf adalah fitur Pro. Penyorot gratis.";
 "pro_feature_pdf" = "Garis bawah, coret, menggambar, tanda tangan, serta memutar, memindahkan, menambahkan, atau menghapus halaman PDF adalah fitur Pro. Penyorot gratis.";
-"pro_feature_sheet" = "Tebal, miring, warna, ukuran teks, perataan, rumus, serta menyisipkan atau menghapus baris dan kolom adalah fitur Pro. Warna isian gratis.";
+"pro_feature_sheet" = "Tebal, miring, warna, ukuran teks, perataan, rumus, menggambar, serta mengubah baris, kolom, dan sheet adalah fitur Pro. Warna isian gratis.";
 "not_now" = "Jangan sekarang";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Akhiri peragaan slide";
 "menu_page_by_page" = "Per halaman";
 "tool_group_slides" = "Slide";
-"tool_add_slide" = "Tambahkan slide setelah ini";
+"tool_add_slide" = "Slide baru";
 "tool_delete_slide" = "Hapus slide";
 "tool_move_slide_earlier" = "Pindahkan slide ke atas";
 "tool_move_slide_later" = "Pindahkan slide ke bawah";
-"tool_add_text_box" = "Tambahkan kotak teks";
+"tool_add_text_box" = "Kotak teks";
 "slide_layout_title" = "Tata letak slide baru";
-"pro_feature_slides" = "Tebal, miring, warna, ukuran teks, daftar, gambar, paragraf baru atau gabungan, serta menambahkan, menghapus, atau memindahkan slide adalah fitur Pro. Penyorot gratis.";
+"pro_feature_slides" = "Tebal, miring, warna, ukuran teks, daftar, gambar, menggambar, membuat atau menggabungkan paragraf, serta menambahkan, menghapus, atau memindahkan slide adalah fitur Pro. Penyorot gratis.";
 "edit_refused_last_slide" = "Presentasi memerlukan setidaknya satu slide.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "App telah diperbarui";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Superskrip";
 "edit_subscript" = "Subskrip";
-"edit_bullets" = "Butir";
-"edit_numbering" = "Penomoran";
+"edit_bullets" = "Daftar berbutir";
+"edit_numbering" = "Daftar bernomor";
 "edit_indent" = "Tambah indentasi";
 "edit_outdent" = "Kurangi indentasi";
 "tool_group_lists" = "Daftar dan indentasi";
 "tool_group_insert" = "Sisipkan";
-"edit_insert_picture" = "Sisipkan gambar";
-"edit_insert_comment" = "Sisipkan komentar";
-"edit_insert_table" = "Sisipkan tabel";
+"edit_insert_picture" = "Gambar";
+"edit_insert_comment" = "Komentar";
+"edit_insert_table" = "Tabel";
 "edit_delete_table" = "Hapus tabel";
 "comment_text" = "Komentar";
 "comment_author" = "Nama Anda";
