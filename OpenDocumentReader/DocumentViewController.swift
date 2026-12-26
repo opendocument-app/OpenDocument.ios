@@ -2298,7 +2298,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// The name without its extension, as the document browser lists it.
-    private func updateDocumentTitle() {
+    func updateDocumentTitle() {
         documentTitleLabel.text = document?.fileURL.deletingPathExtension().lastPathComponent
     }
 
@@ -2835,9 +2835,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             }
 
             document.move(to: place)
-            self.autosave?.moved(to: place)
             self.receivedAsCopy = false
-            self.updateDocumentTitle()
             self.saveContent(completion: completion)
         }
     }

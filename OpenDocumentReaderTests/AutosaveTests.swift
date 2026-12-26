@@ -191,13 +191,22 @@ class AutosaveTests: XCTestCase {
     }
 
     func testAnUnreadableCheckpointLeavesTheFile() throws {
+        try openWithACheckpoint { $0.prefix(200) }
+    }
+
+    /// It opens as plain text, which is not what was kept.
+    func testACheckpointOfAnotherKindLeavesTheFile() throws {
+        try openWithACheckpoint { _ in Data("not a document".utf8) }
+    }
+
+    private func openWithACheckpoint(damaged damage: (Data) -> Data) throws {
         try openForEditing("test", "odt")
         typeText()
         waitForACheckpoint()
         stopTheApp()
         let kept = try XCTUnwrap(Checkpoints.shared.left().first)
         let file = try XCTUnwrap(Checkpoints.shared.url(of: kept))
-        try Data(contentsOf: file).prefix(200).write(to: file)
+        try damage(Data(contentsOf: file)).write(to: file)
 
         try open(restoring: kept)
         waitUntil { self.controller.hasRenderedDocument && !self.controller.noticeBar.isHidden }
@@ -207,6 +216,34 @@ class AutosaveTests: XCTestCase {
         XCTAssertFalse(controller.hasUnsavedEdits)
         XCTAssertNil(document.restored)
         XCTAssertNil(controller.presentedViewController)
+    }
+
+    func testARenamedFileKeepsItsChangesUnderTheNewName() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+        let renamed = try documentsFolder().appendingPathComponent("autosave-renamed.odt")
+        try? FileManager.default.removeItem(at: renamed)
+        let old = try XCTUnwrap(url)
+        let done = expectation(description: "renamed")
+        DispatchQueue.global().async {
+            let coordinator = NSFileCoordinator()
+            coordinator.coordinate(
+                writingItemAt: old, options: .forMoving, writingItemAt: renamed, options: .forReplacing, error: nil
+            ) { from, to in
+                try? FileManager.default.moveItem(at: from, to: to)
+                coordinator.item(at: from, didMoveTo: to)
+            }
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 30)
+        url = renamed
+        waitUntil { self.document.fileURL.lastPathComponent == renamed.lastPathComponent }
+
+        typeText("AndMore")
+        waitUntil { Checkpoints.shared.all().first?.name == renamed.lastPathComponent }
+        stopTheApp()
+        XCTAssertEqual(Checkpoints.shared.left(of: renamed).count, 1)
     }
 
     // MARK: - what a save must not lose
