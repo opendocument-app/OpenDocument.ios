@@ -185,6 +185,18 @@ class DocumentViewControllerPageTabsTests: XCTestCase {
         XCTAssertFalse(viewController.pageTabBar.isHidden)
     }
 
+    /// The sheet tools at the tabs' end are for the edit.
+    func testTheTabsReachTheEdgeWhileReading() throws {
+        viewController.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        viewController.documentPagesChanged(makeDocument(pageNames: ["Alpha", "Beta", "Gamma"]))
+        viewController.view.layoutIfNeeded()
+
+        let tabBar = try XCTUnwrap(viewController.pageTabBar)
+        XCTAssertEqual(tabBar.frame.maxX, 390)
+        let tabs = try XCTUnwrap(tabBar.subviews.compactMap { $0 as? UICollectionView }.first)
+        XCTAssertEqual(tabs.contentOffset.x, 0)
+    }
+
     func testSinglePageHidesTheTabBar() {
         viewController.documentPagesChanged(makeDocument(pageNames: ["Alpha"]))
 

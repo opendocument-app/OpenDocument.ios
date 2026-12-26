@@ -97,20 +97,20 @@
 "edit_text_color" = "Couleur du texte";
 "edit_highlight" = "Surligner";
 "edit_font_size" = "Taille du texte";
-"edit_fill" = "Couleur de remplissage";
+"edit_fill" = "Remplissage";
 "edit_align" = "Aligner";
-"edit_align_left" = "À gauche";
+"edit_align_left" = "Aligner à gauche";
 "edit_align_center" = "Centré";
-"edit_align_right" = "À droite";
+"edit_align_right" = "Aligner à droite";
 "edit_align_justify" = "Justifié";
 "edit_rows" = "Lignes";
 "edit_columns" = "Colonnes";
-"edit_insert_rows_above" = "Insérer une ligne au-dessus";
-"edit_insert_rows_below" = "Insérer une ligne en dessous";
-"edit_delete_rows" = "Supprimer la ligne";
-"edit_insert_columns_left" = "Insérer une colonne à gauche";
-"edit_insert_columns_right" = "Insérer une colonne à droite";
-"edit_delete_columns" = "Supprimer la colonne";
+"edit_insert_rows_above" = "Insérer des lignes au-dessus";
+"edit_insert_rows_below" = "Insérer des lignes en dessous";
+"edit_delete_rows" = "Supprimer les lignes";
+"edit_insert_columns_left" = "Insérer des colonnes à gauche";
+"edit_insert_columns_right" = "Insérer des colonnes à droite";
+"edit_delete_columns" = "Supprimer les colonnes";
 "edit_undo" = "Annuler";
 "edit_redo" = "Rétablir";
 "edit_frame_prompt" = "Touchez pour ajouter du texte";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Fonctionnalité Pro";
-"pro_feature_formatting" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, les tableaux, les commentaires ainsi que la création ou la fusion de paragraphes sont des fonctionnalités Pro. Le surligneur est gratuit.";
+"pro_feature_formatting" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, les tableaux, les commentaires, le dessin et l'ajout ou la fusion de paragraphes sont des fonctionnalités Pro. Le surligneur est gratuit.";
 "pro_feature_pdf" = "Souligner, barrer, dessiner et signer sur un PDF, ainsi que faire pivoter, déplacer, ajouter ou supprimer des pages, sont des fonctionnalités Pro. Le surligneur est gratuit.";
-"pro_feature_sheet" = "Le gras, l'italique, les couleurs, la taille du texte, l'alignement, les formules ainsi que l'insertion ou la suppression de lignes et de colonnes sont des fonctionnalités Pro. Le remplissage est gratuit.";
+"pro_feature_sheet" = "Le gras, l'italique, les couleurs, la taille du texte, l'alignement, les formules, le dessin et la modification des lignes, des colonnes et des feuilles sont des fonctionnalités Pro. Le remplissage est gratuit.";
 "not_now" = "Pas maintenant";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Terminer la présentation";
 "menu_page_by_page" = "Page par page";
 "tool_group_slides" = "Diapositives";
-"tool_add_slide" = "Ajouter une diapositive après celle-ci";
+"tool_add_slide" = "Nouvelle diapositive";
 "tool_delete_slide" = "Supprimer la diapositive";
 "tool_move_slide_earlier" = "Monter la diapositive";
 "tool_move_slide_later" = "Descendre la diapositive";
-"tool_add_text_box" = "Ajouter une zone de texte";
+"tool_add_text_box" = "Zone de texte";
 "slide_layout_title" = "Mise en page de la nouvelle diapositive";
-"pro_feature_slides" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, la création ou la fusion de paragraphes ainsi que l'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.";
+"pro_feature_slides" = "Le gras, l'italique, les couleurs, la taille du texte, les listes, les images, le dessin, l'ajout ou la fusion de paragraphes, ainsi que l'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.";
 "edit_refused_last_slide" = "Une présentation doit contenir au moins une diapositive.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "L'application a été mise à jour";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Exposant";
 "edit_subscript" = "Indice";
-"edit_bullets" = "Puces";
-"edit_numbering" = "Numérotation";
-"edit_indent" = "Augmenter le niveau de liste";
-"edit_outdent" = "Réduire le niveau de liste";
-"tool_group_lists" = "Listes";
+"edit_bullets" = "Liste à puces";
+"edit_numbering" = "Liste numérotée";
+"edit_indent" = "Augmenter le retrait";
+"edit_outdent" = "Diminuer le retrait";
+"tool_group_lists" = "Listes et retraits";
 "tool_group_insert" = "Insérer";
-"edit_insert_picture" = "Insérer une image";
-"edit_insert_comment" = "Insérer un commentaire";
-"edit_insert_table" = "Insérer un tableau";
+"edit_insert_picture" = "Image";
+"edit_insert_comment" = "Commentaire";
+"edit_insert_table" = "Tableau";
 "edit_delete_table" = "Supprimer le tableau";
 "comment_text" = "Commentaire";
 "comment_author" = "Votre nom";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Supprimer";
 "sign_none_kept" = "Aucune signature gardée";
 "tool_group_pages" = "Pages";
-"page_rotate" = "Faire pivoter la page";
-"page_add" = "Ajouter une page vide après celle-ci";
-"page_delete" = "Supprimer la page";
+"page_rotate" = "Pivoter";
+"page_add" = "Page vierge";
+"page_delete" = "Supprimer";
 "page_move_earlier" = "Monter la page";
 "page_move_later" = "Descendre la page";
 "edit_refused_last_page" = "Un PDF doit conserver au moins une de ses propres pages.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Recommencer la numérotation";
+"mark_eraser" = "Gomme";
+"tool_group_lines" = "Souligner et barrer";
+"sheet_new" = "Nouvelle feuille";
+"sheet_move_left" = "Déplacer la feuille à gauche";
+"sheet_move_right" = "Déplacer la feuille à droite";
+"sheet_delete" = "Supprimer la feuille";
+"edit_font" = "Police";
+"edit_list_style" = "Numéros ou puces";
+"tool_group_sheets" = "Feuilles";
+"edit_done" = "Terminé";

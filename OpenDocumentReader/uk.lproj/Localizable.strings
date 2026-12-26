@@ -97,20 +97,20 @@
 "edit_text_color" = "Колір тексту";
 "edit_highlight" = "Виділення кольором";
 "edit_font_size" = "Розмір тексту";
-"edit_fill" = "Колір заливки";
+"edit_fill" = "Заливка";
 "edit_align" = "Вирівнювання";
-"edit_align_left" = "Ліворуч";
+"edit_align_left" = "Вирівняти ліворуч";
 "edit_align_center" = "По центру";
-"edit_align_right" = "Праворуч";
+"edit_align_right" = "Вирівняти праворуч";
 "edit_align_justify" = "За шириною";
 "edit_rows" = "Рядки";
 "edit_columns" = "Стовпці";
-"edit_insert_rows_above" = "Вставити рядок вище";
-"edit_insert_rows_below" = "Вставити рядок нижче";
-"edit_delete_rows" = "Видалити рядок";
-"edit_insert_columns_left" = "Вставити стовпець ліворуч";
-"edit_insert_columns_right" = "Вставити стовпець праворуч";
-"edit_delete_columns" = "Видалити стовпець";
+"edit_insert_rows_above" = "Вставити рядки вище";
+"edit_insert_rows_below" = "Вставити рядки нижче";
+"edit_delete_rows" = "Видалити рядки";
+"edit_insert_columns_left" = "Вставити стовпці ліворуч";
+"edit_insert_columns_right" = "Вставити стовпці праворуч";
+"edit_delete_columns" = "Видалити стовпці";
 "edit_undo" = "Відмінити";
 "edit_redo" = "Повторити";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Функція Pro";
-"pro_feature_formatting" = "Жирний шрифт, курсив, кольори, розмір тексту, списки, зображення, таблиці, коментарі, а також нові чи об'єднані абзаци — це функції Pro. Маркер безплатний.";
+"pro_feature_formatting" = "Жирний, курсив, кольори, розмір тексту, списки, зображення, таблиці, коментарі, малювання, а також нові чи об'єднані абзаци — функції Pro. Виділення кольором безкоштовне.";
 "pro_feature_pdf" = "Підкреслення, закреслення, малювання, підписування, а також повертання, переміщення, додавання чи видалення сторінок PDF — це функції Pro. Маркер безплатний.";
-"pro_feature_sheet" = "Жирний шрифт, курсив, кольори, розмір тексту, вирівнювання, формули, а також вставлення чи видалення рядків і стовпців — це функції Pro. Заливка безплатна.";
+"pro_feature_sheet" = "Жирний, курсив, кольори, розмір тексту, вирівнювання, формули, малювання, а також зміна рядків, стовпців і аркушів — функції Pro. Заливка безкоштовна.";
 "not_now" = "Не зараз";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Завершити показ слайдів";
 "menu_page_by_page" = "Посторінково";
 "tool_group_slides" = "Слайди";
-"tool_add_slide" = "Додати слайд після цього";
+"tool_add_slide" = "Новий слайд";
 "tool_delete_slide" = "Видалити слайд";
 "tool_move_slide_earlier" = "Перемістити слайд вище";
 "tool_move_slide_later" = "Перемістити слайд нижче";
-"tool_add_text_box" = "Додати текстове поле";
+"tool_add_text_box" = "Текстове поле";
 "slide_layout_title" = "Макет нового слайда";
-"pro_feature_slides" = "Жирний шрифт, курсив, кольори, розмір тексту, списки, зображення, нові чи об'єднані абзаци, а також додавання, видалення чи переміщення слайдів — це функції Pro. Маркер безплатний.";
+"pro_feature_slides" = "Жирний, курсив, кольори, розмір тексту, списки, зображення, малювання, нові чи об'єднані абзаци, а також додавання, видалення й переміщення слайдів — функції Pro. Виділення кольором безкоштовне.";
 "edit_refused_last_slide" = "Презентація повинна мати принаймні один слайд.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Програму оновлено";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Верхній індекс";
 "edit_subscript" = "Нижній індекс";
-"edit_bullets" = "Маркери";
-"edit_numbering" = "Нумерація";
-"edit_indent" = "Збільшити рівень списку";
-"edit_outdent" = "Зменшити рівень списку";
-"tool_group_lists" = "Списки";
+"edit_bullets" = "Маркований список";
+"edit_numbering" = "Нумерований список";
+"edit_indent" = "Збільшити відступ";
+"edit_outdent" = "Зменшити відступ";
+"tool_group_lists" = "Списки й відступи";
 "tool_group_insert" = "Вставити";
-"edit_insert_picture" = "Вставити зображення";
-"edit_insert_comment" = "Вставити коментар";
-"edit_insert_table" = "Вставити таблицю";
+"edit_insert_picture" = "Зображення";
+"edit_insert_comment" = "Коментар";
+"edit_insert_table" = "Таблиця";
 "edit_delete_table" = "Видалити таблицю";
 "comment_text" = "Коментар";
 "comment_author" = "Ваше ім'я";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Видалити";
 "sign_none_kept" = "Підпис не збережено";
 "tool_group_pages" = "Сторінки";
-"page_rotate" = "Повернути сторінку";
-"page_add" = "Додати порожню сторінку після цієї";
-"page_delete" = "Видалити сторінку";
+"page_rotate" = "Повернути";
+"page_add" = "Порожня сторінка";
+"page_delete" = "Видалити";
 "page_move_earlier" = "Перемістити сторінку вище";
 "page_move_later" = "Перемістити сторінку нижче";
 "edit_refused_last_page" = "PDF повинен мати принаймні одну власну сторінку.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Почати нумерацію заново";
+"mark_eraser" = "Гумка";
+"tool_group_lines" = "Підкреслити й закреслити";
+"sheet_new" = "Новий аркуш";
+"sheet_move_left" = "Перемістити аркуш ліворуч";
+"sheet_move_right" = "Перемістити аркуш праворуч";
+"sheet_delete" = "Видалити аркуш";
+"edit_font" = "Шрифт";
+"edit_list_style" = "Номери або маркери";
+"tool_group_sheets" = "Аркуші";
+"edit_done" = "Готово";

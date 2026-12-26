@@ -97,20 +97,20 @@
 "edit_text_color" = "Textfärg";
 "edit_highlight" = "Överstrykning";
 "edit_font_size" = "Textstorlek";
-"edit_fill" = "Fyllnadsfärg";
+"edit_fill" = "Fyllning";
 "edit_align" = "Justera";
-"edit_align_left" = "Vänster";
+"edit_align_left" = "Vänsterjustera";
 "edit_align_center" = "Centrerat";
-"edit_align_right" = "Höger";
+"edit_align_right" = "Högerjustera";
 "edit_align_justify" = "Marginaljustera";
 "edit_rows" = "Rader";
 "edit_columns" = "Kolumner";
-"edit_insert_rows_above" = "Infoga rad ovanför";
-"edit_insert_rows_below" = "Infoga rad nedanför";
-"edit_delete_rows" = "Ta bort rad";
-"edit_insert_columns_left" = "Infoga kolumn till vänster";
-"edit_insert_columns_right" = "Infoga kolumn till höger";
-"edit_delete_columns" = "Ta bort kolumn";
+"edit_insert_rows_above" = "Infoga rader ovanför";
+"edit_insert_rows_below" = "Infoga rader nedanför";
+"edit_delete_rows" = "Ta bort rader";
+"edit_insert_columns_left" = "Infoga kolumner till vänster";
+"edit_insert_columns_right" = "Infoga kolumner till höger";
+"edit_delete_columns" = "Ta bort kolumner";
 "edit_undo" = "Ångra";
 "edit_redo" = "Gör om";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro-funktion";
-"pro_feature_formatting" = "Fet, kursiv, färger, textstorlek, listor, bilder, tabeller, kommentarer och nya eller sammanfogade stycken är Pro-funktioner. Överstrykningspennan är gratis.";
+"pro_feature_formatting" = "Fet, kursiv, färger, textstorlek, listor, bilder, tabeller, kommentarer, ritverktyg och nya eller sammanslagna stycken är Pro-funktioner. Överstrykningspennan är gratis.";
 "pro_feature_pdf" = "Understrykning, genomstrykning, ritning, signering och att rotera, flytta, lägga till eller ta bort sidor i en PDF är Pro-funktioner. Överstrykningspennan är gratis.";
-"pro_feature_sheet" = "Fet, kursiv, färger, textstorlek, justering, formler och att infoga eller ta bort rader och kolumner är Pro-funktioner. Fyllningen är gratis.";
+"pro_feature_sheet" = "Fet, kursiv, färger, textstorlek, justering, formler, ritverktyg och ändringar av rader, kolumner och blad är Pro-funktioner. Fyllningen är gratis.";
 "not_now" = "Inte nu";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Avsluta bildspelet";
 "menu_page_by_page" = "Sida för sida";
 "tool_group_slides" = "Bilder";
-"tool_add_slide" = "Lägg till bild efter den här";
+"tool_add_slide" = "Ny bild";
 "tool_delete_slide" = "Ta bort bild";
 "tool_move_slide_earlier" = "Flytta bilden uppåt";
 "tool_move_slide_later" = "Flytta bilden nedåt";
-"tool_add_text_box" = "Lägg till textruta";
+"tool_add_text_box" = "Textruta";
 "slide_layout_title" = "Layout för den nya bilden";
-"pro_feature_slides" = "Fet, kursiv, färger, textstorlek, listor, bilder, nya eller sammanfogade stycken och att lägga till, ta bort eller flytta bilder är Pro-funktioner. Överstrykningspennan är gratis.";
+"pro_feature_slides" = "Fet, kursiv, färger, textstorlek, listor, infogade bilder, ritverktyg, nya eller sammanslagna stycken samt att lägga till, ta bort eller flytta presentationsbilder är Pro-funktioner. Överstrykningspennan är gratis.";
 "edit_refused_last_slide" = "En presentation måste ha minst en bild.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Appen har uppdaterats";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Upphöjd";
 "edit_subscript" = "Nedsänkt";
-"edit_bullets" = "Punkter";
-"edit_numbering" = "Numrering";
-"edit_indent" = "Öka listnivå";
-"edit_outdent" = "Minska listnivå";
-"tool_group_lists" = "Listor";
+"edit_bullets" = "Punktlista";
+"edit_numbering" = "Numrerad lista";
+"edit_indent" = "Öka indrag";
+"edit_outdent" = "Minska indrag";
+"tool_group_lists" = "Listor och indrag";
 "tool_group_insert" = "Infoga";
-"edit_insert_picture" = "Infoga bild";
-"edit_insert_comment" = "Infoga kommentar";
-"edit_insert_table" = "Infoga tabell";
+"edit_insert_picture" = "Bild";
+"edit_insert_comment" = "Kommentar";
+"edit_insert_table" = "Tabell";
 "edit_delete_table" = "Ta bort tabell";
 "comment_text" = "Kommentar";
 "comment_author" = "Ditt namn";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Ta bort";
 "sign_none_kept" = "Ingen signatur sparad";
 "tool_group_pages" = "Sidor";
-"page_rotate" = "Rotera sida";
-"page_add" = "Lägg till tom sida efter den här";
-"page_delete" = "Ta bort sida";
+"page_rotate" = "Rotera";
+"page_add" = "Tom sida";
+"page_delete" = "Ta bort";
 "page_move_earlier" = "Flytta sidan uppåt";
 "page_move_later" = "Flytta sidan nedåt";
 "edit_refused_last_page" = "En PDF måste behålla minst en av sina ursprungliga sidor.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Börja om numreringen";
+"mark_eraser" = "Suddgummi";
+"tool_group_lines" = "Understrykning och genomstrykning";
+"sheet_new" = "Nytt blad";
+"sheet_move_left" = "Flytta bladet åt vänster";
+"sheet_move_right" = "Flytta bladet åt höger";
+"sheet_delete" = "Ta bort bladet";
+"edit_font" = "Teckensnitt";
+"edit_list_style" = "Nummer eller punkter";
+"tool_group_sheets" = "Blad";
+"edit_done" = "Klar";

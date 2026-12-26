@@ -56,23 +56,26 @@ private final class PageServer {
     }
 }
 
-/// The view odrcore names "document" holds the whole file in one page: every
-/// slide of a presentation, every page of a PDF, the entire text document.
-private func isCombinedView(_ view: HtmlView) -> Bool { view.name == "document" }
+/// The view that holds the whole file in one page: every slide of a presentation, every page of a
+/// PDF, the entire text document. Not told by its name, which a sheet can have too.
+private func isCombinedView(_ view: HtmlView) -> Bool { view.kind == .document }
 
-/// Use one tab per spreadsheet sheet; prefer the combined view for other documents.
-private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [HtmlView] {
-    let isSpreadsheet = documentType == .spreadsheet
+/// The combined view where there is one, else every view; with `perSheet`, a view per sheet.
+private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     let hasCombinedView = views.contains(where: isCombinedView)
 
     return views.filter { view in
-        isSpreadsheet ? !isCombinedView(view) : (!hasCombinedView || isCombinedView(view))
+        perSheet ? !isCombinedView(view) : (!hasCombinedView || isCombinedView(view))
     }
 }
 
 @objc final class CoreWrapper: NSObject {
     @objc private(set) var pageNames: [String] = []
     @objc private(set) var pageURLs: [URL] = []
+
+    /// Whether one page holds all the sheets of a workbook and shows one at a time, which the
+    /// sheet tools need. `pageNames` then has a name per sheet, and `pageURLs` the one page.
+    @objc private(set) var sheetsShareOnePage = false
 
     /// Whether odrcore saw only a container, so the page is a listing of what is inside it.
     @objc private(set) var isArchive = false
@@ -123,6 +126,23 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
     /// Bounds the rows by the sheet's width: the wider, the fewer it keeps.
     private static let spreadsheetCellLimit: UInt64 = 500_000
 
+    /// The most cells a workbook has to be one page, which holds every sheet in full. A larger one
+    /// gets a page per sheet, without the sheet tools.
+    private static let sharedPageCellLimit: UInt64 = 200_000
+
+    private static func fitsOnePage(_ document: OdrCoreObjC.Document) -> Bool {
+        guard let root = try? document.rootElement() else { return false }
+
+        var cells: UInt64 = 0
+        for case let sheet as Sheet in root.children {
+            let size = sheet.contentDimensions()
+            cells += UInt64(size.rows) * UInt64(size.columns)
+            if cells > sharedPageCellLimit { return false }
+        }
+
+        return true
+    }
+
     /// The name the web view's message handler is added under.
     @objc static let pageMessageName = "odr"
 
@@ -141,6 +161,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
 
         pageNames = []
         pageURLs = []
+        sheetsShareOnePage = false
         document = nil
         documentPassword = nil
         editSession = nil
@@ -227,6 +248,7 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         var openedPdfFile: PdfFile?
         var lockedByPassword = false
         let onePageAtATime: Bool
+        var sharedPage = false
         let service: HtmlService
 
         if let document = try Self.document(of: file) {
@@ -240,6 +262,10 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             config.editable = editable && openedDocument != nil
             onePageAtATime = documentType == .text && ReadingSettings.textPageByPage
             Self.layOutPages(config, onePageAtATime: onePageAtATime)
+            if documentType == .spreadsheet, !file.isCsvFile, openedDocument != nil, Self.fitsOnePage(document) {
+                sharedPage = true
+                config.pageLayout = .single
+            }
             service = try HtmlTranslator.translate(document: document, config: config)
         } else {
             // `.unknown` keeps the single view each of these has -
@@ -262,7 +288,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
             service = try HtmlTranslator.translate(file: file, config: config)
         }
 
-        let views = selectViews(service.views, documentType)
+        let sheets = documentType == .spreadsheet ? selectViews(service.views, perSheet: true) : []
+        let views = documentType == .spreadsheet && !sharedPage ? sheets : selectViews(service.views, perSheet: false)
         guard !views.isEmpty else {
             throw coreWrapperError(.unknown, "odrcore produced no displayable page")
         }
@@ -290,7 +317,8 @@ private func selectViews(_ views: [HtmlView], _ documentType: DocumentType) -> [
         isSinglePage = onePageAtATime
 
         isArchive = file.isArchiveFile
-        pageNames = views.map(\.name)
+        sheetsShareOnePage = sharedPage
+        pageNames = (sharedPage ? sheets : views).map(\.name)
         pageURLs = views.map { base.appendingPathComponent($0.path) }
     }
 

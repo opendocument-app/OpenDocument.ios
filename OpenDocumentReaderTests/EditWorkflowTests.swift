@@ -249,22 +249,30 @@ class EditWorkflowTests: XCTestCase {
 
     func testSwitchingSheetsResumesEditing() throws {
         try openSheetForEditing()
-        let firstPage = document.result
+        type("Kept", intoColumn: 0, row: 1)
+        waitUntil { self.controller.saveButton.isEnabled }
 
         controller.pageTabBar.selectedIndex = 1
         controller.pageSelected(sender: controller.pageTabBar)
-        waitUntil { self.controller.isEditSessionReady }
+        waitForPage(where: "odr.getPage() === 1")
 
+        // the edits of the first sheet stay in the page, so nothing is asked
+        XCTAssertNil(controller.presentedViewController)
         XCTAssertEqual(document.page, 1)
-        XCTAssertNotEqual(document.result, firstPage)
-        XCTAssertEqual(controller.webview.url, document.result)
         XCTAssertTrue(document.edit)
         XCTAssertEqual(controller.editToolBar.layout, .sheet)
-        XCTAssertFalse(controller.saveButton.isEnabled)
+        XCTAssertTrue(controller.saveButton.isEnabled)
+
+        save()
+        XCTAssertTrue(try reopenedText().contains("Kept"))
     }
 
+    /// A workbook too large for one page has a page per sheet, and leaving one asks.
     func testSwitchingSheetsWithEditsKeepsThePageUntilConfirmed() throws {
         try openSheetForEditing()
+        let url = try XCTUnwrap(document.result)
+        document.sheetsShareOnePage = false
+        document.pageURLs = document.pageNames?.map { _ in url }
         _ = evaluate("odr.onEditChange({ dirty: true, canUndo: true, canRedo: false })")
         waitUntil { self.controller.saveButton.isEnabled }
         let firstPage = document.result
@@ -279,6 +287,44 @@ class EditWorkflowTests: XCTestCase {
         let alert = try XCTUnwrap(controller.presentedViewController as? UIAlertController)
         XCTAssertEqual(alert.actions.count, 3)
         XCTAssertTrue(alert.actions.contains { $0.style == .cancel })
+    }
+
+    /// New, moved and deleted at the tabs, which follow the page; an undo too.
+    func testTheSheetToolsAddMoveAndDeleteASheet() throws {
+        try openSheetForEditing()
+        let names = try XCTUnwrap(document.pageNames)
+        XCTAssertFalse(controller.sheetTools.isHidden)
+        XCTAssertFalse(controller.sheetTools.offered.contains(.left))
+
+        controller.sheetTools.onEdit?(.add)
+        waitUntil { self.document.pageNames?.count == names.count + 1 && self.document.page == 1 }
+        XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+        let added = try XCTUnwrap(document.pageNames?[1])
+        XCTAssertFalse(names.contains(added))
+
+        controller.sheetTools.onEdit?(.left)
+        waitUntil { self.document.pageNames?.first == added && self.document.page == 0 }
+        save()
+
+        controller.sheetTools.onEdit?(.delete)
+        waitUntil { self.document.pageNames == names }
+        controller.undoTapped(controller.undoButton)
+        waitUntil { self.document.pageNames?.first == added }
+
+        let saved = CoreWrapper()
+        try saved.translate(
+            documentURL.path, into: NSTemporaryDirectory(), with: nil, editable: false, scope: .document)
+        XCTAssertEqual(saved.pageNames, [added] + names)
+    }
+
+    /// The view of the whole workbook has that name too.
+    func testASheetNamedDocumentHasItsTab() throws {
+        documentURL = try copyFixture(named: "test-sheet-names", ofType: "ods")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('td').length > 0")
+
+        XCTAssertEqual(document.pageNames, ["A", "document", "B"])
+        XCTAssertEqual(evaluate("odr.editing.sheetNames()") as? [String], document.pageNames)
     }
 
     func testAnEditableDocumentOffersThePencil() throws {
@@ -538,6 +584,10 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { self.controller.saveButton.isEnabled }
     }
 
+    func testTheSlideToolsStandInTheCommonOrder() {
+        XCTAssertEqual(EditToolBar.SlideEdit.allCases, [.add, .textBox, .earlier, .later, .delete])
+    }
+
     /// A presentation's slides are deleted down to the last, added and moved from the strip.
     func testTheSlideToolsDeleteAddAndMoveSlides() throws {
         documentURL = try copyFixture(ofType: "odp")
@@ -788,9 +838,11 @@ class EditWorkflowTests: XCTestCase {
         tools.layout = .pdf
 
         XCTAssertTrue(tools.showsProBadge)
-        XCTAssertTrue(tools.isDimmed(.markUnderline))
         XCTAssertTrue(tools.isDimmed(.markDraw))
+        XCTAssertTrue(tools.isDimmed(.markErase))
         XCTAssertFalse(tools.isDimmed(.markHighlight))
+        tools.open(.lines)
+        XCTAssertTrue(tools.isDimmed(.markUnderline))
     }
 
     /// The phone's strip: two colours, bold, italic, underline, and a button per group. A group
@@ -832,7 +884,7 @@ class EditWorkflowTests: XCTestCase {
 
     /// Where it fits, every group opens out in one row.
     func testAWideStripShowsEveryToolInOneRow() throws {
-        let tools = EditToolBar(frame: CGRect(x: 0, y: 0, width: 1024, height: EditToolBar.height))
+        let tools = EditToolBar(frame: CGRect(x: 0, y: 0, width: 1194, height: EditToolBar.height))
         tools.layout = .sheet
         tools.layoutIfNeeded()
 
@@ -849,6 +901,41 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(tools.shows(EditToolBar.Group.text))
     }
 
+    /// The groups fold one at a time, the least used first, and unfold in the same order.
+    func testGroupsFoldOneAtATime() throws {
+        let tools = EditToolBar(frame: CGRect(x: 0, y: 0, width: 2000, height: EditToolBar.height))
+        tools.layout = .text
+        tools.isInTable = true
+
+        var seen: [[EditToolBar.Group]] = []
+        for width in stride(from: 2000, through: 380, by: -10) {
+            tools.frame.size.width = CGFloat(width)
+            tools.layoutIfNeeded()
+            if seen.last != tools.folded { seen.append(tools.folded) }
+        }
+
+        XCTAssertEqual(seen, (0...4).map { Array([.insert, .lists, .table, .text].prefix($0)) })
+        XCTAssertFalse(tools.isWide)
+    }
+
+    /// The table's tools come and go with the caret, and what the page refuses is not there.
+    func testTheStripHoldsWhatThePageTakes() throws {
+        let tools = EditToolBar()
+        tools.layout = .text
+        XCTAssertFalse(tools.shows(EditToolBar.Group.table))
+        tools.isInTable = true
+        XCTAssertTrue(tools.shows(EditToolBar.Group.table))
+
+        tools.abilities = EditToolBar.Abilities(gestures: ["insertImage", "shiftIndent"], formats: ["size", "list"])
+        tools.open(.insert)
+        XCTAssertTrue(tools.shows(.picture))
+        XCTAssertFalse(tools.shows(EditToolBar.Tool.draw))
+        XCTAssertFalse(tools.shows(.comment))
+        tools.open(.text)
+        XCTAssertTrue(tools.shows(.fontSize))
+        XCTAssertFalse(tools.shows(.font))
+    }
+
     /// Only the tools that carry a colour open the palette.
     func testOnlyTheToolsThatCarryAColourOpenThePalette() throws {
         let tools = EditToolBar()
@@ -863,7 +950,11 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(tools.opensPalette(.fill))
 
         tools.layout = .pdf
-        for mark in EditToolBar.Layout.marks {
+        XCTAssertTrue(tools.opensPalette(.markHighlight))
+        XCTAssertTrue(tools.opensPalette(.markDraw))
+        XCTAssertFalse(tools.opensPalette(.markErase))
+        tools.open(.lines)
+        for mark in [EditToolBar.Tool.markUnderline, .markStrikeOut, .markSquiggly] {
             XCTAssertTrue(tools.opensPalette(mark), "\(mark) carries a colour")
         }
     }
@@ -1046,12 +1137,86 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(try reopenedText().contains("odr-list-marker"))
     }
 
+    func testTheFontAndTheNumberingStyleReachTheFile() throws {
+        editWithTheCaretInTheText()
+
+        controller.editToolBar.onChoice?(.listStyle, .listStyle(EditToolBar.ListStyle.numbers[4]))
+        waitUntil { self.controller.editToolBar.listStyle?.format == "roman_lower" }
+        // the first item of a list starts the count, the one after it counts on
+        XCTAssertEqual(controller.editToolBar.restartsNumbering, true)
+        input("insertParagraph")
+        waitUntil { self.controller.editToolBar.restartsNumbering == false }
+        controller.editToolBar.onTap?(.restart)
+        waitUntil { self.controller.editToolBar.restartsNumbering == true }
+
+        _ = evaluate("getSelection().selectAllChildren(getSelection().anchorNode.parentElement.closest('x-p'))")
+        controller.editToolBar.onChoice?(.font, .font("Georgia"))
+        waitUntil { self.controller.editToolBar.font == "Georgia" }
+
+        save()
+        XCTAssertTrue(try reopenedText().contains("Georgia"))
+    }
+
+    /// Outside a list the indents move the paragraph.
+    func testTheIndentsMoveAPlainParagraph() throws {
+        editWithTheCaretInTheText()
+
+        controller.editToolBar.onTap?(.indent)
+        waitForPage(
+            where:
+                "odr.editing.getOperations().indexOf('margin') > 0 || odr.editing.getOperations().indexOf('indent') > 0"
+        )
+        XCTAssertNil(controller.editToolBar.listLevel)
+        controller.undoTapped(controller.undoButton)
+        waitUntil { !self.controller.saveButton.isEnabled }
+    }
+
+    /// A line drawn on the text goes into the file, and the eraser takes it whole.
+    func testThePenDrawsOnATextAndTheEraserTakesTheLine() throws {
+        editWithTheCaretInTheText()
+
+        controller.editToolBar.onTap?(.draw)
+        waitUntil {
+            self.controller.editToolBar.group == .insert || self.evaluate("odr.editing.getTool()") as? String == "pen"
+        }
+        drag(from: 0.3, to: 0.6)
+        waitForPage(where: "odr.editing.getOperations().indexOf('insertStroke') > 0")
+
+        controller.editToolBar.onTap?(.erase)
+        waitForPage(where: "odr.editing.getTool() === 'eraser'")
+        controller.editToolBar.onTap?(.erase)
+        waitForPage(where: "odr.editing.getTool() === null")
+        save()
+        XCTAssertEqual(try reopenedText().contains("<path"), true)
+    }
+
+    /// A pointer pulled across the first page, from and to a share of its width.
+    private func drag(from start: Double, to end: Double) {
+        _ = evaluate(
+            """
+            (function () {
+                var page = document.querySelector('.odr-page') || document.querySelector('.odr-document');
+                var box = page.getBoundingClientRect(), y = box.top + Math.min(box.height, 400) / 2;
+                [['pointerdown', \(start)], ['pointermove', \((start + end) / 2)], ['pointermove', \(end)],
+                 ['pointerup', \(end)]].forEach(function (step) {
+                    var x = box.left + box.width * step[1];
+                    var target = document.elementFromPoint(x, y) || page;
+                    target.dispatchEvent(new PointerEvent(step[0], {
+                        bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'pen',
+                        isPrimary: true, button: 0, buttons: step[0] === 'pointerup' ? 0 : 1, clientX: x, clientY: y,
+                    }));
+                });
+            })()
+            """)
+    }
+
     func testTheTextTableToolsMakeATableAndAddARow() throws {
         editWithTheCaretInTheText()
         let rows = "document.querySelectorAll('tr:not([hidden] *)').length"
 
         controller.editToolBar.onChoice?(.table, .table(.add))
         waitForPage(where: "\(rows) === 3")
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
         controller.editToolBar.onChoice?(.rows, .structure(.insertRowsBelow))
         waitForPage(where: "\(rows) === 4")
         controller.editToolBar.onChoice?(.columns, .structure(.deleteColumns))
@@ -1062,6 +1227,64 @@ class EditWorkflowTests: XCTestCase {
 
         controller.editToolBar.onChoice?(.table, .table(.delete))
         waitForPage(where: "\(rows) === 0")
+    }
+
+    /// The page says nothing where both sides look the same.
+    func testTheTableToolsFollowTheCaret() throws {
+        editWithTheCaretInTheText()
+        controller.editToolBar.onChoice?(.table, .table(.add))
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
+
+        let cells = "document.querySelectorAll('.odr-pagination-body td')"
+        XCTAssertGreaterThan(evaluate("\(cells).length") as? Int ?? 0, 0)
+        _ = evaluate(
+            "getSelection().collapse(Array.from(document.querySelectorAll('.odr-pagination-body x-p')).filter(function (p) { return !p.closest('table'); })[0], 0)"
+        )
+        waitUntil { !self.controller.editToolBar.shows(EditToolBar.Group.table) }
+
+        _ = evaluate("getSelection().collapse(\(cells)[0].querySelector('x-p'), 0)")
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
+
+        // the edit starts with the caret in the table
+        controller.editToolBar.isInTable = false
+        controller.document?.endEdit(renderingAgain: false)
+        waitUntil { !self.document.edit }
+        _ = evaluate("getSelection().collapse(\(cells)[1].querySelector('x-p'), 0)")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        waitUntil { self.controller.editToolBar.shows(EditToolBar.Group.table) }
+    }
+
+    /// The page puts its tool down when an edit ends, and the strip shows it.
+    func testAPenIsNotShownArmedInTheNextEdit() throws {
+        editWithTheCaretInTheText()
+        controller.editToolBar.open(.insert)
+        controller.editToolBar.onTap?(.draw)
+        waitUntil { self.controller.editToolBar.isPressed(.draw) }
+
+        controller.leaveEdit()
+        waitUntil { !self.document.edit }
+
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        controller.editToolBar.open(.insert)
+        XCTAssertFalse(controller.editToolBar.isPressed(.draw))
+    }
+
+    /// Rendering again after the save drops the tool in the page.
+    func testAMarkerIsNotShownArmedAfterTheSaveOfAPdf() throws {
+        try openTheLongPdf()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        controller.editToolBar.onTap?(.markDraw)
+        waitUntil { self.controller.editToolBar.isPressed(.markDraw) }
+        _ = evaluate("odr.annotation.rotatePage(0)")
+        waitUntil { self.controller.saveButton.isEnabled }
+
+        saveAndStay()
+        waitUntil { self.controller.isEditSessionReady && !self.controller.saveButton.isEnabled }
+        XCTAssertNil(evaluate("odr.annotation.getTool()") as? String)
+        XCTAssertFalse(controller.editToolBar.isPressed(.markDraw))
     }
 
     func testAPictureAndACommentGoIntoTheText() throws {
@@ -1430,6 +1653,27 @@ class EditWorkflowTests: XCTestCase {
         _ = evaluate("getSelection().removeAllRanges()")
         controller.swipePage(by: -1)
         waitForPage(where: "odr.getPage() === 0")
+    }
+
+    func testTheStrokeOfThePenDoesNotTurnThePage() throws {
+        ReadingSettings.textPageByPage = true
+        defer { ReadingSettings.textPageByPage = false }
+        documentURL = try copyFixture(named: "test-long", ofType: "odt")
+        try present(documentURL)
+        openDocument()
+        waitForPage(where: "document.querySelector('.odr-page-current') !== null")
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        controller.editToolBar.onTap?(.draw)
+        waitForPage(where: "odr.editing.getTool() === 'pen'")
+
+        controller.swipePage(by: 1)
+        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 0)
+
+        controller.editToolBar.onTap?(.draw)
+        waitForPage(where: "odr.editing.getTool() === null")
+        controller.swipePage(by: 1)
+        waitForPage(where: "odr.getPage() === 1")
     }
 
     /// The message of a refused edit, until it goes.

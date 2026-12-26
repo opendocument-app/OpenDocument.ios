@@ -97,20 +97,20 @@
 "edit_text_color" = "Teksti värv";
 "edit_highlight" = "Esiletõst";
 "edit_font_size" = "Teksti suurus";
-"edit_fill" = "Täitevärv";
+"edit_fill" = "Täide";
 "edit_align" = "Joonda";
-"edit_align_left" = "Vasakule";
+"edit_align_left" = "Joonda vasakule";
 "edit_align_center" = "Keskele";
-"edit_align_right" = "Paremale";
+"edit_align_right" = "Joonda paremale";
 "edit_align_justify" = "Rööpjoondus";
 "edit_rows" = "Read";
 "edit_columns" = "Veerud";
-"edit_insert_rows_above" = "Lisa rida ülespoole";
-"edit_insert_rows_below" = "Lisa rida allapoole";
-"edit_delete_rows" = "Kustuta rida";
-"edit_insert_columns_left" = "Lisa veerg vasakule";
-"edit_insert_columns_right" = "Lisa veerg paremale";
-"edit_delete_columns" = "Kustuta veerg";
+"edit_insert_rows_above" = "Lisa read ülespoole";
+"edit_insert_rows_below" = "Lisa read allapoole";
+"edit_delete_rows" = "Kustuta read";
+"edit_insert_columns_left" = "Lisa veerud vasakule";
+"edit_insert_columns_right" = "Lisa veerud paremale";
+"edit_delete_columns" = "Kustuta veerud";
 "edit_undo" = "Võta tagasi";
 "edit_redo" = "Tee uuesti";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro-funktsioon";
-"pro_feature_formatting" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, tabelid, kommentaarid ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.";
+"pro_feature_formatting" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, tabelid, kommentaarid, joonistamine ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.";
 "pro_feature_pdf" = "Allajoonimine, läbikriipsutus, joonistamine, allkirjastamine ning PDF-i lehtede pööramine, liigutamine, lisamine või kustutamine on Pro-funktsioonid. Esiletõstmine on tasuta.";
-"pro_feature_sheet" = "Paks kiri, kaldkiri, värvid, teksti suurus, joondus, valemid ning ridade ja veergude lisamine või kustutamine on Pro-funktsioonid. Täitevärv on tasuta.";
+"pro_feature_sheet" = "Paks kiri, kaldkiri, värvid, teksti suurus, joondus, valemid, joonistamine ning ridade, veergude ja töölehtede muutmine on Pro-funktsioonid. Täide on tasuta.";
 "not_now" = "Mitte praegu";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Lõpeta slaidiseanss";
 "menu_page_by_page" = "Lehekülgede kaupa";
 "tool_group_slides" = "Slaidid";
-"tool_add_slide" = "Lisa slaid selle järele";
+"tool_add_slide" = "Uus slaid";
 "tool_delete_slide" = "Kustuta slaid";
 "tool_move_slide_earlier" = "Liiguta slaid üles";
 "tool_move_slide_later" = "Liiguta slaid alla";
-"tool_add_text_box" = "Lisa tekstikast";
+"tool_add_text_box" = "Tekstikast";
 "slide_layout_title" = "Uue slaidi paigutus";
-"pro_feature_slides" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, uued või ühendatud lõigud ning slaidide lisamine, kustutamine või liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.";
+"pro_feature_slides" = "Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, joonistamine, uued või ühendatud lõigud ning slaidide lisamine, kustutamine ja liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.";
 "edit_refused_last_slide" = "Esitluses peab olema vähemalt üks slaid.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Rakendust uuendati";
@@ -299,14 +299,14 @@
 "edit_superscript" = "Ülaindeks";
 "edit_subscript" = "Alaindeks";
 "edit_bullets" = "Täpploend";
-"edit_numbering" = "Nummerdus";
-"edit_indent" = "Suurenda loenditaset";
-"edit_outdent" = "Vähenda loenditaset";
-"tool_group_lists" = "Loendid";
+"edit_numbering" = "Nummerdatud loend";
+"edit_indent" = "Suurenda taanet";
+"edit_outdent" = "Vähenda taanet";
+"tool_group_lists" = "Loendid ja taanded";
 "tool_group_insert" = "Lisa";
-"edit_insert_picture" = "Lisa pilt";
-"edit_insert_comment" = "Lisa kommentaar";
-"edit_insert_table" = "Lisa tabel";
+"edit_insert_picture" = "Pilt";
+"edit_insert_comment" = "Kommentaar";
+"edit_insert_table" = "Tabel";
 "edit_delete_table" = "Kustuta tabel";
 "comment_text" = "Kommentaar";
 "comment_author" = "Sinu nimi";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Kustuta";
 "sign_none_kept" = "Allkirja ei hoita";
 "tool_group_pages" = "Lehed";
-"page_rotate" = "Pööra lehte";
-"page_add" = "Lisa selle järele tühi leht";
-"page_delete" = "Kustuta leht";
+"page_rotate" = "Pööra";
+"page_add" = "Tühi leht";
+"page_delete" = "Kustuta";
 "page_move_earlier" = "Liiguta leht üles";
 "page_move_later" = "Liiguta leht alla";
 "edit_refused_last_page" = "PDF-i enda lehtedest peab alles jääma vähemalt üks.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Alusta nummerdust uuesti";
+"mark_eraser" = "Kustutuskumm";
+"tool_group_lines" = "Allajoonimine ja läbikriipsutus";
+"sheet_new" = "Uus tööleht";
+"sheet_move_left" = "Liiguta tööleht vasakule";
+"sheet_move_right" = "Liiguta tööleht paremale";
+"sheet_delete" = "Kustuta tööleht";
+"edit_font" = "Font";
+"edit_list_style" = "Numbrid või täpid";
+"tool_group_sheets" = "Lehed";
+"edit_done" = "Valmis";
