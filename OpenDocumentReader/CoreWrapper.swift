@@ -56,9 +56,9 @@ private final class PageServer {
     }
 }
 
-/// The view odrcore names "document" holds the whole file in one page: every
-/// slide of a presentation, every page of a PDF, the entire text document.
-private func isCombinedView(_ view: HtmlView) -> Bool { view.name == "document" }
+/// The view that holds the whole file in one page: every slide of a presentation, every page of a
+/// PDF, the entire text document. Not told by its name, which a sheet can have too.
+private func isCombinedView(_ view: HtmlView) -> Bool { view.kind == .document }
 
 /// The combined view where there is one, else every view; with `perSheet`, a view per sheet.
 private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
