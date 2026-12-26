@@ -357,3 +357,4 @@
 "changes_restore" = "Palauta";
 "changes_discard" = "Hylkää";
 "original_changed" = "%@ on muuttunut sen jälkeen. Säilytä molemmat tallentamalla kopio.";
+"checkpoint_gone" = "Tallentamattomia muutoksia ei voitu palauttaa.";

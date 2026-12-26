@@ -357,3 +357,4 @@
 "changes_restore" = "Restaurează";
 "changes_discard" = "Renunță";
 "original_changed" = "%@ s-a schimbat de atunci. Salvează o copie ca să le păstrezi pe amândouă.";
+"checkpoint_gone" = "Modificările nesalvate nu au putut fi restabilite.";

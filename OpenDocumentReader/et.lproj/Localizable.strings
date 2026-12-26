@@ -357,3 +357,4 @@
 "changes_restore" = "Taasta";
 "changes_discard" = "Loobu";
 "original_changed" = "Fail %@ on vahepeal muutunud. Mõlema alleshoidmiseks salvesta koopia.";
+"checkpoint_gone" = "Salvestamata muudatusi ei õnnestunud taastada.";

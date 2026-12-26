@@ -356,3 +356,4 @@
 "changes_restore" = "Gendan";
 "changes_discard" = "Kassér";
 "original_changed" = "%@ er ændret siden da. Gem en kopi for at beholde begge.";
+"checkpoint_gone" = "De ikke-gemte ændringer kunne ikke gendannes.";

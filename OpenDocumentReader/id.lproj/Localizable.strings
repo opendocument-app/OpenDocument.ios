@@ -357,3 +357,4 @@
 "changes_restore" = "Pulihkan";
 "changes_discard" = "Buang";
 "original_changed" = "%@ telah berubah sejak saat itu. Simpan salinan agar keduanya tetap ada.";
+"checkpoint_gone" = "Perubahan yang belum disimpan tidak dapat dipulihkan.";

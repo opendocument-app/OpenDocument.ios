@@ -356,3 +356,4 @@
 "changes_restore" = "Restaurar";
 "changes_discard" = "Descartar";
 "original_changed" = "%@ ha cambiado desde entonces. Guarda una copia para conservar ambos.";
+"checkpoint_gone" = "No se han podido restaurar los cambios sin guardar.";

@@ -31,6 +31,8 @@ final class Autosave {
     var position: ((@escaping (ReadingPosition?) -> Void) -> Void)?
     /// Changes since then could not be kept. Called once until a checkpoint works again.
     var onFailure: ((Date) -> Void)?
+    /// A checkpoint works again, or nothing is left to keep.
+    var onRecovery: (() -> Void)?
 
     /// How long the last checkpoint took.
     private(set) var duration: TimeInterval = 0
@@ -43,7 +45,8 @@ final class Autosave {
     /// A failure waits until then, unless something changes.
     private var retryAt = Date.distantPast
     private var lastKept: Date?
-    private var lastPayload: String?
+    /// What the last checkpoint holds: the changes, and how many saves before them.
+    private var lastKeptChanges: (payload: String, saves: Int)?
     private var hasTold = false
     private var timer: Timer?
     /// A save or a discard makes what is still being written worthless.
@@ -56,7 +59,7 @@ final class Autosave {
             ?? Checkpoint(
                 name: file.lastPathComponent, path: ReadingPositions.key(of: file), bookmark: Self.bookmark(of: file),
                 kind: kind, time: Date())
-        store.setOpen(checkpoint.id, true)
+        store.hold(checkpoint.id)
     }
 
     private static func bookmark(of file: URL) -> Data? {
@@ -64,6 +67,16 @@ final class Autosave {
         defer { if opened { file.stopAccessingSecurityScopedResource() } }
 
         return try? file.bookmarkData()
+    }
+
+    /// The checkpoint, once one was kept.
+    var id: UUID { checkpoint.id }
+
+    /// The document lives in another file from now on.
+    func moved(to file: URL) {
+        checkpoint.name = file.lastPathComponent
+        checkpoint.path = ReadingPositions.key(of: file)
+        checkpoint.bookmark = Self.bookmark(of: file)
     }
 
     /// The document changed. An undo back to the file leaves nothing to keep.
@@ -88,8 +101,9 @@ final class Autosave {
         generation += 1
         timer?.invalidate()
         isDirty = false
-        lastPayload = nil
+        lastKeptChanges = nil
         lastKept = nil
+        recover()
         let id = checkpoint.id
         checkpoint.file = nil
         queue.async { [store] in store.remove(id) }
@@ -101,7 +115,7 @@ final class Autosave {
         timer?.invalidate()
         isDirty = false
         let id = checkpoint.id
-        queue.async { [store] in store.setOpen(id, false) }
+        queue.async { [store] in store.release(id) }
     }
 
     /// The app may not come back: keeps what there is now.
@@ -145,16 +159,23 @@ final class Autosave {
     }
 
     private func keep(leaving: Bool, then: (() -> Void)? = nil) {
-        guard isDirty || leaving, leaving || !isKeeping, let ask, let opened = openedFile?() else {
+        guard isDirty || leaving, leaving || !isKeeping, let ask else {
             then?()
 
             return
         }
 
         timer?.invalidate()
+        let asked = Date()
+        guard let opened = openedFile?() else {
+            if isDirty { failed(asked: asked) }
+            then?()
+
+            return
+        }
+
         isKeeping = true
         let generation = generation
-        let asked = Date()
         let saves = opened.saves
         ask(leaving) { [weak self] answer in
             guard let self, generation == self.generation else {
@@ -165,6 +186,13 @@ final class Autosave {
                 return
             }
 
+            if case .failed = answer {
+                self.isKeeping = false
+                if self.isDirty { self.failed(asked: asked) }
+                then?()
+
+                return
+            }
             guard case .changes(let payload) = answer, opened.saves.count == saves.count else {
                 self.isKeeping = false
                 // the page is busy, or a save took the changes in between
@@ -174,7 +202,8 @@ final class Autosave {
                 return
             }
             // before leaving, the page is also asked for what an open cell holds
-            if payload == self.lastPayload || (!self.isDirty && Self.isEmpty(payload)) {
+            let isKept = self.lastKeptChanges.map { $0 == (payload, saves.count) } ?? false
+            if isKept || (!self.isDirty && Self.isEmpty(payload)) {
                 self.isKeeping = false
                 self.isDirty = self.lastChange > asked
                 self.schedule()
@@ -185,6 +214,14 @@ final class Autosave {
 
             let read = self.position ?? { $0(nil) }
             read { position in
+                // a save or a discard may have come while the place was read
+                guard generation == self.generation else {
+                    self.isKeeping = false
+                    self.schedule()
+                    then?()
+
+                    return
+                }
                 self.write(payload, to: opened, after: saves, asked: asked, position: position, then: then)
             }
         }
@@ -228,28 +265,46 @@ final class Autosave {
                 }
                 guard generation == self.generation else { return }
 
-                // a later change has a checkpoint of its own coming
-                self.isDirty = self.lastChange > asked
-                let first = self.firstChange
-                self.firstChange = self.lastChange
                 switch result {
                 case .success(let kept):
-                    self.checkpoint = kept
-                    self.lastPayload = payload
+                    // a later change has a checkpoint of its own coming
+                    self.isDirty = self.lastChange > asked
+                    self.firstChange = self.lastChange
+                    // its name and place may be others since
+                    self.checkpoint.file = kept.file
+                    self.checkpoint.time = kept.time
+                    self.checkpoint.position = kept.position
+                    self.checkpoint.original = kept.original
+                    self.lastKeptChanges = (payload, saves.count)
                     self.lastKept = asked
-                    self.hasTold = false
+                    self.recover()
                 case .failure:
-                    // nothing holds these changes yet
-                    if !self.isDirty {
-                        self.isDirty = true
-                        self.firstChange = Date()
-                        self.retryAt = Date().addingTimeInterval(Self.retry)
-                    }
-                    guard !self.hasTold else { return }
-                    self.hasTold = true
-                    self.onFailure?(self.lastKept ?? first)
+                    self.failed(asked: asked)
                 }
             }
         }
+    }
+
+    /// Nothing holds these changes yet, so they are tried again.
+    private func failed(asked: Date) {
+        let first = firstChange
+        if lastChange > asked {
+            firstChange = lastChange
+        } else {
+            firstChange = Date()
+            retryAt = Date().addingTimeInterval(Self.retry)
+        }
+        isDirty = true
+        schedule()
+
+        guard !hasTold else { return }
+        hasTold = true
+        onFailure?(lastKept ?? first)
+    }
+
+    private func recover() {
+        guard hasTold else { return }
+        hasTold = false
+        onRecovery?()
     }
 }

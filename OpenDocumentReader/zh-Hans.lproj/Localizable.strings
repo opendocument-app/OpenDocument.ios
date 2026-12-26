@@ -356,3 +356,4 @@
 "changes_restore" = "恢复";
 "changes_discard" = "放弃";
 "original_changed" = "%@ 此后已被更改。请保存副本以保留两者。";
+"checkpoint_gone" = "无法恢复未保存的更改。";

@@ -356,3 +356,4 @@
 "changes_restore" = "Przywróć";
 "changes_discard" = "Odrzuć";
 "original_changed" = "Plik %@ zmienił się od tego czasu. Zapisz kopię, aby zachować obie wersje.";
+"checkpoint_gone" = "Nie udało się przywrócić niezapisanych zmian.";

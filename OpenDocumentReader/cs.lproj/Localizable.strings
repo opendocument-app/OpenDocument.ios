@@ -356,3 +356,4 @@
 "changes_restore" = "Obnovit";
 "changes_discard" = "Zahodit";
 "original_changed" = "Soubor %@ se mezitím změnil. Uložte kopii, abyste zachovali obojí.";
+"checkpoint_gone" = "Neuložené změny se nepodařilo obnovit.";

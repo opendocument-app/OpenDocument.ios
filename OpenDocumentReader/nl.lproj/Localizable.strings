@@ -357,3 +357,4 @@
 "changes_restore" = "Herstellen";
 "changes_discard" = "Verwerpen";
 "original_changed" = "%@ is sindsdien gewijzigd. Sla een kopie op om beide te bewaren.";
+"checkpoint_gone" = "De niet-opgeslagen wijzigingen konden niet worden hersteld.";

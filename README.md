@@ -114,6 +114,12 @@ file with a password is only ever kept encrypted. What a stopped app left is
 offered in the browser and in the reader; `Document.restored` is then what the
 document reads from, while Save still goes to its own file.
 
+Another app may change the file under an edit, or before a restore. Then
+`Document.needsNewPlace` is set, Save asks for a place, and the document goes on
+there. A change that comes while a save is written stays unsaved: the page only
+drops its edits if they are still the ones that were read, and
+`CoreWrapper` otherwise starts again from `OpenedFile`.
+
 ## Search
 
 The search bar calls `odr.search`, and the page sends the count back as

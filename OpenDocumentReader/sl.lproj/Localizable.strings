@@ -356,3 +356,4 @@
 "changes_restore" = "Obnovi";
 "changes_discard" = "Zavrzi";
 "original_changed" = "Datoteka %@ se je od takrat spremenila. Shranite kopijo, da ohranite oboje.";
+"checkpoint_gone" = "Neshranjenih sprememb ni bilo mogoče obnoviti.";

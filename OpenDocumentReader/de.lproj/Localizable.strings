@@ -356,3 +356,4 @@
 "changes_restore" = "Wiederherstellen";
 "changes_discard" = "Verwerfen";
 "original_changed" = "%@ wurde seitdem geändert. Speichern Sie eine Kopie, um beides zu behalten.";
+"checkpoint_gone" = "Die nicht gespeicherten Änderungen konnten nicht wiederhergestellt werden.";

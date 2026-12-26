@@ -19,7 +19,7 @@ extension DocumentBrowserViewController {
                 (
                     NSLocalizedString("changes_discard", comment: ""),
                     { [weak self] in
-                        Checkpoints.shared.remove(kept.id)
+                        Checkpoints.shared.discard(kept)
                         self?.offerKeptChanges()
                     }
                 ),
@@ -45,13 +45,10 @@ extension DocumentBrowserViewController {
         ])
     }
 
+    /// Also without its file, or with another state of it. The reader then asks for a place to save.
     private func restore(_ kept: Checkpoint) {
-        guard let original = kept.locateOriginal(), FileStamp(of: original) == kept.original else {
-            offerCopy(of: kept) { [weak self] in self?.offerKeptChanges() }
+        guard Checkpoints.shared.left().contains(kept) else { return offerKeptChanges() }
 
-            return
-        }
-
-        presentDocument(at: original, restoring: kept)
+        presentDocument(at: kept.locateOriginal() ?? ReadingPositions.file(at: kept.path), restoring: kept)
     }
 }

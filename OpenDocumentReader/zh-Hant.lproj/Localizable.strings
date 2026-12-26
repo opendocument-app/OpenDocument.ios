@@ -357,3 +357,4 @@
 "changes_restore" = "還原";
 "changes_discard" = "捨棄";
 "original_changed" = "%@ 在那之後已有變更。請儲存副本以保留兩者。";
+"checkpoint_gone" = "無法還原未儲存的變更。";

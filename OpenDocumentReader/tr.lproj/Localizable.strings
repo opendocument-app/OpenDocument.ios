@@ -356,3 +356,4 @@
 "changes_restore" = "Geri yükle";
 "changes_discard" = "Vazgeç";
 "original_changed" = "%@ o zamandan beri değişti. İkisini de korumak için bir kopya kaydedin.";
+"checkpoint_gone" = "Kaydedilmemiş değişiklikler geri yüklenemedi.";

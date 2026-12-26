@@ -356,3 +356,4 @@
 "changes_restore" = "復元";
 "changes_discard" = "破棄";
 "original_changed" = "%@ はその後変更されています。両方を残すにはコピーを保存してください。";
+"checkpoint_gone" = "保存されていない変更を復元できませんでした。";

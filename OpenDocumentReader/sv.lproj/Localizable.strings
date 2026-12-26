@@ -357,3 +357,4 @@
 "changes_restore" = "Återställ";
 "changes_discard" = "Förkasta";
 "original_changed" = "%@ har ändrats sedan dess. Spara en kopia för att behålla båda.";
+"checkpoint_gone" = "De osparade ändringarna kunde inte återställas.";

@@ -356,3 +356,4 @@
 "changes_restore" = "Restaura";
 "changes_discard" = "Descarta";
 "original_changed" = "%@ ha canviat des de llavors. Desa una còpia per conservar tots dos.";
+"checkpoint_gone" = "No s'han pogut restaurar els canvis sense desar.";

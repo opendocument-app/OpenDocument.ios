@@ -357,3 +357,4 @@
 "changes_restore" = "Visszaállítás";
 "changes_discard" = "Elvetés";
 "original_changed" = "A(z) %@ azóta megváltozott. Mentsen másolatot, hogy mindkettő megmaradjon.";
+"checkpoint_gone" = "A nem mentett módosításokat nem sikerült visszaállítani.";
