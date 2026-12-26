@@ -26,6 +26,14 @@ class AutosaveTests: XCTestCase {
     override func tearDown() {
         Autosave.pause = 5
         Autosave.retry = 30
+        // what is still being written would land in the next test
+        if let autosave = controller?.autosave {
+            let idle = expectation(description: "idle")
+            autosave.end()
+            autosave.whenIdle { idle.fulfill() }
+            wait(for: [idle], timeout: Self.patience)
+            controller.autosave = nil
+        }
         leave()
         Self.removeCheckpoints()
         if let url { try? FileManager.default.removeItem(at: url) }
