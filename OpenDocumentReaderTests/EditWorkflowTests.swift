@@ -1612,6 +1612,38 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(overview.view.superview == nil)
     }
 
+    /// While editing, the first tap picks a page for the tools and the next one goes to it.
+    func testATapInTheOverviewPicksAndASecondOneGoesThere() throws {
+        try openTheLongPdf()
+        try putTheWindowOnScreen()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+        let overview = try openOverview()
+        let tap = { (index: Int) in
+            overview.collectionView(overview.collectionView, didSelectItemAt: IndexPath(item: index, section: 0))
+        }
+
+        tap(3)
+        XCTAssertEqual(overview.current, 3)
+        waitForPage(where: "odr.getPage() === 3")
+        XCTAssertNotNil(controller.overview)
+        tap(3)
+        XCTAssertNil(controller.overview)
+    }
+
+    /// The overview's button ends the strip of slides, as it does a pdf's.
+    func testTheStripOfSlidesOpensTheOverview() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        XCTAssertTrue(controller.editToolBar.shows(.slideOverview))
+        controller.editToolBar.onTap?(.slideOverview)
+        XCTAssertEqual(controller.overview?.kind, .slides)
+    }
+
     func testTheOverviewStandsBesideThePageInAWideWindow() throws {
         try openTheLongPdf()
         window.frame.size.width = 1194
@@ -1839,6 +1871,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(overview.offers(.delete, at: 0))
         overview.onEdit?(.delete, 0)
         waitForTheToast("edit_refused_last_page")
+        // the next change does not go by the page this one would have left
+        XCTAssertNil(controller.overviewTarget)
     }
 
     /// No one opens the menu again sooner. odrcore holds the page where it was for half a second

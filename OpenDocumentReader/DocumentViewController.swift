@@ -1559,7 +1559,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             pickPicture()
         case .comment:
             askForComment()
-        case .pages:
+        case .pages, .slideOverview:
             openOverview()
         case .sign:
             pressSignature()
@@ -1741,6 +1741,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in
     /// a sheet that edit is a typed formula.
     private func editRefused(reason: String, inSheet: Bool) {
+        overviewTarget = nil
+
         if reason == "outOfScope", Features.advancedEditing, renderWhenEditEnds {
             showUnlockedEditing()
 

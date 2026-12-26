@@ -19,7 +19,7 @@ final class EditToolBar: UIView {
         case rows, columns
         case slides
         case markHighlight, markUnderline, markStrikeOut, markSquiggly, markDraw, markErase
-        case sign, pages
+        case sign, pages, slideOverview
 
         var symbol: String {
             switch self {
@@ -54,7 +54,7 @@ final class EditToolBar: UIView {
             case .markDraw, .draw: return "scribble.variable"
             case .markErase, .erase: return "eraser"
             case .sign: return "signature"
-            case .pages: return "doc.on.doc"
+            case .pages, .slideOverview: return "doc.on.doc"
             }
         }
 
@@ -88,7 +88,7 @@ final class EditToolBar: UIView {
             case .table: return NSLocalizedString("tool_group_table", comment: "")
             case .rows: return NSLocalizedString("edit_rows", comment: "")
             case .columns: return NSLocalizedString("edit_columns", comment: "")
-            case .slides: return NSLocalizedString("tool_group_slides", comment: "")
+            case .slides, .slideOverview: return NSLocalizedString("tool_group_slides", comment: "")
             case .markHighlight: return NSLocalizedString("mark_highlight", comment: "")
             case .markUnderline: return NSLocalizedString("mark_underline", comment: "")
             case .markStrikeOut: return NSLocalizedString("mark_strike_out", comment: "")
@@ -128,7 +128,7 @@ final class EditToolBar: UIView {
         /// What a locked strip still works: the highlighter, under its three names, and the
         /// overview, which locks its own changes.
         var isFree: Bool {
-            self == .highlight || self == .fill || self == .markHighlight || self == .pages
+            [.highlight, .fill, .markHighlight, .pages, .slideOverview].contains(self)
         }
 
         /// What the tool's buttons insert or delete; empty for a tool that
@@ -737,6 +737,7 @@ final class EditToolBar: UIView {
                 Section(items: quick), text, Section(group: .lists, items: lists),
                 Section(group: .slides, items: SlideEdit.allCases.map(Item.slide)),
                 Section(group: .insert, items: [.tool(.picture)] + pen),
+                Section(items: [.tool(.slideOverview)]),
             ]
         case .sheet:
             all = [

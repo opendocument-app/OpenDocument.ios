@@ -22,6 +22,7 @@ extension DocumentViewController {
         let overview = OverviewViewController(kind: kind)
         overview.onClose = { [weak self] in self?.closeOverview() }
         overview.onJump = { [weak self] index in self?.jump(to: index) }
+        overview.onPick = { [weak self] index in self?.show(index) }
         overview.onEdit = { [weak self] edit, index in self?.edit(edit, at: index) }
         overview.onMove = { [weak self] from, to in self?.move(from: from, to: to) }
         overview.onUndo = { [weak self] in self.map { $0.undoTapped($0.undoButton) } }
@@ -190,25 +191,20 @@ extension DocumentViewController {
 
     // MARK: - what it does
 
-    /// A phone goes back to the page, unless the overview is there to change the pages.
+    /// A phone goes back to the page.
     private func jump(to index: Int) {
-        guard let overview else { return }
+        show(index)
+        if !isWideWindow { closeOverview() }
+    }
 
-        if overview.kind == .sheets {
+    private func show(_ index: Int) {
+        if overview?.kind == .sheets {
             pageTabBar.selectedIndex = index
             pageSelected(sender: pageTabBar)
         } else {
-            showInPage(index)
+            overviewJumped = Date()
+            run("odr.setPage(\(index))")
         }
-
-        if !isWideWindow, !overview.canChange {
-            closeOverview()
-        }
-    }
-
-    private func showInPage(_ index: Int) {
-        overviewJumped = Date()
-        run("odr.setPage(\(index))")
     }
 
     private func edit(_ edit: OverviewViewController.Edit, at index: Int) {
