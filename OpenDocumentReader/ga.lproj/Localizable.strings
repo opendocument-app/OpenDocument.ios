@@ -97,20 +97,20 @@
 "edit_text_color" = "Dath an téacs";
 "edit_highlight" = "Aibhsigh";
 "edit_font_size" = "Méid an téacs";
-"edit_fill" = "Dath líonta";
+"edit_fill" = "Líonadh";
 "edit_align" = "Ailínigh";
-"edit_align_left" = "Clé";
+"edit_align_left" = "Ailínigh ar chlé";
 "edit_align_center" = "Lár";
-"edit_align_right" = "Deas";
+"edit_align_right" = "Ailínigh ar dheis";
 "edit_align_justify" = "Comhfhadaigh";
 "edit_rows" = "Rónna";
 "edit_columns" = "Colúin";
-"edit_insert_rows_above" = "Ionsáigh ró thuas";
-"edit_insert_rows_below" = "Ionsáigh ró thíos";
-"edit_delete_rows" = "Scrios an ró";
-"edit_insert_columns_left" = "Ionsáigh colún ar chlé";
-"edit_insert_columns_right" = "Ionsáigh colún ar dheis";
-"edit_delete_columns" = "Scrios an colún";
+"edit_insert_rows_above" = "Ionsáigh rónna thuas";
+"edit_insert_rows_below" = "Ionsáigh rónna thíos";
+"edit_delete_rows" = "Scrios rónna";
+"edit_insert_columns_left" = "Ionsáigh colúin ar chlé";
+"edit_insert_columns_right" = "Ionsáigh colúin ar dheis";
+"edit_delete_columns" = "Scrios colúin";
 "edit_undo" = "Cealaigh";
 "edit_redo" = "Athdhéan";
 "edit_frame_prompt" = "Tapáil chun téacs a chur leis";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Gné Pro";
-"pro_feature_formatting" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, táblaí, nótaí tráchta, agus ailt nua nó chumaiscthe. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_formatting" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, táblaí, nótaí tráchta, líníocht, agus ailt nua nó ailt a cheangal le chéile. Tá an t-aibhsitheoir saor in aisce.";
 "pro_feature_pdf" = "Is gnéithe Pro iad líne faoi, líne tríd, líníocht agus síniú ar PDF, agus leathanaigh a rothlú, a bhogadh, a chur leis nó a scriosadh. Tá an t-aibhsitheoir saor in aisce.";
-"pro_feature_sheet" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailíniú, foirmlí, agus rónna agus colúin a ionsá nó a scriosadh. Tá an líonadh saor in aisce.";
+"pro_feature_sheet" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailíniú, foirmlí, líníocht, agus athrú rónna, colún agus bileog. Tá an líonadh saor in aisce.";
 "not_now" = "Ní anois";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Críochnaigh an cur i láthair";
 "menu_page_by_page" = "Leathanach ar leathanach";
 "tool_group_slides" = "Sleamhnáin";
-"tool_add_slide" = "Cuir sleamhnán isteach i ndiaidh an chinn seo";
+"tool_add_slide" = "Sleamhnán nua";
 "tool_delete_slide" = "Scrios an sleamhnán";
 "tool_move_slide_earlier" = "Bog an sleamhnán suas";
 "tool_move_slide_later" = "Bog an sleamhnán síos";
-"tool_add_text_box" = "Cuir bosca téacs leis";
+"tool_add_text_box" = "Bosca téacs";
 "slide_layout_title" = "Leagan amach an tsleamhnáin nua";
-"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, ailt nua nó chumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
+"pro_feature_slides" = "Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, líníocht, ailt nua nó ailt a cheangal le chéile, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.";
 "edit_refused_last_slide" = "Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Nuashonraíodh an aip";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Forscript";
 "edit_subscript" = "Foscript";
-"edit_bullets" = "Urchair";
-"edit_numbering" = "Uimhriú";
+"edit_bullets" = "Liosta urchar";
+"edit_numbering" = "Liosta uimhrithe";
 "edit_indent" = "Méadaigh an t-eangú";
 "edit_outdent" = "Laghdaigh an t-eangú";
 "tool_group_lists" = "Liostaí agus eangú";
 "tool_group_insert" = "Ionsáigh";
-"edit_insert_picture" = "Ionsáigh pictiúr";
-"edit_insert_comment" = "Ionsáigh nóta tráchta";
-"edit_insert_table" = "Ionsáigh tábla";
+"edit_insert_picture" = "Pictiúr";
+"edit_insert_comment" = "Trácht";
+"edit_insert_table" = "Tábla";
 "edit_delete_table" = "Scrios an tábla";
 "comment_text" = "Nóta tráchta";
 "comment_author" = "D'ainm";

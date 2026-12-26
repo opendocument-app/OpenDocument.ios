@@ -1062,8 +1062,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         swipePage(by: gesture.direction == .left ? 1 : -1)
     }
 
-    /// During an edit a drag may also be the handle of a selection or the stroke of an armed
-    /// marker, and the page stays for both.
+    /// During an edit a drag may also be the handle of a selection or the stroke of an armed pen
+    /// or marker, and the page stays for both.
     func swipePage(by offset: Int) {
         guard isEditingDocument else {
             turnPage(by: offset)
@@ -1074,7 +1074,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         run(
             """
             (function () {
-                if (!getSelection().isCollapsed || (odr.annotation && odr.annotation.getTool())) { return; }
+                var e = odr.editing, a = odr.annotation;
+                if (!getSelection().isCollapsed || (e && e.getTool()) || (a && a.getTool())) { return; }
                 odr.setPage(odr.getPage() + \(offset));
             })()
             """)
@@ -1342,6 +1343,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 // a key without a number counts on; no key has no numbers to start
                 restarts: style.keys.contains("listStart") ? style["listStart"] is Int : nil)
             editToolBar.setFont(style["font"] as? String)
+
+        case "caretChange":
             findTable()
 
         default:
@@ -1361,6 +1364,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         selectionHasHighlight = false
         isEditSessionReady = false
         setHistory(canUndo: false, canRedo: false)
+        showArmedPen(nil)
+        showArmedMarker(nil)
 
         if document?.isAnnotatable == true {
             editToolBar.layout = .pdf
@@ -1371,8 +1376,20 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
+        // the page tells of the selection's style only, so the caret is followed here
         let script = """
             odr.editing.enable();
+            if (!window.appFollowsCaret) {
+                window.appFollowsCaret = true;
+                var appCaretTimer = 0;
+                document.addEventListener('selectionchange', function () {
+                    clearTimeout(appCaretTimer);
+                    appCaretTimer = setTimeout(function () {
+                        webkit.messageHandlers.\(CoreWrapper.pageMessageName).postMessage(
+                            JSON.stringify({ type: 'caretChange' }));
+                    }, 100);
+                });
+            }
             (function (page) {
                 return { sheets: page.sheets, formats: page.editing.formats, gestures: page.editing.gestures };
             })(odr.getCapabilities())
@@ -1387,6 +1404,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             self.editToolBar.abilities = EditToolBar.Abilities(gestures: gestures, formats: Set(formats))
             self.editToolBar.layout = self.editLayout(
                 hasSheets: page?["sheets"] as? Bool == true, formats: formats)
+            self.findTable()
             // Lite's scope takes no sheet tools, which then offer Pro
             self.sheetTools.isLocked = !self.editToolBar.advancedEditing
             self.takesSheets =
@@ -3161,6 +3179,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         view.endEditing(true)
         isEditingDocument = false
         updateOverview()
+        showArmedPen(nil)
+        showArmedMarker(nil)
 
         // what waited for the edit to end
         DispatchQueue.main.async { [weak self] in
