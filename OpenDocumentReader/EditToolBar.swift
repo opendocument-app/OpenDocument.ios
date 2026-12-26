@@ -313,7 +313,7 @@ final class EditToolBar: UIView {
 
     /// What a slide tool does to the slide being edited.
     enum SlideEdit: CaseIterable {
-        case add, delete, earlier, later, textBox
+        case add, textBox, earlier, later, delete
 
         var symbol: String {
             switch self {
