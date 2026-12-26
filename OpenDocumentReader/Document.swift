@@ -19,6 +19,8 @@ protocol DocumentDelegate: AnyObject {
     func documentChangedOutside(_ doc: Document)
     /// The unsaved changes do not open. The file itself comes instead, if it is there.
     func documentCouldNotRestore(_ doc: Document)
+    /// The file has another name or place now.
+    func documentMoved(_ doc: Document)
 }
 
 enum DocumentError: Error {
@@ -152,7 +154,7 @@ class Document: UIDocument {
     var kind: DocumentKind {
         if isPdf { return .pdf }
         if isPresentation { return .presentation }
-        if isTextDocument || isPlainText { return .text }
+        if isTextDocument { return .text }
 
         return coreWrapper.isSpreadsheet ? .sheet : .other
     }
@@ -191,6 +193,12 @@ class Document: UIDocument {
         presentedItemDidMove(to: url)
         original = FileStamp(of: url)
         isChangedOutside = false
+    }
+
+    /// Also called when another app renamed the file.
+    override func presentedItemDidMove(to newURL: URL) {
+        super.presentedItemDidMove(to: newURL)
+        notify { $0.documentMoved(self) }
     }
 
     func parse() {
@@ -238,9 +246,7 @@ class Document: UIDocument {
             return
         } catch  where restored != nil {
             CrashManager.shared.log(error)
-            restored = nil
-            notify { $0.documentCouldNotRestore(self) }
-            if FileStamp(of: fileURL) != nil { parse() }
+            openWithoutChanges()
 
             return
         } catch {
@@ -263,6 +269,9 @@ class Document: UIDocument {
         isPdf = coreWrapper.isPdf
         isSinglePage = coreWrapper.isSinglePage
 
+        // a damaged one may still open, as plain text
+        if let restored, restored.kind != kind { return openWithoutChanges() }
+
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
 
         // translate only reports success once it has at least one page
@@ -275,6 +284,13 @@ class Document: UIDocument {
         notify { $0.documentPagesChanged(self) }
 
         notify { $0.documentLoadingCompleted(self) }
+    }
+
+    /// The unsaved changes cannot be read.
+    private func openWithoutChanges() {
+        restored = nil
+        notify { $0.documentCouldNotRestore(self) }
+        if FileStamp(of: fileURL) != nil { parse() }
     }
 
     /// Clamp the selected page after a reload changes the page count.

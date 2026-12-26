@@ -174,6 +174,11 @@ extension DocumentViewController {
         restoreFailed = true
     }
 
+    func documentMoved(_ doc: Document) {
+        autosave?.moved(to: doc.fileURL)
+        updateDocumentTitle()
+    }
+
     func documentChangedOutside(_ doc: Document) {
         doc.pageHoldsEdits(stopping: true) { [weak self, weak doc] holds in
             guard let self, let doc, doc === self.document else { return }
