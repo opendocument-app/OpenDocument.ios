@@ -97,20 +97,20 @@
 "edit_text_color" = "Szövegszín";
 "edit_highlight" = "Kiemelés";
 "edit_font_size" = "Szövegméret";
-"edit_fill" = "Kitöltőszín";
+"edit_fill" = "Kitöltés";
 "edit_align" = "Igazítás";
-"edit_align_left" = "Balra";
+"edit_align_left" = "Balra igazítás";
 "edit_align_center" = "Középre";
-"edit_align_right" = "Jobbra";
+"edit_align_right" = "Jobbra igazítás";
 "edit_align_justify" = "Sorkizárt";
 "edit_rows" = "Sorok";
 "edit_columns" = "Oszlopok";
-"edit_insert_rows_above" = "Sor beszúrása fölé";
-"edit_insert_rows_below" = "Sor beszúrása alá";
-"edit_delete_rows" = "Sor törlése";
-"edit_insert_columns_left" = "Oszlop beszúrása balra";
-"edit_insert_columns_right" = "Oszlop beszúrása jobbra";
-"edit_delete_columns" = "Oszlop törlése";
+"edit_insert_rows_above" = "Sorok beszúrása fölé";
+"edit_insert_rows_below" = "Sorok beszúrása alá";
+"edit_delete_rows" = "Sorok törlése";
+"edit_insert_columns_left" = "Oszlopok beszúrása balra";
+"edit_insert_columns_right" = "Oszlopok beszúrása jobbra";
+"edit_delete_columns" = "Oszlopok törlése";
 "edit_undo" = "Visszavonás";
 "edit_redo" = "Újra";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro funkció";
-"pro_feature_formatting" = "A félkövér, a dőlt, a színek, a szövegméret, a listák, a képek, a táblázatok, a megjegyzések, valamint az új vagy összevont bekezdések Pro funkciók. A kiemelő ingyenes.";
+"pro_feature_formatting" = "A félkövér, a dőlt, a színek, a betűméret, a listák, a képek, a táblázatok, a megjegyzések, a rajzolás, valamint az új vagy összevont bekezdések Pro funkciók. A kiemelő ingyenes.";
 "pro_feature_pdf" = "Az aláhúzás, az áthúzás, a rajzolás, az aláírás, valamint a PDF oldalainak elforgatása, áthelyezése, hozzáadása és törlése Pro funkciók. A kiemelő ingyenes.";
-"pro_feature_sheet" = "A félkövér, a dőlt, a színek, a szövegméret, az igazítás, a képletek, valamint a sorok és oszlopok beszúrása vagy törlése Pro funkciók. A kitöltés ingyenes.";
+"pro_feature_sheet" = "A félkövér, a dőlt, a színek, a betűméret, az igazítás, a képletek, a rajzolás, valamint a sorok, oszlopok és munkalapok módosítása Pro funkciók. A kitöltés ingyenes.";
 "not_now" = "Most nem";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Diavetítés befejezése";
 "menu_page_by_page" = "Oldalanként";
 "tool_group_slides" = "Diák";
-"tool_add_slide" = "Dia hozzáadása ez után";
+"tool_add_slide" = "Új dia";
 "tool_delete_slide" = "Dia törlése";
 "tool_move_slide_earlier" = "Dia mozgatása feljebb";
 "tool_move_slide_later" = "Dia mozgatása lejjebb";
-"tool_add_text_box" = "Szövegdoboz hozzáadása";
+"tool_add_text_box" = "Szövegdoboz";
 "slide_layout_title" = "Az új dia elrendezése";
-"pro_feature_slides" = "A félkövér, a dőlt, a színek, a szövegméret, a listák, a képek, az új vagy összevont bekezdések, valamint a diák hozzáadása, törlése és áthelyezése Pro funkciók. A kiemelő ingyenes.";
+"pro_feature_slides" = "A félkövér, a dőlt, a színek, a betűméret, a listák, a képek, a rajzolás, az új vagy összevont bekezdések, valamint a diák hozzáadása, törlése és mozgatása Pro funkciók. A kiemelő ingyenes.";
 "edit_refused_last_slide" = "Egy prezentációnak legalább egy diát kell tartalmaznia.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Az app frissült";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Felső index";
 "edit_subscript" = "Alsó index";
-"edit_bullets" = "Felsorolásjelek";
-"edit_numbering" = "Számozás";
+"edit_bullets" = "Felsorolás";
+"edit_numbering" = "Számozott lista";
 "edit_indent" = "Behúzás növelése";
 "edit_outdent" = "Behúzás csökkentése";
 "tool_group_lists" = "Listák és behúzások";
 "tool_group_insert" = "Beszúrás";
-"edit_insert_picture" = "Kép beszúrása";
-"edit_insert_comment" = "Megjegyzés beszúrása";
-"edit_insert_table" = "Táblázat beszúrása";
+"edit_insert_picture" = "Kép";
+"edit_insert_comment" = "Megjegyzés";
+"edit_insert_table" = "Táblázat";
 "edit_delete_table" = "Táblázat törlése";
 "comment_text" = "Megjegyzés";
 "comment_author" = "Az Ön neve";
