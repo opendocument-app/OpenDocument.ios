@@ -357,3 +357,11 @@
 "changes_discard" = "Zahodit";
 "original_changed" = "Soubor %@ se mezitím změnil. Uložte kopii, abyste zachovali obojí.";
 "checkpoint_gone" = "Neuložené změny se nepodařilo obnovit.";
+
+/* Several files */
+"open_documents" = "Otevřené dokumenty";
+"open_another_file" = "Otevřít další soubor";
+"open_a_file" = "Otevřít soubor";
+"close_document" = "Zavřít";
+"side_by_side" = "Vedle sebe";
+"unsaved_changes" = "Neuložené změny";

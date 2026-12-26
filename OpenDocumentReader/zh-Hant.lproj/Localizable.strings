@@ -358,3 +358,11 @@
 "changes_discard" = "捨棄";
 "original_changed" = "%@ 在那之後已有變更。請儲存副本以保留兩者。";
 "checkpoint_gone" = "無法還原未儲存的變更。";
+
+/* Several files */
+"open_documents" = "開啟的文件";
+"open_another_file" = "開啟另一個檔案";
+"open_a_file" = "開啟檔案";
+"close_document" = "關閉";
+"side_by_side" = "並排顯示";
+"unsaved_changes" = "未儲存的變更";

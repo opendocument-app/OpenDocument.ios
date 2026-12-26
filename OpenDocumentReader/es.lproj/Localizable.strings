@@ -357,3 +357,11 @@
 "changes_discard" = "Descartar";
 "original_changed" = "%@ ha cambiado desde entonces. Guarda una copia para conservar ambos.";
 "checkpoint_gone" = "No se han podido restaurar los cambios sin guardar.";
+
+/* Several files */
+"open_documents" = "Documentos abiertos";
+"open_another_file" = "Abrir otro archivo";
+"open_a_file" = "Abrir un archivo";
+"close_document" = "Cerrar";
+"side_by_side" = "En paralelo";
+"unsaved_changes" = "Cambios sin guardar";

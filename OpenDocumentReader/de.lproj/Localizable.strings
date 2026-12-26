@@ -357,3 +357,11 @@
 "changes_discard" = "Verwerfen";
 "original_changed" = "%@ wurde seitdem geändert. Speichern Sie eine Kopie, um beides zu behalten.";
 "checkpoint_gone" = "Die nicht gespeicherten Änderungen konnten nicht wiederhergestellt werden.";
+
+/* Several files */
+"open_documents" = "Offene Dokumente";
+"open_another_file" = "Weitere Datei öffnen";
+"open_a_file" = "Datei öffnen";
+"close_document" = "Schließen";
+"side_by_side" = "Nebeneinander";
+"unsaved_changes" = "Nicht gespeicherte Änderungen";

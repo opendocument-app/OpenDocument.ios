@@ -28,11 +28,34 @@ private final class PageServer {
     private var server: HttpServer?
     private var handle: HttpServer.ServerHandle?
     private var translation: UInt64 = 0
+    /// What is served, and for which document. The server itself only drops all of it at once.
+    private var services: [(owner: Weak, service: HtmlService, prefix: String)] = []
+
+    private struct Weak {
+        weak var owner: AnyObject?
+    }
 
     var port: UInt32 { lock.withLock { handle?.port ?? 0 } }
 
-    /// Serve the translation under a fresh URL to bypass WebKit caches; nil on failure.
-    func connect(_ service: HtmlService) -> URL? {
+    /// Lets go of what nobody shows any more.
+    func clean() {
+        lock.withLock {
+            guard let server, services.contains(where: { $0.owner.owner == nil }) else { return }
+            keepOnly(services.filter { $0.owner.owner != nil }, on: server)
+        }
+    }
+
+    private func keepOnly(_ live: [(owner: Weak, service: HtmlService, prefix: String)], on server: HttpServer) {
+        guard live.count < services.count else { return }
+
+        try? server.clear()
+        for entry in live { _ = try? server.connect(entry.service, prefix: entry.prefix) }
+        services = live
+    }
+
+    /// Serve the translation under a fresh URL to bypass WebKit caches; nil on failure. It takes the
+    /// place of the owner's last one, and stays while the owner lives.
+    func connect(_ service: HtmlService, for owner: AnyObject) -> URL? {
         lock.lock()
         defer { lock.unlock() }
 
@@ -47,10 +70,10 @@ private final class PageServer {
         translation += 1
         let prefix = "odr\(translation)"
 
-        // drops the service of the document shown before this one, whose pages
-        // nobody is going to ask for again
-        try? server.clear()
+        // drops the pages nobody is going to ask for again, and puts the others back
+        keepOnly(services.filter { $0.owner.owner != nil && $0.owner.owner !== owner }, on: server)
         guard (try? server.connect(service, prefix: prefix)) != nil else { return nil }
+        services.append((Weak(owner: owner), service, prefix))
 
         return handle.url(prefix: prefix)
     }
@@ -70,6 +93,10 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 }
 
 @objc final class CoreWrapper: NSObject {
+    deinit {
+        DispatchQueue.global(qos: .utility).async { PageServer.shared.clean() }
+    }
+
     @objc private(set) var pageNames: [String] = []
     @objc private(set) var pageURLs: [URL] = []
 
@@ -315,7 +342,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
             throw coreWrapperError(.unknown, "odrcore produced no displayable page")
         }
 
-        guard let base = PageServer.shared.connect(service) else {
+        guard let base = PageServer.shared.connect(service, for: self) else {
             throw coreWrapperError(.unknown, "could not serve the translated document")
         }
 

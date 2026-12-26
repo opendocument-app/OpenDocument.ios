@@ -357,3 +357,11 @@
 "changes_discard" = "Abandonner";
 "original_changed" = "%@ a changé depuis. Enregistrez une copie pour conserver les deux.";
 "checkpoint_gone" = "Les modifications non enregistrées n'ont pas pu être restaurées.";
+
+/* Several files */
+"open_documents" = "Documents ouverts";
+"open_another_file" = "Ouvrir un autre fichier";
+"open_a_file" = "Ouvrir un fichier";
+"close_document" = "Fermer";
+"side_by_side" = "Côte à côte";
+"unsaved_changes" = "Modifications non enregistrées";

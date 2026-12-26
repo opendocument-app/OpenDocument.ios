@@ -12,6 +12,24 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     SKStoreProductViewControllerDelegate
 {
 
+    /// The open documents, also while none of them is on screen.
+    lazy var documents: DocumentsViewController = {
+        let documents = DocumentsViewController(store: ScreenshotMode.screen == nil ? Self.openDocumentsStore : nil)
+        documents.browser = self
+
+        return documents
+    }()
+
+    static var openDocumentsStore = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("open-documents.json")
+
+    /// The reader on screen that has the bar.
+    var reader: DocumentViewController? {
+        if let documents = presentedViewController as? DocumentsViewController { return documents.front?.reader }
+
+        return presentedViewController as? DocumentViewController
+    }
+
     /// Offers what an app that was stopped left - see DocumentBrowserViewController+Autosave.
     let keptBar = NoticeBar()
 
@@ -53,6 +71,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
+        documents.closeUnseen()
         updateBarButtons()
         offerKeptChanges()
         refreshConsent()
@@ -150,7 +169,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     /// The gear, and "Support the app" in Lite until the pass is active, where it is seen without
     /// a menu.
-    private func updateBarButtons() {
+    func updateBarButtons() {
         // a glyph, as the heart: iOS 26 folds a button with a title into the overflow menu
         let settings = UIBarButtonItem(
             image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(showSettings))
@@ -171,6 +190,25 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             }
 
             items.append(support)
+        }
+
+        // Apple's browser has no place for open documents, so their number stands in its bar
+        if !documents.documents.isEmpty {
+            // the bar draws no view of ours either, only a symbol
+            let count = documents.documents.count
+            let number = UIBarButtonItem(
+                primaryAction: UIAction { [weak self] _ in self?.documents.presentList(from: nil) })
+            number.image = UIImage(systemName: "\(count).square") ?? UIImage(systemName: "square.on.square")
+            number.accessibilityLabel = NSLocalizedString("open_documents", comment: "")
+            number.accessibilityValue = "\(count)"
+            // a phone's bar has room for two, and folds the gear into its menu
+            items = [number] + items.reversed()
+            if #available(iOS 16.0, *) {
+                settings.menuRepresentation = UIAction(
+                    title: NSLocalizedString("landing_section_settings", comment: ""),
+                    image: UIImage(systemName: "gearshape")
+                ) { [weak self] _ in self?.showSettings() }
+            }
         }
 
         additionalTrailingNavigationBarButtonItems = items
@@ -246,7 +284,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     @objc private func trialChanged() {
         // the pass answers both screens, over the browser or over a document
         let top =
-            (presentedViewController as? DocumentViewController)?.presentedViewController ?? presentedViewController
+            reader?.presentedViewController ?? presentedViewController
         if let sheet = top as? PassViewController, sheet.isTrialScreen, Pass.shared.isActive {
             sheet.dismiss(animated: true)
         }
@@ -265,9 +303,11 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     /// The trial ends here rather than under an open document.
     @objc private func willEnterForeground() {
-        if !(presentedViewController is DocumentViewController) {
+        if reader == nil {
             Trial.shared.refresh(notifying: false)
         }
+        documents.closeUnseen()
+        updateBarButtons()
     }
 
     /// Once a document handed over by another app has started opening, which the trial's screens
@@ -294,7 +334,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         }
 
         let host: UIViewController
-        if let reader = presentedViewController as? DocumentViewController {
+        if let reader {
             guard reader.isReadyForTrialScreen else { return }
 
             host = reader
@@ -539,7 +579,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
                     self?.showTrialScreenIfDue()
                 }))
 
-        present(alert, animated: true, completion: nil)
+        documents.failureHost.present(alert, animated: true, completion: nil)
     }
 
     func documentBrowser(
@@ -573,18 +613,28 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         }
 
         Self.documentRequested = false
-        // A file handed over by another app can arrive during an edit. Opening the next
-        // document replaces the current page service, so wait for the reader to close first.
-        if let presented = presentedViewController {
-            let resume: () -> Void = { [weak self] in
+        // what is over the browser or the readers goes first
+        if let over = documents.isOnScreen ? documents.presentedViewController : presentedViewController {
+            over.dismiss(animated: false) { [weak self] in
                 self?.presentDocument(
                     at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy,
                     restoring: kept)
             }
-            if let reader = presented as? DocumentViewController {
-                reader.requestClose(then: resume)
+
+            return
+        }
+
+        // open already: shown, not opened twice
+        if let open = documents.document(at: documentURL) {
+            if let kept, open.reader == nil { open.restoreNext(kept) }
+            documents.pick(open)
+            if let kept, let reader = open.reader, let document = reader.document, !document.edit,
+                document.restored == nil
+            {
+                reader.open(kept, in: document)
+                document.reload()
             } else {
-                presented.dismiss(animated: false, completion: resume)
+                open.reader?.readFileAgain()
             }
 
             return
@@ -593,29 +643,16 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         CrashManager.shared.setCustomValue(documentURL.absoluteString, forKey: "documentUrl")
         Trial.shared.refresh(notifying: false)
 
-        let storyBoard = UIStoryboard(name: "Main", bundle: nil)
-
-        guard
-            let documentViewController =
-                storyBoard
-                .instantiateViewController(withIdentifier: "TextDocumentViewController") as? DocumentViewController
-        else {
-            CrashManager.shared.log("TextDocumentViewController missing from Main.storyboard")
-
-            return
-        }
+        let open = OpenDocument(url: documentURL)
+        guard let documentViewController = open.makeReader(), let doc = documentViewController.document else { return }
 
         documentViewController.modalPresentationCapturesStatusBarAppearance = true
-        documentViewController.loadViewIfNeeded()
-
-        let doc = Document(fileURL: documentURL)
 
         let transitionController = self.transitionController(forDocumentAt: documentURL)
         transitionController.targetView = documentViewController.webview
         documentViewController.transitionController = transitionController
         transitionController.loadingProgress = doc.loadProgress
 
-        documentViewController.document = doc
         documentViewController.editsWhenShown = editing
         documentViewController.openedFromAnotherApp = fromAnotherApp
         documentViewController.receivedAsCopy = receivedAsCopy
@@ -634,7 +671,25 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             guard let self else { return }
             guard success else {
                 CrashManager.shared.log("opening \(doc.shortenedDocumentUrl) failed")
+                documentViewController.letGo()
                 self.showGenericError()
+
+                return
+            }
+
+            // tapped twice while it was opening
+            if let first = self.documents.document(at: documentURL) {
+                self.openingReader = nil
+                open.reader?.letGo()
+                self.documents.pick(first)
+
+                return
+            }
+
+            self.documents.add(open)
+            if self.documents.isOnScreen {
+                self.documents.show(open)
+                self.openingReader = nil
 
                 return
             }
@@ -644,12 +699,14 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             if let other = self.presentedViewController {
                 CrashManager.shared.log("the reader could not be presented over \(type(of: other))")
                 self.openingReader = nil
+                self.documents.closeUnshown(open)
 
                 return
             }
 
             // a document that rendered during the transition gets the trial's screens now
-            self.present(documentViewController, animated: true) { [weak self] in
+            self.documents.show(open)
+            self.present(self.documents, animated: true) { [weak self] in
                 self?.openingReader = nil
                 self?.showTrialScreenIfDue()
             }

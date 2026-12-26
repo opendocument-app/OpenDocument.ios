@@ -358,3 +358,11 @@
 "changes_discard" = "छोड़ें";
 "original_changed" = "%@ तब से बदल चुकी है। दोनों रखने के लिए एक कॉपी सेव करें।";
 "checkpoint_gone" = "बिना सहेजे बदलाव वापस नहीं लाए जा सके।";
+
+/* Several files */
+"open_documents" = "खुले दस्तावेज़";
+"open_another_file" = "दूसरी फ़ाइल खोलें";
+"open_a_file" = "फ़ाइल खोलें";
+"close_document" = "बंद करें";
+"side_by_side" = "साथ-साथ";
+"unsaved_changes" = "सहेजे नहीं गए बदलाव";

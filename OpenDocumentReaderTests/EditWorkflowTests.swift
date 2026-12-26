@@ -225,28 +225,6 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue((evaluate("document.body.textContent") as? String ?? "").contains(Self.editedText))
     }
 
-    func testOpeningAnotherDocumentWaitsForUnsavedEdits() throws {
-        let browser = DocumentBrowserViewController(forOpening: nil)
-        window.rootViewController = browser
-        let presented = expectation(description: "reader presented")
-        browser.present(controller, animated: false) { presented.fulfill() }
-        wait(for: [presented], timeout: 10)
-
-        openDocument()
-        controller.editDocument()
-        waitForEditablePage()
-        typeIntoTheFirstRun()
-        waitUntil { self.controller.saveButton.isEnabled }
-
-        browser.presentDocument(at: try copyFixture(ofType: "pdf"), fromAnotherApp: true)
-
-        let alert = try XCTUnwrap(controller.presentedViewController as? UIAlertController)
-        XCTAssertEqual(alert.title, NSLocalizedString("alert_unsaved_changes", comment: ""))
-        XCTAssertTrue(alert.actions.contains { $0.style == .cancel })
-        XCTAssertTrue(controller.document === document)
-        XCTAssertTrue((evaluate("document.body.textContent") as? String ?? "").contains(Self.editedText))
-    }
-
     func testSwitchingSheetsResumesEditing() throws {
         try openSheetForEditing()
         type("Kept", intoColumn: 0, row: 1)

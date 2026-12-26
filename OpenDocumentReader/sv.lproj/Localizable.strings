@@ -358,3 +358,11 @@
 "changes_discard" = "Förkasta";
 "original_changed" = "%@ har ändrats sedan dess. Spara en kopia för att behålla båda.";
 "checkpoint_gone" = "De osparade ändringarna kunde inte återställas.";
+
+/* Several files */
+"open_documents" = "Öppna dokument";
+"open_another_file" = "Öppna en annan fil";
+"open_a_file" = "Öppna en fil";
+"close_document" = "Stäng";
+"side_by_side" = "Sida vid sida";
+"unsaved_changes" = "Osparade ändringar";

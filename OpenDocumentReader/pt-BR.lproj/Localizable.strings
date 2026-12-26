@@ -357,3 +357,11 @@
 "changes_discard" = "Descartar";
 "original_changed" = "%@ mudou desde então. Salve uma cópia para manter os dois.";
 "checkpoint_gone" = "Não foi possível restaurar as alterações não salvas.";
+
+/* Several files */
+"open_documents" = "Documentos abertos";
+"open_another_file" = "Abrir outro arquivo";
+"open_a_file" = "Abrir arquivo";
+"close_document" = "Fechar";
+"side_by_side" = "Lado a lado";
+"unsaved_changes" = "Alterações não salvas";

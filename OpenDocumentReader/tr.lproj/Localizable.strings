@@ -357,3 +357,11 @@
 "changes_discard" = "Vazgeç";
 "original_changed" = "%@ o zamandan beri değişti. İkisini de korumak için bir kopya kaydedin.";
 "checkpoint_gone" = "Kaydedilmemiş değişiklikler geri yüklenemedi.";
+
+/* Several files */
+"open_documents" = "Açık belgeler";
+"open_another_file" = "Başka dosya aç";
+"open_a_file" = "Dosya aç";
+"close_document" = "Kapat";
+"side_by_side" = "Yan yana";
+"unsaved_changes" = "Kaydedilmemiş değişiklikler";

@@ -132,6 +132,25 @@ final class Autosave {
         keep(leaving: true, then: finish)
     }
 
+    /// Keeps everything and hands it over, for a document whose page goes. Nil where it failed.
+    func keepForReturn(_ then: @escaping (Checkpoint?) -> Void) {
+        // one that is being written may be of an earlier state
+        guard !isKeeping else {
+            whenIdle { [weak self] in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    if let self { self.keepForReturn(then) } else { then(nil) }
+                }
+            }
+
+            return
+        }
+
+        keep(leaving: true) { [weak self] in
+            guard let self else { return then(nil) }
+            then(self.isDirty || self.checkpoint.file == nil ? nil : self.checkpoint)
+        }
+    }
+
     /// Calls `then` on main once every write so far has ended.
     func whenIdle(_ then: @escaping () -> Void) {
         queue.async { DispatchQueue.main.async(execute: then) }

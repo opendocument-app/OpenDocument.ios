@@ -358,3 +358,11 @@
 "changes_discard" = "Hylkää";
 "original_changed" = "%@ on muuttunut sen jälkeen. Säilytä molemmat tallentamalla kopio.";
 "checkpoint_gone" = "Tallentamattomia muutoksia ei voitu palauttaa.";
+
+/* Several files */
+"open_documents" = "Avoimet asiakirjat";
+"open_another_file" = "Avaa toinen tiedosto";
+"open_a_file" = "Avaa tiedosto";
+"close_document" = "Sulje";
+"side_by_side" = "Vierekkäin";
+"unsaved_changes" = "Tallentamattomat muutokset";

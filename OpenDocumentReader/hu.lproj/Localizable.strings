@@ -358,3 +358,11 @@
 "changes_discard" = "Elvetés";
 "original_changed" = "A(z) %@ azóta megváltozott. Mentsen másolatot, hogy mindkettő megmaradjon.";
 "checkpoint_gone" = "A nem mentett módosításokat nem sikerült visszaállítani.";
+
+/* Several files */
+"open_documents" = "Megnyitott dokumentumok";
+"open_another_file" = "Másik fájl megnyitása";
+"open_a_file" = "Fájl megnyitása";
+"close_document" = "Bezárás";
+"side_by_side" = "Egymás mellett";
+"unsaved_changes" = "Nem mentett módosítások";

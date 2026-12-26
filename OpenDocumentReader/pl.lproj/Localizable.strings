@@ -357,3 +357,11 @@
 "changes_discard" = "Odrzuć";
 "original_changed" = "Plik %@ zmienił się od tego czasu. Zapisz kopię, aby zachować obie wersje.";
 "checkpoint_gone" = "Nie udało się przywrócić niezapisanych zmian.";
+
+/* Several files */
+"open_documents" = "Otwarte dokumenty";
+"open_another_file" = "Otwórz inny plik";
+"open_a_file" = "Otwórz plik";
+"close_document" = "Zamknij";
+"side_by_side" = "Obok siebie";
+"unsaved_changes" = "Niezapisane zmiany";

@@ -357,3 +357,11 @@
 "changes_discard" = "破棄";
 "original_changed" = "%@ はその後変更されています。両方を残すにはコピーを保存してください。";
 "checkpoint_gone" = "保存されていない変更を復元できませんでした。";
+
+/* Several files */
+"open_documents" = "開いているドキュメント";
+"open_another_file" = "別のファイルを開く";
+"open_a_file" = "ファイルを開く";
+"close_document" = "閉じる";
+"side_by_side" = "並べて表示";
+"unsaved_changes" = "保存されていない変更";
