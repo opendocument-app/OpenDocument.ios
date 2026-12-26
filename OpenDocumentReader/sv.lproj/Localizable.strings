@@ -349,3 +349,12 @@
 "edit_list_style" = "Nummer eller punkter";
 "tool_group_sheets" = "Blad";
 "edit_done" = "Klar";
+
+/* Autosave */
+"changes_kept" = "Osparade ändringar från %@ har behållits.";
+"changes_not_kept" = "Ändringar sedan %@ kunde inte behållas. Spara en kopia nu.";
+"save_copy" = "Spara en kopia";
+"changes_restore" = "Återställ";
+"changes_discard" = "Förkasta";
+"original_changed" = "%@ har ändrats sedan dess. Spara en kopia för att behålla båda.";
+"checkpoint_gone" = "De osparade ändringarna kunde inte återställas.";

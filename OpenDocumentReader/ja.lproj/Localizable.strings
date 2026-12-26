@@ -348,3 +348,12 @@
 "edit_list_style" = "番号または記号";
 "tool_group_sheets" = "シート";
 "edit_done" = "完了";
+
+/* Autosave */
+"changes_kept" = "%@ の未保存の変更が残っています。";
+"changes_not_kept" = "%@ 以降の変更を保持できませんでした。今すぐコピーを保存してください。";
+"save_copy" = "コピーを保存";
+"changes_restore" = "復元";
+"changes_discard" = "破棄";
+"original_changed" = "%@ はその後変更されています。両方を残すにはコピーを保存してください。";
+"checkpoint_gone" = "保存されていない変更を復元できませんでした。";

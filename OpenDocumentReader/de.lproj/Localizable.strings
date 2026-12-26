@@ -348,3 +348,12 @@
 "edit_list_style" = "Nummerierung oder Aufzählungszeichen";
 "tool_group_sheets" = "Tabellenblätter";
 "edit_done" = "Fertig";
+
+/* Autosave */
+"changes_kept" = "Nicht gespeicherte Änderungen von %@ wurden aufbewahrt.";
+"changes_not_kept" = "Änderungen seit %@ konnten nicht aufbewahrt werden. Speichern Sie jetzt eine Kopie.";
+"save_copy" = "Kopie speichern";
+"changes_restore" = "Wiederherstellen";
+"changes_discard" = "Verwerfen";
+"original_changed" = "%@ wurde seitdem geändert. Speichern Sie eine Kopie, um beides zu behalten.";
+"checkpoint_gone" = "Die nicht gespeicherten Änderungen konnten nicht wiederhergestellt werden.";

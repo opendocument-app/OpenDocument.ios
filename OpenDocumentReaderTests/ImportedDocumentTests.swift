@@ -11,7 +11,8 @@ class ImportedDocumentTests: XCTestCase {
         override var presentedViewController: UIViewController? { presented }
 
         override func presentDocument(
-            at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil, receivedAsCopy: Bool = false
+            at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil, receivedAsCopy: Bool = false,
+            restoring kept: Checkpoint? = nil
         ) {
             opened.append((documentURL, editing))
         }

@@ -348,3 +348,12 @@
 "edit_list_style" = "Numeri o punti elenco";
 "tool_group_sheets" = "Fogli";
 "edit_done" = "Fine";
+
+/* Autosave */
+"changes_kept" = "Le modifiche non salvate sono state conservate (%@).";
+"changes_not_kept" = "Non è stato possibile conservare le modifiche da: %@. Salva una copia ora.";
+"save_copy" = "Salva una copia";
+"changes_restore" = "Ripristina";
+"changes_discard" = "Scarta";
+"original_changed" = "%@ è cambiato da allora. Salva una copia per conservare entrambi.";
+"checkpoint_gone" = "Impossibile ripristinare le modifiche non salvate.";

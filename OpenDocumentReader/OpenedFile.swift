@@ -9,7 +9,9 @@ final class OpenedFile {
 
     /// The bytes as they were opened: a copy, because a save replaces the file.
     let url: URL
-    let password: String?
+    var password: String?
+
+    private static let folderPrefix = "opened-"
 
     private let folder: URL?
     private let lock = NSLock()
@@ -19,7 +21,7 @@ final class OpenedFile {
     /// Copies `file`, which on the same volume takes no room.
     init(copying file: URL, password: String?) throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "opened-\(UUID().uuidString)", isDirectory: true)
+            Self.folderPrefix + UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // the extension helps odrcore to tell the format
         let copy = folder.appendingPathComponent("file").appendingPathExtension(file.pathExtension)
@@ -49,6 +51,17 @@ final class OpenedFile {
         lock.withLock { saved.append(payload) }
     }
 
+    var saves: [String] { lock.withLock { saved } }
+
+    /// The copies an app that was killed could not remove.
+    static func removeLeftovers() {
+        let folder = FileManager.default.temporaryDirectory
+        let copies = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for copy in copies where copy.lastPathComponent.hasPrefix(folderPrefix) {
+            try? FileManager.default.removeItem(at: copy)
+        }
+    }
+
     func decode() throws -> DecodedFile {
         let file = try DecodedFile.decode(path: url.path)
 
@@ -57,15 +70,62 @@ final class OpenedFile {
 
     /// The document with every save since and then `operations` applied.
     func document(applying operations: String) throws -> OdrCoreObjC.Document {
-        let document = try decode().asDocumentFile().document()
+        guard let document = try CoreWrapper.document(of: try decode()) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
+        try apply(saves + [operations], to: document)
+
+        return document
+    }
+
+    /// The document with every save since applied, and a session that takes more.
+    func editable() throws -> (OdrCoreObjC.Document, HtmlEditSession) {
+        guard let document = try CoreWrapper.document(of: try decode()) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
+        return (document, try apply(saves, to: document))
+    }
+
+    /// The same of a plain text.
+    func text() throws -> TextFile {
+        let text = try decode().asTextFile()
+        for payload in saves { try text.edit(operations: payload) }
+
+        return text
+    }
+
+    /// Writes the file with `payloads` applied, each one the page's operations or its marks.
+    func write(applying payloads: [String], to output: URL) throws {
+        let file = try decode()
+        if let document = try CoreWrapper.document(of: file) {
+            try apply(payloads, to: document)
+            if let password {
+                try document.save(to: output.path, password: password)
+            } else {
+                try document.save(to: output.path)
+            }
+        } else if file.isPdfFile {
+            // a pdf is opened again after a save, so its marks are always the last ones
+            try file.asPdfFile().annotate(payloads.last ?? "").write(to: output)
+        } else {
+            let text = try file.asTextFile()
+            for payload in payloads { try text.edit(operations: payload) }
+            try text.save(to: output.path)
+        }
+    }
+
+    @discardableResult
+    private func apply(_ payloads: [String], to document: OdrCoreObjC.Document) throws -> HtmlEditSession {
         let config = HtmlConfig()
         config.editable = true
         // a session, because it knows what an earlier payload created
         let session = try HtmlTranslator.translate(document: document, config: config).editSession()
-        for payload in lock.withLock({ saved }) + [operations] {
+        for payload in payloads {
             _ = try session.apply(payload)
         }
 
-        return document
+        return session
     }
 }

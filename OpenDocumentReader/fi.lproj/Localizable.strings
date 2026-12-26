@@ -349,3 +349,12 @@
 "edit_list_style" = "Numerot tai luettelomerkit";
 "tool_group_sheets" = "Taulukot";
 "edit_done" = "Valmis";
+
+/* Autosave */
+"changes_kept" = "Tallentamattomat muutokset säilytettiin (%@).";
+"changes_not_kept" = "Muutoksia ajasta %@ alkaen ei voitu säilyttää. Tallenna kopio nyt.";
+"save_copy" = "Tallenna kopio";
+"changes_restore" = "Palauta";
+"changes_discard" = "Hylkää";
+"original_changed" = "%@ on muuttunut sen jälkeen. Säilytä molemmat tallentamalla kopio.";
+"checkpoint_gone" = "Tallentamattomia muutoksia ei voitu palauttaa.";

@@ -348,3 +348,12 @@
 "edit_list_style" = "Números ou marcadores";
 "tool_group_sheets" = "Planilhas";
 "edit_done" = "Concluído";
+
+/* Autosave */
+"changes_kept" = "As alterações não salvas foram mantidas (%@).";
+"changes_not_kept" = "Não foi possível manter as alterações desde: %@. Salve uma cópia agora.";
+"save_copy" = "Salvar uma cópia";
+"changes_restore" = "Restaurar";
+"changes_discard" = "Descartar";
+"original_changed" = "%@ mudou desde então. Salve uma cópia para manter os dois.";
+"checkpoint_gone" = "Não foi possível restaurar as alterações não salvas.";

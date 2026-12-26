@@ -348,3 +348,12 @@
 "edit_list_style" = "Números o pics";
 "tool_group_sheets" = "Fulls";
 "edit_done" = "Fet";
+
+/* Autosave */
+"changes_kept" = "S'han conservat els canvis sense desar de: %@.";
+"changes_not_kept" = "Els canvis fets des de les %@ no s'han pogut conservar. Desa'n una còpia ara.";
+"save_copy" = "Desa una còpia";
+"changes_restore" = "Restaura";
+"changes_discard" = "Descarta";
+"original_changed" = "%@ ha canviat des de llavors. Desa una còpia per conservar tots dos.";
+"checkpoint_gone" = "No s'han pogut restaurar els canvis sense desar.";

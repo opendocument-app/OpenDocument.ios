@@ -348,3 +348,12 @@
 "edit_list_style" = "Čísla nebo odrážky";
 "tool_group_sheets" = "Listy";
 "edit_done" = "Hotovo";
+
+/* Autosave */
+"changes_kept" = "Neuložené změny byly uchovány (%@).";
+"changes_not_kept" = "Změny od %@ se nepodařilo uchovat. Uložte teď kopii.";
+"save_copy" = "Uložit kopii";
+"changes_restore" = "Obnovit";
+"changes_discard" = "Zahodit";
+"original_changed" = "Soubor %@ se mezitím změnil. Uložte kopii, abyste zachovali obojí.";
+"checkpoint_gone" = "Neuložené změny se nepodařilo obnovit.";

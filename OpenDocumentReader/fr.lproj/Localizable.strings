@@ -348,3 +348,12 @@
 "edit_list_style" = "Numéros ou puces";
 "tool_group_sheets" = "Feuilles";
 "edit_done" = "Terminé";
+
+/* Autosave */
+"changes_kept" = "Les modifications non enregistrées ont été conservées (%@).";
+"changes_not_kept" = "Les modifications depuis %@ n'ont pas pu être conservées. Enregistrez une copie maintenant.";
+"save_copy" = "Enregistrer une copie";
+"changes_restore" = "Restaurer";
+"changes_discard" = "Abandonner";
+"original_changed" = "%@ a changé depuis. Enregistrez une copie pour conserver les deux.";
+"checkpoint_gone" = "Les modifications non enregistrées n'ont pas pu être restaurées.";

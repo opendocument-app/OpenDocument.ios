@@ -100,11 +100,18 @@ enum ReadingPositions {
 
     /// A file in the app's container is kept by its path from home: the container moves when the
     /// app updates.
-    private static func key(of file: URL) -> String {
+    static func key(of file: URL) -> String {
         let path = file.resolvingSymlinksInPath().path
         let home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path + "/"
 
         return path.hasPrefix(home) ? "~/" + path.dropFirst(home.count) : path
+    }
+
+    /// The file `key` stands for.
+    static func file(at key: String) -> URL {
+        key.hasPrefix("~/")
+            ? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(String(key.dropFirst(2)))
+            : URL(fileURLWithPath: key)
     }
 
     /// Newest first.

@@ -349,3 +349,12 @@
 "edit_list_style" = "Numbers or bullets";
 "tool_group_sheets" = "Sheets";
 "edit_done" = "Done";
+
+/* Autosave */
+"changes_kept" = "Unsaved changes from %@ were kept.";
+"changes_not_kept" = "Changes since %@ could not be kept. Save a copy now.";
+"save_copy" = "Save a copy";
+"changes_restore" = "Restore";
+"changes_discard" = "Discard";
+"original_changed" = "%@ has changed since then. Save a copy to keep both.";
+"checkpoint_gone" = "The unsaved changes could not be restored.";

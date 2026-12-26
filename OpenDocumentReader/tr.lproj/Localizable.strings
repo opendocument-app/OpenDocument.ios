@@ -348,3 +348,12 @@
 "edit_list_style" = "Numaralar veya madde işaretleri";
 "tool_group_sheets" = "Çalışma sayfaları";
 "edit_done" = "Bitti";
+
+/* Autosave */
+"changes_kept" = "Kaydedilmemiş değişiklikler korundu (%@).";
+"changes_not_kept" = "%@ sonrasındaki değişiklikler korunamadı. Şimdi bir kopya kaydedin.";
+"save_copy" = "Kopya kaydet";
+"changes_restore" = "Geri yükle";
+"changes_discard" = "Vazgeç";
+"original_changed" = "%@ o zamandan beri değişti. İkisini de korumak için bir kopya kaydedin.";
+"checkpoint_gone" = "Kaydedilmemiş değişiklikler geri yüklenemedi.";

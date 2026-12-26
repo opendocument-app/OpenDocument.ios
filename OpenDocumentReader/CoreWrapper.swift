@@ -101,14 +101,21 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     @objc private(set) var hasText = false
     /// Whether the file is a text document: page borders and the text size change how it reads.
     @objc private(set) var isTextDocument = false
+    /// Whether the file is a workbook, or a csv.
+    @objc private(set) var isSpreadsheet = false
     /// Whether the file is a presentation.
     @objc private(set) var isPresentation = false
     /// Whether the file is a pdf.
     @objc private(set) var isPdf = false
     /// Whether the pages show one at a time - see `ReadingSettings.pdfPageByPage`.
     @objc private(set) var isSinglePage = false
-    /// Whether the open document has edits that a failed save did not write.
-    @objc private(set) var hasUnwrittenEdits = false
+    /// Whether the open document has edits that no save wrote.
+    @objc var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits }
+    /// How many times it took edits, and how many of those are in the file.
+    private var appliedEdits = 0
+    private var writtenEdits = 0
+    /// Whether the page still has edits that `document` took already.
+    private var pageRepeatsEdits = false
 
     private var document: OdrCoreObjC.Document?
     /// What `document` opened with, and every save encrypts it with; nil for a file without one.
@@ -118,6 +125,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     private var editSession: HtmlEditSession?
     /// What the file was before any save, for a file that takes edits.
     private(set) var openedFile: OpenedFile?
+    /// The copy that is read, also of a file that takes no edits.
+    private var source: OpenedFile?
     private var textFile: TextFile?
     private var pdfFile: PdfFile?
     private let lock = NSRecursiveLock()
@@ -173,20 +182,29 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         isArchive = false
         isLockedByPassword = false
         isTextDocument = false
+        isSpreadsheet = false
         isPresentation = false
         isPdf = false
         isSinglePage = false
         pageSize = .zero
         isPrintablePdf = false
         hasText = false
-        hasUnwrittenEdits = false
+        appliedEdits = 0
+        writtenEdits = 0
+        pageRepeatsEdits = false
 
-        let fileTypes = (try? DecodedFile.listFileTypes(path: inputPath)) ?? []
+        // odrcore goes on reading the file while it is open, also for a save, and another app may
+        // replace the one that was opened
+        let opened = try? OpenedFile(copying: URL(fileURLWithPath: inputPath), password: nil)
+        let path = opened?.url.path ?? inputPath
+        source = opened
+
+        let fileTypes = (try? DecodedFile.listFileTypes(path: path)) ?? []
         guard !fileTypes.isEmpty else {
             throw coreWrapperError(.unsupportedFileType, "odrcore does not recognise this file type")
         }
 
-        var file = try DecodedFile.decode(path: inputPath)
+        var file = try DecodedFile.decode(path: path)
         let encrypted = file.isPasswordEncrypted
         if encrypted {
             do {
@@ -311,14 +329,15 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
         if openedDocument != nil || openedTextFile != nil || openedPdfFile != nil {
-            openedFile = try? OpenedFile(
-                copying: URL(fileURLWithPath: inputPath), password: encrypted ? password : nil)
+            opened?.password = encrypted ? password : nil
+            openedFile = opened
         }
         isLockedByPassword = lockedByPassword
         pageSize = views[0].pageSize.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
         isTextDocument = documentType == .text && !file.isPdfFile
+        isSpreadsheet = documentType == .spreadsheet
         isPresentation = documentType == .presentation
         isPdf = file.isPdfFile
         isSinglePage = onePageAtATime
@@ -341,7 +360,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
     /// The document behind the file. A csv is a one-sheet spreadsheet and a markdown file a text
     /// document, but an encoding odrcore cannot decode leaves them only the text view.
-    private static func document(of file: DecodedFile) throws -> OdrCoreObjC.Document? {
+    static func document(of file: DecodedFile) throws -> OdrCoreObjC.Document? {
         if file.isDocumentFile {
             return try file.asDocumentFile().document()
         }
@@ -360,10 +379,58 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         isAnnotatable ? "odr.annotation.getAnnotations()" : "odr.editing.getOperations()"
     }
 
-    /// Writes the file with `payload` applied - the page's operations, or its
-    /// marks for a pdf. `applied` runs once the open document has the
-    /// operations: the page must not hand them over again, even if the write fails.
-    @objc func save(_ payload: String, into outputPath: String, applied: () -> Void = {}) throws {
+    /// Takes `payload` - the page's operations - into the open document. A pdf takes its marks only
+    /// as it is written.
+    func apply(_ payload: String) throws {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard document != nil || textFile != nil else { return }
+
+        do {
+            if pageRepeatsEdits { try decodeAgain() }
+            if let editSession {
+                _ = try editSession.apply(payload)
+            } else {
+                try textFile?.edit(operations: payload)
+            }
+        } catch {
+            pageRepeatsEdits = openedFile != nil
+            throw error
+        }
+        appliedEdits += 1
+    }
+
+    /// Whether the page dropped the applied `payload` from its edits. Otherwise it went on, and
+    /// hands them over again with the next ones.
+    func pageCommitted(_ payload: String, _ committed: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard document != nil || textFile != nil else { return }
+
+        if committed {
+            openedFile?.remember(payload)
+        } else {
+            pageRepeatsEdits = true
+        }
+    }
+
+    /// The document as it was opened, with only the edits the page does not have any more.
+    private func decodeAgain() throws {
+        guard let openedFile else { return }
+
+        if document != nil {
+            (document, editSession) = try openedFile.editable()
+        } else {
+            textFile = try openedFile.text()
+        }
+        pageRepeatsEdits = false
+    }
+
+    /// Writes the file with what was applied; a pdf with `marks`. The edits count as unwritten
+    /// until `wrote` gets the answer: the system may still fail to put the file in place.
+    func write(marks: String, into outputPath: String) throws -> Int {
         lock.lock()
         defer { lock.unlock() }
 
@@ -376,30 +443,35 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
         let temporary = stagedFile(in: staging, for: output)
 
-        if let document, let editSession {
-            _ = try editSession.apply(payload)
-            openedFile?.remember(payload)
-            hasUnwrittenEdits = true
-            applied()
+        if let document {
             if let documentPassword {
                 try document.save(to: temporary.path, password: documentPassword)
             } else {
                 try document.save(to: temporary.path)
             }
         } else if let textFile {
-            try textFile.edit(operations: payload)
-            openedFile?.remember(payload)
-            hasUnwrittenEdits = true
-            applied()
             try textFile.save(to: temporary.path)
         } else if let pdfFile {
-            try pdfFile.annotate(payload).write(to: temporary)
+            try pdfFile.annotate(marks).write(to: temporary)
         } else {
             throw coreWrapperError(.unknown, "no editable file has been translated yet")
         }
 
         try moveIntoPlace(from: temporary, to: output)
-        hasUnwrittenEdits = false
+
+        return appliedEdits
+    }
+
+    func wrote(_ edits: Int) {
+        writtenEdits = max(writtenEdits, edits)
+    }
+
+    /// All of it at once, for a file without a page.
+    func save(_ payload: String, into outputPath: String, applied: () -> Void = {}) throws {
+        try apply(payload)
+        pageCommitted(payload, true)
+        applied()
+        wrote(try write(marks: payload, into: outputPath))
     }
 
     /// A directory on `output`'s own volume, because `replaceItemAt` cannot swap across one.
