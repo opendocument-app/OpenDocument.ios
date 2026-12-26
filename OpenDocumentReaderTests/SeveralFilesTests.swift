@@ -284,7 +284,7 @@ class SeveralFilesTests: XCTestCase {
         documents.show(hidden)
         documents.closeUnshown(hidden)
 
-        XCTAssertEqual(Checkpoints.shared.left().count, 1)
+        waitUntil { Checkpoints.shared.left().count == 1 }
     }
 
     func testACheckpointThatDoesNotOpenIsOfferedAgain() throws {
@@ -305,7 +305,7 @@ class SeveralFilesTests: XCTestCase {
         let hidden = try unloadOneWithEdits(from: fixture, password: password)
         let url = hidden.url
         documents.documents.forEach { $0.reader?.letGo() }
-        Checkpoints.shared.all().forEach { Checkpoints.shared.setOpen($0.id, false) }
+        documents.documents.forEach { $0.forget() }
         let gone = expectation(description: "gone")
         browser.dismiss(animated: false) { gone.fulfill() }
         wait(for: [gone], timeout: 10)

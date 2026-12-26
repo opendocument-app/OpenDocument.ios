@@ -10,7 +10,12 @@ final class OpenDocument {
     var lastSeen = Date()
     var reader: DocumentViewController?
     /// The unsaved edits while there is no reader.
-    private(set) var kept: Checkpoint?
+    private(set) var kept: Checkpoint? {
+        didSet {
+            if let kept { Checkpoints.shared.hold(kept.id) }
+            if let oldValue { Checkpoints.shared.release(oldValue.id) }
+        }
+    }
     /// For the way back, only in memory.
     private var password: String?
 
@@ -25,6 +30,7 @@ final class OpenDocument {
     }
 
     deinit {
+        if let kept { Checkpoints.shared.release(kept.id) }
         if holdsAccess { url.stopAccessingSecurityScopedResource() }
     }
 
@@ -61,13 +67,8 @@ final class OpenDocument {
         if let password { document.password = password }
         reader.document = document
         if let kept {
+            reader.open(kept, in: document)
             self.kept = nil
-            if kept.original == FileStamp(of: url) {
-                reader.open(kept, in: document)
-            } else {
-                // the reader offers them, and says that the file changed
-                Checkpoints.shared.setOpen(kept.id, false)
-            }
         }
         self.reader = reader
 
@@ -86,7 +87,7 @@ final class OpenDocument {
 
             self.kept = kept
             self.password = document.password
-            reader.letGo(offersChanges: false)
+            reader.letGo()
             self.reader = nil
             done(true)
         }
@@ -97,20 +98,13 @@ final class OpenDocument {
         self.kept = kept
     }
 
-    /// Lets the next reader open with the newest changes, or returns them where the file changed
-    /// since and they no longer fit.
-    func takeChanges() -> Checkpoint? {
-        guard let changes = kept ?? Checkpoints.shared.left(of: url).first else { return nil }
-        guard changes.original == FileStamp(of: url) else { return changes }
-
-        kept = changes
-
-        return nil
+    /// Lets the next reader open with the newest changes.
+    func takeChanges() {
+        if kept == nil { kept = Checkpoints.shared.left(of: url).first }
     }
 
-    /// The edits are not wanted any more.
+    /// The document closes. Edits that are still kept are offered again.
     func forget() {
-        if let kept { Checkpoints.shared.remove(kept.id) }
         kept = nil
     }
 }

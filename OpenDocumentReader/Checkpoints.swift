@@ -71,18 +71,24 @@ final class Checkpoints {
 
     private let folder: URL
     private let lock = NSLock()
-    private var openIds: Set<UUID> = []
+    /// How many documents and autosaves have each one open.
+    private var holders: [UUID: Int] = [:]
 
     init(folder: URL) {
         self.folder = folder
     }
 
-    /// The checkpoint belongs to a document that is open now, so it is not offered.
-    func setOpen(_ id: UUID, _ isOpen: Bool) {
-        lock.withLock {
-            if isOpen { openIds.insert(id) } else { openIds.remove(id) }
-        }
+    /// The checkpoint belongs to a document that is open now: it is not offered, and only that
+    /// document removes it.
+    func hold(_ id: UUID) {
+        lock.withLock { holders[id, default: 0] += 1 }
     }
+
+    func release(_ id: UUID) {
+        lock.withLock { holders[id] = holders[id].flatMap { $0 > 1 ? $0 - 1 : nil } }
+    }
+
+    private func isHeld(_ id: UUID) -> Bool { lock.withLock { holders[id] != nil } }
 
     /// Newest first.
     func all() -> [Checkpoint] {
@@ -94,18 +100,27 @@ final class Checkpoints {
     /// What a session that ended early left to restore: of `file`, or of any.
     func left(of file: URL? = nil) -> [Checkpoint] {
         let path = file.map(ReadingPositions.key(of:))
-        let openIds = lock.withLock { self.openIds }
 
         return all().filter { checkpoint in
             guard let kept = url(of: checkpoint) else { return false }
 
-            return !openIds.contains(checkpoint.id) && (path == nil || checkpoint.path == path)
+            return !isHeld(checkpoint.id) && (path == nil || checkpoint.path == path)
                 && FileManager.default.fileExists(atPath: kept.path)
         }
     }
 
     func url(of checkpoint: Checkpoint) -> URL? {
         checkpoint.file.map(folder(of: checkpoint.id).appendingPathComponent)
+    }
+
+    /// Where the newest state of `checkpoint` is, also after it was kept again.
+    func latest(of checkpoint: Checkpoint) -> URL? {
+        url(of: read(folder(of: checkpoint.id)) ?? checkpoint)
+    }
+
+    /// The checkpoint as it is on disk; nil where nothing was kept yet.
+    func kept(_ id: UUID) -> Checkpoint? {
+        read(folder(of: id)).flatMap { $0.file == nil ? nil : $0 }
     }
 
     /// Runs `write` for the new state and drops the one before only once the new one is complete.
@@ -152,12 +167,32 @@ final class Checkpoints {
         try? FileManager.default.removeItem(at: folder(of: id))
     }
 
+    /// Nobody wants it, unless a document has it open by now.
+    func discard(_ checkpoint: Checkpoint) {
+        if !isHeld(checkpoint.id) { remove(checkpoint.id) }
+    }
+
     /// Drops what is too old, and the copies a killed app left in the temporary folder.
     func cleanUp(now: Date = Date()) {
         for checkpoint in all() where now.timeIntervalSince(checkpoint.time) > Self.lifetime {
-            remove(checkpoint.id)
+            discard(checkpoint)
         }
+        removeUnfinished(before: now.addingTimeInterval(-24 * 60 * 60))
         OpenedFile.removeLeftovers()
+    }
+
+    /// Folders of an app that was killed before their first checkpoint was complete.
+    private func removeUnfinished(before: Date) {
+        let folders =
+            (try? FileManager.default.contentsOfDirectory(
+                at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        for own in folders where read(own) == nil {
+            let changed = try? own.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            guard let changed, changed < before, UUID(uuidString: own.lastPathComponent).map(isHeld) != true else {
+                continue
+            }
+            try? FileManager.default.removeItem(at: own)
+        }
     }
 
     private func folder(of id: UUID) -> URL {

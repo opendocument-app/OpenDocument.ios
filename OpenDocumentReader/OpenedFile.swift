@@ -9,7 +9,7 @@ final class OpenedFile {
 
     /// The bytes as they were opened: a copy, because a save replaces the file.
     let url: URL
-    let password: String?
+    var password: String?
 
     private static let folderPrefix = "opened-"
 
@@ -79,6 +79,23 @@ final class OpenedFile {
         return document
     }
 
+    /// The document with every save since applied, and a session that takes more.
+    func editable() throws -> (OdrCoreObjC.Document, HtmlEditSession) {
+        guard let document = try CoreWrapper.document(of: try decode()) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
+        return (document, try apply(saves, to: document))
+    }
+
+    /// The same of a plain text.
+    func text() throws -> TextFile {
+        let text = try decode().asTextFile()
+        for payload in saves { try text.edit(operations: payload) }
+
+        return text
+    }
+
     /// Writes the file with `payloads` applied, each one the page's operations or its marks.
     func write(applying payloads: [String], to output: URL) throws {
         let file = try decode()
@@ -99,7 +116,8 @@ final class OpenedFile {
         }
     }
 
-    private func apply(_ payloads: [String], to document: OdrCoreObjC.Document) throws {
+    @discardableResult
+    private func apply(_ payloads: [String], to document: OdrCoreObjC.Document) throws -> HtmlEditSession {
         let config = HtmlConfig()
         config.editable = true
         // a session, because it knows what an earlier payload created
@@ -107,5 +125,7 @@ final class OpenedFile {
         for payload in payloads {
             _ = try session.apply(payload)
         }
+
+        return session
     }
 }

@@ -162,6 +162,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     var autosave: Autosave?
     /// What there is to say about unsaved changes, under the bar.
     let noticeBar = NoticeBar()
+    /// Said once the edit is back after the page's process ended.
+    var restoredNotice: String?
+    /// The document shows its file, because the unsaved changes did not open.
+    var restoreFailed = false
 
     /// Whether another app handed the document over, which gets the hint at What's new.
     var openedFromAnotherApp = false
@@ -888,7 +892,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         confirmLeavingEdits(
             save: {
                 self.saveContent { success in
-                    if success { self.switchPage(to: index, reloading: true) }
+                    if success, !self.hasUnsavedEdits { self.switchPage(to: index, reloading: true) }
                 }
             },
             // a failed save left its edits in the open document
@@ -1136,8 +1140,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         swipePage(by: gesture.direction == .left ? 1 : -1)
     }
 
-    /// During an edit a drag may also be the handle of a selection or the stroke of an armed
-    /// marker, and the page stays for both.
+    /// During an edit a drag may also be the handle of a selection or the stroke of an armed pen
+    /// or marker, and the page stays for both.
     func swipePage(by offset: Int) {
         guard isEditingDocument else {
             turnPage(by: offset)
@@ -1148,7 +1152,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         run(
             """
             (function () {
-                if (!getSelection().isCollapsed || (odr.annotation && odr.annotation.getTool())) { return; }
+                var e = odr.editing, a = odr.annotation;
+                if (!getSelection().isCollapsed || (e && e.getTool()) || (a && a.getTool())) { return; }
                 odr.setPage(odr.getPage() + \(offset));
             })()
             """)
@@ -1187,8 +1192,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// off. With them: save, discard, or stay.
     func leaveEdit() {
         guard hasUnsavedEdits else {
-            // the pass came during the edit, and the Pro tools need a new render
-            if renderWhenEditEnds {
+            // the pass came during the edit and the Pro tools need a new render, or the file changed
+            if renderWhenEditEnds || document?.isChangedOutside == true {
                 keepPlace { [weak self] in self?.document?.endEdit(renderingAgain: true) }
             } else {
                 document?.endEdit(renderingAgain: false)
@@ -1202,6 +1207,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             save: {
                 self.saveContent { success in
                     guard success else { return }
+                    // typed while the save ran
+                    guard !self.hasUnsavedEdits else { return self.leaveEdit() }
                     if rendersAgain {
                         self.keepPlace { self.document?.endEdit(renderingAgain: true) }
                     } else {
@@ -1272,12 +1279,26 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let rendersAgain = rendersAfterSave
         saveContent { success in
             if success, rendersAgain {
-                self.resumesEditAfterLoad = true
-                self.keepPlace { self.document?.reload() }
+                // what came since the save stays in the page as it is
+                self.document?.pageHoldsEdits(stopping: true) { holds in
+                    if !holds { self.renderAgainInTheEdit() }
+                }
             }
 
             completion?(success)
         }
+    }
+
+    /// Reads the document again and goes on editing it, at the same place.
+    func renderAgainInTheEdit() {
+        resumesEditAfterLoad = true
+        keepPlace { [weak self] in self?.document?.reload() }
+    }
+
+    /// Nothing can be asked of the page until it is rendered again.
+    func pageDied() {
+        isEditSessionReady = false
+        readAloud.stop()
     }
 
     // MARK: - the editing tools
@@ -1353,7 +1374,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         case "annotationChange":
             let count = detail["count"] as? Int ?? 0
-            hasUnsavedEdits = count > 0 || document?.hasUnwrittenEdits == true
+            hasUnsavedEdits = count > 0 || document?.hasUnwrittenEdits == true || document?.hasSavedMarks == true
             autosave?.changed(isDirty: hasUnsavedEdits)
             setHistory(canUndo: detail["canUndo"] as? Bool ?? false, canRedo: detail["canRedo"] as? Bool ?? false)
             updateOverview()
@@ -1420,6 +1441,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 // a key without a number counts on; no key has no numbers to start
                 restarts: style.keys.contains("listStart") ? style["listStart"] is Int : nil)
             editToolBar.setFont(style["font"] as? String)
+
+        case "caretChange":
             findTable()
 
         default:
@@ -1435,12 +1458,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         editToolBar.trialDays = Trial.shared.daysLeft
         hasOfferedProForThisEdit = false
         hasUnsavedEdits = document?.hasUnwrittenEdits == true
-        noticeBar.hide()
         startAutosave()
+        sayWhatIsUnsaved()
         staleCells = 0
         selectionHasHighlight = false
         isEditSessionReady = false
         setHistory(canUndo: false, canRedo: false)
+        showArmedPen(nil)
+        showArmedMarker(nil)
 
         if document?.isAnnotatable == true {
             editToolBar.layout = .pdf
@@ -1451,8 +1476,20 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
+        // the page tells of the selection's style only, so the caret is followed here
         let script = """
             odr.editing.enable();
+            if (!window.appFollowsCaret) {
+                window.appFollowsCaret = true;
+                var appCaretTimer = 0;
+                document.addEventListener('selectionchange', function () {
+                    clearTimeout(appCaretTimer);
+                    appCaretTimer = setTimeout(function () {
+                        webkit.messageHandlers.\(CoreWrapper.pageMessageName).postMessage(
+                            JSON.stringify({ type: 'caretChange' }));
+                    }, 100);
+                });
+            }
             (function (page) {
                 return { sheets: page.sheets, formats: page.editing.formats, gestures: page.editing.gestures };
             })(odr.getCapabilities())
@@ -1467,6 +1504,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             self.editToolBar.abilities = EditToolBar.Abilities(gestures: gestures, formats: Set(formats))
             self.editToolBar.layout = self.editLayout(
                 hasSheets: page?["sheets"] as? Bool == true, formats: formats)
+            self.findTable()
             // Lite's scope takes no sheet tools, which then offer Pro
             self.sheetTools.isLocked = !self.editToolBar.advancedEditing
             self.takesSheets =
@@ -1626,7 +1664,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             pickPicture()
         case .comment:
             askForComment()
-        case .pages:
+        case .pages, .slideOverview:
             openOverview()
         case .sign:
             pressSignature()
@@ -1808,6 +1846,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in
     /// a sheet that edit is a typed formula.
     private func editRefused(reason: String, inSheet: Bool) {
+        overviewTarget = nil
+
         if reason == "outOfScope", Features.advancedEditing, renderWhenEditEnds {
             showUnlockedEditing()
 
@@ -2502,7 +2542,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             save: {
                 self.afterRestoring {
                     self.saveContent { success in
-                        if success { self.closeCurrentDocument(goesHome: goesHome, then: finish) }
+                        guard success else { return }
+                        // typed while the save ran
+                        guard !self.hasUnsavedEdits else {
+                            return self.requestClose(goesHome: goesHome, then: finish)
+                        }
+                        self.closeCurrentDocument(goesHome: goesHome, then: finish)
                     }
                 }
             },
@@ -2759,27 +2804,63 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
+        guard !doc.needsNewPlace else {
+            saveToNewPlace(completion: completion)
+
+            return
+        }
+
         doc.save(to: doc.fileURL, for: .forOverwriting) { success in
-            let message: String
-            let color: UIColor
-            var seconds = 1.5
-            if success { self.autosave?.settled() }
-            if success, self.receivedAsCopy {
-                self.receivedAsCopy = false
-                message = NSLocalizedString("toast_edit_status_saved_copy", comment: "")
-                color = .green
-                seconds = 4
-            } else if success {
-                message = NSLocalizedString("toast_edit_status_saved", comment: "")
-                color = .green
-            } else {
-                message = NSLocalizedString("toast_error_save_failed", comment: "")
-                color = .red
+            guard success else { return self.saySaved(false, completion: completion) }
+
+            // the page goes on taking edits while a save is written
+            doc.pageHoldsEdits { holds in
+                self.hasUnsavedEdits = holds || doc.hasUnwrittenEdits
+                self.autosave?.settled()
+                if self.hasUnsavedEdits { self.autosave?.changed(isDirty: true) }
+                if doc.edit { self.sayWhatIsUnsaved() }
+                self.saySaved(true, completion: completion)
+            }
+        }
+    }
+
+    /// The file is not the one the edits began with, so they go to a place the reader picks, and
+    /// the document goes on there.
+    private func saveToNewPlace(completion: ((Bool) -> Void)?) {
+        exportCopy { [weak self] place in
+            guard let self, let document = self.document, let place else {
+                completion?(false)
+
+                return
             }
 
-            self.showToast(controller: self, message: message, seconds: seconds, color: color) {
-                completion?(success)
-            }
+            document.move(to: place)
+            self.autosave?.moved(to: place)
+            self.receivedAsCopy = false
+            self.updateDocumentTitle()
+            self.saveContent(completion: completion)
+        }
+    }
+
+    private func saySaved(_ success: Bool, completion: ((Bool) -> Void)?) {
+        let message: String
+        let color: UIColor
+        var seconds = 1.5
+        if success, self.receivedAsCopy {
+            self.receivedAsCopy = false
+            message = NSLocalizedString("toast_edit_status_saved_copy", comment: "")
+            color = .green
+            seconds = 4
+        } else if success {
+            message = NSLocalizedString("toast_edit_status_saved", comment: "")
+            color = .green
+        } else {
+            message = NSLocalizedString("toast_error_save_failed", comment: "")
+            color = .red
+        }
+
+        self.showToast(controller: self, message: message, seconds: seconds, color: color) {
+            completion?(success)
         }
     }
 
@@ -3200,7 +3281,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Nothing left to try: close the reader and say why. Runs once, so a page
     /// failing afterwards cannot dismiss a reader that has gone.
-    private func giveUp(on doc: Document, with outcome: FailedToOpen, code: Int) {
+    func giveUp(on doc: Document, with outcome: FailedToOpen, code: Int) {
         guard !hasGivenUp else { return }
         hasGivenUp = true
 
@@ -3287,6 +3368,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if doc.restored == nil { autosave?.settled() }
         isEditingDocument = false
         updateOverview()
+        showArmedPen(nil)
+        showArmedMarker(nil)
 
         // what waited for the edit to end
         DispatchQueue.main.async { [weak self] in
@@ -3328,13 +3411,20 @@ enum FailedToOpen {
     case locked
     /// odrcore took it and it still did not appear.
     case broken
+    /// Only its unsaved changes were left, and they cannot be read.
+    case notRestored
 
     var message: String {
         switch self {
         case .unsupported: return NSLocalizedString("toast_error_illegal_file_reopen", comment: "")
         case .locked: return NSLocalizedString("toast_error_password_protected", comment: "")
         case .broken: return NSLocalizedString("dialog_broken_file", comment: "")
+        case .notRestored: return NSLocalizedString("checkpoint_gone", comment: "")
         }
+    }
+
+    var title: String? {
+        self == .notRestored ? nil : NSLocalizedString("dialog_broken_file_title", comment: "")
     }
 
     /// Only a file odrcore accepted and then could not show is ours to hear about.
@@ -3346,7 +3436,7 @@ extension UIViewController {
     /// Says why a file did not open, and offers the way to tell us where that helps.
     func presentFailure(_ outcome: FailedToOpen) {
         let alert = UIAlertController(
-            title: NSLocalizedString("dialog_broken_file_title", comment: ""),
+            title: outcome.title,
             message: outcome.message,
             preferredStyle: .alert)
 

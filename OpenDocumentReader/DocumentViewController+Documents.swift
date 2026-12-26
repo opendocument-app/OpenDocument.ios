@@ -37,10 +37,9 @@ extension DocumentViewController {
     }
 
     /// Closes the document without a word, for a reader that goes. Its checkpoint stays, and is
-    /// offered again unless the document stays open without a reader.
-    func letGo(offersChanges: Bool = true) {
-        if offersChanges { releaseChanges() }
-        autosave = nil
+    /// offered again unless something else holds it.
+    func letGo() {
+        releaseChanges()
         whenEditIsReady = nil
         document?.close()
         document = nil

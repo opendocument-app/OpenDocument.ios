@@ -263,19 +263,10 @@ final class DocumentsViewController: UIViewController {
 
         // from the browser's list the way back leads to the browser
         let goesHome = !isOnScreen
-        let changed = document.reader == nil ? document.takeChanges() : nil
-        let ask = { [weak self, weak document] in
-            guard let self, let document, let reader = document.reader else { return }
-            guard let changed else { return reader.requestClose(goesHome: goesHome) }
-
-            // the file is another one by now, so the changes only go into a copy
-            reader.offerCopy(of: changed) { [weak reader] in
-                guard
-                    Checkpoints.shared.url(of: changed).map({ !FileManager.default.fileExists(atPath: $0.path) })
-                        == true
-                else { return }
-                reader?.requestClose(goesHome: goesHome)
-            }
+        if document.reader == nil { document.takeChanges() }
+        let ask = { [weak document] in
+            document?.reader?.requestClose(goesHome: goesHome)
+            return
         }
         if isOnScreen, shown.contains(where: { $0 === document }) { ask() } else { pick(document, then: ask) }
     }

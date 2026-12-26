@@ -97,7 +97,7 @@
 "edit_text_color" = "文字の色";
 "edit_highlight" = "ハイライト";
 "edit_font_size" = "文字サイズ";
-"edit_fill" = "塗りつぶしの色";
+"edit_fill" = "塗りつぶし";
 "edit_align" = "配置";
 "edit_align_left" = "左揃え";
 "edit_align_center" = "中央揃え";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Pro の機能";
-"pro_feature_formatting" = "太字、斜体、色、文字サイズ、リスト、画像、表、コメント、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。";
+"pro_feature_formatting" = "太字、斜体、色、文字サイズ、リスト、画像、表、コメント、描画、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。";
 "pro_feature_pdf" = "PDF への下線、取り消し線、描画、署名、ページの回転・移動・追加・削除は Pro の機能です。ハイライトは無料で使えます。";
-"pro_feature_sheet" = "太字、斜体、色、文字サイズ、配置、数式、行や列の挿入・削除は Pro の機能です。塗りつぶしは無料で使えます。";
+"pro_feature_sheet" = "太字、斜体、色、文字サイズ、配置、数式、描画、および行、列、シートの変更は Pro の機能です。塗りつぶしは無料で使えます。";
 "not_now" = "今はしない";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "スライドショーを終了";
 "menu_page_by_page" = "1 ページずつ";
 "tool_group_slides" = "スライド";
-"tool_add_slide" = "このスライドの後に追加";
+"tool_add_slide" = "新しいスライド";
 "tool_delete_slide" = "スライドを削除";
 "tool_move_slide_earlier" = "スライドを前へ移動";
 "tool_move_slide_later" = "スライドを後ろへ移動";
-"tool_add_text_box" = "テキストボックスを追加";
+"tool_add_text_box" = "テキストボックス";
 "slide_layout_title" = "新しいスライドのレイアウト";
-"pro_feature_slides" = "太字、斜体、色、文字サイズ、リスト、画像、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。";
+"pro_feature_slides" = "太字、斜体、色、文字サイズ、リスト、画像、描画、段落の追加や結合、スライドの追加、削除、移動は Pro の機能です。ハイライトは無料で使えます。";
 "edit_refused_last_slide" = "プレゼンテーションには少なくとも 1 枚のスライドが必要です。";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "アプリがアップデートされました";
@@ -303,9 +303,9 @@
 "edit_outdent" = "インデントを減らす";
 "tool_group_lists" = "リストとインデント";
 "tool_group_insert" = "挿入";
-"edit_insert_picture" = "画像を挿入";
-"edit_insert_comment" = "コメントを挿入";
-"edit_insert_table" = "表を挿入";
+"edit_insert_picture" = "画像";
+"edit_insert_comment" = "コメント";
+"edit_insert_table" = "表";
 "edit_delete_table" = "表を削除";
 "comment_text" = "コメント";
 "comment_author" = "名前";
@@ -356,6 +356,7 @@
 "changes_restore" = "復元";
 "changes_discard" = "破棄";
 "original_changed" = "%@ はその後変更されています。両方を残すにはコピーを保存してください。";
+"checkpoint_gone" = "保存されていない変更を復元できませんでした。";
 
 /* Several files */
 "open_documents" = "開いているドキュメント";

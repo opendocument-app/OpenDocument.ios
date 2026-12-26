@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 
 /// Checkpoints of the open document, and what they kept from a session that ended early.
 extension DocumentViewController {
@@ -31,7 +32,7 @@ extension DocumentViewController {
         }
         autosave.ask = { [weak self] leaving, then in
             guard let self, let document = self.document, document.edit, self.isEditSessionReady else {
-                return then(.failed)
+                return then(.busy)
             }
 
             let script =
@@ -46,7 +47,23 @@ extension DocumentViewController {
             }
         }
         autosave.onFailure = { [weak self] since in self?.sayChangesAreNotKept(since: since) }
+        autosave.onRecovery = { [weak self] in self?.sayWhatIsUnsaved() }
         self.autosave = autosave
+    }
+
+    /// What there is to say while editing: the file is another one by now, or nothing.
+    func sayWhatIsUnsaved() {
+        if let restoredNotice {
+            self.restoredNotice = nil
+            noticeBar.show(restoredNotice, actions: [])
+        } else if let document, document.needsNewPlace, FileStamp(of: document.fileURL) != nil {
+            noticeBar.show(
+                String(
+                    format: NSLocalizedString("original_changed", comment: ""), document.fileURL.lastPathComponent),
+                actions: [(NSLocalizedString("save_copy", comment: ""), { [weak self] in self?.saveAndStay() })])
+        } else {
+            noticeBar.hide()
+        }
     }
 
     @objc func keepBeforeLeaving() {
@@ -60,7 +77,6 @@ extension DocumentViewController {
             autosave.settled()
         } else if let restored = document?.restored {
             Checkpoints.shared.remove(restored.id)
-            Checkpoints.shared.setOpen(restored.id, false)
         }
         document?.restored = nil
         documents?.changed()
@@ -74,12 +90,9 @@ extension DocumentViewController {
 
     /// The document goes, and what was kept of it is offered again.
     func releaseChanges() {
-        if let autosave {
-            autosave.end()
-        } else if let restored = document?.restored {
-            Checkpoints.shared.setOpen(restored.id, false)
-        }
+        autosave?.end()
         autosave = nil
+        document?.restored = nil
     }
 
     /// Runs `then` once restored changes are in the page, or now where there are none to wait for.
@@ -99,7 +112,12 @@ extension DocumentViewController {
     }
 
     private func saveCopy() {
-        guard let document else { return }
+        exportCopy { _ in }
+    }
+
+    /// Asks for a place, writes the document there with its edits, and answers where that is.
+    func exportCopy(then: @escaping (URL?) -> Void) {
+        guard let document else { return then(nil) }
 
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
             "copy-\(UUID().uuidString)", isDirectory: true)
@@ -111,12 +129,16 @@ extension DocumentViewController {
                 try? FileManager.default.removeItem(at: folder)
                 self.showToast(
                     controller: self, message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 1.5,
-                    color: .red)
+                    color: .red
+                ) { then(nil) }
 
                 return
             }
 
-            CopyExport.present(copy, from: self) { _ in try? FileManager.default.removeItem(at: folder) }
+            CopyExport.present(copy, from: self) { place in
+                try? FileManager.default.removeItem(at: folder)
+                then(place)
+            }
         }
     }
 
@@ -124,6 +146,12 @@ extension DocumentViewController {
 
     /// Offers what an earlier session of this file left.
     func offerKeptChanges() {
+        if restoreFailed {
+            restoreFailed = false
+            noticeBar.show(NSLocalizedString("checkpoint_gone", comment: ""), actions: [])
+
+            return
+        }
         guard let document, document.restored == nil, !document.edit, ScreenshotMode.screen == nil,
             let kept = Checkpoints.shared.left(of: document.fileURL).first
         else { return }
@@ -135,7 +163,7 @@ extension DocumentViewController {
                 (
                     NSLocalizedString("changes_discard", comment: ""),
                     { [weak self] in
-                        Checkpoints.shared.remove(kept.id)
+                        Checkpoints.shared.discard(kept)
                         self?.offerKeptChanges()
                     }
                 ),
@@ -143,12 +171,8 @@ extension DocumentViewController {
     }
 
     private func restore(_ kept: Checkpoint) {
-        guard let document else { return }
-        guard kept.original == FileStamp(of: document.fileURL) else {
-            offerCopy(of: kept)
-
-            return
-        }
+        // another window may have it open, or have discarded it
+        guard let document, Checkpoints.shared.left().contains(kept) else { return offerKeptChanges() }
 
         open(kept, in: document)
         document.reload()
@@ -159,47 +183,62 @@ extension DocumentViewController {
         autosave?.end()
         autosave = nil
         document.restored = kept
-        Checkpoints.shared.setOpen(kept.id, true)
         if let position = kept.position { returnTo(position, in: document) }
         editsWhenShown = true
     }
-}
 
-extension UIViewController {
+    // MARK: - when something goes wrong
 
-    /// The original is another file by now, so the changes only go into a copy.
-    func offerCopy(of kept: Checkpoint, then: @escaping () -> Void = {}) {
-        let alert = UIAlertController(
-            title: nil, message: String(format: NSLocalizedString("original_changed", comment: ""), kept.name),
-            preferredStyle: .alert)
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel) { _ in then() })
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("save_copy", comment: ""), style: .default) { [weak self] _ in
-                self?.exportCopy(of: kept, then: then)
-            })
-        present(alert, animated: true)
+    /// The unsaved changes cannot be read, and the file is shown without them.
+    func documentCouldNotRestore(_ doc: Document) {
+        editsWhenShown = false
+        guard FileStamp(of: doc.fileURL) != nil else {
+            giveUp(on: doc, with: .notRestored, code: 0)
+
+            return
+        }
+
+        restoreFailed = true
     }
 
-    private func exportCopy(of kept: Checkpoint, then: @escaping () -> Void) {
-        guard let file = Checkpoints.shared.url(of: kept) else { return then() }
+    func documentChangedOutside(_ doc: Document) {
+        doc.pageHoldsEdits(stopping: true) { [weak self, weak doc] holds in
+            guard let self, let doc, doc === self.document else { return }
 
-        // under the document's name
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "copy-\(UUID().uuidString)", isDirectory: true)
-        let copy = folder.appendingPathComponent(kept.name)
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try FileManager.default.copyItem(at: file, to: copy)
-        } catch {
-            CrashManager.shared.log(error)
-
-            return then()
+            if holds || self.hasUnsavedEdits {
+                doc.keepEdits()
+                self.sayWhatIsUnsaved()
+            } else {
+                self.renderAgainInTheEdit()
+            }
         }
-        CopyExport.present(copy, from: self) { saved in
-            try? FileManager.default.removeItem(at: folder)
-            if saved { Checkpoints.shared.remove(kept.id) }
-            then()
+    }
+
+    /// The system ended the page's process, and with it went what the page held. A checkpoint
+    /// brings it back.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard let document, document.edit else {
+            webView.reload()
+
+            return
+        }
+
+        pageDied()
+        guard let autosave else { return renderAgainInTheEdit() }
+
+        // what is being written still counts
+        autosave.whenIdle { [weak self] in
+            guard let self, self.document === document else { return }
+
+            if let kept = Checkpoints.shared.kept(autosave.id) {
+                self.open(kept, in: document)
+                self.editsWhenShown = false
+                self.restoredNotice = String(
+                    format: NSLocalizedString("changes_kept", comment: ""), kept.timeText)
+            } else if self.hasUnsavedEdits {
+                self.restoredNotice = NSLocalizedString("checkpoint_gone", comment: "")
+            }
+            self.renderAgainInTheEdit()
         }
     }
 }
@@ -207,15 +246,15 @@ extension UIViewController {
 /// The system's sheet that saves a copy, and its answer.
 final class CopyExport: NSObject, UIDocumentPickerDelegate {
 
-    private static var current: CopyExport?
+    private(set) static var current: CopyExport?
 
-    private let finish: (Bool) -> Void
+    private let finish: (URL?) -> Void
 
-    private init(_ finish: @escaping (Bool) -> Void) {
+    private init(_ finish: @escaping (URL?) -> Void) {
         self.finish = finish
     }
 
-    static func present(_ file: URL, from host: UIViewController, then: @escaping (_ saved: Bool) -> Void) {
+    static func present(_ file: URL, from host: UIViewController, then: @escaping (_ place: URL?) -> Void) {
         let export = CopyExport(then)
         let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
         picker.delegate = export
@@ -225,15 +264,15 @@ final class CopyExport: NSObject, UIDocumentPickerDelegate {
     }
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        end(!urls.isEmpty)
+        end(urls.first)
     }
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-        end(false)
+        end(nil)
     }
 
-    private func end(_ saved: Bool) {
+    private func end(_ place: URL?) {
         Self.current = nil
-        finish(saved)
+        finish(place)
     }
 }

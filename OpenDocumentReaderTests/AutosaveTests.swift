@@ -117,6 +117,7 @@ class AutosaveTests: XCTestCase {
         XCTAssertTrue(Checkpoints.shared.all().isEmpty)
     }
 
+    /// The changes open as an unsaved document, and Save asks for a place of their own.
     func testAChangedOriginalIsNotOverwritten() throws {
         try openForEditing("test", "odt")
         typeText()
@@ -128,15 +129,382 @@ class AutosaveTests: XCTestCase {
         try open()
         waitUntil { !self.controller.noticeBar.isHidden }
         controller.noticeBar.tap(0)
-        waitUntil { self.controller.presentedViewController is UIAlertController }
+        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+        waitForPage(where: Self.showsTheMarker)
+        XCTAssertEqual(controller.noticeBar.text, Self.changedOriginal(url))
 
-        let alert = try XCTUnwrap(controller.presentedViewController as? UIAlertController)
-        XCTAssertEqual(
-            alert.message, String(format: NSLocalizedString("original_changed", comment: ""), url.lastPathComponent))
-        XCTAssertEqual(alert.actions.last?.title, NSLocalizedString("save_copy", comment: ""))
-        XCTAssertNil(document.restored)
+        let place = try saveToAnotherPlace()
         XCTAssertEqual(try Data(contentsOf: url), changed)
-        XCTAssertEqual(Checkpoints.shared.left().count, 1)
+        XCTAssertTrue(try text(of: place).contains(Self.marker))
+        XCTAssertEqual(document.fileURL.lastPathComponent, place.lastPathComponent)
+        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.noticeBar.isHidden)
+        waitUntil { Checkpoints.shared.all().isEmpty }
+
+        // it goes on there
+        typeText("AndMore")
+        waitForACheckpoint()
+        XCTAssertEqual(Checkpoints.shared.all().first?.name, place.lastPathComponent)
+        save()
+        XCTAssertTrue(try text(of: place).contains("AndMore"))
+        XCTAssertEqual(try Data(contentsOf: url), changed)
+    }
+
+    func testChangesOfAFileThatIsGoneOpenAndAskForAPlace() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+        stopTheApp()
+        let kept = try XCTUnwrap(Checkpoints.shared.left().first)
+        try FileManager.default.removeItem(at: url)
+
+        try open(restoring: kept)
+        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+        waitForPage(where: Self.showsTheMarker)
+        XCTAssertTrue(controller.noticeBar.isHidden)
+
+        let place = try saveToAnotherPlace()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        XCTAssertTrue(try text(of: place).contains(Self.marker))
+        XCTAssertFalse(controller.hasUnsavedEdits)
+        waitUntil { Checkpoints.shared.all().isEmpty }
+    }
+
+    func testACancelledPlaceKeepsTheChangesUnsaved() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+        _ = try writeAsAnotherApp()
+        waitUntil { !self.controller.noticeBar.isHidden }
+
+        var result: Bool?
+        controller.saveContent { result = $0 }
+        waitUntil { self.controller.presentedViewController is UIDocumentPickerViewController }
+        let export = try XCTUnwrap(CopyExport.current)
+        let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
+        export.documentPickerWasCancelled(picker)
+
+        XCTAssertEqual(result, false)
+        XCTAssertTrue(controller.hasUnsavedEdits)
+        controller.dismiss(animated: false)
+        waitForACheckpoint(with: Self.marker)
+    }
+
+    func testAnUnreadableCheckpointLeavesTheFile() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+        stopTheApp()
+        let kept = try XCTUnwrap(Checkpoints.shared.left().first)
+        let file = try XCTUnwrap(Checkpoints.shared.url(of: kept))
+        try Data(contentsOf: file).prefix(200).write(to: file)
+
+        try open(restoring: kept)
+        waitUntil { self.controller.hasRenderedDocument && !self.controller.noticeBar.isHidden }
+
+        XCTAssertEqual(controller.noticeBar.text, NSLocalizedString("checkpoint_gone", comment: ""))
+        XCTAssertFalse(document.edit)
+        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertNil(document.restored)
+        XCTAssertNil(controller.presentedViewController)
+    }
+
+    // MARK: - what a save must not lose
+
+    /// The system puts the file in place last, and only then the changes are in it.
+    func testASaveThatFailsAtItsEndKeepsTheChanges() throws {
+        let folder = try documentsFolder().appendingPathComponent("autosave-locked", isDirectory: true)
+        let lock = { (locked: Bool) in
+            try FileManager.default.setAttributes(
+                [.posixPermissions: locked ? 0o555 : 0o755], ofItemAtPath: folder.path)
+        }
+        try? lock(false)
+        try? FileManager.default.removeItem(at: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer {
+            try? lock(false)
+            leave()
+            try? FileManager.default.removeItem(at: folder)
+        }
+        try openForEditing("test", "odt", in: folder)
+        typeText()
+        waitForACheckpoint()
+
+        try lock(true)
+        XCTAssertFalse(saves())
+        pause(1)
+        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertNotNil(Checkpoints.shared.all().first?.file)
+
+        try lock(false)
+        save()
+        XCTAssertFalse(controller.hasUnsavedEdits)
+        waitUntil { Checkpoints.shared.all().isEmpty }
+        XCTAssertTrue(try text(of: url).contains(Self.marker))
+    }
+
+    func testChangesComeBackAfterThePagesProcessDied() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+
+        controller.webview.perform(NSSelectorFromString("_killWebContentProcess"))
+        waitForPage(where: Self.showsTheMarker)
+        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+
+        typeText("AndMore")
+        save()
+        let text = try text(of: url)
+        XCTAssertTrue(text.contains(Self.marker))
+        XCTAssertTrue(text.contains("AndMore"))
+        waitUntil { Checkpoints.shared.all().isEmpty }
+    }
+
+    func testAnotherAppsChangeDuringAnEditKeepsBoth() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+
+        let other = try writeAsAnotherApp()
+        waitUntil { !self.controller.noticeBar.isHidden }
+        XCTAssertEqual(controller.noticeBar.text, Self.changedOriginal(url))
+        XCTAssertEqual(evaluate(Self.showsTheMarker) as? Bool, true)
+        XCTAssertTrue(controller.hasUnsavedEdits)
+
+        controller.saveContent(completion: nil)
+        waitUntil { self.controller.presentedViewController is UIDocumentPickerViewController }
+        XCTAssertEqual(try Data(contentsOf: url), other)
+        XCTAssertNotNil(Checkpoints.shared.all().first?.file)
+    }
+
+    func testAnotherAppsChangeShowsInAnEditWithoutChanges() throws {
+        try openForEditing("test", "odt")
+        let before = evaluate("document.body.textContent.length") as? Int
+
+        _ = try writeAsAnotherApp()
+        waitForPage(where: "window.odr && document.body.textContent.length > \((before ?? 0) + 1000)")
+        waitUntil { self.controller.isEditSessionReady }
+        XCTAssertTrue(document.edit)
+        XCTAssertTrue(controller.noticeBar.isHidden)
+    }
+
+    /// The page goes on taking text while the save is written.
+    func testTextTypedDuringASaveIsStillUnsaved() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        // types right after the save has read the changes
+        _ = evaluate(
+            """
+            (function () {
+                const read = odr.editing.getOperations;
+                odr.editing.getOperations = function () {
+                    odr.editing.getOperations = read;
+                    const payload = read.call(odr.editing);
+                    setTimeout(function () { \(Self.typing("DuringTheSave")) }, 0);
+                    return payload;
+                };
+            })()
+            """)
+        save()
+
+        waitForPage(where: Self.shows("DuringTheSave"))
+        XCTAssertTrue(controller.hasUnsavedEdits)
+        waitForACheckpoint(with: "DuringTheSave")
+        save()
+        let text = try text(of: url)
+        XCTAssertEqual(text.components(separatedBy: Self.marker).count, 2)
+        XCTAssertEqual(text.components(separatedBy: "DuringTheSave").count, 2)
+        XCTAssertFalse(controller.hasUnsavedEdits)
+    }
+
+    /// The same for the other kinds, and a pdf is not rendered again over the new change.
+    func testEveryKindOfFileTakesAChangeDuringASave() throws {
+        for (pathExtension, read, change, count) in [
+            (
+                "ods", "editing.getOperations", "odr.editing.insertSheet({ index: 1 })",
+                "odr.editing.sheetNames().length"
+            ),
+            ("odp", "editing.getOperations", "odr.editing.insertSlide({ layout: 0, index: 1 })", "odr.getPageCount()"),
+            ("pdf", "annotation.getAnnotations", "odr.annotation.insertPage(0)", "odr.getPageCount()"),
+        ] {
+            try openForEditing("test", pathExtension)
+            let before = try XCTUnwrap(evaluate(count) as? Int, pathExtension)
+            _ = evaluate(change)
+            waitUntil { self.controller.hasUnsavedEdits }
+            _ = evaluate(
+                """
+                (function () {
+                    const read = odr.\(read);
+                    odr.\(read) = function () {
+                        odr.\(read) = read;
+                        const payload = read.call(this);
+                        setTimeout(function () { \(change) }, 0);
+                        return payload;
+                    };
+                })()
+                """)
+            for wanted in [true, false] {
+                let saved = expectation(description: "saved")
+                controller.saveAndStay { success in
+                    XCTAssertTrue(success)
+                    saved.fulfill()
+                }
+                wait(for: [saved], timeout: Self.patience)
+                pause(2)
+                waitUntil { self.controller.isEditSessionReady }
+                XCTAssertEqual(controller.hasUnsavedEdits, wanted, pathExtension)
+                XCTAssertEqual(evaluate(count) as? Int, before + 2, pathExtension)
+            }
+            leave()
+
+            try open()
+            waitForPage(where: "window.odr && \(count) === \(before + 2)")
+            leave()
+        }
+    }
+
+    func testPlainTextTypedDuringASaveIsStillUnsaved() throws {
+        url = try documentsFolder().appendingPathComponent("autosave.txt")
+        try Data("One line\n".utf8).write(to: url)
+        try open()
+        controller.toggleEdit(controller.editButton)
+        waitUntil { self.controller.isEditSessionReady }
+        let type = { (text: String) in
+            "document.querySelector('[contenteditable]').focus(); document.execCommand('insertText', false, '\(text)');"
+        }
+        waitForPage(where: "document.querySelector('[contenteditable]') !== null")
+        _ = evaluate(type("First"))
+        waitUntil { self.controller.hasUnsavedEdits }
+        _ = evaluate(
+            """
+            (function () {
+                const read = odr.editing.getOperations;
+                odr.editing.getOperations = function () {
+                    odr.editing.getOperations = read;
+                    const payload = read.call(odr.editing);
+                    setTimeout(function () { \(type("Second")) }, 0);
+                    return payload;
+                };
+            })()
+            """)
+        save()
+        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertFalse(try String(contentsOf: url, encoding: .utf8).contains("Second"))
+        save()
+
+        let text = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertEqual(text.components(separatedBy: "First").count, 2)
+        XCTAssertEqual(text.components(separatedBy: "Second").count, 2)
+        XCTAssertFalse(controller.hasUnsavedEdits)
+    }
+
+    /// The page keeps the names its elements had before the save.
+    func testAnEditBelowANewParagraphGoesToItsPlaceAfterASave() throws {
+        try openForEditing("test-long", "odt")
+        let input = { (index: Int, type: String, data: String) in
+            """
+            (function () {
+                const p = Array.from(document.querySelectorAll('.odr-pagination-body x-p')).filter(p => p.textContent.length > 5)[\(index)];
+                const run = p && p.querySelector('x-s');
+                if (!run || !run.firstChild) { return false; }
+                getSelection().collapse(run.firstChild, 2);
+                run.dispatchEvent(new InputEvent('beforeinput', {
+                    inputType: '\(type)', data: '\(data)', bubbles: true, cancelable: true }));
+                return true;
+            })()
+            """
+        }
+        waitForPage(where: input(0, "insertParagraph", ""))
+        waitUntil { self.controller.hasUnsavedEdits }
+        save()
+        let before = url.deletingPathExtension().appendingPathExtension("before.odt")
+        try? FileManager.default.removeItem(at: before)
+        try FileManager.default.copyItem(at: url, to: before)
+        defer { try? FileManager.default.removeItem(at: before) }
+
+        waitForPage(where: input(3, "insertText", "Below"))
+        waitForACheckpoint()
+        let paragraphs = try self.paragraphs(of: before)
+        XCTAssertGreaterThan(paragraphs.count, 4)
+        let kept = before.deletingPathExtension().appendingPathExtension("kept.odt")
+        try? FileManager.default.removeItem(at: kept)
+        try FileManager.default.copyItem(
+            at: XCTUnwrap(Checkpoints.shared.all().first.flatMap(Checkpoints.shared.url(of:))), to: kept)
+        defer { try? FileManager.default.removeItem(at: kept) }
+        save()
+
+        for file in [kept, url!] {
+            let now = try self.paragraphs(of: file)
+            XCTAssertEqual(now.count, paragraphs.count)
+            let changed = now.indices.filter { now[$0] != paragraphs[$0] }
+            XCTAssertEqual(changed.count, 1)
+            let index = try XCTUnwrap(changed.first)
+            XCTAssertGreaterThan(index, 1)
+            XCTAssertEqual(now[index].replacingOccurrences(of: "Below", with: ""), paragraphs[index])
+        }
+    }
+
+    func testTwoSavesAtOnceSaveOnce() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        let saved = expectation(description: "saved")
+        saved.expectedFulfillmentCount = 2
+        for _ in 0..<2 {
+            document.save(to: url, for: .forOverwriting) { success in
+                XCTAssertTrue(success)
+                saved.fulfill()
+            }
+        }
+        wait(for: [saved], timeout: Self.patience)
+
+        XCTAssertFalse(document.hasUnwrittenEdits)
+        XCTAssertEqual(try text(of: url).components(separatedBy: Self.marker).count, 2)
+        typeText("Later")
+        save()
+        XCTAssertEqual(try text(of: url).components(separatedBy: Self.marker).count, 2)
+        XCTAssertTrue(try text(of: url).contains("Later"))
+    }
+
+    /// Each copy empties the page's list, so two lists can be the same.
+    func testChangesBetweenTwoCopiesAreKept() throws {
+        try openForEditing("test", "odt")
+        func copy() {
+            let copy = FileManager.default.temporaryDirectory.appendingPathComponent("autosave-copy.odt")
+            let written = expectation(description: "written")
+            document.writeCopy(to: copy) { success in
+                XCTAssertTrue(success)
+                written.fulfill()
+            }
+            wait(for: [written], timeout: Self.patience)
+            try? FileManager.default.removeItem(at: copy)
+        }
+        typeText("First")
+        copy()
+        waitForACheckpoint(with: "First")
+        // no checkpoint between the change and the copy
+        Autosave.pause = 2
+        typeText("Second")
+        copy()
+        waitForACheckpoint(with: "Second")
+    }
+
+    /// The place in the document is asked for after the changes.
+    func testDiscardedChangesAreNotKeptLate() throws {
+        try openForEditing("test", "odt")
+        var answer: ((ReadingPosition?) -> Void)?
+        controller.autosave?.position = { answer = $0 }
+        typeText()
+        waitUntil { answer != nil }
+        let autosave = try XCTUnwrap(controller.autosave)
+
+        controller.discardChanges()
+        waitUntil { !self.document.edit }
+        answer?(nil)
+        let idle = expectation(description: "idle")
+        autosave.whenIdle { idle.fulfill() }
+        wait(for: [idle], timeout: Self.patience)
+
+        XCTAssertTrue(Checkpoints.shared.all().isEmpty)
     }
 
     // MARK: - every kind of file
@@ -306,6 +674,31 @@ class AutosaveTests: XCTestCase {
         XCTAssertTrue(try text(of: kept).contains(Self.marker))
     }
 
+    func testAPageThatDoesNotAnswerIsSaid() throws {
+        try openForEditing("test", "odt")
+        let ask = controller.autosave?.ask
+        controller.autosave?.ask = { _, then in then(.failed) }
+        typeText()
+        waitUntil { !self.controller.noticeBar.isHidden }
+
+        // nothing to say any more once a checkpoint works
+        Autosave.retry = 1
+        controller.autosave?.ask = ask
+        typeText("Works")
+        waitForACheckpoint()
+        waitUntil { self.controller.noticeBar.isHidden }
+    }
+
+    func testADocumentWithoutItsFirstStateSaysItIsNotKept() throws {
+        try openForEditing("test", "odt")
+        controller.autosave?.openedFile = { nil }
+        typeText()
+        waitUntil { !self.controller.noticeBar.isHidden }
+
+        save()
+        XCTAssertTrue(controller.noticeBar.isHidden)
+    }
+
     func testEachRunOfFailuresIsSaidOnce() throws {
         try openForEditing("test", "odt")
         let ask = try XCTUnwrap(controller.autosave?.ask)
@@ -424,6 +817,41 @@ class AutosaveTests: XCTestCase {
         XCTAssertEqual(store.all().map(\.id), [recent.id])
     }
 
+    /// Another window, the notice in it, and the clean-up leave it to the document.
+    func testACheckpointThatIsOpenIsNotRemoved() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Checkpoints(folder: folder)
+        let kept = try store.keep(checkpoint()) { try Data().write(to: $0) }
+
+        store.hold(kept.id)
+        store.hold(kept.id)
+        store.release(kept.id)
+        store.discard(kept)
+        store.cleanUp(now: Date(timeIntervalSinceNow: 2 * Checkpoints.lifetime))
+        XCTAssertEqual(store.all(), [kept])
+        XCTAssertTrue(store.left().isEmpty)
+
+        store.release(kept.id)
+        store.discard(kept)
+        XCTAssertTrue(store.all().isEmpty)
+    }
+
+    /// The app was stopped in the first checkpoint of a document.
+    func testFoldersWithoutACheckpointGo() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Checkpoints(folder: folder)
+        let own = folder.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        try Data("text".utf8).write(to: own.appendingPathComponent("unfinished-a.odt"))
+
+        store.cleanUp()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: own.path))
+        store.cleanUp(now: Date(timeIntervalSinceNow: 2 * 24 * 60 * 60))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: own.path))
+    }
+
     func testASlowCheckpointWaitsLonger() {
         let now = Date()
         func due(first: TimeInterval, last: TimeInterval, end: TimeInterval, took: TimeInterval) -> TimeInterval {
@@ -458,8 +886,10 @@ class AutosaveTests: XCTestCase {
         try XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: pathExtension))
     }
 
-    private func openForEditing(_ name: String, _ pathExtension: String, password: String? = nil) throws {
-        url = try documentsFolder().appendingPathComponent("autosave." + pathExtension)
+    private func openForEditing(
+        _ name: String, _ pathExtension: String, password: String? = nil, in folder: URL? = nil
+    ) throws {
+        url = try (folder ?? documentsFolder()).appendingPathComponent("autosave." + pathExtension)
         try? FileManager.default.removeItem(at: url)
         try FileManager.default.copyItem(at: try fixture(name, pathExtension), to: url)
         try open(password: password)
@@ -467,7 +897,7 @@ class AutosaveTests: XCTestCase {
         waitUntil { self.controller.isEditSessionReady }
     }
 
-    private func open(password: String? = nil) throws {
+    private func open(password: String? = nil, restoring kept: Checkpoint? = nil) throws {
         let storyboard = UIStoryboard(name: "Main", bundle: Bundle(for: DocumentViewController.self))
         controller = try XCTUnwrap(
             storyboard.instantiateViewController(withIdentifier: "TextDocumentViewController")
@@ -475,6 +905,7 @@ class AutosaveTests: XCTestCase {
         document = Document(fileURL: url)
         if let password { document.password = password }
         controller.document = document
+        if let kept { controller.open(kept, in: document) }
 
         window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
@@ -513,28 +944,94 @@ class AutosaveTests: XCTestCase {
         pause(0.2)
     }
 
+    private static func typing(_ text: String) -> String {
+        """
+        (function () {
+            const run = document.querySelector('.odr-pagination-body x-s');
+            if (!run || !run.firstChild) { return false; }
+            getSelection().collapse(run.firstChild, 0);
+            run.dispatchEvent(new InputEvent('beforeinput', {
+                inputType: 'insertText', data: '\(text)', bubbles: true, cancelable: true }));
+            return true;
+        })()
+        """
+    }
+
     private func typeText(_ text: String = marker) {
-        waitForPage(
-            where: """
-                (function () {
-                    const run = document.querySelector('.odr-pagination-body x-s');
-                    if (!run || !run.firstChild) { return false; }
-                    getSelection().collapse(run.firstChild, 0);
-                    run.dispatchEvent(new InputEvent('beforeinput', {
-                        inputType: 'insertText', data: '\(text)', bubbles: true, cancelable: true }));
-                    return true;
-                })()
-                """)
+        waitForPage(where: Self.typing(text))
         waitUntil { self.controller.hasUnsavedEdits }
     }
 
     private func save() {
+        XCTAssertTrue(saves())
+    }
+
+    private func saves() -> Bool {
+        let saved = expectation(description: "saved")
+        var result = false
+        controller.saveContent { success in
+            result = success
+            saved.fulfill()
+        }
+        wait(for: [saved], timeout: Self.patience)
+
+        return result
+    }
+
+    /// Saves, picks a place in the sheet that asks for one, and answers the file there.
+    private func saveToAnotherPlace() throws -> URL {
         let saved = expectation(description: "saved")
         controller.saveContent { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
+        waitUntil { self.controller.presentedViewController is UIDocumentPickerViewController }
+        let export = try XCTUnwrap(CopyExport.current)
+        let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
+        // the picker puts the copy there itself
+        let folder = FileManager.default.temporaryDirectory
+        let copy = try XCTUnwrap(
+            FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).first {
+                $0.lastPathComponent.hasPrefix("copy-")
+            }
+        ).appendingPathComponent(url.lastPathComponent)
+        let place = try documentsFolder().appendingPathComponent("autosave-place.odt")
+        try? FileManager.default.removeItem(at: place)
+        try FileManager.default.copyItem(at: copy, to: place)
+        addTeardownBlock { try? FileManager.default.removeItem(at: place) }
+        controller.dismiss(animated: false)
+        export.documentPicker(picker, didPickDocumentsAt: [place])
         wait(for: [saved], timeout: Self.patience)
+
+        return place
+    }
+
+    /// Replaces the file the way another app does, and answers what it holds now.
+    private func writeAsAnotherApp() throws -> Data {
+        let other = try Data(contentsOf: fixture("test-long", "odt"))
+        let file = try XCTUnwrap(url)
+        let written = expectation(description: "written")
+        DispatchQueue.global().async {
+            NSFileCoordinator().coordinate(writingItemAt: file, options: .forReplacing, error: nil) {
+                try? other.write(to: $0)
+            }
+            written.fulfill()
+        }
+        wait(for: [written], timeout: Self.patience)
+
+        return other
+    }
+
+    private static func changedOriginal(_ file: URL) -> String {
+        String(format: NSLocalizedString("original_changed", comment: ""), file.lastPathComponent)
+    }
+
+    /// The paragraphs of a file, as odrcore reads it.
+    private func paragraphs(of file: URL) throws -> [String] {
+        try text(of: file).components(separatedBy: "<x-p").dropFirst().map {
+            $0.components(separatedBy: "</x-p>")[0]
+                .replacingOccurrences(of: "^[^>]*>|<[^>]*>", with: "", options: .regularExpression)
+        }
     }
 
     /// The text of a file, as odrcore reads it.
@@ -545,8 +1042,15 @@ class AutosaveTests: XCTestCase {
         return try String(contentsOf: try XCTUnwrap(wrapper.pageURLs.first), encoding: .utf8)
     }
 
-    private func waitForACheckpoint(file: StaticString = #filePath, line: UInt = #line) {
-        waitUntil(file: file, line: line) { Checkpoints.shared.all().first?.file != nil }
+    private func waitForACheckpoint(
+        with text: String? = nil, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        waitUntil(file: file, line: line) {
+            guard let kept = Checkpoints.shared.all().first.flatMap(Checkpoints.shared.url(of:)) else { return false }
+            guard let text else { return true }
+
+            return (try? self.text(of: kept))?.contains(text) == true
+        }
     }
 
     private func pause(_ seconds: TimeInterval) {

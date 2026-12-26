@@ -15,6 +15,10 @@ protocol DocumentDelegate: AnyObject {
     /// The edit mode was turned off, and the page on screen stays: it holds
     /// nothing the file does not.
     func documentEditingEnded(_ doc: Document)
+    /// Another app changed the file while the document has edits of its own, or may have.
+    func documentChangedOutside(_ doc: Document)
+    /// The unsaved changes do not open. The file itself comes instead, if it is there.
+    func documentCouldNotRestore(_ doc: Document)
 }
 
 enum DocumentError: Error {
@@ -127,9 +131,23 @@ class Document: UIDocument {
 
     /// The unsaved changes the document opens with. It then reads from them, and still saves to its
     /// own file.
-    var restored: Checkpoint?
-    /// Its own file as it was when it was opened, or saved last.
+    var restored: Checkpoint? {
+        didSet {
+            // nobody discards or cleans up what is open
+            if let restored { Checkpoints.shared.hold(restored.id) }
+            if let oldValue { Checkpoints.shared.release(oldValue.id) }
+        }
+    }
+    /// Its own file as the edits know it: as it was opened, or saved last.
     private(set) var original: FileStamp?
+    /// Whether another app changed the file under the edits.
+    private(set) var isChangedOutside = false
+    /// Whether the edits only go to another place, because the file is not the one they began with.
+    var needsNewPlace: Bool { isChangedOutside || (restored != nil && original != FileStamp(of: fileURL)) }
+
+    deinit {
+        if let restored { Checkpoints.shared.release(restored.id) }
+    }
 
     var kind: DocumentKind {
         if isPdf { return .pdf }
@@ -139,8 +157,40 @@ class Document: UIDocument {
         return coreWrapper.isSpreadsheet ? .sheet : .other
     }
 
+    /// The unsaved changes of a file that is gone open without it.
+    override func open(completionHandler: ((Bool) -> Void)? = nil) {
+        guard restored != nil, FileStamp(of: fileURL) == nil else {
+            super.open(completionHandler: completionHandler)
+
+            return
+        }
+
+        DispatchQueue.main.async {
+            self.parse()
+            completionHandler?(true)
+        }
+    }
+
+    /// Also called when another app changed the file.
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
-        parse()
+        guard pageURLs != nil, edit || restored != nil else { return parse() }
+        guard FileStamp(of: fileURL) != original else { return }
+
+        notify { $0.documentChangedOutside(self) }
+    }
+
+    /// The edits stay, and the file is another one from now on.
+    func keepEdits() {
+        isChangedOutside = true
+    }
+
+    /// The document lives at `url` from now on, which holds its edits already.
+    func move(to url: URL) {
+        // for as long as the app runs, because nothing says when the document is done with it
+        _ = url.startAccessingSecurityScopedResource()
+        presentedItemDidMove(to: url)
+        original = FileStamp(of: url)
+        isChangedOutside = false
     }
 
     func parse() {
@@ -167,10 +217,13 @@ class Document: UIDocument {
         pageNames = nil
         notify { $0.documentUpdateContent(self) }
 
-        original = FileStamp(of: fileURL)
+        savedMarks = nil
+        // what was restored knows an older state of the file, which may have changed since
+        original = restored == nil ? FileStamp(of: fileURL) : restored?.original
+        isChangedOutside = false
         do {
             try coreWrapper.translate(
-                (restored.flatMap(Checkpoints.shared.url(of:)) ?? fileURL).path,
+                (restored.flatMap(Checkpoints.shared.latest(of:)) ?? fileURL).path,
                 into: NSTemporaryDirectory(),
                 with: password,
                 editable: true,
@@ -181,6 +234,13 @@ class Document: UIDocument {
             && error.code == CoreWrapperError.wrongPassword.rawValue
         {
             notify { $0.documentEncrypted(self) }
+
+            return
+        } catch  where restored != nil {
+            CrashManager.shared.log(error)
+            restored = nil
+            notify { $0.documentCouldNotRestore(self) }
+            if FileStamp(of: fileURL) != nil { parse() }
 
             return
         } catch {
@@ -258,37 +318,126 @@ class Document: UIDocument {
         CrashManager.shared.log(error)
     }
 
+    // MARK: - saving
+
+    /// What the save that runs wrote, for when the system has put the file in place.
+    private var written: (edits: Int, marks: String?, file: FileStamp?)?
+    /// Saves that came while another one ran.
+    private var waitingSaves: [() -> Void] = []
+    private var isSaving = false
+    /// One save or copy asks the page at a time.
+    private let writing = NSLock()
+    /// The marks of a pdf that are in the file, which its page keeps until it is rendered again.
+    private var savedMarks: String?
+
+    override func save(
+        to url: URL, for saveOperation: UIDocument.SaveOperation, completionHandler: ((Bool) -> Void)? = nil
+    ) {
+        guard !isSaving else {
+            waitingSaves.append { self.save(to: url, for: saveOperation, completionHandler: completionHandler) }
+
+            return
+        }
+
+        isSaving = true
+        written = nil
+        super.save(to: url, for: saveOperation) { success in
+            if success, let written = self.written {
+                self.coreWrapper.wrote(written.edits)
+                self.savedMarks = written.marks
+                self.original = written.file
+                self.restored = nil
+            }
+            self.isSaving = false
+            completionHandler?(success)
+            if !self.waitingSaves.isEmpty { self.waitingSaves.removeFirst()() }
+        }
+    }
+
     override func writeContents(
         _ contents: Any, to url: URL, for saveOperation: UIDocument.SaveOperation, originalContentsURL: URL?
     ) throws {
-        let payload = try collectEdits()
-
-        // the document handle CoreWrapper holds is only valid together with the
-        // web view that produced the edits, so the save stays on the main thread
-        try onMainThread {
-            try coreWrapper.save(payload, into: url.path) {
-                webview?.evaluateJavaScript("odr.editing.committed()")
-            }
-            restored = nil
-            original = FileStamp(of: url)
-        }
+        let written = try writeEdits(to: url)
+        onMainThread { self.written = written }
     }
 
     /// Writes the document with its edits to `url`, and leaves its own file as it is.
     func writeCopy(to url: URL, completion: @escaping (Bool) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = Result {
-                let payload = try self.collectEdits()
-                try self.onMainThread {
-                    try self.coreWrapper.save(payload, into: url.path, asCopy: true) {
-                        self.webview?.evaluateJavaScript("odr.editing.committed()")
-                    }
-                }
-            }
+            let result = Result { try self.writeEdits(to: url) }
             if case .failure(let error) = result { CrashManager.shared.log(error) }
             DispatchQueue.main.async { completion((try? result.get()) != nil) }
         }
     }
+
+    private func writeEdits(to url: URL) throws -> (edits: Int, marks: String?, file: FileStamp?) {
+        writing.lock()
+        defer { writing.unlock() }
+
+        let payload = try collectEdits()
+        // the document handle CoreWrapper holds is only valid together with the
+        // web view that produced the edits, so the save stays on the main thread
+        try onMainThread { try coreWrapper.apply(payload) }
+        let committed = isAnnotatable || commit(payload)
+
+        return try onMainThread {
+            coreWrapper.pageCommitted(payload, committed)
+            let edits = try coreWrapper.write(marks: payload, into: url.path)
+
+            return (edits, isAnnotatable ? payload : nil, FileStamp(of: url))
+        }
+    }
+
+    /// Tells the page that its edits were taken, unless it took more since `payload`.
+    private func commit(_ payload: String) -> Bool {
+        let semaphore = DispatchSemaphore(value: 0)
+        var committed = false
+        let script = """
+            if (!always && odr.editing.getOperations() !== payload) { return false; }
+            odr.editing.committed();
+            return true;
+            """
+
+        DispatchQueue.main.async {
+            guard let webview = self.webview else {
+                _ = semaphore.signal()
+                return
+            }
+
+            // without the first state there is nothing to apply them to a second time
+            let arguments: [String: Any] = ["payload": payload, "always": self.openedFile == nil]
+            webview.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { result in
+                committed = (try? result.get()) as? Bool == true
+                semaphore.signal()
+            }
+        }
+
+        return semaphore.wait(timeout: .now() + 30) == .success && committed
+    }
+
+    /// Whether the page has edits that the last save did not take. With `stopping`, a page without
+    /// any takes none until it is rendered again.
+    func pageHoldsEdits(stopping: Bool = false, then: @escaping (Bool) -> Void) {
+        guard let webview, isEditable || isAnnotatable else { return then(false) }
+
+        let script = """
+            const payload = \(editPayloadScript);
+            const holds = saved ? payload !== saved
+                : Object.values(JSON.parse(payload)).some(value => Array.isArray(value) && value.length > 0);
+            if (stopping && !holds) {
+                if (odr.annotation) { odr.annotation.setTool(null); }
+                if (odr.editing) { odr.editing.disable(); }
+            }
+            return holds;
+            """
+        let arguments: [String: Any] = ["saved": savedMarks ?? "", "stopping": stopping]
+        webview.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { result in
+            then((try? result.get()) as? Bool == true)
+        }
+    }
+
+    /// Whether marks of the page are in the file already, so that one gone is a change too.
+    var hasSavedMarks: Bool { savedMarks != nil }
 
     /// UIDocument calls writeContents off the main thread, but hopping to main
     /// unconditionally would deadlock if that ever changes.
