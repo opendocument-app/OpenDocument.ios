@@ -364,3 +364,4 @@
 "open_a_file" = "Открыть файл";
 "close_document" = "Закрыть";
 "side_by_side" = "Рядом";
+"unsaved_changes" = "Несохранённые изменения";

@@ -70,7 +70,7 @@ final class OpenDocumentsList: UITableViewController {
         cell.contentConfiguration = content
         cell.accessoryView = makeEnd(of: document, isUnsaved: isUnsaved)
         cell.accessibilityTraits = .button
-        cell.accessibilityValue = isUnsaved ? NSLocalizedString("alert_unsaved_changes", comment: "") : nil
+        cell.accessibilityValue = isUnsaved ? NSLocalizedString("unsaved_changes", comment: "") : nil
         cell.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: NSLocalizedString("close_document", comment: "")) { [weak self] _ in
                 self?.close(document)

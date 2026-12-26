@@ -162,7 +162,11 @@ class Document: UIDocument {
     /// The unsaved changes of a file that is gone open without it.
     override func open(completionHandler: ((Bool) -> Void)? = nil) {
         guard restored != nil, FileStamp(of: fileURL) == nil else {
-            super.open(completionHandler: completionHandler)
+            super.open { success in
+                // a close that comes earlier has no effect, and the document would never go
+                if success, self.isClosed { super.close() }
+                completionHandler?(success && !self.isClosed)
+            }
 
             return
         }
@@ -173,8 +177,16 @@ class Document: UIDocument {
         }
     }
 
+    private var isClosed = false
+
+    override func close(completionHandler: ((Bool) -> Void)? = nil) {
+        isClosed = true
+        super.close(completionHandler: completionHandler)
+    }
+
     /// Also called when another app changed the file.
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
+        guard !isClosed else { return }
         guard pageURLs != nil, edit || restored != nil else { return parse() }
         guard FileStamp(of: fileURL) != original else { return }
 

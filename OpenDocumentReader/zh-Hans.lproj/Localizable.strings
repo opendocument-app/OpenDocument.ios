@@ -364,3 +364,4 @@
 "open_a_file" = "打开文件";
 "close_document" = "关闭";
 "side_by_side" = "并排显示";
+"unsaved_changes" = "有未保存的更改";

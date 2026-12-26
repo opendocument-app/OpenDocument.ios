@@ -138,8 +138,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private lazy var tabsReachTheTools = pageTabBar.trailingAnchor.constraint(equalTo: sheetTools.leadingAnchor)
     /// Whether the window is wide enough for undo and redo in the strip, and for words in the bar.
     private(set) var isWideWindow = false
-    /// Whether the page has a wide window for itself, not one half of it.
-    var isWidePage: Bool { isWideWindow && pageAreaInsets.leading == 0 && pageAreaInsets.trailing == 0 }
+    /// Whether the page has room for the overview beside it, also in one half of a window.
+    private(set) var isWidePage = false
     /// Where the page is: under the bar, and one half of a window with two documents.
     let pageArea = UILayoutGuide()
     private var pageAreaEdges: [NSLayoutConstraint] = []
@@ -783,12 +783,19 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let insets = NSDirectionalEdgeInsets(top: top, leading: leading, bottom: 0, trailing: trailing)
         guard insets != pageAreaInsets else { return }
 
-        let wasWide = isWidePage
         pageAreaInsets = insets
         pageAreaEdges[0].constant = leading
         pageAreaEdges[1].constant = trailing
         pageAreaEdges[2].constant = top
-        if wasWide != isWidePage { placeOverview() }
+        measurePage()
+    }
+
+    private func measurePage() {
+        let isWide = view.bounds.width - pageAreaInsets.leading - pageAreaInsets.trailing >= EditToolBar.wideWidth
+        guard isWide != isWidePage else { return }
+
+        isWidePage = isWide
+        placeOverview()
     }
 
     /// Under the page only where there are tabs: without them the page reaches the window's edge.
@@ -2315,6 +2322,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if isWide, overview?.kind == .sheets { closeOverview() }
             placeOverview()
         }
+        measurePage()
 
         layOutDocumentTitle()
         documents?.view.setNeedsLayout()
@@ -2559,7 +2567,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Close and release the document before dismissing the reader, so
     /// viewDidDisappear does not close it a second time.
-    private func closeCurrentDocument(goesHome: Bool = true, then finish: (() -> Void)? = nil) {
+    func closeCurrentDocument(goesHome: Bool = true, then finish: (() -> Void)? = nil) {
         rememberPosition()
         // a restored document that never got to its edit keeps its changes, as does one that failed
         if !hasGivenUp, document?.restored == nil || document?.edit == true { autosave?.settled() }
@@ -3168,7 +3176,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     /// Runs `change`, which renders the document again, so that it opens at the place on screen.
-    private func keepPlace(_ change: @escaping () -> Void) {
+    func keepPlace(_ change: @escaping () -> Void) {
         let document = document
         readPosition { [weak self] position in
             guard let self, self.document === document else { return }

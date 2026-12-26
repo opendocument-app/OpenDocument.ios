@@ -15,6 +15,18 @@ extension DocumentViewController {
         askAgainForThePassword()
     }
 
+    /// The file was opened again. What another app put there comes in, unless there are edits here.
+    func readFileAgain() {
+        guard let document, hasRenderedDocument, let file = FileStamp(of: document.fileURL), file != document.original
+        else { return }
+
+        if document.edit || document.restored != nil {
+            documentChangedOutside(document)
+        } else {
+            keepPlace { [weak document] in document?.reload() }
+        }
+    }
+
     /// Another document has the bar now. Without a place on screen this one may be stopped.
     func leftFront(isShown: Bool) {
         if !searchBar.isHidden { searchBar.resignFirstResponder() }

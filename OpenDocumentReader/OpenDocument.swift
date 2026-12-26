@@ -4,7 +4,8 @@ import UIKit
 /// remembered, and unsaved edits wait in a checkpoint.
 final class OpenDocument {
 
-    let url: URL
+    /// Where the file is, also after another app or a save moved it.
+    var url: URL { reader?.document?.fileURL ?? place }
     private(set) var kind: DocumentKind
     /// When it was on screen last.
     var lastSeen = Date()
@@ -19,23 +20,26 @@ final class OpenDocument {
     /// For the way back, only in memory.
     private var password: String?
 
-    private let holdsAccess: Bool
+    private var place: URL
+    /// Finds the file again after a move that no reader was there to see.
+    private(set) var bookmark: Data?
+    /// A file picked in another place stays readable while its document is open.
+    private var accessed: URL?
 
-    init(url: URL, kind: DocumentKind = .other, reader: DocumentViewController? = nil) {
-        self.url = url
+    init(url: URL, kind: DocumentKind = .other, bookmark: Data? = nil) {
+        place = url
         self.kind = kind
-        self.reader = reader
-        // a file picked in another place stays readable while its document is open
-        holdsAccess = url.startAccessingSecurityScopedResource()
+        self.bookmark = bookmark
+        accessed = url.startAccessingSecurityScopedResource() ? url : nil
     }
 
     deinit {
         if let kept { Checkpoints.shared.release(kept.id) }
-        if holdsAccess { url.stopAccessingSecurityScopedResource() }
+        accessed?.stopAccessingSecurityScopedResource()
     }
 
     var key: String { ReadingPositions.key(of: url) }
-    var name: String { url.deletingPathExtension().lastPathComponent }
+    var name: String { url.lastPathComponent }
 
     var hasUnsavedEdits: Bool {
         if let reader { return reader.holdsUnsavedEdits }
@@ -44,10 +48,29 @@ final class OpenDocument {
     }
 
     /// Follows what the reader found out about the file.
-    func readKind() {
-        guard let document = reader?.document, document.result != nil else { return }
+    func followReader() {
+        guard let document = reader?.document else { return }
 
-        kind = document.kind
+        if document.fileURL != place { move(to: document.fileURL) }
+        bookmark = (try? place.bookmarkData()) ?? bookmark
+        if document.result != nil { kind = document.kind }
+    }
+
+    /// Looks where the file went while there was no reader.
+    func findFile() {
+        var isStale = false
+        guard reader == nil, let bookmark,
+            let found = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale),
+            ReadingPositions.key(of: found) != key
+        else { return }
+
+        move(to: found)
+    }
+
+    private func move(to url: URL) {
+        accessed?.stopAccessingSecurityScopedResource()
+        accessed = url.startAccessingSecurityScopedResource() ? url : nil
+        place = url
     }
 
     /// A reader with this document in it, not opened yet.
@@ -63,6 +86,7 @@ final class OpenDocument {
         }
 
         reader.loadViewIfNeeded()
+        findFile()
         let document = Document(fileURL: url)
         if let password { document.password = password }
         reader.document = document
@@ -87,6 +111,7 @@ final class OpenDocument {
 
             self.kept = kept
             self.password = document.password
+            self.followReader()
             reader.letGo()
             self.reader = nil
             done(true)

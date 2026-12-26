@@ -364,3 +364,4 @@
 "open_a_file" = "Abrir un archivo";
 "close_document" = "Cerrar";
 "side_by_side" = "En paralelo";
+"unsaved_changes" = "Cambios sin guardar";

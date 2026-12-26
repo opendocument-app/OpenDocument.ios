@@ -365,3 +365,4 @@
 "open_a_file" = "Avaa tiedosto";
 "close_document" = "Sulje";
 "side_by_side" = "Vierekkäin";
+"unsaved_changes" = "Tallentamattomat muutokset";

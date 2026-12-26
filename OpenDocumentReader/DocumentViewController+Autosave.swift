@@ -204,6 +204,7 @@ extension DocumentViewController {
     func documentMoved(_ doc: Document) {
         autosave?.moved(to: doc.fileURL)
         updateDocumentTitle()
+        documents?.changed()
     }
 
     func documentChangedOutside(_ doc: Document) {

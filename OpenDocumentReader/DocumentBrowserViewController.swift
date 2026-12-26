@@ -633,6 +633,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             {
                 reader.open(kept, in: document)
                 document.reload()
+            } else {
+                open.reader?.readFileAgain()
             }
 
             return

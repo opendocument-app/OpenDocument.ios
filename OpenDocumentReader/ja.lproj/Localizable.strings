@@ -364,3 +364,4 @@
 "open_a_file" = "ファイルを開く";
 "close_document" = "閉じる";
 "side_by_side" = "並べて表示";
+"unsaved_changes" = "保存されていない変更";

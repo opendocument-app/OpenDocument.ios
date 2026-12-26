@@ -92,9 +92,8 @@ Security blocks plain HTTP.
   one and then moves it into place. The page stays. Only a PDF, or a sheet with
   formulas to compute, is rendered again.
 - The page talks to the app through one `WKScriptMessageHandler`.
-- Back and an incoming file both ask about unsaved edits. Wait for the
-  reader to close before translating another document, because the page
-  server replaces the previous document when it connects the next one.
+- Back asks about unsaved edits. An incoming file joins the open documents and
+  asks nothing. The page server serves all of them, each under its own address.
 
 ## Overview
 

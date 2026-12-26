@@ -7,6 +7,8 @@ final class DocumentsViewController: UIViewController {
 
     /// How many readers stay loaded that are not shown.
     static let hiddenReaders = 2
+    /// The narrowest window with room for two.
+    static let sideBySideWidth: CGFloat = 800
     /// After this long unseen, a document without unsaved edits closes itself on a phone.
     static let lifetime: TimeInterval = 24 * 60 * 60
 
@@ -23,7 +25,7 @@ final class DocumentsViewController: UIViewController {
     private let divider = UIView()
 
     var isSideBySide: Bool { shown.count == 2 }
-    var isWide: Bool { view.bounds.width >= EditToolBar.wideWidth }
+    var isWide: Bool { view.bounds.width >= Self.sideBySideWidth }
     var isOnScreen: Bool { viewIfLoaded?.window != nil }
 
     /// Remembers the open documents in `store`, or nowhere without one.
@@ -37,6 +39,8 @@ final class DocumentsViewController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(unloadHidden), name: UIApplication.didReceiveMemoryWarningNotification,
             object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(sawShown), name: UIApplication.willResignActiveNotification, object: nil)
     }
 
     required init?(coder: NSCoder) {
@@ -74,6 +78,7 @@ final class DocumentsViewController: UIViewController {
 
     func document(at url: URL) -> OpenDocument? {
         let key = ReadingPositions.key(of: url)
+        documents.forEach { $0.findFile() }
 
         return documents.first { $0.key == key }
     }
@@ -137,8 +142,9 @@ final class DocumentsViewController: UIViewController {
     private func reload(_ document: OpenDocument) -> DocumentViewController? {
         guard let reader = document.makeReader() else { return nil }
 
-        reader.document?.open { [weak self, weak document] success in
-            guard !success, let self, let document else { return }
+        reader.document?.open { [weak self, weak document, weak reader] success in
+            // one that was closed meanwhile is no failure
+            guard !success, let self, let document, let reader, document.reader === reader else { return }
 
             document.reader?.letGo()
             self.remove(document)
@@ -254,7 +260,8 @@ final class DocumentsViewController: UIViewController {
     /// Closes `document`, and asks first where it has unsaved edits. The question goes over it.
     func close(_ document: OpenDocument) {
         guard document.hasUnsavedEdits else {
-            if let reader = document.reader { return reader.requestClose(goesHome: false) }
+            // the list that asked for it stays
+            if let reader = document.reader { return reader.closeCurrentDocument(goesHome: false) }
             remove(document)
             showNextOrLeave {}
 
@@ -339,6 +346,14 @@ final class DocumentsViewController: UIViewController {
         }
     }
 
+    /// The app may not come back, and what is on screen was seen until now.
+    @objc private func sawShown() {
+        guard isOnScreen else { return }
+
+        shown.forEach { $0.lastSeen = Date() }
+        save()
+    }
+
     // MARK: - memory
 
     @objc private func unloadHidden() {
@@ -362,7 +377,7 @@ final class DocumentsViewController: UIViewController {
 
     /// The list, a name or a dot changed.
     func changed() {
-        documents.forEach { $0.readKind() }
+        documents.forEach { $0.followReader() }
         front?.reader?.showOpenDocuments()
         save()
     }
@@ -447,7 +462,7 @@ final class DocumentsViewController: UIViewController {
 
         let entries = documents.map { document in
             Entry(
-                path: document.key, bookmark: try? document.url.bookmarkData(), kind: document.kind,
+                path: document.key, bookmark: document.bookmark, kind: document.kind,
                 lastSeen: document.lastSeen)
         }
         try? FileManager.default.createDirectory(
@@ -465,10 +480,11 @@ final class DocumentsViewController: UIViewController {
             let url =
                 entry.bookmark.flatMap { try? URL(resolvingBookmarkData: $0, bookmarkDataIsStale: &isStale) }
                 ?? ReadingPositions.file(at: entry.path)
-            // a file that is gone is not open any more
-            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+            // from here on a file of another place can be read
+            let document = OpenDocument(url: url, kind: entry.kind, bookmark: entry.bookmark)
+            // a file that is gone is not open any more, unless its changes are still here
+            guard FileManager.default.fileExists(atPath: url.path) || document.hasUnsavedEdits else { return nil }
 
-            let document = OpenDocument(url: url, kind: entry.kind)
             document.lastSeen = entry.lastSeen
 
             return document

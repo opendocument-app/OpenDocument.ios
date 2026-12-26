@@ -116,7 +116,7 @@ final class DocumentTabs: UIView {
 
             isAccessibilityElement = true
             accessibilityLabel = tab.name
-            accessibilityValue = tab.isUnsaved ? NSLocalizedString("alert_unsaved_changes", comment: "") : nil
+            accessibilityValue = tab.isUnsaved ? NSLocalizedString("unsaved_changes", comment: "") : nil
             accessibilityTraits = isSelected ? [.button, .selected] : .button
             accessibilityCustomActions = [
                 UIAccessibilityCustomAction(name: NSLocalizedString("close_document", comment: "")) { [weak self] _ in
