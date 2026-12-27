@@ -75,9 +75,14 @@ Security blocks plain HTTP.
 
 - The pencil calls `odr.editing.enable()`. The page stays in place. The same
   pencil marks up a PDF.
-- The bar holds undo, redo and save. The strip (`EditToolBar`) holds the text
-  and cell formatting, and the row and column tools of a sheet. Plain text
-  files show no strip. A CSV file shows only the row and column tools.
+- On a phone the bar holds undo, redo and save. In a wide window undo and redo
+  stand at the end of the strip, and Save and Done are words.
+- The strip (`EditToolBar`) folds one group at a time where the window is
+  narrow. It asks the page (`supports`, `formats`) and leaves out what the page
+  refuses, so plain text files show no strip.
+- A workbook with up to 200,000 cells renders as one page with all its sheets
+  (`sheetsShareOnePage`), which the sheet tools (`SheetTools`) need. A larger
+  one gets a page per sheet and no sheet tools.
 - A tap uses a tool. A long press opens its colours. Do not add chevrons.
 - The magnifier is hidden during an edit.
 - A PDF tool is armed by the page (`odr.annotation.press`). Leaving markup

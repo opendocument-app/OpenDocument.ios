@@ -97,20 +97,20 @@
 "edit_text_color" = "Tekstkleur";
 "edit_highlight" = "Markeer";
 "edit_font_size" = "Tekstgrootte";
-"edit_fill" = "Opvulkleur";
+"edit_fill" = "Opvulling";
 "edit_align" = "Lijn uit";
-"edit_align_left" = "Links";
+"edit_align_left" = "Links uitlijnen";
 "edit_align_center" = "Midden";
-"edit_align_right" = "Rechts";
+"edit_align_right" = "Rechts uitlijnen";
 "edit_align_justify" = "Uitvullen";
 "edit_rows" = "Rijen";
 "edit_columns" = "Kolommen";
-"edit_insert_rows_above" = "Voeg rij erboven in";
-"edit_insert_rows_below" = "Voeg rij eronder in";
-"edit_delete_rows" = "Verwijder rij";
-"edit_insert_columns_left" = "Voeg kolom links in";
-"edit_insert_columns_right" = "Voeg kolom rechts in";
-"edit_delete_columns" = "Verwijder kolom";
+"edit_insert_rows_above" = "Rijen erboven invoegen";
+"edit_insert_rows_below" = "Rijen eronder invoegen";
+"edit_delete_rows" = "Rijen verwijderen";
+"edit_insert_columns_left" = "Kolommen links invoegen";
+"edit_insert_columns_right" = "Kolommen rechts invoegen";
+"edit_delete_columns" = "Kolommen verwijderen";
 "edit_undo" = "Herstel";
 "edit_redo" = "Opnieuw";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro-functie";
-"pro_feature_formatting" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, tabellen, opmerkingen en nieuwe of samengevoegde alinea's zijn Pro-functies. De markeerstift is gratis.";
+"pro_feature_formatting" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, tabellen, opmerkingen, tekenen en nieuwe of samengevoegde alinea's zijn Pro-functies. De markeerstift is gratis.";
 "pro_feature_pdf" = "Onderstrepen, doorhalen, tekenen, ondertekenen en het draaien, verplaatsen, toevoegen of verwijderen van pagina's van een pdf zijn Pro-functies. De markeerstift is gratis.";
-"pro_feature_sheet" = "Vet, cursief, kleuren, tekstgrootte, uitlijning, formules en het invoegen of verwijderen van rijen en kolommen zijn Pro-functies. De opvulling is gratis.";
+"pro_feature_sheet" = "Vet, cursief, kleuren, tekstgrootte, uitlijning, formules, tekenen en het wijzigen van rijen, kolommen en bladen zijn Pro-functies. De opvulling is gratis.";
 "not_now" = "Niet nu";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Beëindig diavoorstelling";
 "menu_page_by_page" = "Pagina voor pagina";
 "tool_group_slides" = "Dia's";
-"tool_add_slide" = "Voeg dia hierna toe";
+"tool_add_slide" = "Nieuwe dia";
 "tool_delete_slide" = "Verwijder dia";
 "tool_move_slide_earlier" = "Verplaats dia omhoog";
 "tool_move_slide_later" = "Verplaats dia omlaag";
-"tool_add_text_box" = "Voeg tekstvak toe";
+"tool_add_text_box" = "Tekstvak";
 "slide_layout_title" = "Lay-out van de nieuwe dia";
-"pro_feature_slides" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, nieuwe of samengevoegde alinea's en het toevoegen, verwijderen of verplaatsen van dia's zijn Pro-functies. De markeerstift is gratis.";
+"pro_feature_slides" = "Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, tekenen, nieuwe of samengevoegde alinea's en het toevoegen, verwijderen of verplaatsen van dia's zijn Pro-functies. De markeerstift is gratis.";
 "edit_refused_last_slide" = "Een presentatie heeft ten minste één dia nodig.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "De app is bijgewerkt";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Superscript";
 "edit_subscript" = "Subscript";
-"edit_bullets" = "Opsommingstekens";
-"edit_numbering" = "Nummering";
-"edit_indent" = "Verhoog lijstniveau";
-"edit_outdent" = "Verlaag lijstniveau";
-"tool_group_lists" = "Lijsten";
+"edit_bullets" = "Lijst met opsommingstekens";
+"edit_numbering" = "Genummerde lijst";
+"edit_indent" = "Meer inspringen";
+"edit_outdent" = "Minder inspringen";
+"tool_group_lists" = "Lijsten en inspringing";
 "tool_group_insert" = "Voeg in";
-"edit_insert_picture" = "Voeg afbeelding in";
-"edit_insert_comment" = "Voeg opmerking in";
-"edit_insert_table" = "Voeg tabel in";
+"edit_insert_picture" = "Afbeelding";
+"edit_insert_comment" = "Opmerking";
+"edit_insert_table" = "Tabel";
 "edit_delete_table" = "Verwijder tabel";
 "comment_text" = "Opmerking";
 "comment_author" = "Je naam";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Verwijder";
 "sign_none_kept" = "Geen handtekening bewaard";
 "tool_group_pages" = "Pagina's";
-"page_rotate" = "Roteer pagina";
-"page_add" = "Voeg lege pagina hierna toe";
-"page_delete" = "Verwijder pagina";
+"page_rotate" = "Draaien";
+"page_add" = "Lege pagina";
+"page_delete" = "Verwijder";
 "page_move_earlier" = "Verplaats pagina omhoog";
 "page_move_later" = "Verplaats pagina omlaag";
 "edit_refused_last_page" = "Een pdf heeft ten minste één eigen pagina nodig.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Nummering opnieuw beginnen";
+"mark_eraser" = "Gum";
+"tool_group_lines" = "Onderstrepen en doorhalen";
+"sheet_new" = "Nieuw blad";
+"sheet_move_left" = "Blad naar links verplaatsen";
+"sheet_move_right" = "Blad naar rechts verplaatsen";
+"sheet_delete" = "Blad verwijderen";
+"edit_font" = "Lettertype";
+"edit_list_style" = "Nummers of opsommingstekens";
+"tool_group_sheets" = "Bladen";
+"edit_done" = "Gereed";

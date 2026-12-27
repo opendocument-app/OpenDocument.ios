@@ -97,20 +97,20 @@
 "edit_text_color" = "Kolor tekstu";
 "edit_highlight" = "Wyróżnienie";
 "edit_font_size" = "Rozmiar tekstu";
-"edit_fill" = "Kolor wypełnienia";
+"edit_fill" = "Wypełnienie";
 "edit_align" = "Wyrównaj";
-"edit_align_left" = "Do lewej";
+"edit_align_left" = "Wyrównaj do lewej";
 "edit_align_center" = "Do środka";
-"edit_align_right" = "Do prawej";
+"edit_align_right" = "Wyrównaj do prawej";
 "edit_align_justify" = "Wyjustuj";
 "edit_rows" = "Wiersze";
 "edit_columns" = "Kolumny";
-"edit_insert_rows_above" = "Wstaw wiersz powyżej";
-"edit_insert_rows_below" = "Wstaw wiersz poniżej";
-"edit_delete_rows" = "Usuń wiersz";
-"edit_insert_columns_left" = "Wstaw kolumnę z lewej";
-"edit_insert_columns_right" = "Wstaw kolumnę z prawej";
-"edit_delete_columns" = "Usuń kolumnę";
+"edit_insert_rows_above" = "Wstaw wiersze powyżej";
+"edit_insert_rows_below" = "Wstaw wiersze poniżej";
+"edit_delete_rows" = "Usuń wiersze";
+"edit_insert_columns_left" = "Wstaw kolumny z lewej";
+"edit_insert_columns_right" = "Wstaw kolumny z prawej";
+"edit_delete_columns" = "Usuń kolumny";
 "edit_undo" = "Cofnij";
 "edit_redo" = "Ponów";
 "edit_frame_prompt" = "Stuknij, aby dodać tekst";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Funkcja Pro";
-"pro_feature_formatting" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, tabele, komentarze oraz nowe lub połączone akapity to funkcje Pro. Wyróżnianie jest bezpłatne.";
+"pro_feature_formatting" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, tabele, komentarze, rysowanie oraz tworzenie i łączenie akapitów to funkcje Pro. Wyróżnianie jest bezpłatne.";
 "pro_feature_pdf" = "Podkreślenie, przekreślenie, rysowanie i podpisywanie w pliku PDF oraz obracanie, przenoszenie, dodawanie i usuwanie stron to funkcje Pro. Wyróżnianie jest bezpłatne.";
-"pro_feature_sheet" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, wyrównanie, formuły oraz wstawianie i usuwanie wierszy i kolumn to funkcje Pro. Wypełnienie jest bezpłatne.";
+"pro_feature_sheet" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, wyrównanie, formuły, rysowanie oraz zmienianie wierszy, kolumn i arkuszy to funkcje Pro. Wypełnienie jest bezpłatne.";
 "not_now" = "Nie teraz";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Zakończ prezentację";
 "menu_page_by_page" = "Strona po stronie";
 "tool_group_slides" = "Slajdy";
-"tool_add_slide" = "Dodaj slajd po bieżącym";
+"tool_add_slide" = "Nowy slajd";
 "tool_delete_slide" = "Usuń slajd";
 "tool_move_slide_earlier" = "Przenieś slajd wyżej";
 "tool_move_slide_later" = "Przenieś slajd niżej";
-"tool_add_text_box" = "Dodaj pole tekstowe";
+"tool_add_text_box" = "Pole tekstowe";
 "slide_layout_title" = "Układ nowego slajdu";
-"pro_feature_slides" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, nowe lub połączone akapity oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.";
+"pro_feature_slides" = "Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, rysowanie, tworzenie i łączenie akapitów oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.";
 "edit_refused_last_slide" = "Prezentacja musi mieć co najmniej jeden slajd.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplikacja została zaktualizowana";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Indeks górny";
 "edit_subscript" = "Indeks dolny";
-"edit_bullets" = "Punktory";
-"edit_numbering" = "Numeracja";
-"edit_indent" = "Zwiększ poziom listy";
-"edit_outdent" = "Zmniejsz poziom listy";
-"tool_group_lists" = "Listy";
+"edit_bullets" = "Lista punktowana";
+"edit_numbering" = "Lista numerowana";
+"edit_indent" = "Zwiększ wcięcie";
+"edit_outdent" = "Zmniejsz wcięcie";
+"tool_group_lists" = "Listy i wcięcia";
 "tool_group_insert" = "Wstaw";
-"edit_insert_picture" = "Wstaw obraz";
-"edit_insert_comment" = "Wstaw komentarz";
-"edit_insert_table" = "Wstaw tabelę";
+"edit_insert_picture" = "Obraz";
+"edit_insert_comment" = "Komentarz";
+"edit_insert_table" = "Tabela";
 "edit_delete_table" = "Usuń tabelę";
 "comment_text" = "Komentarz";
 "comment_author" = "Imię i nazwisko";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Usuń";
 "sign_none_kept" = "Brak zachowanego podpisu";
 "tool_group_pages" = "Strony";
-"page_rotate" = "Obróć stronę";
-"page_add" = "Dodaj pustą stronę po bieżącej";
-"page_delete" = "Usuń stronę";
+"page_rotate" = "Obróć";
+"page_add" = "Pusta strona";
+"page_delete" = "Usuń";
 "page_move_earlier" = "Przenieś stronę wyżej";
 "page_move_later" = "Przenieś stronę niżej";
 "edit_refused_last_page" = "Plik PDF musi zachować co najmniej jedną własną stronę.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Rozpocznij numerację od nowa";
+"mark_eraser" = "Gumka";
+"tool_group_lines" = "Podkreśl i przekreśl";
+"sheet_new" = "Nowy arkusz";
+"sheet_move_left" = "Przesuń arkusz w lewo";
+"sheet_move_right" = "Przesuń arkusz w prawo";
+"sheet_delete" = "Usuń arkusz";
+"edit_font" = "Czcionka";
+"edit_list_style" = "Numery lub punktory";
+"tool_group_sheets" = "Arkusze";
+"edit_done" = "Gotowe";

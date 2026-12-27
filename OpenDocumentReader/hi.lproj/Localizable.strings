@@ -99,18 +99,18 @@
 "edit_font_size" = "टेक्स्ट का आकार";
 "edit_fill" = "रंग भरें";
 "edit_align" = "अलाइन करें";
-"edit_align_left" = "बाएँ";
+"edit_align_left" = "बाईं ओर अलाइन करें";
 "edit_align_center" = "बीच में";
-"edit_align_right" = "दाएँ";
+"edit_align_right" = "दाईं ओर अलाइन करें";
 "edit_align_justify" = "दोनों ओर";
 "edit_rows" = "पंक्तियाँ";
 "edit_columns" = "कॉलम";
-"edit_insert_rows_above" = "ऊपर पंक्ति डालें";
-"edit_insert_rows_below" = "नीचे पंक्ति डालें";
-"edit_delete_rows" = "पंक्ति हटाएँ";
+"edit_insert_rows_above" = "ऊपर पंक्तियां डालें";
+"edit_insert_rows_below" = "नीचे पंक्तियां डालें";
+"edit_delete_rows" = "पंक्तियां मिटाएं";
 "edit_insert_columns_left" = "बाईं ओर कॉलम डालें";
 "edit_insert_columns_right" = "दाईं ओर कॉलम डालें";
-"edit_delete_columns" = "कॉलम हटाएँ";
+"edit_delete_columns" = "कॉलम मिटाएं";
 "edit_undo" = "पूर्ववत करें";
 "edit_redo" = "फिर से करें";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro सुविधा";
-"pro_feature_formatting" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, तालिकाएँ, टिप्पणियाँ, और नए या जोड़े गए अनुच्छेद Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
+"pro_feature_formatting" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, तालिकाएँ, टिप्पणियाँ, ड्रॉ करना, और नए पैराग्राफ़ बनाना या पैराग्राफ़ जोड़कर एक करना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
 "pro_feature_pdf" = "PDF पर रेखांकन, स्ट्राइकथ्रू, ड्रॉइंग, हस्ताक्षर, और पृष्ठ घुमाना, खिसकाना, जोड़ना या हटाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
-"pro_feature_sheet" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, अलाइनमेंट, सूत्र, और पंक्तियाँ व कॉलम डालना या हटाना Pro सुविधाएँ हैं। रंग भरना मुफ़्त है।";
+"pro_feature_sheet" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, अलाइनमेंट, फ़ॉर्मूले, ड्रॉ करना, और पंक्तियों, कॉलम व शीट में बदलाव करना Pro सुविधाएँ हैं। सेल में रंग भरना मुफ़्त है।";
 "not_now" = "अभी नहीं";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "स्लाइड शो समाप्त करें";
 "menu_page_by_page" = "एक-एक पृष्ठ";
 "tool_group_slides" = "स्लाइड";
-"tool_add_slide" = "इसके बाद स्लाइड जोड़ें";
+"tool_add_slide" = "नई स्लाइड";
 "tool_delete_slide" = "स्लाइड हटाएँ";
 "tool_move_slide_earlier" = "स्लाइड ऊपर ले जाएँ";
 "tool_move_slide_later" = "स्लाइड नीचे ले जाएँ";
-"tool_add_text_box" = "टेक्स्ट बॉक्स जोड़ें";
+"tool_add_text_box" = "टेक्स्ट बॉक्स";
 "slide_layout_title" = "नई स्लाइड का लेआउट";
-"pro_feature_slides" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, नए या जोड़े गए अनुच्छेद, और स्लाइड जोड़ना, हटाना या खिसकाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
+"pro_feature_slides" = "बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, ड्रॉ करना, नए पैराग्राफ़ बनाना या पैराग्राफ़ जोड़कर एक करना, और स्लाइड जोड़ना, हटाना या उनकी जगह बदलना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।";
 "edit_refused_last_slide" = "प्रेज़ेंटेशन में कम से कम एक स्लाइड होनी चाहिए।";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "ऐप अपडेट हो गया है";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "सुपरस्क्रिप्ट";
 "edit_subscript" = "सबस्क्रिप्ट";
-"edit_bullets" = "बुलेट";
-"edit_numbering" = "क्रमांकन";
-"edit_indent" = "सूची स्तर बढ़ाएँ";
-"edit_outdent" = "सूची स्तर घटाएँ";
-"tool_group_lists" = "सूचियाँ";
+"edit_bullets" = "बुलेट वाली सूची";
+"edit_numbering" = "क्रमांकित सूची";
+"edit_indent" = "इंडेंट बढ़ाएँ";
+"edit_outdent" = "इंडेंट घटाएँ";
+"tool_group_lists" = "सूचियाँ और इंडेंट";
 "tool_group_insert" = "डालें";
-"edit_insert_picture" = "चित्र डालें";
-"edit_insert_comment" = "टिप्पणी डालें";
-"edit_insert_table" = "तालिका डालें";
+"edit_insert_picture" = "तस्वीर";
+"edit_insert_comment" = "टिप्पणी";
+"edit_insert_table" = "टेबल";
 "edit_delete_table" = "तालिका हटाएँ";
 "comment_text" = "टिप्पणी";
 "comment_author" = "आपका नाम";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "हटाएँ";
 "sign_none_kept" = "कोई हस्ताक्षर नहीं रखा गया";
 "tool_group_pages" = "पृष्ठ";
-"page_rotate" = "पृष्ठ घुमाएँ";
-"page_add" = "इसके बाद खाली पृष्ठ जोड़ें";
-"page_delete" = "पृष्ठ हटाएँ";
+"page_rotate" = "घुमाएँ";
+"page_add" = "खाली पृष्ठ";
+"page_delete" = "हटाएँ";
 "page_move_earlier" = "पृष्ठ ऊपर ले जाएँ";
 "page_move_later" = "पृष्ठ नीचे ले जाएँ";
 "edit_refused_last_page" = "PDF में उसका अपना कम से कम एक पृष्ठ होना चाहिए।";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "क्रमांकन फिर से शुरू करें";
+"mark_eraser" = "इरेज़र";
+"tool_group_lines" = "रेखांकन और स्ट्राइकथ्रू";
+"sheet_new" = "नई शीट";
+"sheet_move_left" = "शीट बाईं ओर ले जाएँ";
+"sheet_move_right" = "शीट दाईं ओर ले जाएँ";
+"sheet_delete" = "शीट मिटाएँ";
+"edit_font" = "फ़ॉन्ट";
+"edit_list_style" = "संख्याएं या बुलेट";
+"tool_group_sheets" = "शीट";
+"edit_done" = "हो गया";

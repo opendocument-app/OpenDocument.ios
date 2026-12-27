@@ -97,20 +97,20 @@
 "edit_text_color" = "Culoare text";
 "edit_highlight" = "Evidențiere";
 "edit_font_size" = "Dimensiune text";
-"edit_fill" = "Culoare de umplere";
+"edit_fill" = "Umplere";
 "edit_align" = "Aliniere";
-"edit_align_left" = "Stânga";
+"edit_align_left" = "Aliniere la stânga";
 "edit_align_center" = "Centru";
-"edit_align_right" = "Dreapta";
+"edit_align_right" = "Aliniere la dreapta";
 "edit_align_justify" = "Justificat";
 "edit_rows" = "Rânduri";
 "edit_columns" = "Coloane";
-"edit_insert_rows_above" = "Inserați rând deasupra";
-"edit_insert_rows_below" = "Inserați rând dedesubt";
-"edit_delete_rows" = "Ștergeți rândul";
-"edit_insert_columns_left" = "Inserați coloană la stânga";
-"edit_insert_columns_right" = "Inserați coloană la dreapta";
-"edit_delete_columns" = "Ștergeți coloana";
+"edit_insert_rows_above" = "Inserează rânduri deasupra";
+"edit_insert_rows_below" = "Inserează rânduri dedesubt";
+"edit_delete_rows" = "Șterge rândurile";
+"edit_insert_columns_left" = "Inserează coloane la stânga";
+"edit_insert_columns_right" = "Inserează coloane la dreapta";
+"edit_delete_columns" = "Șterge coloanele";
 "edit_undo" = "Anulați";
 "edit_redo" = "Refaceți";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Funcție Pro";
-"pro_feature_formatting" = "Aldin, cursiv, culorile, dimensiunea textului, listele, imaginile, tabelele, comentariile și paragrafele noi sau unite sunt funcții Pro. Evidențiatorul este gratuit.";
+"pro_feature_formatting" = "Aldinul, cursivul, culorile, dimensiunea textului, listele, imaginile, tabelele, comentariile, desenul și paragrafele noi sau unite sunt funcții Pro. Evidențierea este gratuită.";
 "pro_feature_pdf" = "Sublinierea, tăierea, desenul, semnarea, precum și rotirea, mutarea, adăugarea sau ștergerea paginilor unui PDF sunt funcții Pro. Evidențiatorul este gratuit.";
-"pro_feature_sheet" = "Aldin, cursiv, culorile, dimensiunea textului, alinierea, formulele și inserarea sau ștergerea rândurilor și coloanelor sunt funcții Pro. Umplerea este gratuită.";
+"pro_feature_sheet" = "Aldinul, cursivul, culorile, dimensiunea textului, alinierea, formulele, desenul și modificarea rândurilor, coloanelor și foilor sunt funcții Pro. Umplerea este gratuită.";
 "not_now" = "Nu acum";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Încheiați prezentarea";
 "menu_page_by_page" = "Pagină cu pagină";
 "tool_group_slides" = "Diapozitive";
-"tool_add_slide" = "Adăugați un diapozitiv după acesta";
+"tool_add_slide" = "Diapozitiv nou";
 "tool_delete_slide" = "Ștergeți diapozitivul";
 "tool_move_slide_earlier" = "Mutați diapozitivul mai sus";
 "tool_move_slide_later" = "Mutați diapozitivul mai jos";
-"tool_add_text_box" = "Adăugați o casetă de text";
+"tool_add_text_box" = "Casetă de text";
 "slide_layout_title" = "Aspectul diapozitivului nou";
-"pro_feature_slides" = "Aldin, cursiv, culorile, dimensiunea textului, listele, imaginile, paragrafele noi sau unite, precum și adăugarea, ștergerea sau mutarea diapozitivelor sunt funcții Pro. Evidențiatorul este gratuit.";
+"pro_feature_slides" = "Aldinul, cursivul, culorile, dimensiunea textului, listele, imaginile, desenul, paragrafele noi sau unite și adăugarea, ștergerea sau mutarea diapozitivelor sunt funcții Pro. Evidențierea este gratuită.";
 "edit_refused_last_slide" = "O prezentare are nevoie de cel puțin un diapozitiv.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Aplicația a fost actualizată";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Exponent";
 "edit_subscript" = "Indice";
-"edit_bullets" = "Marcatori";
-"edit_numbering" = "Numerotare";
-"edit_indent" = "Măriți nivelul listei";
-"edit_outdent" = "Micșorați nivelul listei";
-"tool_group_lists" = "Liste";
+"edit_bullets" = "Listă cu marcatori";
+"edit_numbering" = "Listă numerotată";
+"edit_indent" = "Măriți indentarea";
+"edit_outdent" = "Micșorați indentarea";
+"tool_group_lists" = "Liste și indentări";
 "tool_group_insert" = "Inserați";
-"edit_insert_picture" = "Inserați imagine";
-"edit_insert_comment" = "Inserați comentariu";
-"edit_insert_table" = "Inserați tabel";
+"edit_insert_picture" = "Imagine";
+"edit_insert_comment" = "Comentariu";
+"edit_insert_table" = "Tabel";
 "edit_delete_table" = "Ștergeți tabelul";
 "comment_text" = "Comentariu";
 "comment_author" = "Numele dvs.";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Ștergeți";
 "sign_none_kept" = "Nicio semnătură păstrată";
 "tool_group_pages" = "Pagini";
-"page_rotate" = "Rotiți pagina";
-"page_add" = "Adăugați o pagină goală după aceasta";
-"page_delete" = "Ștergeți pagina";
+"page_rotate" = "Rotire";
+"page_add" = "Pagină goală";
+"page_delete" = "Ștergeți";
 "page_move_earlier" = "Mutați pagina mai sus";
 "page_move_later" = "Mutați pagina mai jos";
 "edit_refused_last_page" = "Un PDF are nevoie de cel puțin una dintre propriile pagini.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Reîncepeți numerotarea";
+"mark_eraser" = "Radieră";
+"tool_group_lines" = "Subliniere și tăiere";
+"sheet_new" = "Foaie nouă";
+"sheet_move_left" = "Mutați foaia la stânga";
+"sheet_move_right" = "Mutați foaia la dreapta";
+"sheet_delete" = "Ștergeți foaia";
+"edit_font" = "Font";
+"edit_list_style" = "Numere sau marcatori";
+"tool_group_sheets" = "Foi";
+"edit_done" = "Gata";

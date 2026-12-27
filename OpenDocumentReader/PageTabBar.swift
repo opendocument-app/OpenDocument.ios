@@ -83,6 +83,9 @@ final class PageTabBar: UIControl {
         laidOutSize = bounds.size
         resizeTabs()
         layout.invalidateLayout()
+        // a selection made at another width scrolled for that width
+        collectionView.layoutIfNeeded()
+        showSelection(animated: false)
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -109,10 +112,26 @@ final class PageTabBar: UIControl {
         resizeTabs()
     }
 
+    /// Whether the tabs share the whole width; off, each is as wide as its title, from the left.
+    var fillsWidth = true {
+        didSet {
+            guard fillsWidth != oldValue else { return }
+
+            resizeTabs()
+            layout.invalidateLayout()
+        }
+    }
+
     /// Use equal widths when titles fit; otherwise preserve title widths and distribute spare space.
     private func resizeTabs() {
         guard let widestTitle = titleWidths.max() else {
             tabWidths = []
+
+            return
+        }
+
+        guard fillsWidth else {
+            tabWidths = titleWidths.map { max($0 + Self.titlePadding * 2, 72) }
 
             return
         }

@@ -97,20 +97,20 @@
 "edit_text_color" = "Χρώμα κειμένου";
 "edit_highlight" = "Επισήμανση";
 "edit_font_size" = "Μέγεθος κειμένου";
-"edit_fill" = "Χρώμα γεμίσματος";
+"edit_fill" = "Γέμισμα";
 "edit_align" = "Στοίχιση";
-"edit_align_left" = "Αριστερά";
+"edit_align_left" = "Στοίχιση αριστερά";
 "edit_align_center" = "Κέντρο";
-"edit_align_right" = "Δεξιά";
+"edit_align_right" = "Στοίχιση δεξιά";
 "edit_align_justify" = "Πλήρης στοίχιση";
 "edit_rows" = "Γραμμές";
 "edit_columns" = "Στήλες";
-"edit_insert_rows_above" = "Εισαγωγή γραμμής από πάνω";
-"edit_insert_rows_below" = "Εισαγωγή γραμμής από κάτω";
-"edit_delete_rows" = "Διαγραφή γραμμής";
-"edit_insert_columns_left" = "Εισαγωγή στήλης αριστερά";
-"edit_insert_columns_right" = "Εισαγωγή στήλης δεξιά";
-"edit_delete_columns" = "Διαγραφή στήλης";
+"edit_insert_rows_above" = "Εισαγωγή γραμμών από πάνω";
+"edit_insert_rows_below" = "Εισαγωγή γραμμών από κάτω";
+"edit_delete_rows" = "Διαγραφή γραμμών";
+"edit_insert_columns_left" = "Εισαγωγή στηλών αριστερά";
+"edit_insert_columns_right" = "Εισαγωγή στηλών δεξιά";
+"edit_delete_columns" = "Διαγραφή στηλών";
 "edit_undo" = "Αναίρεση";
 "edit_redo" = "Επανάληψη";
 /* What an empty text box on a slide shows while editing */
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Λειτουργία Pro";
-"pro_feature_formatting" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, οι πίνακες, τα σχόλια και οι νέες ή συνενωμένες παράγραφοι είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
+"pro_feature_formatting" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, οι πίνακες, τα σχόλια, η σχεδίαση και οι νέες ή ενωμένες παράγραφοι είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
 "pro_feature_pdf" = "Η υπογράμμιση, η διακριτή διαγραφή, η σχεδίαση, η υπογραφή και η περιστροφή, μετακίνηση, προσθήκη ή διαγραφή σελίδων ενός PDF είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
-"pro_feature_sheet" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, η στοίχιση, οι τύποι και η εισαγωγή ή διαγραφή γραμμών και στηλών είναι λειτουργίες Pro. Το γέμισμα είναι δωρεάν.";
+"pro_feature_sheet" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, η στοίχιση, οι τύποι, η σχεδίαση και οι αλλαγές σε γραμμές, στήλες και φύλλα είναι λειτουργίες Pro. Το γέμισμα είναι δωρεάν.";
 "not_now" = "Όχι τώρα";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "Τέλος προβολής";
 "menu_page_by_page" = "Σελίδα προς σελίδα";
 "tool_group_slides" = "Διαφάνειες";
-"tool_add_slide" = "Προσθήκη διαφάνειας μετά από αυτήν";
+"tool_add_slide" = "Νέα διαφάνεια";
 "tool_delete_slide" = "Διαγραφή διαφάνειας";
 "tool_move_slide_earlier" = "Μετακίνηση διαφάνειας πάνω";
 "tool_move_slide_later" = "Μετακίνηση διαφάνειας κάτω";
-"tool_add_text_box" = "Προσθήκη πλαισίου κειμένου";
+"tool_add_text_box" = "Πλαίσιο κειμένου";
 "slide_layout_title" = "Διάταξη της νέας διαφάνειας";
-"pro_feature_slides" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, οι νέες ή συνενωμένες παράγραφοι και η προσθήκη, διαγραφή ή μετακίνηση διαφανειών είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
+"pro_feature_slides" = "Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, η σχεδίαση, οι νέες ή ενωμένες παράγραφοι και η προσθήκη, διαγραφή ή μετακίνηση διαφανειών είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.";
 "edit_refused_last_slide" = "Μια παρουσίαση χρειάζεται τουλάχιστον μία διαφάνεια.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Η εφαρμογή ενημερώθηκε";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Εκθέτης";
 "edit_subscript" = "Δείκτης";
-"edit_bullets" = "Κουκκίδες";
-"edit_numbering" = "Αρίθμηση";
-"edit_indent" = "Αύξηση επιπέδου λίστας";
-"edit_outdent" = "Μείωση επιπέδου λίστας";
-"tool_group_lists" = "Λίστες";
+"edit_bullets" = "Λίστα με κουκκίδες";
+"edit_numbering" = "Αριθμημένη λίστα";
+"edit_indent" = "Αύξηση εσοχής";
+"edit_outdent" = "Μείωση εσοχής";
+"tool_group_lists" = "Λίστες και εσοχές";
 "tool_group_insert" = "Εισαγωγή";
-"edit_insert_picture" = "Εισαγωγή εικόνας";
-"edit_insert_comment" = "Εισαγωγή σχολίου";
-"edit_insert_table" = "Εισαγωγή πίνακα";
+"edit_insert_picture" = "Εικόνα";
+"edit_insert_comment" = "Σχόλιο";
+"edit_insert_table" = "Πίνακας";
 "edit_delete_table" = "Διαγραφή πίνακα";
 "comment_text" = "Σχόλιο";
 "comment_author" = "Το όνομά σας";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "Διαγραφή";
 "sign_none_kept" = "Δεν υπάρχει αποθηκευμένη υπογραφή";
 "tool_group_pages" = "Σελίδες";
-"page_rotate" = "Περιστροφή σελίδας";
-"page_add" = "Προσθήκη κενής σελίδας μετά από αυτήν";
-"page_delete" = "Διαγραφή σελίδας";
+"page_rotate" = "Περιστροφή";
+"page_add" = "Κενή σελίδα";
+"page_delete" = "Διαγραφή";
 "page_move_earlier" = "Μετακίνηση σελίδας πάνω";
 "page_move_later" = "Μετακίνηση σελίδας κάτω";
 "edit_refused_last_page" = "Ένα PDF χρειάζεται τουλάχιστον μία δική του σελίδα.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Επανεκκίνηση αρίθμησης";
+"mark_eraser" = "Γόμα";
+"tool_group_lines" = "Υπογράμμιση και διαγραφή";
+"sheet_new" = "Νέο φύλλο";
+"sheet_move_left" = "Μετακίνηση φύλλου αριστερά";
+"sheet_move_right" = "Μετακίνηση φύλλου δεξιά";
+"sheet_delete" = "Διαγραφή φύλλου";
+"edit_font" = "Γραμματοσειρά";
+"edit_list_style" = "Αριθμοί ή κουκκίδες";
+"tool_group_sheets" = "Φύλλα";
+"edit_done" = "Τέλος";

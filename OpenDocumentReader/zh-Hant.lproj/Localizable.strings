@@ -97,11 +97,11 @@
 "edit_text_color" = "文字顏色";
 "edit_highlight" = "螢光標示";
 "edit_font_size" = "文字大小";
-"edit_fill" = "填滿色彩";
+"edit_fill" = "填滿";
 "edit_align" = "對齊";
-"edit_align_left" = "靠左";
+"edit_align_left" = "靠左對齊";
 "edit_align_center" = "置中";
-"edit_align_right" = "靠右";
+"edit_align_right" = "靠右對齊";
 "edit_align_justify" = "左右對齊";
 "edit_rows" = "列";
 "edit_columns" = "欄";
@@ -155,9 +155,9 @@
 
 /* What Pro adds, shown in the Lite app. The highlighter is free in both kinds */
 "pro_feature_title" = "Pro 功能";
-"pro_feature_formatting" = "粗體、斜體、顏色、文字大小、清單、圖片、表格、註解，以及新增或合併段落都是 Pro 功能。螢光筆可免費使用。";
+"pro_feature_formatting" = "粗體、斜體、顏色、文字大小、清單、圖片、表格、註解、繪圖，以及新增或合併段落都是 Pro 功能。醒目提示可免費使用。";
 "pro_feature_pdf" = "PDF 的底線、刪除線、繪圖、簽名，以及旋轉、移動、加入或刪除頁面都是 Pro 功能。螢光筆可免費使用。";
-"pro_feature_sheet" = "粗體、斜體、顏色、文字大小、對齊方式、公式，以及插入或刪除列與欄都是 Pro 功能。填滿色彩可免費使用。";
+"pro_feature_sheet" = "粗體、斜體、顏色、文字大小、對齊方式、公式、繪圖，以及變更列、欄和工作表都是 Pro 功能。填滿可免費使用。";
 "not_now" = "現在不要";
 
 /* Shown when the marking tools come up on a PDF */
@@ -281,13 +281,13 @@
 "present_end" = "結束放映";
 "menu_page_by_page" = "逐頁";
 "tool_group_slides" = "投影片";
-"tool_add_slide" = "在此之後加入投影片";
+"tool_add_slide" = "新增投影片";
 "tool_delete_slide" = "刪除投影片";
 "tool_move_slide_earlier" = "上移投影片";
 "tool_move_slide_later" = "下移投影片";
-"tool_add_text_box" = "新增文字方塊";
+"tool_add_text_box" = "文字方塊";
 "slide_layout_title" = "新投影片的版面配置";
-"pro_feature_slides" = "粗體、斜體、顏色、文字大小、清單、圖片、新增或合併段落，以及加入、刪除或移動投影片都是 Pro 功能。螢光筆可免費使用。";
+"pro_feature_slides" = "粗體、斜體、顏色、文字大小、清單、圖片、繪圖、新增或合併段落，以及新增、刪除或移動投影片都是 Pro 功能。醒目提示可免費使用。";
 "edit_refused_last_slide" = "簡報至少需要一張投影片。";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "App 已更新";
@@ -298,15 +298,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "上標";
 "edit_subscript" = "下標";
-"edit_bullets" = "項目符號";
-"edit_numbering" = "編號";
-"edit_indent" = "提高清單層級";
-"edit_outdent" = "降低清單層級";
-"tool_group_lists" = "清單";
+"edit_bullets" = "項目符號清單";
+"edit_numbering" = "編號清單";
+"edit_indent" = "增加縮排";
+"edit_outdent" = "減少縮排";
+"tool_group_lists" = "清單和縮排";
 "tool_group_insert" = "插入";
-"edit_insert_picture" = "插入圖片";
-"edit_insert_comment" = "插入註解";
-"edit_insert_table" = "插入表格";
+"edit_insert_picture" = "圖片";
+"edit_insert_comment" = "註解";
+"edit_insert_table" = "表格";
 "edit_delete_table" = "刪除表格";
 "comment_text" = "註解";
 "comment_author" = "你的名字";
@@ -330,9 +330,22 @@
 "sign_delete_confirm" = "刪除";
 "sign_none_kept" = "未保留簽名";
 "tool_group_pages" = "頁面";
-"page_rotate" = "旋轉頁面";
-"page_add" = "在此之後加入空白頁面";
-"page_delete" = "刪除頁面";
+"page_rotate" = "旋轉";
+"page_add" = "空白頁面";
+"page_delete" = "刪除";
 "page_move_earlier" = "上移頁面";
 "page_move_later" = "下移頁面";
 "edit_refused_last_page" = "PDF 至少須保留一頁原有的頁面。";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "重新開始編號";
+"mark_eraser" = "橡皮擦";
+"tool_group_lines" = "底線和刪除線";
+"sheet_new" = "新增工作表";
+"sheet_move_left" = "左移工作表";
+"sheet_move_right" = "右移工作表";
+"sheet_delete" = "刪除工作表";
+"edit_font" = "字型";
+"edit_list_style" = "編號或項目符號";
+"tool_group_sheets" = "工作表";
+"edit_done" = "完成";

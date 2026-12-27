@@ -97,7 +97,7 @@
 "edit_text_color" = "Цвет текста";
 "edit_highlight" = "Выделение цветом";
 "edit_font_size" = "Размер текста";
-"edit_fill" = "Цвет заливки";
+"edit_fill" = "Заливка";
 "edit_align" = "Выравнивание";
 "edit_align_left" = "По левому краю";
 "edit_align_center" = "По центру";
@@ -105,12 +105,12 @@
 "edit_align_justify" = "По ширине";
 "edit_rows" = "Строки";
 "edit_columns" = "Столбцы";
-"edit_insert_rows_above" = "Вставить строку выше";
-"edit_insert_rows_below" = "Вставить строку ниже";
-"edit_delete_rows" = "Удалить строку";
-"edit_insert_columns_left" = "Вставить столбец слева";
-"edit_insert_columns_right" = "Вставить столбец справа";
-"edit_delete_columns" = "Удалить столбец";
+"edit_insert_rows_above" = "Вставить строки выше";
+"edit_insert_rows_below" = "Вставить строки ниже";
+"edit_delete_rows" = "Удалить строки";
+"edit_insert_columns_left" = "Вставить столбцы слева";
+"edit_insert_columns_right" = "Вставить столбцы справа";
+"edit_delete_columns" = "Удалить столбцы";
 "edit_undo" = "Отменить";
 "edit_redo" = "Повторить";
 "edit_frame_prompt" = "Коснитесь, чтобы добавить текст";
@@ -154,9 +154,9 @@
 
 /* What Pro adds, shown in the Lite app */
 "pro_feature_title" = "Функция Pro";
-"pro_feature_formatting" = "Полужирный, курсив, цвета, размер текста, списки, изображения, таблицы, комментарии, а также создание и объединение абзацев — функции Pro. Выделение цветом доступно бесплатно.";
+"pro_feature_formatting" = "Полужирный шрифт, курсив, цвета, размер текста, списки, изображения, таблицы, комментарии, рисование, а также создание и объединение абзацев — функции Pro. Выделение цветом доступно бесплатно.";
 "pro_feature_pdf" = "Подчёркивание, зачёркивание, рисование и подпись в PDF, а также поворот, перемещение, добавление и удаление страниц — функции Pro. Выделение доступно бесплатно.";
-"pro_feature_sheet" = "Полужирный, курсив, цвета, размер текста, выравнивание, формулы, а также вставка и удаление строк и столбцов — функции Pro. Заливка доступна бесплатно.";
+"pro_feature_sheet" = "Полужирный шрифт, курсив, цвета, размер текста, выравнивание, формулы, рисование, а также изменение строк, столбцов и листов — функции Pro. Заливка доступна бесплатно.";
 "not_now" = "Не сейчас";
 
 /* Shown when the marking tools come up on a PDF */
@@ -280,13 +280,13 @@
 "present_end" = "Завершить показ";
 "menu_page_by_page" = "По одной странице";
 "tool_group_slides" = "Слайды";
-"tool_add_slide" = "Добавить слайд после текущего";
+"tool_add_slide" = "Новый слайд";
 "tool_delete_slide" = "Удалить слайд";
 "tool_move_slide_earlier" = "Переместить слайд вверх";
 "tool_move_slide_later" = "Переместить слайд вниз";
-"tool_add_text_box" = "Добавить текстовое поле";
+"tool_add_text_box" = "Текстовое поле";
 "slide_layout_title" = "Макет нового слайда";
-"pro_feature_slides" = "Полужирный, курсив, цвета, размер текста, списки, изображения, создание и объединение абзацев, а также добавление, удаление и перемещение слайдов — функции Pro. Выделение цветом доступно бесплатно.";
+"pro_feature_slides" = "Полужирный шрифт, курсив, цвета, размер текста, списки, изображения, рисование, создание и объединение абзацев, а также добавление, удаление и перемещение слайдов — функции Pro. Выделение цветом доступно бесплатно.";
 "edit_refused_last_slide" = "В презентации должен быть хотя бы один слайд.";
 /* After an update, over a document opened from another app; the button opens What's new */
 "whats_new_hint" = "Приложение обновлено";
@@ -297,15 +297,15 @@
 /* The editing tools for lists, pictures, tables and comments. Comment and Your name are the fields of a new comment */
 "edit_superscript" = "Надстрочный";
 "edit_subscript" = "Подстрочный";
-"edit_bullets" = "Маркеры";
-"edit_numbering" = "Нумерация";
+"edit_bullets" = "Маркированный список";
+"edit_numbering" = "Нумерованный список";
 "edit_indent" = "Увеличить отступ";
 "edit_outdent" = "Уменьшить отступ";
-"tool_group_lists" = "Списки";
+"tool_group_lists" = "Списки и отступы";
 "tool_group_insert" = "Вставить";
-"edit_insert_picture" = "Вставить изображение";
-"edit_insert_comment" = "Вставить комментарий";
-"edit_insert_table" = "Вставить таблицу";
+"edit_insert_picture" = "Изображение";
+"edit_insert_comment" = "Комментарий";
+"edit_insert_table" = "Таблица";
 "edit_delete_table" = "Удалить таблицу";
 "comment_text" = "Комментарий";
 "comment_author" = "Ваше имя";
@@ -329,9 +329,22 @@
 "sign_delete_confirm" = "Удалить";
 "sign_none_kept" = "Подпись не сохранена";
 "tool_group_pages" = "Страницы";
-"page_rotate" = "Повернуть страницу";
-"page_add" = "Добавить пустую страницу после текущей";
-"page_delete" = "Удалить страницу";
+"page_rotate" = "Повернуть";
+"page_add" = "Пустая страница";
+"page_delete" = "Удалить";
 "page_move_earlier" = "Переместить страницу вверх";
 "page_move_later" = "Переместить страницу вниз";
 "edit_refused_last_page" = "В PDF должна остаться хотя бы одна его собственная страница.";
+
+/* The font, the list styles, the pen, and the sheets of a workbook. Done ends the edit in a wide window */
+"edit_restart_numbering" = "Начать нумерацию заново";
+"mark_eraser" = "Ластик";
+"tool_group_lines" = "Подчеркнуть и зачеркнуть";
+"sheet_new" = "Новый лист";
+"sheet_move_left" = "Переместить лист влево";
+"sheet_move_right" = "Переместить лист вправо";
+"sheet_delete" = "Удалить лист";
+"edit_font" = "Шрифт";
+"edit_list_style" = "Номера или маркеры";
+"tool_group_sheets" = "Листы";
+"edit_done" = "Готово";
