@@ -1017,6 +1017,13 @@ final class EditToolBar: UIView {
         onPalette?(tool, button)
     }
 
+    /// Opens the palette of `tool`, as a long press on it does.
+    func openPalette(_ tool: Tool) {
+        guard let button = buttons[.tool(tool)] else { return }
+
+        onPalette?(tool, button)
+    }
+
     /// One size up or down the list from the selection's, from 12 where the runs disagree.
     private func step(up: Bool) {
         let current = selectionSize.flatMap(Double.init) ?? 12
@@ -1188,6 +1195,11 @@ final class EditToolBar: UIView {
     /// The colour a tap on `tool` applies, which its bar shows.
     func color(of tool: Tool) -> UIColor {
         colors[tool] ?? UIColor(hex: tool.defaultColor ?? "#000000")
+    }
+
+    /// Whether `tool` has a colour that was picked, not the one it starts with.
+    func hasPickedColor(of tool: Tool) -> Bool {
+        colors[tool] != nil
     }
 
     /// For the tests: the alignment the strip shows as the selection's.

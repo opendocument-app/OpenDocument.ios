@@ -145,6 +145,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// page last said.
     private var selectionHasHighlight = false
 
+    /// The text colour of the selection as the page last said, nil where the runs disagree.
+    private var selectionColor: String?
+
     /// Which tool the system colour picker was opened for.
     private var colorPickerTool: EditToolBar.Tool?
 
@@ -1240,6 +1243,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if let paint {
                 setHighlightColor(UIColor(hex: paint))
             }
+            selectionColor = style["color"] as? String
             editToolBar.setFontSize(
                 (style["size"] as? String).map { $0.hasSuffix("pt") ? String($0.dropLast(2)) : $0 })
             editToolBar.setAlignment((style["align"] as? String).flatMap(EditToolBar.Alignment.init(rawValue:)))
@@ -1264,6 +1268,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         hasUnsavedEdits = false
         staleCells = 0
         selectionHasHighlight = false
+        selectionColor = nil
         isEditSessionReady = false
         undoButton.isEnabled = false
         redoButton.isEnabled = false
@@ -1338,7 +1343,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case .bold, .italic, .underline, .strikethrough, .raised, .lowered, .bullets, .numbering:
             run("odr.editing.toggle('\(tool.pageName ?? "")')")
         case .textColor:
-            run("odr.editing.format({ color: '\(editToolBar.color(of: .textColor).hexString)' })")
+            // where the colour would show no change, the tap opens the palette: before one is
+            // picked, as the bar starts near black, and on text that has it
+            let hex = editToolBar.color(of: .textColor).hexString
+            if !editToolBar.hasPickedColor(of: .textColor) || hex == selectionColor {
+                editToolBar.openPalette(.textColor)
+            } else {
+                run("odr.editing.format({ color: '\(hex)' })")
+            }
         case .highlight, .fill:
             // off where the selection shows one, else on in the current colour
             run(
