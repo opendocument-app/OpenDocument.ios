@@ -267,6 +267,40 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(try reopenedText().contains("Kept"))
     }
 
+    /// The editor of a cell would stay over the other sheet.
+    func testChangingTheSheetTakesACellThatIsStillOpen() throws {
+        try openSheetForEditing()
+        openTheEditor(column: 0, row: 1)
+        waitForPage(where: "document.querySelector('.odr-sheet-editor') !== null")
+        _ = evaluate("document.querySelector('.odr-sheet-editor').value = 'Still open'")
+
+        controller.pageTabBar.selectedIndex = 1
+        controller.pageSelected(sender: controller.pageTabBar)
+        waitForPage(where: "odr.getPage() === 1 && document.querySelector('.odr-sheet-editor') === null")
+
+        save()
+        XCTAssertTrue(try reopenedText().contains("Still open"))
+    }
+
+    /// A formula of another sheet that reads the edited one shows its new result after a save.
+    func testAWorkbookThatReadsAcrossSheetsRendersAgainAfterASave() throws {
+        try openSheetForEditing()
+        _ = evaluate("window.isTheOldPage = true")
+        _ = evaluate(
+            "document.querySelector('[data-odr-sheet=\"1\"] td').setAttribute('data-odr-reads', '0,0,0,1,1')")
+        type("Kept", intoColumn: 0, row: 1)
+        waitUntil { self.controller.saveButton.isEnabled }
+        controller.pageTabBar.selectedIndex = 1
+        controller.pageSelected(sender: controller.pageTabBar)
+        waitForPage(where: "odr.getPage() === 1")
+
+        saveAndStay()
+        waitForPage(where: "window.isTheOldPage === undefined && window.odr && odr.getPage && odr.getPage() === 1")
+        waitForTools()
+        XCTAssertEqual(document.page, 1)
+        XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+    }
+
     /// A workbook too large for one page has a page per sheet, and leaving one asks.
     func testSwitchingSheetsWithEditsKeepsThePageUntilConfirmed() throws {
         try openSheetForEditing()

@@ -9,3 +9,4 @@
 - The edit tools fold one group at a time, so a wider screen shows more of them. On a tablet, undo
   and redo stand at the end of the tools, Save and Done are words, and sheet tabs are at the bottom.
 - Changing to another sheet keeps the edits, without asking to save them first.
+- Print prints all sheets of a workbook.

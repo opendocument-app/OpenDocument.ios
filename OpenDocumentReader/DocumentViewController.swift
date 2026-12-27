@@ -1118,10 +1118,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             save: {
                 self.saveContent { success in
                     guard success else { return }
-                    if rendersAgain {
-                        self.keepPlace { self.document?.endEdit(renderingAgain: true) }
-                    } else {
-                        self.document?.endEdit(renderingAgain: false)
+                    self.askWhetherToRender(rendersAgain) { rendersAgain in
+                        if rendersAgain {
+                            self.keepPlace { self.document?.endEdit(renderingAgain: true) }
+                        } else {
+                            self.document?.endEdit(renderingAgain: false)
+                        }
                     }
                 }
             },
@@ -1181,16 +1183,47 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         canMark || staleCells > 0 || renderWhenEditEnds
     }
 
+    /// Whether a formula reads another sheet. The page computes only the sheet
+    /// that is edited, so such a formula keeps its old result there.
+    private static let readsAcrossSheets = """
+        Array.from(document.querySelectorAll('[data-odr-reads]')).some(function (cell) {
+            var sheet = cell.closest('[data-odr-sheet]');
+            return cell.getAttribute('data-odr-reads').split(' ').some(function (box) {
+                return box !== '' && sheet !== null && box.split(',')[0] !== sheet.getAttribute('data-odr-sheet');
+            });
+        })
+        """
+
+    /// Whether to render again after a save: where `rendersAfterSave` said so
+    /// before it, or a sheet can hold old results.
+    private func askWhetherToRender(_ rendersAfterSave: Bool, then: @escaping (Bool) -> Void) {
+        guard !rendersAfterSave, let document, document.sheetsShareOnePage, document.pageNames?.count ?? 0 > 1 else {
+            then(rendersAfterSave)
+            return
+        }
+
+        webview.evaluateJavaScript(Self.readsAcrossSheets) { answer, _ in
+            then(answer as? Bool ?? false)
+        }
+    }
+
     func saveAndStay(completion: ((Bool) -> Void)? = nil) {
         // asked before the save, which resets the page's count of old formulas
         let rendersAgain = rendersAfterSave
         saveContent { success in
-            if success, rendersAgain {
-                self.resumesEditAfterLoad = true
-                self.keepPlace { self.document?.reload() }
+            guard success else {
+                completion?(false)
+                return
             }
 
-            completion?(success)
+            self.askWhetherToRender(rendersAgain) { rendersAgain in
+                if rendersAgain {
+                    self.resumesEditAfterLoad = true
+                    self.keepPlace { self.document?.reload() }
+                }
+
+                completion?(true)
+            }
         }
     }
 
@@ -1245,6 +1278,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         switch type {
         case "ready":
+            showTheSelectedSheet()
             goToPlace()
 
         case "editChange":
@@ -2956,6 +2990,16 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - where the reader left the document
 
+    /// A tab tapped while the page was loading could not turn it.
+    private func showTheSelectedSheet() {
+        guard let document, document.sheetsShareOnePage else { return }
+
+        if positionToRestore?.place.page != document.page {
+            positionToRestore = nil
+        }
+        run("if (odr.getPage() !== \(document.page)) { odr.setPage(\(document.page)) }")
+    }
+
     /// Takes the page to where the reader was. The cover stays until it is there.
     private func goToPlace() {
         guard let place = positionToRestore?.place else { return }
@@ -3198,7 +3242,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     func documentSheetChanged(_ doc: Document) {
         readAloud.stop()
-        run("odr.setPage(\(doc.page))")
+        // the blur takes a cell still open: its editor would stay over the other sheet
+        run("if (document.activeElement) { document.activeElement.blur() } odr.setPage(\(doc.page))")
         pageTabBar.selectedIndex = doc.page
         updateTabs()
     }
