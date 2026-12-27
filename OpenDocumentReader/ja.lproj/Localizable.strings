@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "その数式は正しくありません。";
 "edit_refused_rich" = "そのセルには書式付きの内容が入っているため、そのままになります。";
 "edit_refused_generic" = "この編集はここではできません。";
+"edits_dropped" = "一部の変更は保存できなかったため、取り消されました。";
+"insert_needs_cursor" = "先にテキスト内にカーソルを置いてください。";
 "edit_refused_new_line" = "段落内の改行は保存できません。新しい段落には Return キーを押してください。";
 "edit_refused_read_only" = "このドキュメントは編集できません。";
 "edit_refused_range" = "画像や表をまたぐ編集はできません。";

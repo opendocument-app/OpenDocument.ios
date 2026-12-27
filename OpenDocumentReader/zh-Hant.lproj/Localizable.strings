@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "該公式無效。";
 "edit_refused_rich" = "該儲存格含有純文字以外的內容，將維持原狀。";
 "edit_refused_generic" = "此處無法進行該編輯。";
+"edits_dropped" = "部分變更無法儲存，已被復原。";
+"insert_needs_cursor" = "請先將游標放在文字中。";
 "edit_refused_new_line" = "段落內的換行無法儲存。請按「換行」鍵開始新段落。";
 "edit_refused_read_only" = "此文件無法編輯。";
 "edit_refused_range" = "編輯範圍不能跨越圖片或表格。";

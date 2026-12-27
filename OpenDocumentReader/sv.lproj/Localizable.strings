@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "Formeln är inte giltig.";
 "edit_refused_rich" = "Cellen innehåller mer än vanlig text och förblir som den är.";
 "edit_refused_generic" = "Den ändringen går inte att göra här.";
+"edits_dropped" = "Vissa ändringar kunde inte sparas och har ångrats.";
+"insert_needs_cursor" = "Placera först markören i texten.";
 "edit_refused_new_line" = "En radbrytning inuti ett stycke kan inte sparas. Tryck på Retur för ett nytt stycke.";
 "edit_refused_read_only" = "Det här dokumentet kan inte redigeras.";
 "edit_refused_range" = "En redigering kan inte sträcka sig över en bild eller en tabell.";

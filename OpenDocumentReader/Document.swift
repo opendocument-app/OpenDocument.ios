@@ -122,6 +122,8 @@ class Document: UIDocument {
     public var isSinglePage = false
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
+    /// See `CoreWrapper.hasDroppedEdits`.
+    var hasDroppedEdits: Bool { coreWrapper.hasDroppedEdits }
 
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
         parse()

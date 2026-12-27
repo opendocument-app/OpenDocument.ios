@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Tento vzorec není platný.";
 "edit_refused_rich" = "Tato buňka obsahuje víc než prostý text a zůstane beze změny.";
 "edit_refused_generic" = "Tato úprava tu není možná.";
+"edits_dropped" = "Některé změny se nepodařilo uložit a byly vráceny zpět.";
+"insert_needs_cursor" = "Nejprve umístěte kurzor do textu.";
 "edit_refused_new_line" = "Zalomení řádku uvnitř odstavce nelze uložit. Stiskněte Enter pro nový odstavec.";
 "edit_refused_read_only" = "Tento dokument nelze upravovat.";
 "edit_refused_range" = "Úprava nemůže sahat přes obrázek nebo tabulku.";

@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Esa fórmula no es válida.";
 "edit_refused_rich" = "Esa celda contiene más que texto sin formato y se queda como está.";
 "edit_refused_generic" = "Esa edición no es posible aquí.";
+"edits_dropped" = "Algunos de los cambios no se pudieron guardar y se deshicieron.";
+"insert_needs_cursor" = "Primero coloque el cursor en el texto.";
 "edit_refused_new_line" = "Un salto de línea dentro de un párrafo no se puede guardar. Pulse Intro para un párrafo nuevo.";
 "edit_refused_read_only" = "Este documento no se puede editar.";
 "edit_refused_range" = "Una edición no puede abarcar una imagen o una tabla.";

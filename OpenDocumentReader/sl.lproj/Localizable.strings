@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Ta formula ni veljavna.";
 "edit_refused_rich" = "Ta celica vsebuje več kot navadno besedilo in ostane nespremenjena.";
 "edit_refused_generic" = "To urejanje tu ni mogoče.";
+"edits_dropped" = "Nekaterih sprememb ni bilo mogoče shraniti, zato so bile razveljavljene.";
+"insert_needs_cursor" = "Najprej postavite kazalec v besedilo.";
 "edit_refused_new_line" = "Preloma vrstice znotraj odstavka ni mogoče shraniti. Pritisnite Enter za nov odstavek.";
 "edit_refused_read_only" = "Tega dokumenta ni mogoče urejati.";
 "edit_refused_range" = "Urejanje ne more segati čez sliko ali tabelo.";

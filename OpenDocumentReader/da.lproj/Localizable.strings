@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Formlen er ikke gyldig.";
 "edit_refused_rich" = "Cellen indeholder mere end almindelig tekst og forbliver, som den er.";
 "edit_refused_generic" = "Den redigering er ikke mulig her.";
+"edits_dropped" = "Nogle af dine ændringer kunne ikke gemmes og blev fortrudt.";
+"insert_needs_cursor" = "Sæt først markøren i teksten.";
 "edit_refused_new_line" = "Et linjeskift inde i et afsnit kan ikke gemmes. Tryk på Enter for et nyt afsnit.";
 "edit_refused_read_only" = "Dette dokument kan ikke redigeres.";
 "edit_refused_range" = "En redigering kan ikke strække sig over et billede eller en tabel.";

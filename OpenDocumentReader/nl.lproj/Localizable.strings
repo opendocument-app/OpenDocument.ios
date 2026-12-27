@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "Die formule is niet geldig.";
 "edit_refused_rich" = "Die cel bevat meer dan platte tekst en blijft zoals hij is.";
 "edit_refused_generic" = "Die wijziging is hier niet mogelijk.";
+"edits_dropped" = "Sommige wijzigingen konden niet worden opgeslagen en zijn ongedaan gemaakt.";
+"insert_needs_cursor" = "Zet de cursor eerst in de tekst.";
 "edit_refused_new_line" = "Een regeleinde binnen een alinea kan niet worden bewaard. Druk op Return voor een nieuwe alinea.";
 "edit_refused_read_only" = "Dit document kan niet worden gewijzigd.";
 "edit_refused_range" = "Een wijziging kan niet over een afbeelding of tabel heen gaan.";
