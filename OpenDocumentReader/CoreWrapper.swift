@@ -373,7 +373,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         let temporary = stagedFile(in: staging, for: output)
 
         if let document, let editSession {
-            if try !apply(payload, with: editSession) {
+            if try !Self.apply(payload, with: editSession) {
                 hasDroppedEdits = true
             }
             hasUnwrittenEdits = true
@@ -406,12 +406,12 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     /// payload whole or not at all, so after a refusal they go in one by one. A refused operation
     /// that only sets a property or a cell is left out alone. After any other, the rest could land
     /// in the wrong place, so it is left out too.
-    private func apply(_ payload: String, with session: HtmlEditSession) throws -> Bool {
+    static func apply(_ payload: String, with session: HtmlEditSession) throws -> Bool {
         let content = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any]
         let operations = content?["ops"] as? [[String: Any]] ?? []
         let names = operations.map { $0["op"] as? String ?? "" }
 
-        if Self.lastingOperations.isDisjoint(with: names) {
+        if lastingOperations.isDisjoint(with: names) {
             do {
                 _ = try session.apply(payload)
 
