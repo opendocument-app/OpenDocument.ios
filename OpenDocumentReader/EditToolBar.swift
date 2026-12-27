@@ -1197,6 +1197,11 @@ final class EditToolBar: UIView {
         colors[tool] ?? UIColor(hex: tool.defaultColor ?? "#000000")
     }
 
+    /// Whether `tool` has a colour that was picked, not the one it starts with.
+    func hasPickedColor(of tool: Tool) -> Bool {
+        colors[tool] != nil
+    }
+
     /// For the tests: the alignment the strip shows as the selection's.
     var alignment: Alignment? {
         selectionAlignment

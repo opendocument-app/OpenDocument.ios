@@ -1346,7 +1346,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             // where the colour would show no change, the tap opens the palette: before one is
             // picked, as the bar starts near black, and on text that has it
             let hex = editToolBar.color(of: .textColor).hexString
-            if hex == tool.defaultColor || hex == selectionColor {
+            if !editToolBar.hasPickedColor(of: .textColor) || hex == selectionColor {
                 editToolBar.openPalette(.textColor)
             } else {
                 run("odr.editing.format({ color: '\(hex)' })")

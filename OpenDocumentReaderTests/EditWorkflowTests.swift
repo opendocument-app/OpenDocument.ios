@@ -735,6 +735,14 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { !self.controller.editToolBar.isPressed(.bold) }
         controller.editToolBar.onTap?(.textColor)
         XCTAssertEqual(opened.count, 2)
+
+        // also where the picked colour is the one the bar starts with
+        controller.editToolBar.onChoice?(.textColor, .color("#191c1e"))
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(25, 28, 30)'")
+        _ = evaluate("odr.onSelectionChange({ color: '#e53935', bold: true })")
+        waitUntil { self.controller.editToolBar.isPressed(.bold) }
+        controller.editToolBar.onTap?(.textColor)
+        XCTAssertEqual(opened.count, 2)
     }
 
     /// The alignment tool shows the alignment the selection has.
