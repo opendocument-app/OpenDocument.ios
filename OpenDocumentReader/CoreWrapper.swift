@@ -417,7 +417,9 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
                 return true
             } catch {
-                guard !operations.isEmpty else { throw error }
+                // half of it is in, and must not go in a second time
+                let isHalfDone = error.localizedDescription.contains("could not be taken back")
+                guard !operations.isEmpty, !isHalfDone else { throw error }
 
                 CrashManager.shared.log(error)
             }
