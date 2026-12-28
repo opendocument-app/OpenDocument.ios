@@ -42,6 +42,7 @@ Rules:
 
 ### Fixed
 
+- A document no longer shows a blank page for a moment as it opens.
 - Text typed while a save is running is no longer lost.
 - If another app changes the file while you edit it, your changes stay, and Save asks for a new place.
 - Saving a password-protected Excel or PowerPoint file no longer removes its password.

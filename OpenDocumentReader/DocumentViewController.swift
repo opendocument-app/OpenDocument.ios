@@ -473,7 +473,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 uncoverWhenPainted(navigation)
             }
 
-            stageScreenshot()
+            if ScreenshotMode.screen != nil { stageScreenshotWhenSettled(navigation) }
 
             if editsWhenShown {
                 editsWhenShown = false
@@ -486,6 +486,32 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
             // a document opened from another app gets the trial's screens once it is up
             trialScreenMayBeDue()
+        }
+    }
+
+    /// Resolves once the pages have not been laid out for half a second, or after ten seconds.
+    private static let settledScript = """
+        await new Promise(function (done) {
+            var start = performance.now(), quietSince = start;
+            (function check() {
+                var now = performance.now();
+                var root = document.querySelector('[data-odr-pagination=true]');
+                var busy = !innerHeight || (root && (root.hasAttribute('aria-busy')
+                    || !root.classList.contains('odr-pagination-shown')));
+                if (busy) { quietSince = now; }
+                if (now - quietSince > 500 || now - start > 10000) { done(); } else { setTimeout(check, 50); }
+            })();
+        });
+        """
+
+    /// A picture taken while the pages are laid out shows them half empty.
+    private func stageScreenshotWhenSettled(_ navigation: WKNavigation) {
+        webview.callAsyncJavaScript(
+            Self.settledScript, arguments: [:], in: nil, in: .page
+        ) { [weak self] _ in
+            guard let self, navigation === self.documentNavigation else { return }
+
+            self.stageScreenshot()
         }
     }
 
