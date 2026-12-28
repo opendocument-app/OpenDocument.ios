@@ -618,6 +618,41 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { self.controller.saveButton.isEnabled }
     }
 
+    func testADrawingTakesATextBoxButNoTableOrComment() {
+        for advanced in [true, false] {
+            let tools = EditToolBar()
+            tools.frame = CGRect(x: 0, y: 0, width: 390, height: 52)
+            tools.advancedEditing = advanced
+            tools.abilities = EditToolBar.Abilities(
+                gestures: ["insertImage", "insertTextBox", "setTool"], formats: ["color", "highlight"])
+            tools.layout = .drawing
+            tools.open(.insert)
+
+            XCTAssertTrue(tools.shows(EditToolBar.Tool.picture))
+            XCTAssertTrue(tools.shows(EditToolBar.Tool.slides), "the text box")
+            XCTAssertTrue(tools.shows(EditToolBar.Tool.draw))
+            XCTAssertFalse(tools.shows(EditToolBar.Tool.table))
+            XCTAssertFalse(tools.shows(EditToolBar.Tool.comment))
+        }
+    }
+
+    func testAClosedGroupShowsThatItsPenIsOn() {
+        let tools = EditToolBar()
+        tools.frame = CGRect(x: 0, y: 0, width: 390, height: 52)
+        tools.layout = .text
+        tools.setPressed(.strikethrough, true)
+        tools.setPressed(.draw, true)
+        XCTAssertTrue(tools.isPressed(group: .insert))
+        XCTAssertFalse(tools.isPressed(group: .text), "a style is no tool that stays on")
+
+        tools.open(.insert)
+        tools.open(nil)
+        XCTAssertTrue(tools.isPressed(group: .insert))
+
+        tools.setPressed(.draw, false)
+        XCTAssertFalse(tools.isPressed(group: .insert))
+    }
+
     func testTheSlideToolsStandInTheCommonOrder() {
         XCTAssertEqual(EditToolBar.SlideEdit.allCases, [.add, .textBox, .earlier, .later, .delete])
     }

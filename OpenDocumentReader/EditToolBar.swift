@@ -176,6 +176,8 @@ final class EditToolBar: UIView {
         case text
         /// a presentation, whose slides are added, deleted and moved too
         case presentation
+        /// a drawing, whose pages take pictures and text boxes, but no table or comment
+        case drawing
         /// a text that keeps only bold, italic, strikethrough and lists, as markdown does
         case markdown
         /// a spreadsheet, whose cells take a style
@@ -201,7 +203,7 @@ final class EditToolBar: UIView {
         case text
         /// bullets, numbers, their style, and the indents
         case lists
-        /// a picture, a table, a comment, and the pen
+        /// a picture, a table, a comment, a drawing's text box, and the pen
         case insert
         /// the pen and the eraser of a sheet, which has nothing else to insert
         case draw
@@ -436,6 +438,11 @@ final class EditToolBar: UIView {
     /// Below this width the window is a phone's: every group folds, and undo and redo stay in the
     /// top bar.
     static let wideWidth: CGFloat = 600
+
+    /// The tools that stay on until they are pressed again.
+    private static let armable: Set<Tool> = [
+        .draw, .erase, .markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw, .markErase,
+    ]
 
     static let fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48]
 
@@ -677,7 +684,7 @@ final class EditToolBar: UIView {
     private func foldOrder(of layout: Layout) -> [Group] {
         let order: [Group]
         switch layout {
-        case .text, .presentation: order = [.insert, .lists, .table, .slides, .text]
+        case .text, .presentation, .drawing: order = [.insert, .lists, .table, .slides, .text]
         case .sheet: order = [.draw, .table, .text]
         case .pdf: order = [.lines]
         case .markdown, .values: order = []
@@ -738,6 +745,11 @@ final class EditToolBar: UIView {
                 Section(group: .slides, items: SlideEdit.allCases.map(Item.slide)),
                 Section(group: .insert, items: [.tool(.picture)] + pen),
                 Section(items: [.tool(.slideOverview)]),
+            ]
+        case .drawing:
+            all = [
+                Section(items: quick), text, Section(group: .lists, items: lists),
+                Section(group: .insert, items: [.tool(.picture), .slide(.textBox)] + pen),
             ]
         case .sheet:
             all = [
@@ -1407,6 +1419,7 @@ final class EditToolBar: UIView {
             default: break
             }
         }
+        showArmedGroups()
 
         // a dimmed tool stays enabled: its tap offers Pro. Markdown indents items of a list only
         let movesParagraphs = abilities?.formats.contains("indent") ?? (layout != .markdown)
@@ -1441,6 +1454,22 @@ final class EditToolBar: UIView {
         }
     }
 
+    /// A closed group is drawn as on while it holds the armed pen, eraser or marker.
+    private func showArmedGroups() {
+        guard let layout else { return }
+
+        let armed = pressed.filter { Self.armable.contains($0) && !isPro($0) }
+        for section in sections(of: layout) {
+            guard let group = section.group else { continue }
+
+            buttons[.group(group)]?.isSelected = section.items.contains { item in
+                if case .tool(let tool) = item { return armed.contains(tool) }
+
+                return false
+            }
+        }
+    }
+
     /// Whether `tool` is drawn as on: a style the selection shows, or the
     /// armed marker on a pdf. A dimmed tool never is.
     func setPressed(_ tool: Tool, _ isOn: Bool) {
@@ -1450,6 +1479,9 @@ final class EditToolBar: UIView {
             pressed.remove(tool)
         }
         buttons[.tool(tool)]?.isSelected = isOn && !isPro(tool)
+        if Self.armable.contains(tool) {
+            showArmedGroups()
+        }
     }
 
     /// Paints the bar under `tool` in the colour a tap now applies.
@@ -1561,6 +1593,11 @@ final class EditToolBar: UIView {
 
     func isPressed(_ tool: Tool) -> Bool {
         buttons[.tool(tool)]?.isSelected ?? false
+    }
+
+    /// For the tests: whether the button that opens `group` is drawn as on.
+    func isPressed(group: Group) -> Bool {
+        buttons[.group(group)]?.isSelected ?? false
     }
 }
 
