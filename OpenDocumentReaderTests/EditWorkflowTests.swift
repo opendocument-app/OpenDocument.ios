@@ -809,8 +809,12 @@ class EditWorkflowTests: XCTestCase {
 
         // the text has the picked colour
         controller.editToolBar.onChoice?(.textColor, .color("#1e88e5"))
-        _ = evaluate("odr.onSelectionChange({ color: '#1e88e5', bold: true })")
-        waitUntil { self.controller.editToolBar.isPressed(.bold) }
+        waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(30, 136, 229)'")
+        waitUntil {
+            // again, as the page's own report of the new colour can come after it
+            _ = self.evaluate("odr.onSelectionChange({ color: '#1e88e5', bold: true })")
+            return self.controller.editToolBar.isPressed(.bold)
+        }
         controller.editToolBar.onTap?(.textColor)
         XCTAssertEqual(opened, [.textColor, .textColor])
 
@@ -823,8 +827,10 @@ class EditWorkflowTests: XCTestCase {
         // also where the picked colour is the one the bar starts with
         controller.editToolBar.onChoice?(.textColor, .color("#191c1e"))
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').style.color === 'rgb(25, 28, 30)'")
-        _ = evaluate("odr.onSelectionChange({ color: '#e53935', bold: true })")
-        waitUntil { self.controller.editToolBar.isPressed(.bold) }
+        waitUntil {
+            _ = self.evaluate("odr.onSelectionChange({ color: '#e53935', bold: true })")
+            return self.controller.editToolBar.isPressed(.bold)
+        }
         controller.editToolBar.onTap?(.textColor)
         XCTAssertEqual(opened.count, 2)
     }
@@ -1384,6 +1390,8 @@ class EditWorkflowTests: XCTestCase {
     /// Before the comment is typed, not after.
     func testACommentAsksForTheCaretFirst() {
         editWithTheCaretInTheText()
+        // a phone's strip has the pen in this group
+        controller.editToolBar.open(.insert)
         controller.editToolBar.onTap?(.draw)
         waitUntil { self.controller.editToolBar.isPressed(.draw) }
         _ = evaluate("getSelection().removeAllRanges()")
