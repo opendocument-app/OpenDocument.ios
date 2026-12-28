@@ -1603,8 +1603,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case .draw, .erase:
             pressPen(tool)
         case .picture:
-            // a slide takes one without a caret
-            if document?.isPresentation == true {
+            // a slide and a drawing take one without a caret
+            if document?.isPresentation == true || document?.isDrawing == true {
                 pickPicture()
             } else {
                 atTheCaret { [weak self] in self?.pickPicture() }

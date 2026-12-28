@@ -103,6 +103,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     @objc private(set) var isTextDocument = false
     /// Whether the file is a presentation.
     @objc private(set) var isPresentation = false
+    /// Whether the file is a drawing.
+    private(set) var isDrawing = false
     /// Whether the file is a pdf.
     @objc private(set) var isPdf = false
     /// Whether the pages show one at a time - see `ReadingSettings.pdfPageByPage`.
@@ -176,6 +178,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         isLockedByPassword = false
         isTextDocument = false
         isPresentation = false
+        isDrawing = false
         isPdf = false
         isSinglePage = false
         pageSize = .zero
@@ -323,6 +326,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         hasText = file.capabilities.translateText
         isTextDocument = documentType == .text && !file.isPdfFile
         isPresentation = documentType == .presentation
+        isDrawing = documentType == .drawing
         isPdf = file.isPdfFile
         isSinglePage = onePageAtATime
 

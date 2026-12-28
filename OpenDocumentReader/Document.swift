@@ -122,6 +122,8 @@ class Document: UIDocument {
     public var isSinglePage = false
     /// See `CoreWrapper.openedFile`.
     var openedFile: OpenedFile? { coreWrapper.openedFile }
+    /// See `CoreWrapper.isDrawing`.
+    var isDrawing: Bool { coreWrapper.isDrawing }
     /// See `CoreWrapper.hasUnwrittenEdits`.
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits }
     /// See `CoreWrapper.hasDroppedEdits`.
