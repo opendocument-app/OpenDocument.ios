@@ -13,6 +13,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // be ahead of anything that reads the defaults it settles
         ScreenshotMode.prepare()
 
+        Checkpoints.shared.cleanUp()
+        DocumentWebView.clearOldCache()
         StoreReviewHelper.incrementAppOpenedCount()
         WhatsNew.noteLaunch()
         ReadingSettings.followPhoneTextSize()
