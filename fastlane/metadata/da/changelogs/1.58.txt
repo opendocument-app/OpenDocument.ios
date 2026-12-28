@@ -1,0 +1,4 @@
+- Ikke-gemte ændringer bevares, mens du redigerer, og du får dem tilbudt igen, hvis appen blev lukket
+- Se alle sider, dias eller ark på én gang, og gå direkte til det, du vil se
+- Rediger dokumenter med adgangskode, og gem dem med den samme adgangskode
+- Scannede PDF'er åbner meget hurtigere

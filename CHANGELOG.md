@@ -15,6 +15,42 @@ Rules:
   `changelog.d`.
 - Add the date and the compare link once the version tag exists.
 
+## [1.58]
+
+### Added
+
+- Unsaved changes are kept while you edit. If the app is stopped, it offers them again at the next
+  start, and your file stays untouched until you save.
+- A pen and an eraser for texts, slides and sheets, and an eraser for PDFs.
+- The font, the numbering style and a restart of the numbering, and indents for any paragraph.
+- New, move and delete for the sheets of a workbook, at the sheet tabs.
+- Password-protected documents, workbooks and presentations can be edited, and are saved with
+  the same password.
+- An overview of the pages of a PDF, the slides of a presentation and the sheets of a workbook, to
+  jump to one. With Pro, move, turn, add and delete them there while editing.
+
+### Changed
+
+- The edit tools fold one group at a time, so a wider screen shows more of them. On a tablet, undo
+  and redo stand at the end of the tools, Save and Done are words, and sheet tabs are at the bottom.
+- Changing to another sheet keeps the edits, without asking to save them first.
+- Print prints all sheets of a workbook.
+- The engine is odrcore 7.18.0, up from 7.16.1. Text typed with a Chinese, Japanese or other
+  composing keyboard is always saved, pasted text keeps its formatting in text documents and on
+  slides, scanned PDFs open much faster, and pictures and drawings on a sheet are no longer cut off.
+
+### Fixed
+
+- Text typed while a save is running is no longer lost.
+- If another app changes the file while you edit it, your changes stay, and Save asks for a new place.
+- Saving a password-protected Excel or PowerPoint file no longer removes its password.
+- Undo in a PDF is on whenever there is a change to take back.
+- A slide's text box can be moved and resized by touch.
+- A damaged page of a PDF stays in the document, with what of it can still be read.
+- An edit that cannot be saved no longer keeps the other edits from being saved.
+- Pictures, tables and comments ask for the cursor before you pick or type something.
+- A tap on Text color shows the colors to pick from.
+
 ## [1.57]
 
 ### Added

@@ -1,0 +1,4 @@
+- Niezapisane zmiany są zachowywane podczas edycji, a jeśli aplikacja została zamknięta, zaproponuje ich przywrócenie
+- Zobacz wszystkie strony, slajdy lub arkusze naraz i przejdź od razu tam, gdzie chcesz
+- Edytuj dokumenty z hasłem i zapisuj je z tym samym hasłem
+- Zeskanowane pliki PDF otwierają się znacznie szybciej

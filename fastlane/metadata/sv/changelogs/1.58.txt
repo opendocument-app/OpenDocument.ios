@@ -1,0 +1,4 @@
+- Osparade ändringar behålls medan du redigerar, och du erbjuds dem igen om appen stängdes
+- Se alla sidor, bilder eller blad på en gång och gå direkt dit du vill
+- Redigera dokument med lösenord och spara dem med samma lösenord
+- Skannade PDF-filer öppnas mycket snabbare

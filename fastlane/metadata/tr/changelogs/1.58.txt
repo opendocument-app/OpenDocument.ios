@@ -1,0 +1,4 @@
+- Kaydedilmemiş değişiklikler siz düzenlerken korunuyor ve uygulama kapandıysa size yeniden sunuluyor
+- Tüm sayfaları, slaytları veya çalışma sayfalarını bir bakışta görün ve istediğinize doğrudan gidin
+- Parolalı belgeleri düzenleyin ve aynı parolayla kaydedin
+- Taranmış PDF'ler çok daha hızlı açılıyor

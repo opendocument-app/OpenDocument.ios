@@ -1,0 +1,4 @@
+- Nicht gespeicherte Änderungen bleiben beim Bearbeiten erhalten und werden wieder angeboten, wenn die App beendet wurde
+- Alle Seiten, Folien oder Tabellenblätter auf einen Blick sehen und direkt zur gewünschten springen
+- Dokumente mit Passwort bearbeiten und mit demselben Passwort speichern
+- Gescannte PDFs öffnen sich viel schneller

@@ -1,0 +1,4 @@
+- As alterações não salvas são mantidas enquanto você edita, e o app as oferece de novo se tiver sido fechado
+- Veja todas as páginas, slides ou planilhas de uma só vez e vá direto para onde quiser
+- Edite documentos com senha e salve-os com a mesma senha
+- PDFs digitalizados abrem muito mais rápido

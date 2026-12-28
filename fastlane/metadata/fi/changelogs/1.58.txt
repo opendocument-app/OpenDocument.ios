@@ -1,0 +1,4 @@
+- Tallentamattomat muutokset säilyvät muokkauksen aikana, ja sovellus tarjoaa niitä uudelleen, jos se suljettiin
+- Näe kaikki sivut, diat tai taulukot yhdellä silmäyksellä ja siirry suoraan haluamaasi
+- Muokkaa salasanalla suojattuja asiakirjoja ja tallenna ne samalla salasanalla
+- Skannatut PDF-tiedostot avautuvat paljon nopeammin

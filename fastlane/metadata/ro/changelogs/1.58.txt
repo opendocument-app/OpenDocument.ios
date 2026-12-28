@@ -1,0 +1,4 @@
+- Modificările nesalvate se păstrează cât timp editezi, iar aplicația ți le oferă din nou dacă a fost închisă
+- Vezi dintr-o privire toate paginile, diapozitivele sau foile și mergi direct unde vrei
+- Editează documente cu parolă și salvează-le cu aceeași parolă
+- PDF-urile scanate se deschid mult mai repede

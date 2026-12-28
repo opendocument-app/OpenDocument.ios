@@ -1,0 +1,4 @@
+- Els canvis sense desar es conserven mentre edites, i l'app te'ls torna a oferir si s'havia tancat
+- Mira totes les pàgines, diapositives o fulls d'un cop d'ull i ves directament a l'element que vulguis
+- Edita documents amb contrasenya i desa'ls amb la mateixa contrasenya
+- Els PDF escanejats s'obren molt més de pressa

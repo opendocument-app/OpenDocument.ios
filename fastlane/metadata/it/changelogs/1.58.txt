@@ -1,0 +1,4 @@
+- Le modifiche non salvate vengono conservate mentre lavori, e l'app te le ripropone se è stata chiusa
+- Guarda tutte le pagine, le diapositive o i fogli a colpo d'occhio e vai subito dove vuoi
+- Modifica i documenti protetti da password e salvali con la stessa password
+- I PDF scansionati si aprono molto più velocemente
