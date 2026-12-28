@@ -1158,18 +1158,30 @@ final class EditToolBar: UIView {
         return button
     }
 
+    /// A filled bottom right corner, drawn because no symbol has this shape.
+    private static let groupMark: UIImage = {
+        let size = CGSize(width: 6, height: 6)
+
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            let corner = UIBezierPath()
+            corner.move(to: CGPoint(x: size.width, y: 0))
+            corner.addLine(to: CGPoint(x: size.width, y: size.height))
+            corner.addLine(to: CGPoint(x: 0, y: size.height))
+            corner.close()
+            UIColor.black.setFill()
+            corner.fill()
+        }.withRenderingMode(.alwaysTemplate)
+    }()
+
     /// The small corner that says a button opens more tools.
     private func addGroupMark(to button: UIButton) {
-        let mark = UIImageView(image: UIImage(systemName: "arrowtriangle.right.fill"))
+        let mark = UIImageView(image: Self.groupMark)
         mark.tintColor = .secondaryLabel
         mark.isUserInteractionEnabled = false
-        mark.transform = CGAffineTransform(rotationAngle: .pi / 4)
         mark.translatesAutoresizingMaskIntoConstraints = false
         button.addSubview(mark)
 
         NSLayoutConstraint.activate([
-            mark.widthAnchor.constraint(equalToConstant: 6),
-            mark.heightAnchor.constraint(equalToConstant: 6),
             mark.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -6),
             mark.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -8),
         ])

@@ -607,6 +607,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         documentViewController.modalPresentationCapturesStatusBarAppearance = true
         documentViewController.loadViewIfNeeded()
+        // The page loads before the reader is on screen. Without a size it is laid out blank first.
+        documentViewController.view.frame = view.window?.bounds ?? view.bounds
+        documentViewController.view.layoutIfNeeded()
 
         let doc = Document(fileURL: documentURL)
 

@@ -104,7 +104,9 @@ final class ScreenshotTests: XCTestCase {
             if app.keyboards.firstMatch.waitForExistence(timeout: 5) {
                 dismissTheKeyboardTutorial(in: app)
 
-                return
+                // it has been seen to go down again
+                Thread.sleep(forTimeInterval: 1)
+                if app.keyboards.firstMatch.exists { return }
             }
         }
 
