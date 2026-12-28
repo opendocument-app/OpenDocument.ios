@@ -1,0 +1,4 @@
+- Neuložené změny se při úpravách uchovávají, a pokud se aplikace ukončí, znovu vám je nabídne
+- Prohlédněte si všechny stránky, snímky nebo listy najednou a přejděte rovnou tam, kam potřebujete
+- Upravujte dokumenty s heslem a ukládejte je se stejným heslem
+- Naskenované soubory PDF se otevírají mnohem rychleji

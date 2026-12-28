@@ -1,0 +1,4 @@
+- Los cambios sin guardar se conservan mientras edita, y la aplicación se los vuelve a ofrecer si se cerró
+- Vea todas las páginas, diapositivas u hojas de un vistazo y vaya directamente a la que quiera
+- Edite documentos con contraseña y guárdelos con la misma contraseña
+- Los PDF escaneados se abren mucho más rápido

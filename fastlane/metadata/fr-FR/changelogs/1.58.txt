@@ -1,0 +1,4 @@
+- Les modifications non enregistrées sont conservées pendant que vous modifiez un document, et vous sont proposées à nouveau si l'application a été fermée
+- Voyez toutes les pages, diapositives ou feuilles d'un coup d'œil et allez directement à celle que vous voulez
+- Modifiez des documents protégés par mot de passe et enregistrez-les avec le même mot de passe
+- Les PDF numérisés s'ouvrent beaucoup plus vite

@@ -1,0 +1,4 @@
+- Niet-bewaarde wijzigingen blijven behouden terwijl je bewerkt, en je krijgt ze opnieuw aangeboden als de app was gesloten
+- Bekijk alle pagina's, dia's of bladen in één oogopslag en ga direct naar de plek die je zoekt
+- Bewerk documenten met een wachtwoord en bewaar ze met hetzelfde wachtwoord
+- Gescande PDF's openen veel sneller

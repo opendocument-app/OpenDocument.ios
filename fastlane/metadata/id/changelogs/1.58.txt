@@ -1,0 +1,4 @@
+- Perubahan yang belum disimpan tetap ada selama Anda mengedit, dan ditawarkan lagi jika aplikasi tertutup
+- Lihat semua halaman, slide, atau sheet sekaligus, lalu langsung buka yang Anda inginkan
+- Edit dokumen yang memakai kata sandi, dan simpan dengan kata sandi yang sama
+- PDF hasil pindaian terbuka jauh lebih cepat

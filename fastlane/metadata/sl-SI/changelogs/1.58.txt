@@ -1,0 +1,4 @@
+- Neshranjene spremembe se med urejanjem ohranijo, in če se je aplikacija zaprla, vam jih znova ponudi
+- Oglejte si vse strani, diapozitive ali liste hkrati in pojdite naravnost tja, kamor želite
+- Urejajte dokumente z geslom in jih shranite z istim geslom
+- Optično prebrane datoteke PDF se odprejo precej hitreje

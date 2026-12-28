@@ -1,0 +1,4 @@
+- Unsaved changes are kept while you edit, and offered again if the app was closed
+- See all pages, slides or sheets at a glance, and jump to the one you want
+- Edit documents that have a password, and save them with the same password
+- Scanned PDFs open much faster

@@ -1,0 +1,4 @@
+- A nem mentett módosítások szerkesztés közben megmaradnak, és ha az alkalmazás bezárult, újra felajánlja őket
+- Tekintsd át egyszerre az összes oldalt, diát vagy munkalapot, és ugorj rögtön a keresettre
+- Szerkeszd a jelszóval védett dokumentumokat, és mentsd őket ugyanazzal a jelszóval
+- A beszkennelt PDF-ek sokkal gyorsabban nyílnak meg
