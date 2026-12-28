@@ -22,6 +22,7 @@ Rules:
 - Unsaved changes are kept while you edit. If the app is stopped, it offers them again at the next
   start, and your file stays untouched until you save.
 - A pen and an eraser for texts, slides and sheets, and an eraser for PDFs.
+- A text box for drawings.
 - The font, the numbering style and a restart of the numbering, and indents for any paragraph.
 - New, move and delete for the sheets of a workbook, at the sheet tabs.
 - Password-protected documents, workbooks and presentations can be edited, and are saved with

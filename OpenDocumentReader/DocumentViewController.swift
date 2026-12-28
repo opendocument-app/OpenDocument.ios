@@ -1578,6 +1578,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if document?.isPlainText == true { return nil }
         if hasSheets { return formats.isEmpty ? .values : .sheet }
         if document?.isPresentation == true { return .presentation }
+        if document?.isDrawing == true { return .drawing }
 
         return formats.contains("color") ? .text : .markdown
     }
