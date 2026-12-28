@@ -96,6 +96,15 @@ Security blocks plain HTTP.
   reader to close before translating another document, because the page
   server replaces the previous document when it connects the next one.
 
+## Overview
+
+`OverviewViewController` shows the pages, slides or sheets. It covers a phone's
+reader and stands beside the page in a wide window. The app makes the pictures
+(`PagePictures`): odrcore renders one page at a time into a hidden web view that
+loads nothing from outside, and the app keeps the ones near the visible part.
+`OpenedFile` keeps the file as it was opened and what was saved since. The page
+names its elements after that state, so rebuild from it, not from the saved file.
+
 ## Search
 
 The search bar calls `odr.search`, and the page sends the count back as

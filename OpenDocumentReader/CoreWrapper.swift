@@ -103,6 +103,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     @objc private(set) var isTextDocument = false
     /// Whether the file is a presentation.
     @objc private(set) var isPresentation = false
+    /// Whether the file is a drawing.
+    private(set) var isDrawing = false
     /// Whether the file is a pdf.
     @objc private(set) var isPdf = false
     /// Whether the pages show one at a time - see `ReadingSettings.pdfPageByPage`.
@@ -118,6 +120,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     /// Takes the edits of `document`. It knows what earlier saves created, so
     /// the page can stay after a save.
     private var editSession: HtmlEditSession?
+    /// What the file was before any save, for a file that takes edits.
+    private(set) var openedFile: OpenedFile?
     private var textFile: TextFile?
     private var pdfFile: PdfFile?
     private let lock = NSRecursiveLock()
@@ -167,12 +171,14 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         document = nil
         documentPassword = nil
         editSession = nil
+        openedFile = nil
         textFile = nil
         pdfFile = nil
         isArchive = false
         isLockedByPassword = false
         isTextDocument = false
         isPresentation = false
+        isDrawing = false
         isPdf = false
         isSinglePage = false
         pageSize = .zero
@@ -310,12 +316,17 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         self.editSession = openedSession
         self.textFile = openedTextFile
         self.pdfFile = openedPdfFile
+        if openedDocument != nil || openedTextFile != nil || openedPdfFile != nil {
+            openedFile = try? OpenedFile(
+                copying: URL(fileURLWithPath: inputPath), password: encrypted ? password : nil)
+        }
         isLockedByPassword = lockedByPassword
         pageSize = views[0].pageSize.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
         isPrintablePdf = file.isPdfFile && !encrypted
         hasText = file.capabilities.translateText
         isTextDocument = documentType == .text && !file.isPdfFile
         isPresentation = documentType == .presentation
+        isDrawing = documentType == .drawing
         isPdf = file.isPdfFile
         isSinglePage = onePageAtATime
 
@@ -376,6 +387,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
             if try !Self.apply(payload, with: editSession) {
                 hasDroppedEdits = true
             }
+            openedFile?.remember(payload)
             hasUnwrittenEdits = true
             applied()
             if let documentPassword {
@@ -385,6 +397,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
             }
         } else if let textFile {
             try textFile.edit(operations: payload)
+            openedFile?.remember(payload)
             hasUnwrittenEdits = true
             applied()
             try textFile.save(to: temporary.path)
