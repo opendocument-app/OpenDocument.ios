@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Cette formule n’est pas valide.";
 "edit_refused_rich" = "Cette cellule contient plus que du texte brut et reste telle quelle.";
 "edit_refused_generic" = "Cette modification n’est pas possible ici.";
+"edits_dropped" = "Certaines de vos modifications n’ont pas pu être enregistrées et ont été annulées.";
+"insert_needs_cursor" = "Placez d’abord le curseur dans le texte.";
 "edit_refused_new_line" = "Un saut de ligne à l’intérieur d’un paragraphe ne peut pas être enregistré. Appuyez sur Entrée pour un nouveau paragraphe.";
 "edit_refused_read_only" = "Ce document ne peut pas être modifié.";
 "edit_refused_range" = "Une modification ne peut pas s'étendre sur une image ou un tableau.";

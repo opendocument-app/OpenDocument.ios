@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Bu formül geçerli değil.";
 "edit_refused_rich" = "Bu hücrede düz metinden fazlası var ve olduğu gibi kalır.";
 "edit_refused_generic" = "Bu düzenleme burada yapılamaz.";
+"edits_dropped" = "Bazı değişiklikler kaydedilemedi ve geri alındı.";
+"insert_needs_cursor" = "Önce imleci metnin içine yerleştirin.";
 "edit_refused_new_line" = "Paragraf içindeki satır sonu kaydedilemez. Yeni paragraf için Enter’a basın.";
 "edit_refused_read_only" = "Bu belge düzenlenemez.";
 "edit_refused_range" = "Bir düzenleme bir resmin ya da tablonun üzerinden geçemez.";

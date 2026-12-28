@@ -1381,6 +1381,23 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(text.contains(word))
     }
 
+    /// Before the comment is typed, not after.
+    func testACommentAsksForTheCaretFirst() {
+        editWithTheCaretInTheText()
+        controller.editToolBar.onTap?(.draw)
+        waitUntil { self.controller.editToolBar.isPressed(.draw) }
+        _ = evaluate("getSelection().removeAllRanges()")
+
+        controller.editToolBar.onTap?(.comment)
+        waitUntil {
+            (self.controller.presentedViewController as? UIAlertController)?.message
+                == NSLocalizedString("insert_needs_cursor", comment: "")
+        }
+        XCTAssertFalse(controller.editToolBar.isPressed(.draw))
+        XCTAssertNil(evaluate("odr.editing.getTool()") as? String)
+        waitUntil { self.controller.presentedViewController == nil }
+    }
+
     func testAPictureGoesOntoTheSlide() throws {
         documentURL = try copyFixture(ofType: "odp")
         try present(documentURL)

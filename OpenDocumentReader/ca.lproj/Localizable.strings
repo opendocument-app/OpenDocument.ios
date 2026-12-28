@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Aquesta fórmula no és vàlida.";
 "edit_refused_rich" = "Aquesta cel·la conté més que text simple i es queda com està.";
 "edit_refused_generic" = "Aquesta edició no és possible aquí.";
+"edits_dropped" = "Alguns dels canvis no s’han pogut desar i s’han desfet.";
+"insert_needs_cursor" = "Primer poseu el cursor al text.";
 "edit_refused_new_line" = "Un salt de línia dins d’un paràgraf no es pot desar. Premeu Retorn per a un paràgraf nou.";
 "edit_refused_read_only" = "Aquest document no es pot editar.";
 "edit_refused_range" = "Una edició no pot abastar una imatge o una taula.";

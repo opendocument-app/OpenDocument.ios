@@ -109,6 +109,8 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     @objc private(set) var isSinglePage = false
     /// Whether the open document has edits that a failed save did not write.
     @objc private(set) var hasUnwrittenEdits = false
+    /// Whether odrcore refused edits that the page still shows, which are in no save.
+    @objc private(set) var hasDroppedEdits = false
 
     private var document: OdrCoreObjC.Document?
     /// What `document` opened with, and every save encrypts it with; nil for a file without one.
@@ -177,6 +179,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         isPrintablePdf = false
         hasText = false
         hasUnwrittenEdits = false
+        hasDroppedEdits = false
 
         let fileTypes = (try? DecodedFile.listFileTypes(path: inputPath)) ?? []
         guard !fileTypes.isEmpty else {
@@ -370,7 +373,9 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         let temporary = stagedFile(in: staging, for: output)
 
         if let document, let editSession {
-            _ = try editSession.apply(payload)
+            if try !Self.apply(payload, with: editSession) {
+                hasDroppedEdits = true
+            }
             hasUnwrittenEdits = true
             applied()
             if let documentPassword {
@@ -391,6 +396,48 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
         try moveIntoPlace(from: temporary, to: output)
         hasUnwrittenEdits = false
+    }
+
+    /// The operations odrcore cannot take back. A payload it refuses after one of them would leave
+    /// the document half changed.
+    private static let lastingOperations: Set = ["deleteRows", "deleteColumns", "setListStart"]
+
+    /// Applies the operations of `payload`, and answers whether all went in. `session` takes a
+    /// payload whole or not at all, so after a refusal they go in one by one. A refused operation
+    /// that only sets a property or a cell is left out alone. After any other, the rest could land
+    /// in the wrong place, so it is left out too.
+    static func apply(_ payload: String, with session: HtmlEditSession) throws -> Bool {
+        let content = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any]
+        let operations = content?["ops"] as? [[String: Any]] ?? []
+        let names = operations.map { $0["op"] as? String ?? "" }
+
+        if lastingOperations.isDisjoint(with: names) {
+            do {
+                _ = try session.apply(payload)
+
+                return true
+            } catch {
+                // half of it is in, and must not go in a second time
+                let isHalfDone = error.localizedDescription.contains("could not be taken back")
+                guard !operations.isEmpty, !isHalfDone else { throw error }
+
+                CrashManager.shared.log(error)
+            }
+        }
+
+        var isComplete = true
+        for (name, operation) in zip(names, operations) {
+            let single = try JSONSerialization.data(withJSONObject: ["version": 3, "ops": [operation]])
+            do {
+                _ = try session.apply(String(decoding: single, as: UTF8.self))
+            } catch {
+                CrashManager.shared.log(error)
+                isComplete = false
+                guard name.hasPrefix("set"), name != "setText" else { break }
+            }
+        }
+
+        return isComplete
     }
 
     /// A directory on `output`'s own volume, because `replaceItemAt` cannot swap across one.

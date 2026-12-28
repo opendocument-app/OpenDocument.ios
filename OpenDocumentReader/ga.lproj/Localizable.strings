@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Níl an fhoirmle sin bailí.";
 "edit_refused_rich" = "Tá níos mó ná gnáth-théacs sa chill sin agus fanann sí mar atá.";
 "edit_refused_generic" = "Ní féidir an t-athrú sin a dhéanamh anseo.";
+"edits_dropped" = "Níorbh fhéidir cuid de na hathruithe a shábháil agus cealaíodh iad.";
+"insert_needs_cursor" = "Cuir an cúrsóir sa téacs ar dtús.";
 "edit_refused_new_line" = "Ní féidir briseadh líne laistigh d’alt a shábháil. Brúigh Return le haghaidh ailt nua.";
 "edit_refused_read_only" = "Ní féidir an cháipéis seo a chur in eagar.";
 "edit_refused_range" = "Ní féidir le hathrú dul thar phictiúr ná thar thábla.";

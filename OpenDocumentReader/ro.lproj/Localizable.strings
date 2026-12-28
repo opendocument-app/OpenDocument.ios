@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "Formula nu este validă.";
 "edit_refused_rich" = "Celula conține mai mult decât text simplu și rămâne neschimbată.";
 "edit_refused_generic" = "Această modificare nu este posibilă aici.";
+"edits_dropped" = "Unele modificări nu au putut fi salvate și au fost anulate.";
+"insert_needs_cursor" = "Plasați mai întâi cursorul în text.";
 "edit_refused_new_line" = "Un salt de rând în interiorul unui paragraf nu poate fi salvat. Apăsați Retur pentru un paragraf nou.";
 "edit_refused_read_only" = "Acest document nu poate fi editat.";
 "edit_refused_range" = "O modificare nu se poate întinde peste o imagine sau un tabel.";

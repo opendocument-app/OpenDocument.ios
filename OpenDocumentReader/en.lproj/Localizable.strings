@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "That formula is not valid.";
 "edit_refused_rich" = "That cell holds more than plain text and stays as it is.";
 "edit_refused_generic" = "That edit is not possible here.";
+"edits_dropped" = "Some of your changes could not be saved and were taken back.";
+"insert_needs_cursor" = "Put the cursor in the text first.";
 "edit_refused_new_line" = "A line break inside a paragraph cannot be saved. Press Return for a new paragraph.";
 "edit_refused_read_only" = "This document cannot be edited.";
 "edit_refused_range" = "An edit cannot reach over a picture or a table.";

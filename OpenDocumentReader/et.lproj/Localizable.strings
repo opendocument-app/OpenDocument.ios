@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "See valem ei ole kehtiv.";
 "edit_refused_rich" = "Selles lahtris on rohkem kui lihttekst ja see jääb nii, nagu on.";
 "edit_refused_generic" = "See muudatus pole siin võimalik.";
+"edits_dropped" = "Mõnda muudatust ei saanud salvestada ja need võeti tagasi.";
+"insert_needs_cursor" = "Pange kursor kõigepealt teksti sisse.";
 "edit_refused_new_line" = "Reavahetust lõigu sees ei saa salvestada. Uue lõigu jaoks vajuta Return.";
 "edit_refused_read_only" = "Seda dokumenti ei saa muuta.";
 "edit_refused_range" = "Muudatus ei saa ulatuda üle pildi ega tabeli.";

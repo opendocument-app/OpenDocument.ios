@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "Kaava ei kelpaa.";
 "edit_refused_rich" = "Solussa on muutakin kuin pelkkää tekstiä, eikä sitä muuteta.";
 "edit_refused_generic" = "Tätä muokkausta ei voi tehdä tässä.";
+"edits_dropped" = "Osaa muutoksista ei voitu tallentaa, ja ne kumottiin.";
+"insert_needs_cursor" = "Aseta kohdistin ensin tekstiin.";
 "edit_refused_new_line" = "Rivinvaihtoa kappaleen sisällä ei voi tallentaa. Aloita uusi kappale painamalla rivinvaihtonäppäintä.";
 "edit_refused_read_only" = "Tätä dokumenttia ei voi muokata.";
 "edit_refused_range" = "Muokkaus ei voi ulottua kuvan tai taulukon yli.";

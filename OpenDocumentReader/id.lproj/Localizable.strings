@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "Rumus itu tidak valid.";
 "edit_refused_rich" = "Sel itu berisi lebih dari teks biasa, jadi tidak diubah.";
 "edit_refused_generic" = "Pengeditan itu tidak dapat dilakukan di sini.";
+"edits_dropped" = "Beberapa perubahan tidak dapat disimpan dan telah dibatalkan.";
+"insert_needs_cursor" = "Letakkan kursor di dalam teks terlebih dahulu.";
 "edit_refused_new_line" = "Jeda baris di dalam paragraf tidak dapat disimpan. Tekan Return untuk paragraf baru.";
 "edit_refused_read_only" = "Dokumen ini tidak dapat diedit.";
 "edit_refused_range" = "Pengeditan tidak dapat melewati gambar atau tabel.";

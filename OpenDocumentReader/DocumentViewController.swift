@@ -1195,8 +1195,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         """
 
     /// Whether to render again after a save: where `rendersAfterSave` said so
-    /// before it, or a sheet can hold old results.
+    /// before it, the page shows edits that were dropped, or a sheet can hold old results.
     private func askWhetherToRender(_ rendersAfterSave: Bool, then: @escaping (Bool) -> Void) {
+        let rendersAfterSave = rendersAfterSave || document?.hasDroppedEdits == true
         guard !rendersAfterSave, let document, document.sheetsShareOnePage, document.pageNames?.count ?? 0 > 1 else {
             then(rendersAfterSave)
             return
@@ -1582,9 +1583,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case .draw, .erase:
             pressPen(tool)
         case .picture:
-            pickPicture()
+            // a slide takes one without a caret
+            if document?.isPresentation == true {
+                pickPicture()
+            } else {
+                atTheCaret { [weak self] in self?.pickPicture() }
+            }
         case .comment:
-            askForComment()
+            atTheCaret { [weak self] in self?.askForComment() }
         case .sign:
             pressSignature()
         default:
@@ -1736,8 +1742,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             pressMarker(tool, recolor: true)
         case (_, .structure(let structure)):
             run(editToolBar.layout == .text ? structure.textTableScript : structure.script)
-        case (_, .table(let edit)):
-            run(edit == .add ? "odr.editing.insertTable({ rows: 3, columns: 3 })" : "odr.editing.removeTable()")
+        case (_, .table(.add)):
+            atTheCaret { [weak self] in self?.run("odr.editing.insertTable({ rows: 3, columns: 3 })") }
+        case (_, .table(.delete)):
+            run("odr.editing.removeTable()")
         case (_, .page(let edit)):
             editPage(edit)
         case (_, .slide(let edit)):
@@ -2038,6 +2046,35 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     // MARK: - pictures and comments
+
+    /// Runs `insert` if the text has a caret to put something at. If not, the pen goes down, as it
+    /// takes the caret away, and a message asks for one.
+    private func atTheCaret(_ insert: @escaping () -> Void) {
+        let script = """
+            (function () {
+                if (getSelection().rangeCount) { return true; }
+                if (odr.editing.getTool()) { odr.editing.setTool(null); }
+                return false;
+            })()
+            """
+        webview.evaluateJavaScript(script) { [weak self] hasCaret, error in
+            if let error {
+                CrashManager.shared.log(error)
+            }
+
+            guard let self, self.isEditingDocument else { return }
+
+            guard hasCaret as? Bool == true else {
+                self.showArmedPen(nil)
+                self.showToast(
+                    controller: self, message: NSLocalizedString("insert_needs_cursor", comment: ""), seconds: 2)
+
+                return
+            }
+
+            insert()
+        }
+    }
 
     /// Where an insert goes: the selection as it is now, which a sheet over the page can take away.
     private static let keepSelectionScript = """
@@ -2710,7 +2747,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             let message: String
             let color: UIColor
             var seconds = 1.5
-            if success, self.receivedAsCopy {
+            if success, doc.hasDroppedEdits {
+                self.receivedAsCopy = false
+                message = NSLocalizedString("edits_dropped", comment: "")
+                color = .orange
+                seconds = 4
+            } else if success, self.receivedAsCopy {
                 self.receivedAsCopy = false
                 message = NSLocalizedString("toast_edit_status_saved_copy", comment: "")
                 color = .green

@@ -366,6 +366,33 @@ class OpenDocumentReaderTests: XCTestCase {
         XCTAssertTrue(reopened.isEditable)
     }
 
+    /// A refused style is left out alone, and what follows any other refused edit goes with it.
+    func testARefusedEditDoesNotBlockTheOthers() throws {
+        let wrapper = CoreWrapper()
+        try wrapper.translate(
+            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let id = try firstRunId(of: wrapper)
+        let insert = { (run: Int, text: String) in
+            #"{"op": "insertText", "id": \#(run), "offset": 0, "text": "\#(text)"}"#
+        }
+        let missing = 99_999_999
+        let style =
+            #"{"op": "setTextStyle", "id": \#(missing), "from": {"bold": false}, "style": {"bold": true}}"#
+        let operations = [style, insert(id, "Kept"), insert(missing, "Refused"), insert(id, "Later")]
+
+        try wrapper.save(
+            #"{"version": 3, "ops": [\#(operations.joined(separator: ", "))]}"#, into: documentURL.path)
+        XCTAssertTrue(wrapper.hasDroppedEdits)
+        XCTAssertFalse(wrapper.hasUnwrittenEdits)
+
+        try wrapper.translate(
+            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        XCTAssertFalse(wrapper.hasDroppedEdits)
+        let html = try String(contentsOf: try XCTUnwrap(wrapper.pageURLs.first), encoding: .utf8)
+        XCTAssertTrue(html.contains("Kept"))
+        XCTAssertFalse(html.contains("LaterKept"))
+    }
+
     /// The page hands an edit over once, so the next save has to write it.
     func testAFailedWriteKeepsTheEditForTheNextSave() throws {
         let wrapper = CoreWrapper()

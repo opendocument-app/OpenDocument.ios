@@ -147,6 +147,8 @@
 "edit_refused_formula_invalid" = "Diese Formel ist ungültig.";
 "edit_refused_rich" = "Diese Zelle enthält mehr als reinen Text und bleibt, wie sie ist.";
 "edit_refused_generic" = "Diese Änderung ist hier nicht möglich.";
+"edits_dropped" = "Einige Ihrer Änderungen konnten nicht gespeichert werden und wurden zurückgenommen.";
+"insert_needs_cursor" = "Setzen Sie zuerst den Cursor in den Text.";
 "edit_refused_new_line" = "Ein Zeilenumbruch innerhalb eines Absatzes kann nicht gespeichert werden. Drücken Sie die Eingabetaste für einen neuen Absatz.";
 "edit_refused_read_only" = "Dieses Dokument kann nicht bearbeitet werden.";
 "edit_refused_range" = "Eine Änderung kann nicht über ein Bild oder eine Tabelle hinausreichen.";

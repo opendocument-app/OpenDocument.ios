@@ -148,6 +148,8 @@
 "edit_refused_formula_invalid" = "Ez a képlet érvénytelen.";
 "edit_refused_rich" = "Ez a cella nem csak egyszerű szöveget tartalmaz, ezért változatlan marad.";
 "edit_refused_generic" = "Ez a módosítás itt nem lehetséges.";
+"edits_dropped" = "Néhány módosítást nem sikerült menteni, ezért vissza lettek vonva.";
+"insert_needs_cursor" = "Először helyezze a kurzort a szövegbe.";
 "edit_refused_new_line" = "A bekezdésen belüli sortörés nem menthető. Új bekezdéshez nyomja meg a Return billentyűt.";
 "edit_refused_read_only" = "Ez a dokumentum nem szerkeszthető.";
 "edit_refused_range" = "A módosítás nem terjedhet ki képre vagy táblázatra.";
