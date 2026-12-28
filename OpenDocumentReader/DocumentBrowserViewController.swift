@@ -12,6 +12,9 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     SKStoreProductViewControllerDelegate
 {
 
+    /// Offers what an app that was stopped left - see DocumentBrowserViewController+Autosave.
+    let keptBar = NoticeBar()
+
     override func viewDidLoad() {
         super.viewDidLoad()
         delegate = self
@@ -51,6 +54,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         }
 
         updateBarButtons()
+        offerKeptChanges()
         refreshConsent()
 
         showTrialScreenIfDue()
@@ -549,8 +553,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     /// Opens the reader on `documentURL`; `editing` starts the edit once the page is up.
     /// `receivedAsCopy`: another app handed over a copy, so saving cannot reach its file.
+    /// `kept`: the unsaved changes to open it with.
     func presentDocument(
-        at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil, receivedAsCopy: Bool = false
+        at documentURL: URL, editing: Bool = false, fromAnotherApp: Bool? = nil, receivedAsCopy: Bool = false,
+        restoring kept: Checkpoint? = nil
     ) {
         let fromAnotherApp = fromAnotherApp ?? Self.documentRequested
 
@@ -559,7 +565,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             Self.documentRequested = true
             AdPrivacy.whenIdle { [weak self] in
                 self?.presentDocument(
-                    at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy)
+                    at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy,
+                    restoring: kept)
             }
 
             return
@@ -571,7 +578,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         if let presented = presentedViewController {
             let resume: () -> Void = { [weak self] in
                 self?.presentDocument(
-                    at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy)
+                    at: documentURL, editing: editing, fromAnotherApp: fromAnotherApp, receivedAsCopy: receivedAsCopy,
+                    restoring: kept)
             }
             if let reader = presented as? DocumentViewController {
                 reader.requestClose(then: resume)
@@ -611,6 +619,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         documentViewController.editsWhenShown = editing
         documentViewController.openedFromAnotherApp = fromAnotherApp
         documentViewController.receivedAsCopy = receivedAsCopy
+        if let kept { documentViewController.open(kept, in: doc) }
         openingReader = documentViewController
 
         AnalyticsManager.shared.report(
