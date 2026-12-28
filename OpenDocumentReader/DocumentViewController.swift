@@ -856,7 +856,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         resumesEditAfterLoad = doc.edit
         isEditSessionReady = false
-        if reloading {
+        if reloading || doc.servesOldPages {
             doc.reload(page: index)
         } else {
             doc.page = index

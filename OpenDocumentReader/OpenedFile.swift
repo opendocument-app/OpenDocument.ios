@@ -74,7 +74,7 @@ final class OpenedFile {
             throw CocoaError(.fileReadCorruptFile)
         }
 
-        try apply(saves + [operations], to: document)
+        _ = try apply(saves + [operations], to: document)
 
         return document
     }
@@ -85,7 +85,7 @@ final class OpenedFile {
             throw CocoaError(.fileReadCorruptFile)
         }
 
-        return (document, try apply(saves, to: document))
+        return (document, try apply(saves, to: document).session)
     }
 
     /// The same of a plain text.
@@ -96,16 +96,19 @@ final class OpenedFile {
         return text
     }
 
-    /// Writes the file with `payloads` applied, each one the page's operations or its marks.
-    func write(applying payloads: [String], to output: URL) throws {
+    /// Writes the file with `payloads` applied, each one the page's operations or its marks. Answers
+    /// whether all of the last one went in.
+    func write(applying payloads: [String], to output: URL) throws -> Bool {
         let file = try decode()
         if let document = try CoreWrapper.document(of: file) {
-            try apply(payloads, to: document)
+            let isComplete = try apply(payloads, to: document).isComplete
             if let password {
                 try document.save(to: output.path, password: password)
             } else {
                 try document.save(to: output.path)
             }
+
+            return isComplete
         } else if file.isPdfFile {
             // a pdf is opened again after a save, so its marks are always the last ones
             try file.asPdfFile().annotate(payloads.last ?? "").write(to: output)
@@ -114,19 +117,23 @@ final class OpenedFile {
             for payload in payloads { try text.edit(operations: payload) }
             try text.save(to: output.path)
         }
+
+        return true
     }
 
-    @discardableResult
-    private func apply(_ payloads: [String], to document: OdrCoreObjC.Document) throws -> HtmlEditSession {
+    private func apply(
+        _ payloads: [String], to document: OdrCoreObjC.Document
+    ) throws -> (session: HtmlEditSession, isComplete: Bool) {
         let config = HtmlConfig()
         config.editable = true
         // a session, because it knows what an earlier payload created
         let session = try HtmlTranslator.translate(document: document, config: config).editSession()
+        var isComplete = true
         for payload in payloads {
             // what a save dropped is dropped again
-            _ = try CoreWrapper.apply(payload, with: session)
+            isComplete = try CoreWrapper.apply(payload, with: session)
         }
 
-        return session
+        return (session, isComplete)
     }
 }

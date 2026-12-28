@@ -25,6 +25,7 @@ class AutosaveTests: XCTestCase {
 
     override func tearDown() {
         Autosave.pause = 5
+        Autosave.limit = 30
         Autosave.retry = 30
         // what is still being written would land in the next test
         if let autosave = controller?.autosave {
@@ -362,6 +363,37 @@ class AutosaveTests: XCTestCase {
         XCTAssertFalse(controller.hasUnsavedEdits)
     }
 
+    /// The page can still undo what such a save wrote, and then the file has more than the page.
+    func testAnUndoAfterTypingDuringASaveIsAChange() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        _ = evaluate(
+            """
+            (function () {
+                const read = odr.editing.getOperations;
+                odr.editing.getOperations = function () {
+                    odr.editing.getOperations = read;
+                    const payload = read.call(odr.editing);
+                    setTimeout(function () { \(Self.typing("DuringTheSave")) }, 0);
+                    return payload;
+                };
+            })()
+            """)
+        save()
+        waitForPage(where: Self.shows("DuringTheSave"))
+        XCTAssertTrue(try text(of: url).contains(Self.marker))
+
+        waitForPage(where: "odr.editing.undo(), JSON.parse(odr.editing.getOperations()).ops.length === 0")
+        // the page's own report of the undo
+        pause(1)
+        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.saveButton.isEnabled)
+
+        save()
+        XCTAssertFalse(try text(of: url).contains(Self.marker))
+        XCTAssertFalse(controller.hasUnsavedEdits)
+    }
+
     /// The same for the other kinds, and a pdf is not rendered again over the new change.
     func testEveryKindOfFileTakesAChangeDuringASave() throws {
         for (pathExtension, read, change, count) in [
@@ -642,6 +674,16 @@ class AutosaveTests: XCTestCase {
         waitForACheckpoint()
     }
 
+    /// A keyboard can leave the last word open.
+    func testAnOpenCompositionHoldsACheckpointUpOnlySoLong() throws {
+        Autosave.limit = 1
+        try openForEditing("test", "odt")
+        _ = evaluate("window.dispatchEvent(new Event('compositionstart'))")
+        typeText()
+
+        waitForACheckpoint(with: Self.marker)
+    }
+
     func testAnUndoneChangeLeavesNothing() throws {
         try openForEditing("test", "odt")
         typeText()
@@ -701,6 +743,34 @@ class AutosaveTests: XCTestCase {
         typeText("Again")
         pause(2)
         XCTAssertTrue(controller.noticeBar.isHidden)
+    }
+
+    /// odrcore takes the text and refuses what follows, which a save would drop too.
+    func testACheckpointWithoutAllTheChangesSaysSo() throws {
+        try openForEditing("test", "odt")
+        let ask = try XCTUnwrap(controller.autosave?.ask)
+        controller.autosave?.ask = { insisting, then in
+            ask(insisting) { answer in
+                guard case .changes(let payload) = answer,
+                    var content = (try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any],
+                    let operations = content["ops"] as? [[String: Any]]
+                else { return then(answer) }
+
+                content["ops"] =
+                    operations + [["op": "insertText", "id": 99_999_999, "offset": 0, "text": "Refused"]]
+                let data = try? JSONSerialization.data(withJSONObject: content)
+                then(.changes(String(decoding: data ?? Data(), as: UTF8.self)))
+            }
+        }
+        typeText()
+        waitForACheckpoint(with: Self.marker)
+        waitUntil { !self.controller.noticeBar.isHidden }
+        XCTAssertEqual(
+            controller.noticeBar.actions.map(\.title), [NSLocalizedString("save_copy", comment: "")])
+
+        controller.autosave?.ask = ask
+        typeText("Works")
+        waitUntil { self.controller.noticeBar.isHidden }
     }
 
     func testAFailureIsTriedAgainWithoutANewChange() throws {

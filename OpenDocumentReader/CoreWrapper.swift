@@ -111,13 +111,16 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     @objc private(set) var isPdf = false
     /// Whether the pages show one at a time - see `ReadingSettings.pdfPageByPage`.
     @objc private(set) var isSinglePage = false
-    /// Whether the open document has edits that no save wrote.
-    @objc var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits }
+    /// Whether the open document has edits that no save wrote, or the file has some that the page
+    /// can still undo.
+    @objc var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits || pageRepeatsEdits }
     /// How many times it took edits, and how many of those are in the file.
     private var appliedEdits = 0
     private var writtenEdits = 0
     /// Whether the page still has edits that `document` took already.
     private var pageRepeatsEdits = false
+    /// Whether the pages come from an older state than `document`.
+    private(set) var servesOldPages = false
     /// Whether odrcore refused edits that the page still shows, which are in no save.
     @objc private(set) var hasDroppedEdits = false
 
@@ -197,6 +200,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
         appliedEdits = 0
         writtenEdits = 0
         pageRepeatsEdits = false
+        servesOldPages = false
         hasDroppedEdits = false
 
         // odrcore goes on reading the file while it is open, also for a save, and another app may
@@ -431,6 +435,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
         if document != nil {
             (document, editSession) = try openedFile.editable()
+            servesOldPages = true
         } else {
             textFile = try openedFile.text()
         }

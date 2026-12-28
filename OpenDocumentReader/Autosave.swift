@@ -23,8 +23,8 @@ final class Autosave {
     private var checkpoint: Checkpoint
     private let queue = DispatchQueue(label: "app.opendocument.autosave", qos: .utility)
 
-    /// Asks the page. With `leaving` it answers even while something is being typed.
-    var ask: ((_ leaving: Bool, @escaping (Answer) -> Void) -> Void)?
+    /// Asks the page. With `insisting` it answers even while something is being typed.
+    var ask: ((_ insisting: Bool, @escaping (Answer) -> Void) -> Void)?
     /// The opened file to apply the changes to, and the place to come back to.
     var openedFile: (() -> OpenedFile?)?
     var original: (() -> FileStamp?)?
@@ -177,7 +177,9 @@ final class Autosave {
         isKeeping = true
         let generation = generation
         let saves = opened.saves
-        ask(leaving) { [weak self] answer in
+        // a composition can stay open for as long as nobody types a space
+        let isOverdue = isDirty && asked >= firstChange.addingTimeInterval(Self.limit)
+        ask(leaving || isOverdue) { [weak self] answer in
             guard let self, generation == self.generation else {
                 self?.isKeeping = false
                 self?.schedule()
@@ -245,8 +247,9 @@ final class Autosave {
 
         queue.async { [store] in
             let start = Date()
+            var isComplete = true
             let result = Result {
-                try store.keep(next) { try opened.write(applying: saves + [payload], to: $0) }
+                try store.keep(next) { isComplete = try opened.write(applying: saves + [payload], to: $0) }
             }
             if case .failure(let error) = result {
                 CrashManager.shared.log(error)
@@ -254,6 +257,7 @@ final class Autosave {
                 if opened.password == nil { try? store.keep(payload: payload, of: next) }
             }
             let took = Date().timeIntervalSince(start)
+            let isWhole = isComplete
 
             DispatchQueue.main.async {
                 self.isKeeping = false
@@ -267,6 +271,7 @@ final class Autosave {
 
                 switch result {
                 case .success(let kept):
+                    let first = self.firstChange
                     // a later change has a checkpoint of its own coming
                     self.isDirty = self.lastChange > asked
                     self.firstChange = self.lastChange
@@ -276,8 +281,13 @@ final class Autosave {
                     self.checkpoint.position = kept.position
                     self.checkpoint.original = kept.original
                     self.lastKeptChanges = (payload, saves.count)
-                    self.lastKept = asked
-                    self.recover()
+                    if isWhole {
+                        self.lastKept = asked
+                        self.recover()
+                    } else {
+                        // odrcore refused some, and a save would drop them too
+                        self.tell(since: self.lastKept ?? first)
+                    }
                 case .failure:
                     self.failed(asked: asked)
                 }
@@ -296,10 +306,13 @@ final class Autosave {
         }
         isDirty = true
         schedule()
+        tell(since: lastKept ?? first)
+    }
 
+    private func tell(since: Date) {
         guard !hasTold else { return }
         hasTold = true
-        onFailure?(lastKept ?? first)
+        onFailure?(since)
     }
 
     private func recover() {

@@ -134,6 +134,8 @@ class Document: UIDocument {
     var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits || restored != nil }
     /// See `CoreWrapper.hasDroppedEdits`.
     var hasDroppedEdits: Bool { coreWrapper.hasDroppedEdits }
+    /// See `CoreWrapper.servesOldPages`.
+    var servesOldPages: Bool { coreWrapper.servesOldPages }
 
     /// The unsaved changes the document opens with. It then reads from them, and still saves to its
     /// own file.

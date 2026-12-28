@@ -30,13 +30,13 @@ extension DocumentViewController {
             guard let self else { return then(nil) }
             self.readPosition(then)
         }
-        autosave.ask = { [weak self] leaving, then in
+        autosave.ask = { [weak self] insisting, then in
             guard let self, let document = self.document, document.edit, self.isEditSessionReady else {
                 return then(.busy)
             }
 
             let script =
-                "!\(leaving) && window.odrAppBusy && (odrAppBusy.composing || odrAppBusy.down)"
+                "!\(insisting) && window.odrAppBusy && (odrAppBusy.composing || odrAppBusy.down)"
                 + " ? null : \(document.editPayloadScript)"
             self.webview.evaluateJavaScript(script) { payload, error in
                 if let payload = payload as? String {
@@ -85,7 +85,11 @@ extension DocumentViewController {
     }
 
     private func saveCopy() {
-        exportCopy { _ in }
+        exportCopy { [weak self] place in
+            guard let self, place != nil, self.document?.hasDroppedEdits == true else { return }
+            self.showToast(
+                controller: self, message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, color: .orange)
+        }
     }
 
     /// Asks for a place, writes the document there with its edits, and answers where that is.
