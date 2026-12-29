@@ -16,8 +16,11 @@ on:
       screenshots_from_run:
         description: "id of a screenshots.yml run: its pictures go up with the listing. Empty leaves the store's pictures as they are"
         type: string
+      previews_from_run:
+        description: "id of an app_previews.yml run: its videos go on the version. Empty leaves the store's videos as they are"
+        type: string
       listing_only:
-        description: write the listing again for this version, building and uploading nothing
+        description: write the listing again for this version, building and uploading no app
         type: boolean
         default: false
 
@@ -372,19 +375,19 @@ jobs:
             exit 1
           fi
 
-  # The App Store preview videos, made as app_previews.yml makes them by hand.
-  previews:
-    if: ${{ !inputs.listing_only }}
-    uses: ./.github/workflows/app_previews.yml
-
-  # Put them on the version the listing job prepared: Pro's footage on Full and
-  # the Lite cut on Lite. Nothing is submitted.
+  # Put the preview videos of the app_previews.yml run named on the version the
+  # listing job prepared: Pro's footage on Full and the Lite cut on Lite. Nothing
+  # is submitted.
   preview-upload:
-    needs: [listing, previews]
+    needs: listing
     if: >-
-      ${{ !cancelled() && !inputs.dry_run
-      && needs.listing.result == 'success' && needs.previews.result == 'success' }}
+      ${{ !cancelled() && inputs.previews_from_run != ''
+      && needs.listing.result == 'success' }}
     runs-on: ubuntu-24.04
+    # to read the videos off the previews run, which is not this one
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -412,6 +415,8 @@ jobs:
         with:
           name: app-previews
           path: build/preview/out
+          run-id: ${{ inputs.previews_from_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: put ${{ matrix.app }}'s preview videos on the version
         env:

@@ -150,16 +150,19 @@ empty space, so the app loads every part before a print from the web view.
 | `build_test` | unit tests on the simulator, plus a device build of both apps |
 | `release` | upload to App Store Connect, started by hand |
 | `screenshots` | the store screenshots, started by hand |
+| `app previews` | the store preview videos, started by hand |
 
 ## Releasing
 
 ```sh
 gh workflow run release.yml -f version=1.38
 gh workflow run release.yml -f version=1.38 -f screenshots_from_run=<id>   # with new pictures
+gh workflow run release.yml -f version=1.38 -f previews_from_run=<id>      # with new videos
 ```
 
-The run uploads both apps and never submits for review. It takes no pictures:
-without `screenshots_from_run` the store keeps the ones it has. Its jobs:
+The run uploads both apps and never submits for review. It makes no pictures
+or videos: without `screenshots_from_run` and `previews_from_run` the store keeps
+the ones it has. Its jobs:
 
 | job | what it does |
 | --- | --- |
@@ -167,8 +170,7 @@ without `screenshots_from_run` the store keeps the ones it has. Its jobs:
 | `event` | draws the In-App Event pictures, for a version that has an event |
 | `upload` | one job per app, uploads its `.ipa` |
 | `listing` | one job per app, writes the store text, and the screenshots of `screenshots_from_run` |
-| `previews` | records the app and makes the preview videos (`app_previews.yml`) |
-| `preview-upload` | one job per app, replaces the English preview videos of the version |
+| `preview-upload` | one job per app, replaces the English preview videos of the version with those of `previews_from_run` |
 | `record` | tags the build and drafts the GitHub release |
 
 Before the run, do these steps in the pull request that cuts the version:
@@ -189,16 +191,17 @@ Inputs:
 | `version` | the marketing version, without `v` |
 | `dry_run` | builds and signs, uploads nothing, needs no version |
 | `screenshots_from_run` | id of a `screenshots` run: its `framed` pictures go up with the listing, and the event pictures are drawn from its captures |
-| `listing_only` | runs the `listing` jobs alone, for a version already uploaded |
+| `previews_from_run` | id of an `app previews` run: its videos go on the version |
+| `listing_only` | builds and uploads no app, only the listing and what the two inputs above name, for a version already uploaded |
 
 Common cases:
 
 - One upload fails: press "Re-run failed jobs". The `.ipa` and its build number
   are kept.
-- Preview videos without a release: run `app_previews.yml` by hand. It makes
-  the `app-previews` artifact and uploads nothing.
-- New pictures for a version already uploaded: `listing_only` with
-  `screenshots_from_run`.
+- New preview videos: run `app_previews.yml` after a change to what the walk
+  shows, then release with its run id. The videos are kept for 90 days.
+- New pictures or videos for a version already uploaded: `listing_only` with
+  `screenshots_from_run` or `previews_from_run`.
 - A `listing` job says the screenshots are not listed: they are up. App Store
   Connect was slow. Look, then re-run the job if a locale is short.
 
