@@ -40,6 +40,9 @@ env:
   FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
   FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "3"
   dry_run: ${{ inputs.dry_run }}
+  # minutes deliver waits for a picture the store answered with an error; it
+  # rarely comes, and orderScreenshots uploads it again
+  SPACESHIP_SCREENSHOT_UPLOAD_TIMEOUT: "2"
 
 jobs:
   build:
@@ -351,8 +354,8 @@ jobs:
           set -o pipefail
           bundle exec fastlane ios ${{ matrix.lane }} 2>&1 | tee listing.log
 
-      # Even after a failed upload: a rerun of deliver leaves sets shuffled.
-      - name: put ${{ matrix.app }}'s screenshots in order
+      # Even after a failed upload: the store drops pictures, and leaves sets shuffled.
+      - name: complete ${{ matrix.app }}'s screenshots and put them in order
         if: ${{ !cancelled() && steps.pictures.outcome == 'success' }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

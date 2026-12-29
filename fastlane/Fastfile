@@ -43,7 +43,8 @@ waits_at_most = WAITS_AT_MOST
       sleep(look_again_after)
     end
 
-    FastlaneCore::UI.user_error!("App Store Connect is still not listing every screenshot, #{waits_at_most}s after all of them were sent without error. Nothing was sent twice, so the set is at worst short - look at it before submitting.")
+    # not an error yet: orderScreenshots puts up what is missing, and fails if it cannot
+    FastlaneCore::UI.important("App Store Connect is still not listing every screenshot after #{waits_at_most}s. Run orderScreenshots to put up the missing ones.")
   end
 end
 
@@ -92,6 +93,8 @@ SCREENSHOT_DEVICES = {
 # screens in store_screenshots.py SCREENS.
 SETS_PER_LOCALE = 2
 SHOTS_PER_SET = 6
+SCREENSHOT_SLOTS = { "iphone" => "APP_IPHONE_67", "ipad" => "APP_IPAD_PRO_3GEN_129" }.freeze
+FILL_ROUNDS = 5
 
 # The App Store preview videos app_previews.yml makes, by the store's slot for
 # them: 886x1920 and 1200x1600. One per device, in English.
@@ -115,6 +118,31 @@ def processed(preview)
 
     sleep(20)
     preview = Spaceship::ConnectAPI::AppPreview.get(app_preview_id: preview.id)
+  end
+end
+
+# Uploads the staged pictures the store's sets lack: it answers some uploads with
+# a 500 and drops the picture. Reads the sets again before every round, so one
+# that did arrive is not sent twice.
+def fill_screenshot_sets(localizations, staged)
+  FILL_ROUNDS.times do |round|
+    sleep(LOOK_AGAIN_AFTER) if round.positive?
+
+    missing = localizations.flat_map do |localization|
+      localization.get_app_screenshot_sets.flat_map do |set|
+        device = SCREENSHOT_SLOTS.key(set.screenshot_display_type)
+        files = device ? Dir.glob(File.join(staged, localization.locale, "#{device}-*.png")) : []
+        ScreenshotOrder.missing(set.app_screenshots || [], files).map { |path| [localization.locale, set, path] }
+      end
+    end
+    return if missing.empty?
+
+    missing.each do |locale, set, path|
+      UI.message("#{locale} lacks #{File.basename(path)} - uploading it")
+      set.upload_screenshot(path: path)
+    rescue StandardError => e
+      UI.important("#{locale} #{File.basename(path)}: #{e.message}")
+    end
   end
 end
 
@@ -329,7 +357,7 @@ platform :ios do
     upload_previews(APPS[:lite])
   end
 
-  desc "Put every screenshot set of the version being prepared in file name order, then check it. dry_run:true only reports"
+  desc "Upload the framed screenshots the version being prepared lacks, put every set in file name order, then check it. dry_run:true only reports"
   lane :orderScreenshots do |options|
     app = APPS.fetch(options[:app].to_s.to_sym) { UI.user_error!("no such app: #{options[:app]}. One of #{APPS.keys.join(', ')}.") }
     order_screenshots(app.merge(dry_run: options[:dry_run].to_s == "true"))
@@ -627,12 +655,13 @@ platform :ios do
     end
   end
 
-  # deliver can leave a set shuffled when the store fails mid-upload and a rerun
-  # syncs it again. Fails when a set is short or still out of order.
+  # deliver can leave a set short or shuffled when the store fails mid-upload.
+  # Fails when a set still is.
   private_lane :order_screenshots do |options|
     version = ENV["ODR_VERSION"].to_s.strip
     UI.user_error!("no version to order: set ODR_VERSION (e.g. ODR_VERSION=1.55)") if version.empty?
 
+    shots_dir = Dir.mktmpdir("release-screenshots")
     key_path = api_key_file
     begin
       Spaceship::ConnectAPI.auth(key_id: ENV.fetch("ASC_KEY_ID"), issuer_id: ENV.fetch("ASC_ISSUER_ID"), filepath: key_path)
@@ -645,6 +674,11 @@ platform :ios do
         UI.user_error!("#{options[:name]} has #{prepared&.version_string || 'no version'} (#{prepared&.app_version_state}) being prepared, not #{version}")
       end
       localizations = prepared.get_app_store_version_localizations
+
+      unless options[:dry_run] || Dir.glob(File.join(FRAMED_DIR, "*", "*.png")).empty?
+        sh(STORE_SCREENSHOTS, "--screenshots", FRAMED_DIR, "--stage", shots_dir, "--app", options[:name])
+        fill_screenshot_sets(localizations, shots_dir)
+      end
 
       localizations.each do |localization|
         localization.get_app_screenshot_sets.each do |set|
@@ -675,6 +709,7 @@ platform :ios do
       UI.success("every #{options[:name]} #{version} screenshot set is whole and in order")
     ensure
       FileUtils.remove_entry(File.dirname(key_path), true)
+      FileUtils.remove_entry(shots_dir, true)
     end
   end
 
