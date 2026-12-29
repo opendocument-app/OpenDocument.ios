@@ -653,6 +653,15 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(tools.isPressed(group: .insert))
     }
 
+    func testTheFontButtonShowsNoNameOfWebKitsOwn() {
+        let tools = EditToolBar()
+        tools.setFont("-webkit-standard")
+        XCTAssertNil(tools.font)
+
+        tools.setFont("Arial")
+        XCTAssertEqual(tools.font, "Arial")
+    }
+
     func testTheSlideToolsStandInTheCommonOrder() {
         XCTAssertEqual(EditToolBar.SlideEdit.allCases, [.add, .textBox, .earlier, .later, .delete])
     }

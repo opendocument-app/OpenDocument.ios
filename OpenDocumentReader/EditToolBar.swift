@@ -1521,7 +1521,8 @@ final class EditToolBar: UIView {
     }
 
     func setFont(_ name: String?) {
-        font = name
+        // WebKit's own name for its default, where the document names no font
+        font = name?.hasPrefix("-webkit-") == true ? nil : name
         showSelection()
     }
 

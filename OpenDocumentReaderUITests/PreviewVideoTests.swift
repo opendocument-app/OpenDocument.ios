@@ -120,7 +120,9 @@ final class PreviewVideoTests: XCTestCase {
         // keep the edit, and leave editing for the reading
         tap(app.buttons["Save"], "save")
         settle(1.5)
-        tap(app.buttons["Edit document"], "the pencil, to stop editing")
+        // on an iPad the pencil reads Done while editing
+        let done = app.buttons["Done"]
+        tap(done.exists ? done : app.buttons["Edit document"], "the button that stops editing")
         settle(1.5)
         // the keyboard zoomed the page in; read it whole
         page.pinch(withScale: 0.4, velocity: -2)
