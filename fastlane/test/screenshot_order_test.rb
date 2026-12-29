@@ -30,6 +30,13 @@ class ScreenshotOrderTest < Minitest::Test
     assert_equal ["2 screenshots, not 3"], ScreenshotOrder.problems(shots, 3)
   end
 
+  def test_finds_the_files_a_set_lacks
+    shots = set("ipad-01-browser.png", "ipad-03-sheet.png")
+    files = %w[/tmp/de/ipad-03-sheet.png /tmp/de/ipad-02-text.png /tmp/de/ipad-01-browser.png]
+    assert_equal %w[/tmp/de/ipad-02-text.png], ScreenshotOrder.missing(shots, files)
+    assert_empty ScreenshotOrder.missing(shots, files.first(1))
+  end
+
   def test_a_picture_twice_is_reported
     shots = set("ipad-01-browser.png", "ipad-01-browser.png", "ipad-02-text.png")
     assert_equal ["ipad-01-browser.png more than once"], ScreenshotOrder.problems(shots, 3)

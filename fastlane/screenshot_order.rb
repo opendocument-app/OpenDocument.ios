@@ -8,6 +8,12 @@ module ScreenshotOrder
     shots.sort_by { |shot| [shot.file_name.to_s, shot.id] }.map(&:id)
   end
 
+  # The files a set has no picture of, by name.
+  def missing(shots, files)
+    names = shots.map { |shot| shot.file_name.to_s }
+    files.reject { |file| names.include?(File.basename(file)) }.sort
+  end
+
   # What is wrong with a set, as messages; none when it is whole and in order.
   def problems(shots, expected)
     names = shots.map { |shot| shot.file_name.to_s }

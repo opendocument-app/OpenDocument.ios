@@ -202,8 +202,8 @@ Common cases:
   shows, then release with its run id. The videos are kept for 90 days.
 - New pictures or videos for a version already uploaded: `listing_only` with
   `screenshots_from_run` or `previews_from_run`.
-- A `listing` job says the screenshots are not listed: they are up. App Store
-  Connect was slow. Look, then re-run the job if a locale is short.
+- A `listing` job says a set has too few screenshots: App Store Connect dropped
+  some, and sending them again failed too. Re-run the job later.
 
 ### Screenshots
 
