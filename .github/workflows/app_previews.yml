@@ -4,12 +4,11 @@ name: app previews
 # through the storyboard while the simulator's screen is recorded, storeframe draws
 # a caption above each beat, the logo card and the end card (fastlane/frames/frames.json, `video`),
 # and scripts/store_video.py cuts and encodes them. Kept as the `app-previews`
-# artifact. Run by hand it uploads nothing; the release run calls it and puts the
-# videos on the version it prepares.
+# artifact. It uploads nothing: a release given this run's id as previews_from_run
+# puts the videos on its version.
 
 on:
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
@@ -114,4 +113,6 @@ jobs:
         with:
           name: app-previews
           pattern: app-previews-*
+          # a later release may take them
+          retention-days: 90
           delete-merged: true
