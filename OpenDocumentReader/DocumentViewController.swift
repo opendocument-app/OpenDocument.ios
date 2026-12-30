@@ -157,6 +157,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Whether the edit starts as soon as the page is up: a document New just made.
     var editsWhenShown = false
+    /// Other documents were on screen as this one opened. Where it does not open, they come back.
+    var openedOverOthers = false
 
     /// Keeps checkpoints while the document is edited - see DocumentViewController+Autosave.
     var autosave: Autosave?
@@ -288,6 +290,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+        // first, because views are placed by it
+        view.addLayoutGuide(pageArea)
 
         // Install targets and constraints once.
         pageTabBar.addTarget(self, action: #selector(pageSelected(sender:)), for: .valueChanged)
@@ -680,7 +685,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         hint.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(hint)
         NSLayoutConstraint.activate([
-            hint.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            hint.centerXAnchor.constraint(equalTo: pageArea.centerXAnchor),
             hint.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
             hint.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
         ])
@@ -753,7 +758,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         searchBar.topAnchor.constraint(equalTo: barStack.bottomAnchor, constant: Self.toolBarMargin).isActive =
             true
 
-        view.addLayoutGuide(pageArea)
         pageAreaEdges = [
             pageArea.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             view.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor),
@@ -1092,7 +1096,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         AnalyticsManager.shared.report(larger ? "menu_text_larger" : "menu_text_smaller")
 
         ReadingSettings.textScale = scale
-        run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
+        for reader in documents?.documents.compactMap(\.reader) ?? [self] where reader.document?.isTextDocument == true
+        {
+            reader.run("window.odr && odr.setTextScale && odr.setTextScale(\(scale))")
+        }
         showTextScaleInOpenMenu()
     }
 
@@ -2575,13 +2582,17 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         searchCountPill.addSubview(searchCountLabel)
         view.addSubview(searchCountPill)
 
+        let atThePage = searchCountPill.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor, constant: -16)
+        atThePage.priority = .defaultHigh
         NSLayoutConstraint.activate([
             searchCountLabel.leadingAnchor.constraint(equalTo: searchCountPill.leadingAnchor, constant: 10),
             searchCountLabel.trailingAnchor.constraint(equalTo: searchCountPill.trailingAnchor, constant: -10),
             searchCountLabel.topAnchor.constraint(equalTo: searchCountPill.topAnchor, constant: 4),
             searchCountLabel.bottomAnchor.constraint(equalTo: searchCountPill.bottomAnchor, constant: -4),
             searchCountPill.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 8),
-            searchCountPill.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            searchCountPill.trailingAnchor.constraint(
+                lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            atThePage,
         ])
         showSearchCount(0, current: -1, complete: true)
     }
@@ -2744,6 +2755,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                     image: UIImage(systemName: "speaker.wave.2")
                 ) { [weak self] _ in
                     AnalyticsManager.shared.report("menu_tts")
+                    self?.documents?.stopReadingAloud()
                     self?.readAloud.start()
                 })
         }
@@ -3379,7 +3391,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
                 title: NSLocalizedString("cancel", comment: ""), style: .cancel,
                 handler: { [weak self] _ in
                     // nothing was opened, so there is nothing to ask about
-                    self?.closeCurrentDocument()
+                    self.map { $0.closeCurrentDocument(goesHome: !$0.openedOverOthers) }
                 }))
         alert.addAction(
             UIAlertAction(
@@ -3445,7 +3457,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let host = presentingViewController
         let documents = documents
 
-        closeCurrentDocument(goesHome: documents.map { $0.documents.count < 2 } ?? true) {
+        closeCurrentDocument(goesHome: !openedOverOthers) {
             (documents?.failureHost ?? host ?? self).presentFailure(outcome)
         }
     }

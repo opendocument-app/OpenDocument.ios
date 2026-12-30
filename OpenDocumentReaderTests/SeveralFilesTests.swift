@@ -714,6 +714,17 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertFalse(try String(contentsOf: store, encoding: .utf8).contains("passwort"))
     }
 
+    func testEditsOfAFileWithAPasswordComeBack() throws {
+        let hidden = try unloadOneWithEdits(from: "test-password", password: "passwort")
+        XCTAssertTrue(hidden.hasUnsavedEdits)
+
+        documents.show(hidden)
+        waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
+
+        XCTAssertNil(documents.presentedViewController)
+        waitForPage(in: front, where: "document.body.textContent.indexOf('Unsaved') >= 0")
+    }
+
     func testOnlyAFewReadersStayLoaded() throws {
         start()
         for name in ["one", "two", "three", "four"] { open(try file(name, "odt")) }
@@ -842,6 +853,8 @@ class SeveralFilesTests: XCTestCase {
         documents.view.layoutIfNeeded()
         pause(0.5)
         XCTAssertEqual(documents.shown.count, 1)
+        // the hidden one has no half any more
+        for document in documents.documents { XCTAssertEqual(document.reader?.pageAreaInsets, .zero) }
     }
 
     /// The room of the page counts, not the one of the window.

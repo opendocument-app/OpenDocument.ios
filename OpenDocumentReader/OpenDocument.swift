@@ -91,7 +91,7 @@ final class OpenDocument {
         reader.view.layoutIfNeeded()
         findFile()
         let document = Document(fileURL: url)
-        if let password { document.password = password }
+        if let password { document.opens(with: password) }
         reader.document = document
         if let kept {
             reader.open(kept, in: document)

@@ -143,6 +143,7 @@ final class DocumentsViewController: UIViewController {
     /// Makes the reader of an unloaded document again.
     private func reload(_ document: OpenDocument) -> DocumentViewController? {
         guard let reader = document.makeReader(in: view.bounds) else { return nil }
+        reader.openedOverOthers = isOnScreen
 
         reader.document?.open { [weak self, weak document, weak reader] success in
             // one that was closed meanwhile is no failure
@@ -150,8 +151,7 @@ final class DocumentsViewController: UIViewController {
 
             document.reader?.letGo()
             self.remove(document)
-            self.showNextOrLeave {}
-            self.failureHost.presentFailure(.broken)
+            self.showNextOrLeave { self.failureHost.presentFailure(.broken) }
         }
 
         return reader
@@ -174,7 +174,7 @@ final class DocumentsViewController: UIViewController {
         guard let front else { return }
 
         if isSideBySide {
-            shown = [front]
+            showOnly(front)
         } else if offersSideBySide, let other = previous {
             if other.reader == nil, reload(other) == nil { return }
             shown = [front, other]
@@ -183,11 +183,22 @@ final class DocumentsViewController: UIViewController {
         show(front)
     }
 
+    private func showOnly(_ document: OpenDocument) {
+        let others = shown.filter { $0 !== document }
+        shown = [document]
+        others.forEach(leave)
+    }
+
+    /// There is one voice for all of them.
+    func stopReadingAloud() {
+        for document in documents { document.reader?.readAloud.stop() }
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
         if isSideBySide, !isWide, let front {
-            shown = [front]
+            showOnly(front)
             changed()
         }
         layOut()
@@ -201,6 +212,8 @@ final class DocumentsViewController: UIViewController {
         for document in documents {
             guard let reader = document.reader, reader.parent === self || document === front else { continue }
             let isShown = shown.contains { $0 === document }
+            // it may have had a half, and the window may be narrower now
+            if !isShown { reader.setPageArea(leading: 0, trailing: 0, top: 0) }
             reader.view.isHidden = !isShown || (frontReader.isPresenting && document !== front)
         }
         if view.subviews.last(where: { !$0.isHidden && $0 !== activeLine && $0 !== divider }) !== frontReader.view {
@@ -291,6 +304,7 @@ final class DocumentsViewController: UIViewController {
             return
         }
 
+        stopReadingAloud()
         dismiss(animated: true) {
             self.remove(document)
             finish(true)
@@ -305,7 +319,7 @@ final class DocumentsViewController: UIViewController {
         document.reader = nil
         if front === document {
             front = shown.first
-            if let next = front?.reader { reader?.handOverBanner(to: next) }
+            if let next = front?.reader ?? (isOnScreen ? previous?.reader : nil) { reader?.handOverBanner(to: next) }
         }
         reader.map(detach)
         changed()
@@ -325,6 +339,13 @@ final class DocumentsViewController: UIViewController {
     }
 
     private func showNextOrLeave(_ then: @escaping () -> Void) {
+        // UIKit drops a dismissal while the readers still come up
+        if isBeingPresented, let coordinator = transitionCoordinator {
+            coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.showNextOrLeave(then) }
+
+            return
+        }
+
         if let next = front ?? previous, isOnScreen {
             show(next)
             then()

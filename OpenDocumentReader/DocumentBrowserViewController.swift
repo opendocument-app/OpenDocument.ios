@@ -320,7 +320,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     /// The trial's start screen once, and its end screen until one of its answers is picked. Over
     /// the browser, or over a document once it has rendered and while it is not edited.
     func showTrialScreenIfDue() {
-        guard Features.withAds, ScreenshotMode.screen == nil, !isOpeningDocument, view.window != nil,
+        guard Features.withAds, ScreenshotMode.screen == nil, !isOpeningDocument,
+            view.window != nil || documents.isOnScreen,
             UIApplication.shared.applicationState != .background
         else { return }
 
@@ -644,9 +645,11 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         Trial.shared.refresh(notifying: false)
 
         let open = OpenDocument(url: documentURL)
-        guard let documentViewController = open.makeReader(in: view.window?.bounds ?? view.bounds),
-            let doc = documentViewController.document
+        let bounds = documents.isOnScreen ? documents.view.bounds : view.window?.bounds ?? view.bounds
+        guard let documentViewController = open.makeReader(in: bounds), let doc = documentViewController.document
         else { return }
+
+        documentViewController.openedOverOthers = documents.isOnScreen
 
         documentViewController.modalPresentationCapturesStatusBarAppearance = true
 

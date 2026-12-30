@@ -51,9 +51,19 @@ class Document: UIDocument {
     }
     public var password: String? {
         didSet {
-            parse()
+            if parsesWithPassword { parse() }
         }
     }
+    private var parsesWithPassword = true
+
+    /// For a document that opens again. The file is read later, once it is known whether unsaved
+    /// changes take its place.
+    func opens(with password: String) {
+        parsesWithPassword = false
+        self.password = password
+        parsesWithPassword = true
+    }
+
     /// Entering an edit turns it on in the page. Leaving renders the file
     /// again, unless ``endEdit(renderingAgain:)`` says not to.
     public var edit = false {
