@@ -84,14 +84,16 @@ final class DocumentTabs: UIView {
         more.frame = CGRect(x: x, y: 0, width: DocumentNumber.size, height: bounds.height)
     }
 
-    /// The band of the kind, the name, the dot, and on the shown one the cross.
+    /// The band of the kind, the name, the dot, and on the shown one or under the pointer the cross.
     private final class TabView: UIControl {
         let cross = UIButton(type: .system)
         private let band = UIView()
         private let label = UILabel()
         private let dot = UIView()
+        private let isShown: Bool
 
         init(_ tab: Tab, isSelected: Bool) {
+            isShown = isSelected
             super.init(frame: .zero)
 
             backgroundColor = isSelected ? .secondarySystemFill : .clear
@@ -113,6 +115,7 @@ final class DocumentTabs: UIView {
             cross.tintColor = .secondaryLabel
             cross.isHidden = !isSelected
             [band, label, dot, cross].forEach(addSubview)
+            addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(hovered(_:))))
 
             isAccessibilityElement = true
             accessibilityLabel = tab.name
@@ -129,6 +132,12 @@ final class DocumentTabs: UIView {
 
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
+        }
+
+        @objc private func hovered(_ gesture: UIHoverGestureRecognizer) {
+            let isOver = gesture.state == .began || gesture.state == .changed
+            cross.isHidden = !isShown && !isOver
+            setNeedsLayout()
         }
 
         override func layoutSubviews() {

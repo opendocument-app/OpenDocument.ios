@@ -196,6 +196,7 @@ extension DocumentViewController {
     /// The unsaved changes cannot be read, and the file is shown without them.
     func documentCouldNotRestore(_ doc: Document) {
         editsWhenShown = false
+        whenEditIsReady = nil
         guard FileStamp(of: doc.fileURL) != nil else {
             giveUp(on: doc, with: .notRestored, code: 0)
 
@@ -212,7 +213,8 @@ extension DocumentViewController {
     }
 
     func documentChangedOutside(_ doc: Document) {
-        doc.pageHoldsEdits(stopping: true) { [weak self, weak doc] holds in
+        // with unsaved edits the edit goes on
+        doc.pageHoldsEdits(stopping: !hasUnsavedEdits) { [weak self, weak doc] holds in
             guard let self, let doc, doc === self.document else { return }
 
             if holds || self.hasUnsavedEdits {

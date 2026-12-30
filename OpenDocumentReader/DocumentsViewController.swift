@@ -297,7 +297,8 @@ final class DocumentsViewController: UIViewController {
     func closed(_ reader: DocumentViewController, goesHome: Bool, then finish: @escaping (_ isHome: Bool) -> Void) {
         guard let document = documents.first(where: { $0.reader === reader }) else { return finish(true) }
 
-        guard goesHome, isOnScreen, presentingViewController != nil else {
+        // one that is not in front, or not any more, takes nobody home
+        guard goesHome, document === front, isOnScreen, presentingViewController != nil else {
             remove(document)
             showNextOrLeave { finish(!self.isOnScreen) }
 

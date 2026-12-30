@@ -104,8 +104,10 @@ final class Checkpoints {
         return all().filter { checkpoint in
             guard let kept = url(of: checkpoint) else { return false }
 
-            return !isHeld(checkpoint.id) && (path == nil || checkpoint.path == path)
-                && FileManager.default.fileExists(atPath: kept.path)
+            return !isHeld(checkpoint.id) && FileManager.default.fileExists(atPath: kept.path)
+                // the file may have another name since
+                && (path == nil || checkpoint.path == path
+                    || checkpoint.locateOriginal().map(ReadingPositions.key(of:)) == path)
         }
     }
 

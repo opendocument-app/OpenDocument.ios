@@ -2366,9 +2366,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc private func passUnlocked(_ notification: Notification) {
         guard viewIfLoaded?.window != nil else { return }
 
-        let purchased = notification.userInfo?["purchased"] as? Bool ?? false
-        AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
-
         hideBannerSlot()
 
         let editing = document?.edit ?? false
@@ -2377,6 +2374,12 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         } else {
             reloadWhileReading()
         }
+
+        // every open document takes it, and one says so
+        guard isInFront else { return }
+
+        let purchased = notification.userInfo?["purchased"] as? Bool ?? false
+        AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
 
         let key: String
         switch (purchased, editing) {

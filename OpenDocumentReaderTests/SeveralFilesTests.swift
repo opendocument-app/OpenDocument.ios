@@ -507,7 +507,8 @@ class SeveralFilesTests: XCTestCase {
         try answer(NSLocalizedString("no", comment: ""))
         waitUntil { self.documents.documents.count == 1 }
 
-        XCTAssertTrue(Checkpoints.shared.all().isEmpty)
+        // removed off the main thread
+        waitUntil { Checkpoints.shared.all().isEmpty }
         XCTAssertEqual(try Data(contentsOf: hidden.url), before)
     }
 
@@ -892,6 +893,156 @@ class SeveralFilesTests: XCTestCase {
             loaded.fulfill()
         }.resume()
         wait(for: [loaded], timeout: 30)
+    }
+
+    // MARK: - a document that is not in front
+
+    func testEditsOfAHiddenReaderStayWhenAnotherOneGoesHome() throws {
+        start()
+        let first = try file("one", "odt")
+        open(first)
+        edit(front, "Unsaved")
+        let reader = front
+        open(try file("two", "pdf"))
+
+        front.returnToDocuments(self)
+        waitUntil { self.browser.presentedViewController == nil && self.documents.documents.count == 1 }
+        documents.pick(documents.documents[0])
+        waitUntil { self.isUp(first) }
+
+        XCTAssertTrue(front === reader)
+        XCTAssertTrue(front.hasUnsavedEdits)
+        XCTAssertTrue(shows("Unsaved", in: front))
+    }
+
+    func testAHiddenDocumentThatBreaksLeavesTheOneInFront() throws {
+        start()
+        let first = try file("one", "odt")
+        open(first)
+        let second = try file("two", "pdf")
+        open(second)
+
+        let done = expectation(description: "written")
+        DispatchQueue.global().async {
+            NSFileCoordinator().coordinate(writingItemAt: first, options: .forReplacing, error: nil) { url in
+                // no format odrcore knows
+                try? Data((0..<2).flatMap { _ in (0...255).map(UInt8.init) }).write(to: url)
+            }
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 30)
+        waitUntil { self.documents.documents.count == 1 }
+        pause(2)
+
+        XCTAssertTrue(isUp(second))
+        XCTAssertTrue(documents.presentedViewController is UIAlertController)
+    }
+
+    /// The pass is said for the document on screen, not for the edit of a hidden one.
+    func testThePassIsSaidForTheDocumentInFront() throws {
+        start()
+        open(try file("one", "odt"))
+        edit(front, "Unsaved")
+        open(try file("two", "pdf"))
+
+        NotificationCenter.default.post(name: Pass.didUnlock, object: nil)
+        waitUntil { self.documents.presentedViewController is UIAlertController }
+        XCTAssertEqual(
+            (documents.presentedViewController as? UIAlertController)?.message,
+            NSLocalizedString("pass_restored", comment: ""))
+        waitUntil { self.documents.presentedViewController == nil }
+    }
+
+    func testAFileTappedTwiceOpensOnce() throws {
+        start()
+        let url = try file("one", "odt")
+        browser.presentDocument(at: url)
+        browser.presentDocument(at: url)
+        waitUntil { self.isUp(url) }
+        pause(1)
+
+        XCTAssertEqual(documents.documents.count, 1)
+    }
+
+    /// The edits stay, and so does the edit.
+    func testTypingGoesOnWhenTheFileChangesUnderRestoredEdits() throws {
+        let hidden = try unloadOneWithEdits()
+        documents.show(hidden)
+        waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
+        _ = try change(hidden.url)
+
+        browser.presentDocument(at: hidden.url)
+        waitUntil { !self.front.noticeBar.isHidden }
+        waitForPage(in: front, where: "odr.editing.isEnabled()")
+        waitForPage(in: front, where: Self.typing("Later"))
+        pause(1)
+
+        XCTAssertTrue(shows("Later", in: front))
+        XCTAssertTrue(shows("Unsaved", in: front))
+    }
+
+    /// The save that waited for the restored edits does not come with a later edit.
+    func testAFailedRestoreForgetsWhatWaitedForIt() throws {
+        let hidden = try unloadOneWithEdits()
+        let kept = try XCTUnwrap(Checkpoints.shared.all().first.flatMap(Checkpoints.shared.url(of:)))
+        try Data((0..<2).flatMap { _ in (0...255).map(UInt8.init) }).write(to: kept)
+
+        documents.show(hidden)
+        var ran = false
+        front.afterRestoring { ran = true }
+        waitUntil { self.front.hasRenderedDocument && !self.front.noticeBar.isHidden }
+        front.toggleEdit(front.editButton)
+        waitUntil { self.front.isEditSessionReady }
+        pause(1)
+
+        XCTAssertFalse(ran)
+    }
+
+    func testChangesAreFoundAfterTheFileWasRenamed() throws {
+        let hidden = try unloadOneWithEdits()
+        let url = hidden.url
+        documents.documents.forEach {
+            $0.reader?.letGo()
+            $0.forget()
+        }
+        _ = try rename(url)
+
+        let next = DocumentsViewController(store: store)
+        XCTAssertEqual(next.documents.map(\.name), ["several-renamed.odt", "several-two.pdf"])
+        XCTAssertEqual(next.documents.map(\.hasUnsavedEdits), [true, false])
+    }
+
+    /// A checkpoint that odrcore did not take whole is not all of the edits.
+    func testAReaderStaysWhenOnlySomeOfItsEditsAreKept() throws {
+        start()
+        let first = try file("one", "odt")
+        open(first)
+        let reader = front
+        edit(reader, "Unsaved")
+        let ask = try XCTUnwrap(reader.autosave?.ask)
+        reader.autosave?.ask = { insisting, then in
+            ask(insisting) { answer in
+                guard case .changes(let payload) = answer else { return then(answer) }
+                then(.changes(Self.addingARefusedOperation(to: payload)))
+            }
+        }
+        open(try file("two", "pdf"))
+        pause(2)
+
+        let hidden = try XCTUnwrap(documents.document(at: first))
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        pause(3)
+
+        XCTAssertTrue(hidden.reader === reader)
+    }
+
+    private static func addingARefusedOperation(to payload: String) -> String {
+        var content = (try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any] ?? [:]
+        content["ops"] =
+            (content["ops"] as? [Any] ?? []) + [["op": "insertText", "id": 99_999_999, "offset": 0, "text": "Refused"]]
+        let data = (try? JSONSerialization.data(withJSONObject: content)) ?? Data()
+
+        return String(decoding: data, as: UTF8.self)
     }
 
     // MARK: - helpers

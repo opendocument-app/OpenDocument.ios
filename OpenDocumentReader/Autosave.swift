@@ -147,7 +147,9 @@ final class Autosave {
 
         keep(leaving: true) { [weak self] in
             guard let self else { return then(nil) }
-            then(self.isDirty || self.checkpoint.file == nil ? nil : self.checkpoint)
+            // told and not recovered: the checkpoint is not all of it
+            let isWhole = !self.isDirty && !self.hasTold && self.checkpoint.file != nil
+            then(isWhole ? self.checkpoint : nil)
         }
     }
 
