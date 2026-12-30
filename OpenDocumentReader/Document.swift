@@ -1,3 +1,4 @@
+import OdrCoreObjC
 import UIKit
 import WebKit
 
@@ -57,7 +58,7 @@ class Document: UIDocument {
     }
     var password: String? {
         didSet {
-            if parsesWithPassword { parse() }
+            if parsesWithPassword { render() }
         }
     }
     private var parsesWithPassword = true
@@ -77,7 +78,7 @@ class Document: UIDocument {
             if edit {
                 notify { $0.documentEditingStarted(self) }
             } else if rendersAgainOnLeave {
-                parse()
+                render()
             } else {
                 notify { $0.documentEditingEnded(self) }
             }
@@ -112,7 +113,7 @@ class Document: UIDocument {
             translation.pageURLs = []
             self.page = page
         }
-        parse()
+        render()
     }
 
     var webview: WKWebView?
@@ -159,7 +160,7 @@ class Document: UIDocument {
         }
 
         DispatchQueue.main.async {
-            self.parse()
+            self.render()
             completionHandler?(true)
         }
     }
@@ -171,13 +172,23 @@ class Document: UIDocument {
         super.close(completionHandler: completionHandler)
     }
 
-    /// Also called when another app changed the file.
-    override func load(fromContents contents: Any, ofType typeName: String?) throws {
-        guard !isClosed else { return }
-        guard !self.pageURLs.isEmpty, edit || restored != nil else { return parse() }
-        guard FileStamp(of: fileURL) != original else { return }
+    /// Reads the file off the main thread, as UIDocument asks for it: to open it, and when another
+    /// app changed it. The document is open once its pages are there.
+    override func read(from url: URL) throws {
+        guard let rendering = DispatchQueue.main.sync(execute: { renderingOfTheFile() }) else { return }
 
-        notify { $0.documentChangedOutside(self) }
+        let rendered = Self.queue.sync { rendering.run() }
+        DispatchQueue.main.sync { finish(rendering, with: rendered) }
+    }
+
+    /// With edits in the page, a file that another app changed is not rendered over them.
+    private func renderingOfTheFile() -> Rendering? {
+        guard !isClosed else { return nil }
+        guard !self.pageURLs.isEmpty, edit || restored != nil else { return startRendering() }
+
+        if FileStamp(of: fileURL) != original { notify { $0.documentChangedOutside(self) } }
+
+        return nil
     }
 
     /// The edits stay, and the file is another one from now on.
@@ -197,12 +208,48 @@ class Document: UIDocument {
     /// Also called when another app renamed the file.
     override func presentedItemDidMove(to newURL: URL) {
         super.presentedItemDidMove(to: newURL)
-        notify { $0.documentMoved(self) }
+        // the system tells it on a thread of its own
+        if Thread.isMainThread {
+            notify { $0.documentMoved(self) }
+        } else {
+            DispatchQueue.main.async { self.notify { $0.documentMoved(self) } }
+        }
     }
 
-    func parse() {
-        notify { $0.documentLoadingStarted(self) }
+    // MARK: - rendering
 
+    /// Files are read one after the other, as each can take most of the memory there is.
+    private static let queue = DispatchQueue(label: "app.opendocument.reader.rendering", qos: .userInitiated)
+
+    /// One reading of the file, with everything it needs from the document.
+    private struct Rendering {
+        let number: Int
+        let file: URL
+        let password: String?
+        let scope: HtmlEditingScope
+        let server: PageServer
+
+        func run() -> Result<CoreWrapper, Error> {
+            Result { try CoreWrapper(opening: file.path, password: password, scope: scope, on: server) }
+        }
+    }
+
+    /// Counts the renderings, because a later one takes the place of one that still runs.
+    private var renderings = 0
+
+    /// Renders the file again in the background.
+    private func render() {
+        let rendering = startRendering()
+        Self.queue.async { [weak self] in
+            let rendered = rendering.run()
+            DispatchQueue.main.async { self?.finish(rendering, with: rendered) }
+        }
+    }
+
+    /// Lets go of the last rendering, and shows that the next one is on its way.
+    private func startRendering() -> Rendering {
+        renderings += 1
+        notify { $0.documentLoadingStarted(self) }
         loadProgress.completedUnitCount = 2
 
         core = nil
@@ -214,42 +261,40 @@ class Document: UIDocument {
         // what was restored knows an older state of the file, which may have changed since
         original = restored == nil ? FileStamp(of: fileURL) : restored?.original
         isChangedOutside = false
-        do {
-            core = try CoreWrapper(
-                opening: (restored.flatMap(Checkpoints.shared.latest(of:)) ?? fileURL).path, password: password,
-                scope: Features.advancedEditing ? .document : .paragraph, on: server)
-        } catch CoreWrapperError.wrongPassword {
-            notify { $0.documentEncrypted(self) }
 
-            return
-        } catch  where restored != nil {
+        return Rendering(
+            number: renderings, file: restored.flatMap(Checkpoints.shared.latest(of:)) ?? fileURL, password: password,
+            scope: Features.advancedEditing ? .document : .paragraph, server: server)
+    }
+
+    private func finish(_ rendering: Rendering, with rendered: Result<CoreWrapper, Error>) {
+        guard rendering.number == renderings, !isClosed else { return }
+
+        switch rendered {
+        case .success(let core):
+            // a damaged one may still open, as plain text
+            if let restored, restored.kind != core.translation.kind { return openWithoutChanges() }
+
+            self.core = core
+            loadProgress.completedUnitCount = loadProgress.totalUnitCount
+            show(core.translation)
+            notify { $0.documentPagesChanged(self) }
+            notify { $0.documentLoadingCompleted(self) }
+        case .failure(CoreWrapperError.wrongPassword):
+            notify { $0.documentEncrypted(self) }
+        case .failure(let error) where restored != nil:
             CrashManager.shared.log(error)
             openWithoutChanges()
-
-            return
-        } catch {
+        case .failure(let error):
             notify { $0.documentLoadingError(self, error: error) }
-
-            return
         }
-
-        guard let translation = core?.translation else { return }
-        // a damaged one may still open, as plain text
-        if let restored, restored.kind != translation.kind { return openWithoutChanges() }
-
-        loadProgress.completedUnitCount = loadProgress.totalUnitCount
-        show(translation)
-
-        notify { $0.documentPagesChanged(self) }
-
-        notify { $0.documentLoadingCompleted(self) }
     }
 
     /// The unsaved changes cannot be read.
     private func openWithoutChanges() {
         restored = nil
         notify { $0.documentCouldNotRestore(self) }
-        if FileStamp(of: fileURL) != nil { parse() }
+        if FileStamp(of: fileURL) != nil { render() }
     }
 
     /// Shows the selected page of `translation`.
@@ -279,21 +324,8 @@ class Document: UIDocument {
         notify { $0.documentUpdateContent(self) }
     }
 
-    /// Deliver UI callbacks on main, synchronously when already there.
-    private func notify(_ body: @escaping (DocumentDelegate) -> Void) {
-        guard !Thread.isMainThread else {
-            if let delegate {
-                body(delegate)
-            }
-
-            return
-        }
-
-        DispatchQueue.main.async {
-            if let delegate = self.delegate {
-                body(delegate)
-            }
-        }
+    private func notify(_ body: (DocumentDelegate) -> Void) {
+        delegate.map(body)
     }
 
     override func handleError(_ error: Error, userInteractionPermitted: Bool) {

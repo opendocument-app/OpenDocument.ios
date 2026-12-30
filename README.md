@@ -64,6 +64,9 @@ HTTP server binds to `127.0.0.1` on a free port, and the web view loads
 only when the web view asks for it. The `<prefix>` changes on every
 translation, because the web view caches by URL.
 
+`Document` does this off the main thread and swaps the new `CoreWrapper` in once
+it is there. What odrcore said about the file is its `Translation`.
+
 If the socket cannot open, the translate fails. There is no file fallback.
 `file:` URLs are used only for formats odrcore does not handle.
 
