@@ -19,7 +19,7 @@ The lane does these steps:
    They are build output and go into Debug builds only.
 2. `fastlane snapshot` builds the `ODR Screenshots` scheme once and launches
    the app once per screen and locale, with `-ODRScreenshot <screen>`. See
-   `OpenDocumentReader/ScreenshotMode.swift`.
+   `OpenDocumentReader/App/ScreenshotMode.swift`.
 3. [storeframe](https://github.com/andiwand/storeframe) puts each capture on a
    device frame with a headline from `fastlane/frames/frames.json`. Install it
    with `python3 -m pip install -r scripts/requirements.txt`.

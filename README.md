@@ -39,6 +39,22 @@ file joins the build on its own:
 | `OpenDocumentReaderTests/` | the test bundle |
 | `configs/full`, `configs/lite` | `Info.plist` and privacy manifest of each app |
 
+The app's sources are sorted by topic:
+
+| folder in `OpenDocumentReader/` | what it holds |
+| --- | --- |
+| `App/` | start, settings, what's new, features of each app |
+| `Browser/` | the file browser and new documents |
+| `OpenDocuments/` | the open documents and their list |
+| `Reader/` | the reader, its bars, the overview and the reading place |
+| `Editing/` | the edit tools, their bar and the signature |
+| `Page/` | the web view and what the app and the page say to each other |
+| `Core/` | the document, odrcore and its page server |
+| `Autosave/` | checkpoints of unsaved changes |
+| `Store/` | the pass, the trial and the offers of Pro |
+| `Views/` | small views and colours used all over |
+| `Logging/` | the local logs |
+
 Rules:
 
 - Only `Ads/` names a type from an ad sdk. `AdSlot` and `AdPrivacy` have a
