@@ -44,11 +44,6 @@ struct HouseAdTurn {
         pausedLeft = nil
     }
 
-    /// A document counts where consent lets a banner be asked for.
-    static func counts(bannerAllowed: Bool) -> Bool {
-        bannerAllowed
-    }
-
     /// Counts a document; true when it starts with the house ad's turn.
     mutating func documentOpened() -> Bool {
         let opened = defaults.integer(forKey: Self.key) + 1

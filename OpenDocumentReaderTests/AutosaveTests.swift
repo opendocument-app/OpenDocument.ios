@@ -294,7 +294,7 @@ class AutosaveTests: XCTestCase {
         typeText()
         waitForACheckpoint()
 
-        controller.webview.perform(NSSelectorFromString("_killWebContentProcess"))
+        endPageProcess(of: controller.webview)
         waitForPage(where: Self.showsTheMarker)
         waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
 

@@ -25,8 +25,6 @@ protocol DocumentDelegate: AnyObject {
 
 enum DocumentError: Error {
     case getHtml
-    /// odrcore accepted the document but could not serve one of its pages.
-    case pageNotServed
 }
 
 class Document: UIDocument {
@@ -111,7 +109,6 @@ class Document: UIDocument {
 
     public var webview: WKWebView?
 
-    public var isOdf = false
     /// Whether the page is a listing of an archive - see `CoreWrapper.isArchive`.
     public var isArchive = false
     /// Whether the menu should offer to edit this one - see `CoreWrapper.isEditable`.
@@ -234,7 +231,6 @@ class Document: UIDocument {
 
         loadProgress.completedUnitCount = 2
 
-        isOdf = false
         isArchive = false
         isEditable = false
         isAnnotatable = false
@@ -283,7 +279,6 @@ class Document: UIDocument {
             return
         }
 
-        isOdf = true
         isArchive = coreWrapper.isArchive
         isEditable = coreWrapper.isEditable
         isAnnotatable = coreWrapper.isAnnotatable

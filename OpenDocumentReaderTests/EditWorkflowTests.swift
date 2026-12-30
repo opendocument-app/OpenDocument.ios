@@ -1827,6 +1827,19 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { overview.pictures?.picture(of: first)?.pngData() != before }
     }
 
+    /// The view of the whole file is told by its kind, because a slide can have its name.
+    func testASlideNamedDocumentHasItsPicture() throws {
+        let url = try copyFixture(named: "test-slide-names", ofType: "odp")
+        try present(url)
+        try putTheWindowOnScreen()
+        let pictures = PagePictures(file: OpenedFile(reading: url, password: nil))
+        window.insertSubview(pictures.webView, at: 0)
+        pictures.render()
+        pictures.want(["0", "1"])
+
+        waitUntil { pictures.picture(of: "0") != nil && pictures.picture(of: "1") != nil }
+    }
+
     /// WebKit takes a picture only of what is in a scene.
     private func putTheWindowOnScreen() throws {
         window.windowScene = try XCTUnwrap(
@@ -2199,6 +2212,25 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(scrolledDown(), 200, accuracy: 20)
     }
 
+    func testThePlaceStaysAfterThePagesProcessDied() throws {
+        documentURL = try copyFixture(named: "test-long", ofType: "odt")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-pagination-body').length > 0")
+        waitForTheHeightToSettle()
+        scrollHalfway()
+        waitUntil { (self.place()?.text ?? 0) > 0 }
+        controller.scrollViewDidEndDecelerating(controller.webview.scrollView)
+        _ = evaluate("window.isOldPage = true")
+        let before = try XCTUnwrap(place()?.text)
+
+        endPageProcess(of: controller.webview)
+        waitForPage(
+            where: "window.odr && !window.isOldPage && document.querySelector('.odr-pagination-shown') !== null")
+        waitForTheHeightToSettle()
+
+        XCTAssertEqual(try XCTUnwrap(place()?.text), before, accuracy: 1000)
+    }
+
     func testAReopenedSpreadsheetOpensAtTheSheetItWasLeftAt() throws {
         documentURL = try copyFixture(ofType: "ods")
         try present(documentURL)
@@ -2390,6 +2422,26 @@ class EditWorkflowTests: XCTestCase {
 
         controller.stopPresenting()
         waitUntil { !self.controller.isPageCovered }
+    }
+
+    func testASlideShowGoesOnAfterThePagesProcessDied() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument(where: "document.querySelectorAll('.odr-page').length > 1")
+        controller.startPresenting()
+        waitForPage(where: "odr.presentation.state() !== null")
+        _ = evaluate("while (odr.presentation.state().slide === 0 && odr.presentation.next()) {}")
+        waitForPage(where: "odr.presentation.state().slide === 1")
+        // the app hears of the slide after the page
+        _ = XCTWaiter.wait(for: [expectation(description: "a moment")], timeout: 0.5)
+
+        endPageProcess(of: controller.webview)
+        waitForPage(where: "window.odr && odr.presentation.state() !== null && odr.presentation.state().slide === 1")
+        XCTAssertTrue(controller.isPresenting)
+        waitUntil { !self.controller.isPageCovered }
+
+        controller.stopPresenting()
+        XCTAssertFalse(controller.barStack.isHidden)
     }
 
     /// A text document reads one page at a time too, apart from the setting for PDFs.

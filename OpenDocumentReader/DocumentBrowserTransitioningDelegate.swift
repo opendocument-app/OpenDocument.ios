@@ -1,10 +1,3 @@
-/*
-See LICENSE folder for this sample’s licensing information.
-
-Abstract:
-A transitioning delegate that animates segues for a document browser.
-*/
-
 import UIKit
 
 class DocumentBrowserTransitioningDelegate: NSObject, UIViewControllerTransitioningDelegate {

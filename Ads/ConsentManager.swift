@@ -1,10 +1,3 @@
-/*
-See LICENSE folder for this sample’s licensing information.
-
-Abstract:
-Gathers advertising consent through Google's User Messaging Platform.
-*/
-
 import AppTrackingTransparency
 import UIKit
 import UserMessagingPlatform

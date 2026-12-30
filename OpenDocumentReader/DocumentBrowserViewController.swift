@@ -1,10 +1,3 @@
-/*
- See LICENSE folder for this sample’s licensing information.
-
- Abstract:
- A document browser view controller subclass that implements methods for creating, opening, and importing documents.
- */
-
 import StoreKit
 import UIKit
 

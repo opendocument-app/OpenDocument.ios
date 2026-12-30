@@ -1,10 +1,3 @@
-/*
-See LICENSE folder for this sample’s licensing information.
-
-Abstract:
-A view controller for displaying and editing documents.
-*/
-
 import PhotosUI
 import StoreKit
 import UIKit
@@ -265,6 +258,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private var positionToRestore: ReadingPosition?
     /// Whether the page is on its way to that place.
     private var isGoingToPlace = false
+    /// The slide on screen while presenting.
+    private var presentedSlide: Int?
 
     /// The signature in use here, which holds for this document even if it is not kept.
     private var signature: [[Double]]?
@@ -298,6 +293,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         pageTabBar.addTarget(self, action: #selector(pageSelected(sender:)), for: .valueChanged)
         webview.navigationDelegate = self
         webview.uiDelegate = self
+        webview.scrollView.delegate = self
         updateHistoryGestures()
 
         searchBar.delegate = self
@@ -1476,6 +1472,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             readAloud.receive(detail)
 
         case "presentationChange":
+            presentedSlide = detail["slide"] as? Int
             slideShowChanged(isRunning: detail["running"] as? Bool ?? false)
 
         case "annotationToolChange":
@@ -3342,6 +3339,21 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
+    /// Loads the page again after its process ended. A dead page cannot say where the reader is, so
+    /// it opens at the place known last.
+    func showPageAgain() {
+        pageDied()
+        guard let document, document.result != nil else { return }
+
+        if isPresenting { coverPage(with: .black) }
+        if isPresenting, let presentedSlide {
+            positionToRestore = ReadingPosition(tab: document.page, place: .init(page: presentedSlide))
+        } else {
+            positionToRestore = ReadingPositions.position(of: document.fileURL)
+        }
+        documentUpdateContent(document)
+    }
+
     /// Prefer WebKit for HTML, iWork and composite archives, with odrcore as fallback.
     private func systemDrawsItBetter(_ doc: Document) -> Bool {
         let ext = doc.fileURL.pathExtension.lowercased()
@@ -3547,6 +3559,22 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// currently needs.
     private func updatePageTabBarHeight() {
         pageTabBarHeight.constant = pageTabBar.isHidden ? 0 : pageTabBar.preferredHeight
+    }
+}
+
+/// Keeps the reader's place whenever a scroll ends, for a page that ends without a word.
+extension DocumentViewController: UIScrollViewDelegate {
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate { rememberPosition() }
+    }
+
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        rememberPosition()
+    }
+
+    func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        rememberPosition()
     }
 }
 

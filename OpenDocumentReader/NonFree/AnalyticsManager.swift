@@ -4,10 +4,8 @@ import os
 // Event and parameter names shared with OpenDocument.droid.
 enum AnalyticsConstants {
     static let paramContentType = "content_type"
-    static let paramContent = "content"
     static let paramItemName = "item_name"
 
-    static let eventSelectContent = "select_content"
     static let eventViewItem = "view_item"
     static let eventSearch = "search"
     static let eventAddToCart = "add_to_cart"
@@ -33,9 +31,5 @@ final class AnalyticsManager {
             .map { "\($0.key)=\($0.value)" }
             .joined(separator: " ")
         logger.info("\(event, privacy: .public) \(described, privacy: .private)")
-    }
-
-    func setCurrentScreen(_ name: String, className: String) {
-        logger.info("screen \(name, privacy: .public) (\(className, privacy: .public))")
     }
 }

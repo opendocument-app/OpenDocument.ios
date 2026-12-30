@@ -84,7 +84,7 @@ final class PagePictures: NSObject, WKNavigationDelegate, WKUIDelegate {
             guard let service = try? Self.service(of: file, applying: operations, light: light) else { return }
 
             // the first view holds the whole file, the ones after it a page each
-            let views = service.views.filter { $0.name != "document" }.map(\.path)
+            let views = service.views.filter { $0.kind != .document }.map(\.path)
             let keys = keys ?? views.indices.map(String.init)
             self?.service = service
             DispatchQueue.main.async {
