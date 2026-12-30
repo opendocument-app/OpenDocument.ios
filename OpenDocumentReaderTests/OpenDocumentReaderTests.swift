@@ -214,6 +214,20 @@ class OpenDocumentReaderTests: XCTestCase {
         XCTAssertNotEqual(first.translation.pageURLs, second.translation.pageURLs)
     }
 
+    /// Another document may render, and go, while this one is read.
+    func testOneDocumentLeavesThePagesOfAnotherAlone() throws {
+        let kept = try CoreWrapper(opening: documentURL.path, password: nil, scope: .document)
+        let page = try XCTUnwrap(kept.translation.pageURLs.first)
+
+        try autoreleasepool {
+            let other = try CoreWrapper(opening: documentURL.path, password: nil, scope: .document)
+            XCTAssertFalse(kept.serves(try XCTUnwrap(other.translation.pageURLs.first)))
+        }
+
+        let (_, response) = try fetch(page)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+    }
+
     func testTheWebViewLoadsAServedPage() throws {
         let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
@@ -420,6 +434,15 @@ class OpenDocumentReaderTests: XCTestCase {
 
         XCTAssertThrowsError(
             try CoreWrapper(opening: notADocument.path, password: nil, scope: .document)
+        ) { error in
+            XCTAssertEqual(error as? CoreWrapperError, .unsupportedFileType)
+        }
+    }
+
+    /// A file that is gone is not one odrcore took and could not show.
+    func testAMissingFileReportsTypedError() {
+        XCTAssertThrowsError(
+            try CoreWrapper(opening: documentURL.path + ".gone.odt", password: nil, scope: .document)
         ) { error in
             XCTAssertEqual(error as? CoreWrapperError, .unsupportedFileType)
         }

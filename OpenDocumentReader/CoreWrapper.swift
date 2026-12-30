@@ -91,7 +91,9 @@ final class CoreWrapper {
     }
 
     private static func decode(_ path: String, password: String?) throws -> (file: DecodedFile, isEncrypted: Bool) {
-        guard try !DecodedFile.listFileTypes(path: path).isEmpty else { throw CoreWrapperError.unsupportedFileType }
+        // it throws where the file cannot be read, and that is not a broken document
+        let fileTypes = (try? DecodedFile.listFileTypes(path: path)) ?? []
+        guard !fileTypes.isEmpty else { throw CoreWrapperError.unsupportedFileType }
 
         var file = try DecodedFile.decode(path: path)
         let isEncrypted = file.isPasswordEncrypted

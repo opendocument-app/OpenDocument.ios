@@ -303,7 +303,7 @@ class Document: UIDocument {
     // MARK: - saving
 
     /// What the save that runs wrote, for when the system has put the file in place.
-    private var written: (edits: Int, marks: String?, file: FileStamp?)?
+    private var written: (core: CoreWrapper, edits: Int, marks: String?, file: FileStamp?)?
     /// Saves that came while another one ran.
     private var waitingSaves: [() -> Void] = []
     private var isSaving = false
@@ -325,11 +325,13 @@ class Document: UIDocument {
         written = nil
         super.save(to: url, for: saveOperation) { success in
             if success, let written = self.written {
-                self.core?.wrote(written.edits)
+                // the file may have been rendered again since
+                written.core.wrote(written.edits)
                 self.savedMarks = written.marks
                 self.original = written.file
                 self.restored = nil
             }
+            self.written = nil
             self.isSaving = false
             completionHandler?(success)
             if !self.waitingSaves.isEmpty { self.waitingSaves.removeFirst()() }
@@ -352,23 +354,25 @@ class Document: UIDocument {
         }
     }
 
-    private func writeEdits(to url: URL) throws -> (edits: Int, marks: String?, file: FileStamp?) {
+    private func writeEdits(to url: URL) throws -> (core: CoreWrapper, edits: Int, marks: String?, file: FileStamp?) {
         writing.lock()
         defer { writing.unlock() }
 
+        // this runs beside the main thread, which may render the file again meanwhile
         guard let core = onMainThread({ core }) else { throw DocumentError.getHtml }
+        let isAnnotatable = core.translation.isAnnotatable
 
-        let payload = try collectEdits()
+        let payload = try collectEdits(with: core.editPayloadScript)
         // the document handle CoreWrapper holds is only valid together with the
         // web view that produced the edits, so the save stays on the main thread
         try onMainThread { try core.apply(payload) }
-        let committed = self.isAnnotatable || commit(payload)
+        let committed = isAnnotatable || commit(payload)
 
         return try onMainThread {
             core.pageCommitted(payload, committed)
             let edits = try core.write(marks: payload, into: url.path)
 
-            return (edits, self.isAnnotatable ? payload : nil, FileStamp(of: url))
+            return (core, edits, isAnnotatable ? payload : nil, FileStamp(of: url))
         }
     }
 
@@ -438,10 +442,9 @@ class Document: UIDocument {
 
     /// Blocks the calling save thread until the web view has handed back the
     /// edits the user made.
-    private func collectEdits() throws -> String {
+    private func collectEdits(with script: String) throws -> String {
         let semaphore = DispatchSemaphore(value: 0)
         var result: Result<String, Error> = .failure(DocumentError.getHtml)
-        let script = editPayloadScript
 
         DispatchQueue.main.async {
             guard let webview = self.webview else {
