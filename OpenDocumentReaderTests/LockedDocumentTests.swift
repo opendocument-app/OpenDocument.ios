@@ -3,36 +3,12 @@ import XCTest
 
 @testable import OpenDocumentReader
 
-class LockedDocumentTests: XCTestCase {
-    private var documentURL: URL!
-    private var window: UIWindow!
-    private var controller: DocumentViewController!
-    private var document: Document!
+class LockedDocumentTests: ReaderTestCase {
 
     override func setUpWithError() throws {
-        documentURL = try copyFixture()
-    }
+        try super.setUpWithError()
 
-    override func tearDown() {
-        window?.isHidden = true
-        window = nil
-        controller = nil
-        document = nil
-    }
-
-    /// Out of the read-only test bundle, and away from the temporary directory
-    /// translating uses for its cache and output.
-    private func copyFixture(_ name: String = "test-encrypted", ofType pathExtension: String = "doc") throws -> URL {
-        let documentsURL = try FileManager.default.url(
-            for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
-
-        let url = documentsURL.appendingPathComponent("locked." + pathExtension)
-        try? FileManager.default.removeItem(at: url)
-
-        let bundlePath = try XCTUnwrap(Bundle(for: Self.self).path(forResource: name, ofType: pathExtension))
-        try FileManager.default.copyItem(at: URL(fileURLWithPath: bundlePath), to: url)
-
-        return url
+        documentURL = try copyFixture(named: "test-encrypted", ofType: "doc")
     }
 
     /// The password of the `test-encrypted` Office files, from `OpenDocument.test/index.csv`.
@@ -81,7 +57,7 @@ class LockedDocumentTests: XCTestCase {
             ("test-password", "odt", odtPassword), ("test-encrypted", "xlsx", fixturePassword),
             ("test-encrypted", "pptx", fixturePassword),
         ] {
-            let url = try copyFixture(name, ofType: pathExtension)
+            let url = try copyFixture(named: name, ofType: pathExtension)
             let before = try Data(contentsOf: url)
             let wrapper = try CoreWrapper(opening: url.path, password: password, editable: true, scope: .document)
             XCTAssertTrue(wrapper.translation.isEditable, pathExtension)
@@ -102,7 +78,7 @@ class LockedDocumentTests: XCTestCase {
 
     /// Typed on the page, saved by the button's own path, and read back with the password.
     func testAnEditOfAPasswordProtectedOdtIsSaved() throws {
-        let url = try copyFixture("test-password", ofType: "odt")
+        let url = try copyFixture(named: "test-password", ofType: "odt")
         try present(url)
         document.password = odtPassword
 
@@ -134,7 +110,7 @@ class LockedDocumentTests: XCTestCase {
 
     /// No format is known to end here today; the answer stays for one that does.
     func testEditOverAFileThatCannotKeepItsPasswordSaysWhy() throws {
-        try present(try copyFixture("test-password", ofType: "odt"))
+        try present(try copyFixture(named: "test-password", ofType: "odt"))
         document.password = odtPassword
 
         let opened = expectation(description: "opened")
@@ -156,61 +132,6 @@ class LockedDocumentTests: XCTestCase {
     /// The password of `test-password.odt`.
     private let odtPassword = "passwort"
 
-    private func waitForAlert() -> UIAlertController? {
-        let deadline = Date().addingTimeInterval(30)
-
-        while Date() < deadline {
-            if let alert = controller.presentedViewController as? UIAlertController { return alert }
-
-            _ = XCTWaiter.wait(for: [expectation(description: "a turn of the run loop")], timeout: 0.1)
-        }
-
-        return nil
-    }
-
     // MARK: - helpers
 
-    private func present(_ url: URL) throws {
-        let storyboard = UIStoryboard(name: "Main", bundle: Bundle(for: DocumentViewController.self))
-        controller = try XCTUnwrap(
-            storyboard.instantiateViewController(withIdentifier: "TextDocumentViewController")
-                as? DocumentViewController)
-
-        document = Document(fileURL: url)
-        controller.document = document
-
-        window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        window.rootViewController = controller
-        window.makeKeyAndVisible()
-
-        controller.view.layoutIfNeeded()
-    }
-
-    private func waitForPage(
-        where condition: String, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        let deadline = Date().addingTimeInterval(60)
-
-        while Date() < deadline {
-            if evaluate(condition) as? Bool == true { return }
-
-            _ = XCTWaiter.wait(for: [expectation(description: "a turn of the run loop")], timeout: 0.1)
-        }
-
-        XCTFail("timed out waiting for \(condition)", file: file, line: line)
-    }
-
-    @discardableResult
-    private func evaluate(_ script: String) -> Any? {
-        let done = expectation(description: "evaluated")
-        var result: Any?
-
-        controller.webview.evaluateJavaScript(script) { value, _ in
-            result = value
-            done.fulfill()
-        }
-        wait(for: [done], timeout: 30)
-
-        return result
-    }
 }

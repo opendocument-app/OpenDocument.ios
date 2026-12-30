@@ -13,25 +13,6 @@ class OpenDocumentReaderTests: XCTestCase {
         documentURL = try copyFixture(ofType: "odt")
     }
 
-    /// Out of the read-only test bundle, and away from the temporary directory
-    /// translating uses for its cache and output.
-    private func copyFixture(ofType pathExtension: String, named name: String = "test") throws -> URL {
-        let documentsURL = try FileManager.default.url(
-            for: .documentDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: false)
-
-        let url = documentsURL.appendingPathComponent(name + "." + pathExtension)
-        try? FileManager.default.removeItem(at: url)
-
-        let bundlePath = try XCTUnwrap(
-            Bundle(for: Self.self).path(forResource: name, ofType: pathExtension))
-        try FileManager.default.copyItem(at: URL(fileURLWithPath: bundlePath), to: url)
-
-        return url
-    }
-
     func testTranslatesDocumentIntoPages() throws {
         let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
@@ -107,7 +88,7 @@ class OpenDocumentReaderTests: XCTestCase {
     /// `wrongPassword` rather than `unsupportedFileType`, because that is what
     /// `Document.parse` turns into the prompt instead of the error page.
     func testEncryptedPdfAsksForItsPassword() throws {
-        let url = try copyFixture(ofType: "pdf", named: "test-encrypted")
+        let url = try copyFixture(named: "test-encrypted", ofType: "pdf")
 
         for password in [nil, "wrong"] {
             XCTAssertThrowsError(
@@ -119,7 +100,7 @@ class OpenDocumentReaderTests: XCTestCase {
     }
 
     func testEncryptedPdfOpensWithItsPassword() throws {
-        let url = try copyFixture(ofType: "pdf", named: "test-encrypted")
+        let url = try copyFixture(named: "test-encrypted", ofType: "pdf")
 
         let wrapper = try CoreWrapper(opening: url.path, password: "secret", editable: false, scope: .document)
 

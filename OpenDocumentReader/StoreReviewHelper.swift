@@ -31,7 +31,7 @@ enum StoreReviewHelper {
         defaults.set(defaults.integer(forKey: key) + 1, forKey: key)
     }
 
-    /// The decision alone, for the tests.
+    /// The decision alone, without asking.
     static func isEarned(
         defaults: UserDefaults = .standard, now: Date = Date(), version: String = currentVersion
     ) -> Bool {

@@ -9,7 +9,6 @@ class SeveralFilesTests: XCTestCase {
     private var window: UIWindow!
     private var files: [URL] = []
 
-    private static let patience: TimeInterval = 240
     private var store: URL!
 
     private var documents: DocumentsViewController { browser.documents }
@@ -104,7 +103,7 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertTrue(front === reader)
         XCTAssertTrue(front.hasUnsavedEdits)
         XCTAssertFalse(front.view.isHidden)
-        waitForPage(in: reader, where: "document.body.textContent.indexOf('Unsaved') >= 0")
+        waitForPage(in: reader.webview, where: "document.body.textContent.indexOf('Unsaved') >= 0")
     }
 
     func testAnOpenFileIsShownAndNotOpenedTwice() throws {
@@ -349,7 +348,7 @@ class SeveralFilesTests: XCTestCase {
 
         documents.show(hidden)
         waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
-        waitForPage(in: front, where: "document.body.textContent.indexOf('Unsaved') >= 0")
+        waitForPage(in: front.webview, where: "document.body.textContent.indexOf('Unsaved') >= 0")
         XCTAssertEqual(try Data(contentsOf: first), before)
     }
 
@@ -721,7 +720,7 @@ class SeveralFilesTests: XCTestCase {
         waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
 
         XCTAssertNil(documents.presentedViewController)
-        waitForPage(in: front, where: "document.body.textContent.indexOf('Unsaved') >= 0")
+        waitForPage(in: front.webview, where: "document.body.textContent.indexOf('Unsaved') >= 0")
     }
 
     func testOnlyAFewReadersStayLoaded() throws {
@@ -944,7 +943,7 @@ class SeveralFilesTests: XCTestCase {
         open(try file("two", "pdf"))
 
         NotificationCenter.default.post(name: Pass.didUnlock, object: nil)
-        waitUntil { Toast.current?.message == NSLocalizedString("pass_restored", comment: "") }
+        waitForTheToast("pass_restored")
     }
 
     func testAFileTappedTwiceOpensOnce() throws {
@@ -967,8 +966,8 @@ class SeveralFilesTests: XCTestCase {
 
         browser.presentDocument(at: hidden.url)
         waitUntil { !self.front.noticeBar.isHidden }
-        waitForPage(in: front, where: "odr.editing.isEnabled()")
-        waitForPage(in: front, where: Self.typing("Later"))
+        waitForPage(in: front.webview, where: "odr.editing.isEnabled()")
+        waitForPage(in: front.webview, where: Self.typing("Later"))
         pause(1)
 
         XCTAssertTrue(shows("Later", in: front))
@@ -1045,7 +1044,7 @@ class SeveralFilesTests: XCTestCase {
         reader.toggleEdit(reader.editButton)
         waitUntil { reader.isEditSessionReady }
         waitForPage(
-            in: reader,
+            in: reader.webview,
             where: Self.typing(text))
         waitUntil { reader.hasUnsavedEdits }
     }
@@ -1063,33 +1062,4 @@ class SeveralFilesTests: XCTestCase {
         """
     }
 
-    private func pause(_ seconds: TimeInterval) {
-        _ = XCTWaiter.wait(for: [expectation(description: "a turn of the run loop")], timeout: seconds)
-    }
-
-    private func waitUntil(file: StaticString = #filePath, line: UInt = #line, _ condition: () -> Bool) {
-        let deadline = Date().addingTimeInterval(Self.patience)
-        while Date() < deadline {
-            if condition() { return }
-            pause(0.1)
-        }
-
-        XCTFail("timed out", file: file, line: line)
-    }
-
-    private func waitForPage(
-        in reader: DocumentViewController, where condition: String, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        waitUntil(file: file, line: line) {
-            let done = self.expectation(description: "evaluated")
-            var result = false
-            reader.webview.evaluateJavaScript(condition) { value, _ in
-                result = value as? Bool == true
-                done.fulfill()
-            }
-            self.wait(for: [done], timeout: Self.patience)
-
-            return result
-        }
-    }
 }

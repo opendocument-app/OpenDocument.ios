@@ -207,15 +207,6 @@ final class SettingsViewController: UITableViewController {
 
         UIApplication.shared.open(url)
     }
-
-    /// For the tests: the rows' titles, by section.
-    var rowTitles: [[String]] {
-        sections.indices.map { section in
-            sections[section].rows.indices.map {
-                tableView(tableView, cellForRowAt: IndexPath(row: $0, section: section)).textLabel?.text ?? ""
-            }
-        }
-    }
 }
 
 /// The ten sizes text documents open at, the one in use checked.
@@ -297,15 +288,6 @@ final class SignatureSettingsViewController: UITableViewController {
         sections = [[kept == nil ? .none : .drawing], Signature.Keeping.allCases.map(Row.keeping), actions]
             .filter { !$0.isEmpty }
         tableView.reloadData()
-    }
-
-    /// For the tests: the rows' titles, by section.
-    var rowTitles: [[String]] {
-        sections.indices.map { section in
-            sections[section].indices.map {
-                tableView(tableView, cellForRowAt: IndexPath(row: $0, section: section)).textLabel?.text ?? ""
-            }
-        }
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int {
