@@ -24,7 +24,7 @@ extension HtmlEditSession {
                 return true
             } catch {
                 // half of it is in, and must not go in a second time
-                let isHalfDone = error.localizedDescription.contains("could not be taken back")
+                let isHalfDone = (error as? ODRError)?.code == .editRollbackFailed
                 guard !operations.isEmpty, !isHalfDone else { throw error }
 
                 CrashManager.shared.log(error)
