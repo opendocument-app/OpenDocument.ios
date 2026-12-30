@@ -142,7 +142,7 @@ extension DocumentViewController {
         else { return }
 
         noticeBar.show(
-            String(format: NSLocalizedString("changes_kept", comment: ""), kept.timeText),
+            kept.keptNotice,
             actions: [
                 (NSLocalizedString("changes_restore", comment: ""), { [weak self] in self?.restore(kept) }),
                 (
@@ -156,7 +156,7 @@ extension DocumentViewController {
     }
 
     private func restore(_ kept: Checkpoint) {
-        // another window may have it open, or have discarded it
+        // the notice may be older than what became of the changes
         guard let document, Checkpoints.shared.left().contains(kept) else { return offerKeptChanges() }
 
         open(kept, in: document)
@@ -222,8 +222,7 @@ extension DocumentViewController {
             if let kept = Checkpoints.shared.kept(autosave.id) {
                 self.open(kept, in: document)
                 self.editsWhenShown = false
-                self.restoredNotice = String(
-                    format: NSLocalizedString("changes_kept", comment: ""), kept.timeText)
+                self.restoredNotice = kept.keptNotice
             } else if self.hasUnsavedEdits {
                 self.restoredNotice = NSLocalizedString("checkpoint_gone", comment: "")
             }

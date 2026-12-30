@@ -61,6 +61,8 @@ final class OverviewViewController: UIViewController {
     var onPick: ((Int) -> Void)?
     var onEdit: ((Edit, Int) -> Void)?
     var onMove: ((Int, Int) -> Void)?
+    /// A page was held to move it, where that is Pro's.
+    var onLocked: (() -> Void)?
     var onUndo: (() -> Void)?
     var onRedo: (() -> Void)?
     var onClose: (() -> Void)?
@@ -312,7 +314,7 @@ final class OverviewViewController: UIViewController {
         case .began:
             guard canChange, let path = collectionView.indexPathForItem(at: point) else { return }
             guard !isLocked else {
-                onMove?(path.item, path.item)
+                onLocked?()
 
                 return
             }

@@ -123,22 +123,12 @@ extension DocumentViewController {
         // every open document takes it, and one says so
         guard isInFront else { return }
 
-        let purchased = notification.userInfo?["purchased"] as? Bool ?? false
-        AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
-
-        let key: String
-        switch (purchased, editing) {
-        case (true, true): key = "pass_unlocked_editing"
-        case (true, false): key = "pass_unlocked"
-        case (false, true): key = "pass_restored_editing"
-        case (false, false): key = "pass_restored"
-        }
+        let unlocked = PassUnlocked(notification)
+        unlocked.report()
 
         // a toast cannot go over the sheet
         PassViewController.close(over: self) { [weak self] in
-            guard let self else { return }
-
-            self.showToast(key, seconds: 2.5)
+            self?.showToast(message: unlocked.message(whileEditing: editing), seconds: 2.5)
         }
     }
 }

@@ -337,11 +337,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     @objc private func passUnlocked(_ notification: Notification) {
         updateBarButtons()
 
-        let purchased = notification.userInfo?["purchased"] as? Bool ?? false
+        let unlocked = PassUnlocked(notification)
         let thanks = { [weak self] in
             let alert = UIAlertController(
-                title: nil, message: NSLocalizedString(purchased ? "pass_unlocked" : "pass_restored", comment: ""),
-                preferredStyle: .alert)
+                title: nil, message: unlocked.message(whileEditing: false), preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default))
 
             self?.present(alert, animated: true)
@@ -351,7 +350,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         if let settings = presentedViewController as? UINavigationController,
             settings.viewControllers.first is SettingsViewController
         {
-            AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
+            unlocked.report()
             settings.dismiss(animated: true, completion: thanks)
 
             return
@@ -359,7 +358,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
         guard PassViewController.canClose(over: self) else { return }
 
-        AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
+        unlocked.report()
 
         PassViewController.close(over: self, then: thanks)
     }

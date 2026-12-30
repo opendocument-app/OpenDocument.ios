@@ -50,6 +50,9 @@ struct Checkpoint: Codable, Equatable {
     /// The time for a message: with the date, unless it is today.
     var timeText: String { Self.text(for: time) }
 
+    /// Says that the changes are still here, and from when.
+    var keptNotice: String { String(format: NSLocalizedString("changes_kept", comment: ""), timeText) }
+
     static func text(for time: Date) -> String {
         DateFormatter.localizedString(
             from: time, dateStyle: Calendar.current.isDateInToday(time) ? .none : .medium, timeStyle: .short)
