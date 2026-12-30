@@ -99,6 +99,24 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         host.present(sheet, animated: true)
     }
 
+    /// Whether nothing but this sheet stands over `host`.
+    static func canClose(over host: UIViewController) -> Bool {
+        host.presentedViewController == nil || host.presentedViewController is PassViewController
+    }
+
+    /// Closes the sheet over `host`, if it is up, and calls `then` once it is gone; never while
+    /// something else is there.
+    static func close(over host: UIViewController, then: @escaping () -> Void) {
+        guard canClose(over: host) else { return }
+        guard let sheet = host.presentedViewController else { return then() }
+
+        if sheet.isBeingDismissed, let transition = sheet.transitionCoordinator {
+            transition.animate(alongsideTransition: nil) { _ in then() }
+        } else {
+            host.dismiss(animated: true, completion: then)
+        }
+    }
+
     /// Whether this is one of the trial's screens, which go if the user turns out to hold Pro.
     var isTrialScreen: Bool {
         switch mode {
@@ -357,11 +375,7 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
 
             switch outcome {
             case .unlocked:
-                // the screen below says thank you, see Pass.didUnlock. A trial screen may be gone
-                // already: the pass answers it
-                if self.presentingViewController != nil, !self.isBeingDismissed {
-                    self.dismiss(animated: true)
-                }
+                self.closeUnlocked()
             case .notNow:
                 break
             case .pending:
@@ -372,6 +386,14 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
             case .unavailable:
                 self.say(NSLocalizedString("pass_unavailable", comment: ""))
             }
+        }
+    }
+
+    /// The screen below closes the sheet and says thank you, see `Pass.didUnlock`. Without news for
+    /// it, the sheet goes by itself.
+    private func closeUnlocked() {
+        if presentingViewController != nil, !isBeingDismissed {
+            dismiss(animated: true)
         }
     }
 
@@ -454,8 +476,7 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
             self.restoreButton.isEnabled = true
 
             if restored {
-                // the screen below says that the purchase is restored, see Pass.didUnlock
-                self.dismiss(animated: true)
+                self.closeUnlocked()
             } else {
                 self.say(NSLocalizedString("pass_nothing_to_restore", comment: ""))
             }

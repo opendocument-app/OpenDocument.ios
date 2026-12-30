@@ -79,10 +79,11 @@ extension DocumentPage {
     // MARK: - what a save takes
 
     func read(_ edits: PageEdits, then: @escaping (Result<String, Error>) -> Void) {
+        let answer = Self.answering(late: .failure(DocumentError.getHtml), then)
         webview.evaluateJavaScript(edits.script) { value, error in
             if let error { CrashManager.shared.log(error) }
 
-            then((value as? String).map(Result.success) ?? .failure(error ?? DocumentError.getHtml))
+            answer((value as? String).map(Result.success) ?? .failure(error ?? DocumentError.getHtml))
         }
     }
 
@@ -94,7 +95,8 @@ extension DocumentPage {
             odr.editing.committed();
             return true;
             """
-        call(script, ["payload": payload, "always": always]) { then($0 ?? false) }
+        let answer = Self.answering(late: false, then)
+        call(script, ["payload": payload, "always": always]) { answer($0 ?? false) }
     }
 
     /// Whether the page has edits other than `saved`. With `stopping`, a page without any takes none

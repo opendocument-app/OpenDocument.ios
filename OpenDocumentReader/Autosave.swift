@@ -36,7 +36,21 @@ final class Autosave {
 
     /// How long the last checkpoint took.
     private(set) var duration: TimeInterval = 0
-    private(set) var isKeeping = false
+    private(set) var isKeeping = false {
+        didSet {
+            guard !isKeeping else { return }
+
+            // once what follows from the end has happened
+            whenKept.forEach { DispatchQueue.main.async(execute: $0) }
+            whenKept = []
+        }
+    }
+    /// What waits for the checkpoint that is being written.
+    private var whenKept: [() -> Void] = []
+
+    deinit {
+        whenKept.forEach { $0() }
+    }
 
     private var isDirty = false
     private var firstChange = Date.distantPast
@@ -136,10 +150,8 @@ final class Autosave {
     func keepForReturn(_ then: @escaping (Checkpoint?) -> Void) {
         // one that is being written may be of an earlier state
         guard !isKeeping else {
-            whenIdle { [weak self] in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    if let self { self.keepForReturn(then) } else { then(nil) }
-                }
+            whenKept.append { [weak self] in
+                if let self { self.keepForReturn(then) } else { then(nil) }
             }
 
             return
