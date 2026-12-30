@@ -161,8 +161,8 @@ class ArchiveDocumentTests: XCTestCase {
         _ = XCTWaiter.wait(for: [expectation(description: "message delivery")], timeout: 0.2)
 
         XCTAssertFalse(controller.canEdit)
-        XCTAssertFalse(controller.saveButton.isEnabled)
-        XCTAssertFalse(controller.undoButton.isEnabled)
+        XCTAssertFalse(controller.bar.saveButton.isEnabled)
+        XCTAssertFalse(controller.bar.undoButton.isEnabled)
     }
 
     /// And when the system cannot draw it after all, the listing takes over

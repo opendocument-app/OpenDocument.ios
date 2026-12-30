@@ -38,8 +38,8 @@ class DocumentTitleTests: XCTestCase {
     func testTheBarShowsTheNameWithoutTheExtension() throws {
         try present("Quarterly report.odt")
 
-        XCTAssertEqual(controller.documentTitleLabel.text, "Quarterly report")
-        XCTAssertTrue(controller.documentTitleLabel.isDescendant(of: controller.toolBar))
+        XCTAssertEqual(controller.bar.titleLabel.text, "Quarterly report")
+        XCTAssertTrue(controller.bar.titleLabel.isDescendant(of: controller.toolBar))
     }
 
     /// The name is what a reader recognises the file by, so a dot in it is part
@@ -47,7 +47,7 @@ class DocumentTitleTests: XCTestCase {
     func testOnlyTheLastDotIsTheExtension() throws {
         try present("Minutes 12.03.odt")
 
-        XCTAssertEqual(controller.documentTitleLabel.text, "Minutes 12.03")
+        XCTAssertEqual(controller.bar.titleLabel.text, "Minutes 12.03")
     }
 
     /// Every button a document can have, as a bar that can edit and search
@@ -84,7 +84,7 @@ class DocumentTitleTests: XCTestCase {
             try present("Quarterly report for the whole board, final revision, with appendices.odt", width: width)
             showEveryButton()
 
-            let label = controller.documentTitleLabel
+            let label = controller.bar.titleLabel
             let name = label.frame
 
             XCTAssertLessThan(name.width, label.text!.size(withAttributes: [.font: label.font!]).width)
@@ -102,10 +102,10 @@ class DocumentTitleTests: XCTestCase {
     func testMoreButtonsLeaveTheNameLessRoom() throws {
         try present("Quarterly report.odt")
 
-        let withTwo = controller.documentTitleLabel.bounds.width
+        let withTwo = controller.bar.titleLabel.bounds.width
 
         showEveryButton()
 
-        XCTAssertLessThan(controller.documentTitleLabel.bounds.width, withTwo)
+        XCTAssertLessThan(controller.bar.titleLabel.bounds.width, withTwo)
     }
 }

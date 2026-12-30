@@ -25,8 +25,8 @@ extension DocumentViewController {
         overview.onPick = { [weak self] index in self?.show(index) }
         overview.onEdit = { [weak self] edit, index in self?.edit(edit, at: index) }
         overview.onMove = { [weak self] from, to in self?.move(from: from, to: to) }
-        overview.onUndo = { [weak self] in self.map { $0.undoTapped($0.undoButton) } }
-        overview.onRedo = { [weak self] in self.map { $0.redoTapped($0.redoButton) } }
+        overview.onUndo = { [weak self] in self.map { $0.undoTapped($0.bar.undoButton) } }
+        overview.onRedo = { [weak self] in self.map { $0.redoTapped($0.bar.redoButton) } }
         self.overview = overview
 
         addChild(overview)
@@ -120,7 +120,7 @@ extension DocumentViewController {
         guard let overview else { return }
 
         overview.offerChanges(offersOverviewChanges, locked: !editToolBar.advancedEditing)
-        overview.setHistory(canUndo: undoButton.isEnabled, canRedo: redoButton.isEnabled)
+        overview.setHistory(canUndo: bar.undoButton.isEnabled, canRedo: bar.redoButton.isEnabled)
 
         guard overview.kind != .sheets else {
             let names = document?.pageNames ?? []

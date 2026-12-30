@@ -29,7 +29,6 @@ extension DocumentViewController {
 
     /// Another document has the bar now. Without a place on screen this one may be stopped.
     func leftFront(isShown: Bool) {
-        if !searchBar.isHidden { searchBar.resignFirstResponder() }
         view.endEditing(true)
         guard !isShown else { return }
 
@@ -60,20 +59,15 @@ extension DocumentViewController {
     // MARK: - the name, the tabs and the number
 
     func setUpOpenDocuments() {
-        toolBar.addSubview(documentTabs)
-        toolBar.addSubview(documentNumber)
-        documentTabs.isHidden = true
-        documentNumber.isHidden = true
-
-        documentTabs.onSelect = { [weak self] index in
+        bar.tabs.onSelect = { [weak self] index in
             guard let documents = self?.documents, documents.documents.indices.contains(index) else { return }
             documents.show(documents.documents[index])
         }
-        documentTabs.onClose = { [weak self] index in
+        bar.tabs.onClose = { [weak self] index in
             guard let documents = self?.documents, documents.documents.indices.contains(index) else { return }
             documents.close(documents.documents[index])
         }
-        for number in [documentNumber, documentTabs.more] {
+        for number in [bar.number, bar.tabs.more] {
             number.addAction(
                 UIAction { [weak self, weak number] _ in self?.documents?.presentList(from: number) },
                 for: .touchUpInside)
@@ -90,32 +84,11 @@ extension DocumentViewController {
         guard let documents else { return }
 
         let open = documents.documents
-        documentNumber.number = open.count
-        documentTabs.show(
+        bar.number.number = open.count
+        bar.tabs.show(
             open.map { DocumentTabs.Tab(name: $0.name, kind: $0.kind, isUnsaved: $0.hasUnsavedEdits) },
             selected: open.firstIndex { $0.reader === self } ?? 0)
         view.setNeedsLayout()
-    }
-
-    /// The number beside the name, or tabs in its place, from the second document on.
-    func layOutOpenDocuments(in room: CGRect) {
-        let isOneOfSeveral = (documents?.documents.count ?? 0) > 1
-        documentTabs.isHidden = !isOneOfSeveral || !isWideWindow || room.width < DocumentNumber.size
-        documentTabs.frame = room
-        documentNumber.isHidden = !isOneOfSeveral || isWideWindow || room.width < DocumentNumber.size
-        guard isOneOfSeveral else { return }
-
-        if isWideWindow {
-            documentTitleLabel.isHidden = true
-        } else if !documentNumber.isHidden {
-            documentTitleLabel.frame = CGRect(
-                x: room.minX, y: room.minY, width: max(0, room.width - DocumentNumber.size), height: room.height)
-            // beside the name, which stands in the middle of its room
-            let name = min(documentTitleLabel.intrinsicContentSize.width, documentTitleLabel.frame.width)
-            let start = documentTitleLabel.isHidden ? room.midX - 22 : documentTitleLabel.frame.midX + name / 2
-            documentNumber.frame = CGRect(
-                x: start, y: room.minY, width: DocumentNumber.size, height: room.height)
-        }
     }
 
     // MARK: - the menu
@@ -129,7 +102,7 @@ extension DocumentViewController {
             ) { [weak documents] _ in documents?.openAnotherFile() }
         ]
         // an edit on a phone leaves the number no room in the bar
-        if documents.documents.count > 1, !isWideWindow, documentNumber.isHidden {
+        if documents.documents.count > 1, !isWideWindow, bar.number.isHidden {
             rows.append(
                 UIAction(
                     title: NSLocalizedString("open_documents", comment: ""),
