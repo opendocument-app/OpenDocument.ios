@@ -10,7 +10,7 @@ extension DocumentViewController {
         if document.isPdf { return .pages }
         if document.isPresentation { return .slides }
 
-        return !isWideWindow && (document.pageNames?.count ?? 0) > 1 ? .sheets : nil
+        return !isWideWindow && document.pageNames.count > 1 ? .sheets : nil
     }
 
     func openOverview() {

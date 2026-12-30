@@ -4,7 +4,6 @@ import XCTest
 @testable import OpenDocumentReader
 
 class LockedDocumentTests: XCTestCase {
-    private let temporaryDirectory = NSTemporaryDirectory()
     private var documentURL: URL!
     private var window: UIWindow!
     private var controller: DocumentViewController!
@@ -42,13 +41,9 @@ class LockedDocumentTests: XCTestCase {
     /// odrcore 7.7.0 decrypts RC4, so a locked legacy Word file asks for its
     /// password like any other locked file.
     func testALockedLegacyFileAsksForItsPassword() throws {
-        let wrapper = CoreWrapper()
-
         for password in [nil, "secret"] {
             XCTAssertThrowsError(
-                try wrapper.translate(
-                    documentURL.path, into: temporaryDirectory, with: password,
-                    editable: false, scope: .document)
+                try CoreWrapper(opening: documentURL.path, password: password, scope: .document)
             ) { error in
                 XCTAssertEqual((error as NSError).code, CoreWrapperError.wrongPassword.rawValue)
             }
@@ -56,13 +51,10 @@ class LockedDocumentTests: XCTestCase {
     }
 
     func testALockedLegacyFileOpensWithItsPassword() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(
+            opening: documentURL.path, password: fixturePassword, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: fixturePassword,
-            editable: false, scope: .document)
-
-        XCTAssertFalse(wrapper.pageURLs.isEmpty)
+        XCTAssertFalse(wrapper.translation.pageURLs.isEmpty)
     }
 
     /// The reader keeps the document and puts the password prompt up.
@@ -91,25 +83,20 @@ class LockedDocumentTests: XCTestCase {
         ] {
             let url = try copyFixture(name, ofType: pathExtension)
             let before = try Data(contentsOf: url)
-            let wrapper = CoreWrapper()
-            try wrapper.translate(
-                url.path, into: temporaryDirectory, with: password, editable: true, scope: .document)
-            XCTAssertTrue(wrapper.isEditable, pathExtension)
-            XCTAssertFalse(wrapper.isLockedByPassword, pathExtension)
+            let wrapper = try CoreWrapper(opening: url.path, password: password, editable: true, scope: .document)
+            XCTAssertTrue(wrapper.translation.isEditable, pathExtension)
+            XCTAssertFalse(wrapper.translation.isLockedByPassword, pathExtension)
 
             try wrapper.save(#"{"version": 3, "ops": []}"#, into: url.path)
             XCTAssertNotEqual(try Data(contentsOf: url), before, pathExtension)
 
-            let reopened = CoreWrapper()
             XCTAssertThrowsError(
-                try reopened.translate(
-                    url.path, into: temporaryDirectory, with: nil, editable: true, scope: .document), pathExtension
+                try CoreWrapper(opening: url.path, password: nil, scope: .document), pathExtension
             ) { error in
                 XCTAssertEqual((error as NSError).code, CoreWrapperError.wrongPassword.rawValue)
             }
-            try reopened.translate(
-                url.path, into: temporaryDirectory, with: password, editable: true, scope: .document)
-            XCTAssertTrue(reopened.isEditable, pathExtension)
+            let reopened = try CoreWrapper(opening: url.path, password: password, scope: .document)
+            XCTAssertTrue(reopened.translation.isEditable, pathExtension)
         }
     }
 
@@ -140,10 +127,8 @@ class LockedDocumentTests: XCTestCase {
         }
         wait(for: [saved], timeout: 60)
 
-        let reopened = CoreWrapper()
-        try reopened.translate(
-            url.path, into: temporaryDirectory, with: odtPassword, editable: false, scope: .document)
-        let html = try String(contentsOf: try XCTUnwrap(reopened.pageURLs.first), encoding: .utf8)
+        let reopened = try CoreWrapper(opening: url.path, password: odtPassword, editable: false, scope: .document)
+        let html = try String(contentsOf: try XCTUnwrap(reopened.translation.pageURLs.first), encoding: .utf8)
         XCTAssertTrue(html.contains("Edited while locked"))
     }
 
@@ -157,7 +142,9 @@ class LockedDocumentTests: XCTestCase {
         wait(for: [opened], timeout: 60)
         waitForPage(where: "document.body.innerText.length > 0")
 
-        document.isLockedByPassword = true
+        var locked = document.translation
+        locked.isLockedByPassword = true
+        document.show(locked)
         controller.canEdit = true
 
         controller.editDocument()

@@ -6,7 +6,6 @@ import XCTest
 /// An archive that is only an archive: odrcore lists what is inside it, and the listing's
 /// links have to lead somewhere.
 class ArchiveDocumentTests: XCTestCase {
-    private let temporaryDirectory = NSTemporaryDirectory()
     private var documentURL: URL!
     private var window: UIWindow!
     private var controller: DocumentViewController!
@@ -40,25 +39,19 @@ class ArchiveDocumentTests: XCTestCase {
 
     /// One page: the listing.
     func testAZipTranslatesIntoItsListing() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        XCTAssertEqual(wrapper.pageNames, ["files"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["files"])
     }
 
     /// A gzipped tar lists its files as a zip does.
     func testATarballTranslatesIntoItsListing() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(
+            opening: try copyFixture(ofType: "tgz").path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            try copyFixture(ofType: "tgz").path, into: temporaryDirectory, with: nil, editable: false,
-            scope: .document)
+        XCTAssertEqual(wrapper.translation.pageNames, ["files"])
 
-        XCTAssertEqual(wrapper.pageNames, ["files"])
-
-        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.translation.pageURLs.first))
         let html = try XCTUnwrap(String(data: data, encoding: .utf8))
 
         for name in ["notes.txt", "holiday/photo.jpg", "holiday/second.jpg"] {
@@ -68,22 +61,16 @@ class ArchiveDocumentTests: XCTestCase {
 
     /// Nothing in a zip is editable, whatever the file inside it is.
     func testAZipIsNotEditable() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
-
-        XCTAssertFalse(wrapper.isEditable)
+        XCTAssertFalse(wrapper.translation.isEditable)
     }
 
     /// The listing names every file in the zip, and its links answer with them.
     func testTheListingOpensWhatIsInside() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        let listingURL = try XCTUnwrap(wrapper.pageURLs.first)
+        let listingURL = try XCTUnwrap(wrapper.translation.pageURLs.first)
         let (data, _) = try fetch(listingURL)
         let html = try XCTUnwrap(String(data: data, encoding: .utf8))
 
@@ -187,7 +174,7 @@ class ArchiveDocumentTests: XCTestCase {
         document.open { _ in opened.fulfill() }
         wait(for: [opened], timeout: 60)
 
-        let shown = try XCTUnwrap(waitForURL { CoreWrapper.isServedURL($0) })
+        let shown = try XCTUnwrap(waitForURL { self.document.serves($0) })
 
         XCTAssertEqual(shown.lastPathComponent, "files.html")
         XCTAssertNil(controller.presentedViewController, "it said the file would not open")
@@ -227,7 +214,7 @@ class ArchiveDocumentTests: XCTestCase {
 
         let reached = try XCTUnwrap(controller.webview.url)
         XCTAssertNotEqual(reached, listingURL)
-        XCTAssertTrue(CoreWrapper.isServedURL(reached), reached.absoluteString)
+        XCTAssertTrue(document.serves(reached), reached.absoluteString)
 
         let settled = Date().addingTimeInterval(30)
         while Date() < settled, !controller.webview.canGoBack {

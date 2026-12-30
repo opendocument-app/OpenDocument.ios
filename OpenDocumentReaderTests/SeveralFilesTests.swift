@@ -492,10 +492,8 @@ class SeveralFilesTests: XCTestCase {
         try answer(NSLocalizedString("yes", comment: ""))
         waitUntil { self.documents.documents.count == 1 }
 
-        let wrapper = CoreWrapper()
-        try wrapper.translate(
-            hidden.url.path, into: NSTemporaryDirectory(), with: nil, editable: false, scope: .document)
-        let page = try String(contentsOf: try XCTUnwrap(wrapper.pageURLs.first), encoding: .utf8)
+        let wrapper = try CoreWrapper(opening: hidden.url.path, password: nil, editable: false, scope: .document)
+        let page = try String(contentsOf: try XCTUnwrap(wrapper.translation.pageURLs.first), encoding: .utf8)
         XCTAssertTrue(page.contains("Unsaved"))
         waitUntil { Checkpoints.shared.all().isEmpty }
     }

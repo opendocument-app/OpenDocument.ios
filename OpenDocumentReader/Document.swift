@@ -27,27 +27,35 @@ enum DocumentError: Error {
     case getHtml
 }
 
+/// An open file: which page is shown, whether it is edited, and how it is saved. What odrcore made of
+/// the file reads as its own - see ``Translation``.
+@dynamicMemberLookup
 class Document: UIDocument {
 
-    public var result: URL?
-    public var pageNames: [String]?
-    public var pageURLs: [URL]?
-    /// See `CoreWrapper.sheetsShareOnePage`.
-    public var sheetsShareOnePage = false
+    /// The address of the page on screen; nil until the file is rendered.
+    private(set) var result: URL?
+    private(set) var translation = Translation()
 
-    public weak var delegate: DocumentDelegate?
-    public var loadProgress = Progress(totalUnitCount: 5)
+    subscript<Value>(dynamicMember member: KeyPath<Translation, Value>) -> Value { translation[keyPath: member] }
 
-    private var coreWrapper = CoreWrapper()
+    weak var delegate: DocumentDelegate?
+    let loadProgress = Progress(totalUnitCount: 5)
 
-    public var page: Int = 0 {
+    /// Nil while the file is not rendered.
+    private var core: CoreWrapper?
+    private let server = PageServer()
+
+    /// Whether `url` is a page of this document, rather than somewhere a link in it leads.
+    func serves(_ url: URL) -> Bool { server.serves(url) }
+
+    var page: Int = 0 {
         didSet {
             // every page already has an address, so turning to one picks a URL
             // rather than translating the file again
             showPage()
         }
     }
-    public var password: String? {
+    var password: String? {
         didSet {
             if parsesWithPassword { parse() }
         }
@@ -64,7 +72,7 @@ class Document: UIDocument {
 
     /// Entering an edit turns it on in the page. Leaving renders the file
     /// again, unless ``endEdit(renderingAgain:)`` says not to.
-    public var edit = false {
+    var edit = false {
         didSet {
             if edit {
                 notify { $0.documentEditingStarted(self) }
@@ -82,7 +90,7 @@ class Document: UIDocument {
     /// The page holds these sheets now, and shows the one at `page`.
     func sheetsChanged(_ names: [String], page: Int) {
         followsPage = true
-        pageNames = names
+        translation.pageNames = names
         self.page = page
         followsPage = false
         notify { $0.documentPagesChanged(self) }
@@ -101,48 +109,22 @@ class Document: UIDocument {
     /// page, and the old render does not load it first.
     func reload(page: Int? = nil) {
         if let page {
-            pageURLs = nil
+            translation.pageURLs = []
             self.page = page
         }
         parse()
     }
 
-    public var webview: WKWebView?
+    var webview: WKWebView?
 
-    /// Whether the page is a listing of an archive - see `CoreWrapper.isArchive`.
-    public var isArchive = false
-    /// Whether the menu should offer to edit this one - see `CoreWrapper.isEditable`.
-    public var isEditable = false
-    /// Whether Edit only says why it does not edit - see `CoreWrapper.isLockedByPassword`.
-    public var isLockedByPassword = false
-    /// Whether this is a pdf that takes marks - see `CoreWrapper.isAnnotatable`.
-    public var isAnnotatable = false
-    /// Whether this is plain text - see `CoreWrapper.isPlainText`.
-    public var isPlainText = false
-    /// See `CoreWrapper.pageSize`; nil where it has none.
-    public var pageSize: CGSize?
-    /// See `CoreWrapper.isPrintablePdf`.
-    public var isPrintablePdf = false
-    /// See `CoreWrapper.hasText`.
-    public var hasText = false
-    /// See `CoreWrapper.isTextDocument`.
-    public var isTextDocument = false
-    /// See `CoreWrapper.isPresentation`.
-    public var isPresentation = false
-    /// See `CoreWrapper.isPdf`.
-    public var isPdf = false
-    /// See `CoreWrapper.isSinglePage`.
-    public var isSinglePage = false
     /// See `CoreWrapper.openedFile`.
-    var openedFile: OpenedFile? { coreWrapper.openedFile }
-    /// See `CoreWrapper.isDrawing`.
-    var isDrawing: Bool { coreWrapper.isDrawing }
+    var openedFile: OpenedFile? { core?.openedFile }
     /// See `CoreWrapper.hasUnwrittenEdits`.
-    var hasUnwrittenEdits: Bool { coreWrapper.hasUnwrittenEdits || restored != nil }
+    var hasUnwrittenEdits: Bool { core?.hasUnwrittenEdits == true || restored != nil }
     /// See `CoreWrapper.hasDroppedEdits`.
-    var hasDroppedEdits: Bool { coreWrapper.hasDroppedEdits }
+    var hasDroppedEdits: Bool { core?.hasDroppedEdits == true }
     /// See `CoreWrapper.servesOldPages`.
-    var servesOldPages: Bool { coreWrapper.servesOldPages }
+    var servesOldPages: Bool { core?.servesOldPages == true }
 
     /// The unsaved changes the document opens with. It then reads from them, and still saves to its
     /// own file.
@@ -162,14 +144,6 @@ class Document: UIDocument {
 
     deinit {
         if let restored { Checkpoints.shared.release(restored.id) }
-    }
-
-    var kind: DocumentKind {
-        if isPdf { return .pdf }
-        if isPresentation { return .presentation }
-        if isTextDocument { return .text }
-
-        return coreWrapper.isSpreadsheet ? .sheet : .other
     }
 
     /// The unsaved changes of a file that is gone open without it.
@@ -200,7 +174,7 @@ class Document: UIDocument {
     /// Also called when another app changed the file.
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
         guard !isClosed else { return }
-        guard pageURLs != nil, edit || restored != nil else { return parse() }
+        guard !self.pageURLs.isEmpty, edit || restored != nil else { return parse() }
         guard FileStamp(of: fileURL) != original else { return }
 
         notify { $0.documentChangedOutside(self) }
@@ -231,22 +205,9 @@ class Document: UIDocument {
 
         loadProgress.completedUnitCount = 2
 
-        isArchive = false
-        isEditable = false
-        isAnnotatable = false
-        isLockedByPassword = false
-        isPlainText = false
-        pageSize = nil
-        isPrintablePdf = false
-        hasText = false
-        isTextDocument = false
-        isPresentation = false
-        isPdf = false
-        isSinglePage = false
-        sheetsShareOnePage = false
+        core = nil
+        translation = Translation()
         result = nil
-        pageURLs = nil
-        pageNames = nil
         notify { $0.documentUpdateContent(self) }
 
         savedMarks = nil
@@ -254,17 +215,10 @@ class Document: UIDocument {
         original = restored == nil ? FileStamp(of: fileURL) : restored?.original
         isChangedOutside = false
         do {
-            try coreWrapper.translate(
-                (restored.flatMap(Checkpoints.shared.latest(of:)) ?? fileURL).path,
-                into: NSTemporaryDirectory(),
-                with: password,
-                editable: true,
-                scope: Features.advancedEditing ? .document : .paragraph
-            )
-        } catch let error as NSError
-            where error.domain == CoreWrapperErrorDomain
-            && error.code == CoreWrapperError.wrongPassword.rawValue
-        {
+            core = try CoreWrapper(
+                opening: (restored.flatMap(Checkpoints.shared.latest(of:)) ?? fileURL).path, password: password,
+                scope: Features.advancedEditing ? .document : .paragraph, on: server)
+        } catch CoreWrapperError.wrongPassword {
             notify { $0.documentEncrypted(self) }
 
             return
@@ -279,30 +233,12 @@ class Document: UIDocument {
             return
         }
 
-        isArchive = coreWrapper.isArchive
-        isEditable = coreWrapper.isEditable
-        isAnnotatable = coreWrapper.isAnnotatable
-        isLockedByPassword = coreWrapper.isLockedByPassword
-        isPlainText = coreWrapper.isPlainText
-        pageSize = coreWrapper.pageSize == .zero ? nil : coreWrapper.pageSize
-        isPrintablePdf = coreWrapper.isPrintablePdf
-        hasText = coreWrapper.hasText
-        isTextDocument = coreWrapper.isTextDocument
-        isPresentation = coreWrapper.isPresentation
-        isPdf = coreWrapper.isPdf
-        isSinglePage = coreWrapper.isSinglePage
-
+        guard let translation = core?.translation else { return }
         // a damaged one may still open, as plain text
-        if let restored, restored.kind != kind { return openWithoutChanges() }
+        if let restored, restored.kind != translation.kind { return openWithoutChanges() }
 
         loadProgress.completedUnitCount = loadProgress.totalUnitCount
-
-        // translate only reports success once it has at least one page
-        pageURLs = coreWrapper.pageURLs
-        pageNames = coreWrapper.pageNames
-        sheetsShareOnePage = coreWrapper.sheetsShareOnePage
-
-        showPage()
+        show(translation)
 
         notify { $0.documentPagesChanged(self) }
 
@@ -316,22 +252,29 @@ class Document: UIDocument {
         if FileStamp(of: fileURL) != nil { parse() }
     }
 
+    /// Shows the selected page of `translation`.
+    func show(_ translation: Translation) {
+        self.translation = translation
+        showPage()
+    }
+
     /// Clamp the selected page after a reload changes the page count.
     private func showPage() {
-        guard let pageURLs, !pageURLs.isEmpty else { return }
+        let pageURLs = self.pageURLs
+        guard !pageURLs.isEmpty else { return }
 
-        let index = min(max(page, 0), (sheetsShareOnePage ? pageNames?.count ?? 1 : pageURLs.count) - 1)
+        let index = min(max(page, 0), (self.sheetsShareOnePage ? self.pageNames.count : pageURLs.count) - 1)
         guard page == index else {
             page = index
             return
         }
 
-        if sheetsShareOnePage, result != nil {
+        if self.sheetsShareOnePage, result != nil {
             if !followsPage { notify { $0.documentSheetChanged(self) } }
 
             return
         }
-        result = pageURLs[sheetsShareOnePage ? 0 : index]
+        result = pageURLs[self.sheetsShareOnePage ? 0 : index]
 
         notify { $0.documentUpdateContent(self) }
     }
@@ -382,7 +325,7 @@ class Document: UIDocument {
         written = nil
         super.save(to: url, for: saveOperation) { success in
             if success, let written = self.written {
-                self.coreWrapper.wrote(written.edits)
+                self.core?.wrote(written.edits)
                 self.savedMarks = written.marks
                 self.original = written.file
                 self.restored = nil
@@ -413,17 +356,19 @@ class Document: UIDocument {
         writing.lock()
         defer { writing.unlock() }
 
+        guard let core = onMainThread({ core }) else { throw DocumentError.getHtml }
+
         let payload = try collectEdits()
         // the document handle CoreWrapper holds is only valid together with the
         // web view that produced the edits, so the save stays on the main thread
-        try onMainThread { try coreWrapper.apply(payload) }
-        let committed = isAnnotatable || commit(payload)
+        try onMainThread { try core.apply(payload) }
+        let committed = self.isAnnotatable || commit(payload)
 
         return try onMainThread {
-            coreWrapper.pageCommitted(payload, committed)
-            let edits = try coreWrapper.write(marks: payload, into: url.path)
+            core.pageCommitted(payload, committed)
+            let edits = try core.write(marks: payload, into: url.path)
 
-            return (edits, isAnnotatable ? payload : nil, FileStamp(of: url))
+            return (edits, self.isAnnotatable ? payload : nil, FileStamp(of: url))
         }
     }
 
@@ -457,7 +402,7 @@ class Document: UIDocument {
     /// Whether the page has edits that the last save did not take. With `stopping`, a page without
     /// any takes none until it is rendered again.
     func pageHoldsEdits(stopping: Bool = false, then: @escaping (Bool) -> Void) {
-        guard let webview, isEditable || isAnnotatable else { return then(false) }
+        guard let webview, self.isEditable || self.isAnnotatable else { return then(false) }
 
         let script = """
             const payload = \(editPayloadScript);
@@ -489,14 +434,14 @@ class Document: UIDocument {
     }
 
     /// What asks the page for its edits.
-    var editPayloadScript: String { coreWrapper.editPayloadScript }
+    var editPayloadScript: String { core?.editPayloadScript ?? "null" }
 
     /// Blocks the calling save thread until the web view has handed back the
     /// edits the user made.
     private func collectEdits() throws -> String {
         let semaphore = DispatchSemaphore(value: 0)
         var result: Result<String, Error> = .failure(DocumentError.getHtml)
-        let script = coreWrapper.editPayloadScript
+        let script = editPayloadScript
 
         DispatchQueue.main.async {
             guard let webview = self.webview else {

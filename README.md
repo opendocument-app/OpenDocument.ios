@@ -93,7 +93,7 @@ Security blocks plain HTTP.
   formulas to compute, is rendered again.
 - The page talks to the app through one `WKScriptMessageHandler`.
 - Back asks about unsaved edits. An incoming file joins the open documents and
-  asks nothing. The page server serves all of them, each under its own address.
+  asks nothing. Each document has a page server of its own.
 
 ## Overview
 
