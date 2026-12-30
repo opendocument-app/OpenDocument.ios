@@ -114,7 +114,7 @@ final class WhatsNewViewController: UIViewController {
         // the screen's name, where no navigation bar says it
         let label = UILabel()
         label.text = title
-        label.font = .preferredFont(forTextStyle: .subheadline).withTraits(.traitBold)
+        label.font = .preferredFont(forTextStyle: .subheadline).bold
         label.textColor = .secondaryLabel
         label.adjustsFontForContentSizeCategory = true
         label.isHidden = onRequest
@@ -129,7 +129,7 @@ final class WhatsNewViewController: UIViewController {
         art.translatesAutoresizingMaskIntoConstraints = false
         artPanel.addSubview(art)
 
-        titleLabel.font = .preferredFont(forTextStyle: .title1).withTraits(.traitBold)
+        titleLabel.font = .preferredFont(forTextStyle: .title1).bold
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 0
         titleLabel.accessibilityTraits = .header
@@ -243,12 +243,5 @@ final class WhatsNewViewController: UIViewController {
     /// For the tests: the page shown, and what its button says.
     var pageState: (index: Int, title: String?, button: String?) {
         (page, titleLabel.text, nextButton.configuration?.title)
-    }
-}
-
-extension UIFont {
-
-    fileprivate func withTraits(_ traits: UIFontDescriptor.SymbolicTraits) -> UIFont {
-        fontDescriptor.withSymbolicTraits(traits).map { UIFont(descriptor: $0, size: 0) } ?? self
     }
 }
