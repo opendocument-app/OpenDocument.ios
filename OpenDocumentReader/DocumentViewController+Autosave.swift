@@ -229,11 +229,7 @@ extension DocumentViewController {
     /// The system ended the page's process, and with it went what the page held. A checkpoint
     /// brings it back.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        guard let document, document.edit else {
-            webView.reload()
-
-            return
-        }
+        guard let document, document.edit else { return showPageAgain() }
 
         pageDied()
         guard let autosave else { return renderAgainInTheEdit() }

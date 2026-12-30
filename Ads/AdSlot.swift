@@ -85,7 +85,8 @@ final class AdSlot: NSObject, BannerViewDelegate {
         ConsentManager.manager.gatherConsentAndTracking(from: viewController) { [weak self] canRequestAds in
             guard let self else { return }
 
-            guard HouseAdTurn.counts(bannerAllowed: canRequestAds) else {
+            // a document counts for the house ad only where a banner may be asked for
+            guard canRequestAds else {
                 self.reportNoAd()
                 return
             }

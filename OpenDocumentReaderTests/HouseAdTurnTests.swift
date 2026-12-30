@@ -61,9 +61,4 @@ final class HouseAdTurnTests: XCTestCase {
         turn.pause()
         XCTAssertNil(turn.resume())
     }
-
-    func testOnlyDocumentsWithABannerAllowedCount() {
-        XCTAssertTrue(HouseAdTurn.counts(bannerAllowed: true))
-        XCTAssertFalse(HouseAdTurn.counts(bannerAllowed: false))
-    }
 }

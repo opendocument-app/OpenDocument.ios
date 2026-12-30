@@ -21,7 +21,13 @@ final class CrashManager {
     }
 
     func log(_ error: Error) {
-        logger.error("\(String(describing: error), privacy: .public) \(self.describedContext(), privacy: .private)")
+        let kind = error as NSError
+        // the whole error may name the file
+        logger.error(
+            """
+            \(kind.domain, privacy: .public) \(kind.code, privacy: .public) \
+            \(String(describing: error), privacy: .private) \(self.describedContext(), privacy: .private)
+            """)
     }
 
     private func describedContext() -> String {

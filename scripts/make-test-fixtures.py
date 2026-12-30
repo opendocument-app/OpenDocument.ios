@@ -202,6 +202,12 @@ def main() -> None:
         "application/vnd.oasis.opendocument.presentation",
         presentation(["Intro", "Outro"]),
     )
+    # "document" is also what odrcore calls the view of the whole file
+    write(
+        tests / "test-slide-names.odp",
+        "application/vnd.oasis.opendocument.presentation",
+        presentation(["document", "Outro"]),
+    )
 
     path = tests / "test.pdf"
     path.write_bytes(pdf(["First", "Second"]))

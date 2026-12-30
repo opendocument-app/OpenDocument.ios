@@ -4,7 +4,7 @@ import OdrCoreObjC
 
 let CoreWrapperErrorDomain = "app.opendocument.CoreWrapperErrorDomain"
 
-@objc enum CoreWrapperError: Int {
+enum CoreWrapperError: Int {
     case unknown = 1
     case wrongPassword = 2
     /// Not something odrcore renders for us — see the guard in `translate`.
@@ -92,55 +92,55 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     }
 }
 
-@objc final class CoreWrapper: NSObject {
+final class CoreWrapper {
     deinit {
         DispatchQueue.global(qos: .utility).async { PageServer.shared.clean() }
     }
 
-    @objc private(set) var pageNames: [String] = []
-    @objc private(set) var pageURLs: [URL] = []
+    private(set) var pageNames: [String] = []
+    private(set) var pageURLs: [URL] = []
 
     /// Whether one page holds all the sheets of a workbook and shows one at a time, which the
     /// sheet tools need. `pageNames` then has a name per sheet, and `pageURLs` the one page.
-    @objc private(set) var sheetsShareOnePage = false
+    private(set) var sheetsShareOnePage = false
 
     /// Whether odrcore saw only a container, so the page is a listing of what is inside it.
-    @objc private(set) var isArchive = false
+    private(set) var isArchive = false
 
     /// Whether `save` has something to apply an edit to. Only a file that said
     /// it takes one is kept, so having it *is* the answer.
-    @objc var isEditable: Bool { lock.withLock { document != nil || textFile != nil } }
+    var isEditable: Bool { lock.withLock { document != nil || textFile != nil } }
 
     /// Whether the file is a pdf that takes marks.
-    @objc var isAnnotatable: Bool { lock.withLock { pdfFile != nil } }
+    var isAnnotatable: Bool { lock.withLock { pdfFile != nil } }
 
     /// Whether the file is a format that edits, but odrcore cannot save it with the password it
     /// opened with, so Edit only says why.
-    @objc private(set) var isLockedByPassword = false
+    private(set) var isLockedByPassword = false
 
     /// Whether the file is plain text, which takes typing but no formatting.
-    @objc var isPlainText: Bool { lock.withLock { textFile != nil } }
+    var isPlainText: Bool { lock.withLock { textFile != nil } }
     /// The size of the first page, in points; zero where it has none.
-    @objc private(set) var pageSize: CGSize = .zero
+    private(set) var pageSize: CGSize = .zero
     /// Whether the file is a pdf the print system can read as it is.
-    @objc private(set) var isPrintablePdf = false
+    private(set) var isPrintablePdf = false
     /// Whether the file has text to read aloud, which an image has not.
-    @objc private(set) var hasText = false
+    private(set) var hasText = false
     /// Whether the file is a text document: page borders and the text size change how it reads.
-    @objc private(set) var isTextDocument = false
+    private(set) var isTextDocument = false
     /// Whether the file is a workbook, or a csv.
-    @objc private(set) var isSpreadsheet = false
+    private(set) var isSpreadsheet = false
     /// Whether the file is a presentation.
-    @objc private(set) var isPresentation = false
+    private(set) var isPresentation = false
     /// Whether the file is a drawing.
     private(set) var isDrawing = false
     /// Whether the file is a pdf.
-    @objc private(set) var isPdf = false
+    private(set) var isPdf = false
     /// Whether the pages show one at a time - see `ReadingSettings.pdfPageByPage`.
-    @objc private(set) var isSinglePage = false
+    private(set) var isSinglePage = false
     /// Whether the open document has edits that no save wrote, or the file has some that the page
     /// can still undo.
-    @objc var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits || pageRepeatsEdits }
+    var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits || pageRepeatsEdits }
     /// How many times it took edits, and how many of those are in the file.
     private var appliedEdits = 0
     private var writtenEdits = 0
@@ -149,7 +149,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     /// Whether the pages come from an older state than `document`.
     private(set) var servesOldPages = false
     /// Whether odrcore refused edits that the page still shows, which are in no save.
-    @objc private(set) var hasDroppedEdits = false
+    private(set) var hasDroppedEdits = false
 
     private var document: OdrCoreObjC.Document?
     /// What `document` opened with, and every save encrypts it with; nil for a file without one.
@@ -189,12 +189,12 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
     }
 
     /// The name the web view's message handler is added under.
-    @objc static let pageMessageName = "odr"
+    static let pageMessageName = "odr"
 
     /// The function the page calls with each message, as a path from `window`.
     private static let hostMessageHandler = "webkit.messageHandlers.\(pageMessageName).postMessage"
 
-    @objc func translate(
+    func translate(
         _ inputPath: String,
         into outputPath: String,
         with password: String?,
@@ -413,7 +413,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
     /// The script the page hands its edits back through: the editor's log for
     /// a document or a text file, the marks for a pdf.
-    @objc var editPayloadScript: String {
+    var editPayloadScript: String {
         isAnnotatable ? "odr.annotation.getAnnotations()" : "odr.editing.getOperations()"
     }
 
@@ -544,9 +544,11 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
         var isComplete = true
         for (name, operation) in zip(names, operations) {
-            let single = try JSONSerialization.data(withJSONObject: ["version": 3, "ops": [operation]])
+            var single = content ?? [:]
+            single["ops"] = [operation]
+            let payload = try JSONSerialization.data(withJSONObject: single)
             do {
-                _ = try session.apply(String(decoding: single, as: UTF8.self))
+                _ = try session.apply(String(decoding: payload, as: UTF8.self))
             } catch {
                 CrashManager.shared.log(error)
                 isComplete = false
@@ -593,7 +595,7 @@ private func selectViews(_ views: [HtmlView], perSheet: Bool) -> [HtmlView] {
 
     /// Whether odrcore is serving this URL, rather than it being somewhere a
     /// link in the document leads.
-    @objc static func isServedURL(_ url: URL) -> Bool {
+    static func isServedURL(_ url: URL) -> Bool {
         let port = PageServer.shared.port
 
         return port != 0 && url.scheme == "http" && url.host == "127.0.0.1"
