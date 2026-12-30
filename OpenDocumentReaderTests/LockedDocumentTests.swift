@@ -149,8 +149,7 @@ class LockedDocumentTests: XCTestCase {
 
         controller.editDocument()
 
-        let toast = try XCTUnwrap(waitForAlert())
-        XCTAssertEqual(toast.message, NSLocalizedString("edit_refused_encrypted", comment: ""))
+        XCTAssertEqual(Toast.current?.message, NSLocalizedString("edit_refused_encrypted", comment: ""))
         XCTAssertFalse(document.edit)
     }
 

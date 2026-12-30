@@ -944,11 +944,7 @@ class SeveralFilesTests: XCTestCase {
         open(try file("two", "pdf"))
 
         NotificationCenter.default.post(name: Pass.didUnlock, object: nil)
-        waitUntil { self.documents.presentedViewController is UIAlertController }
-        XCTAssertEqual(
-            (documents.presentedViewController as? UIAlertController)?.message,
-            NSLocalizedString("pass_restored", comment: ""))
-        waitUntil { self.documents.presentedViewController == nil }
+        waitUntil { Toast.current?.message == NSLocalizedString("pass_restored", comment: "") }
     }
 
     func testAFileTappedTwiceOpensOnce() throws {

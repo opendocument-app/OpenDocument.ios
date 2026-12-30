@@ -95,29 +95,23 @@ extension DocumentViewController {
     }
 
     func saySaved(_ success: Bool, completion: ((Bool) -> Void)?) {
-        let message: String
-        let color: UIColor
-        var seconds = 1.5
         if success, document?.hasDroppedEdits == true {
-            self.receivedAsCopy = false
-            message = NSLocalizedString("edits_dropped", comment: "")
-            color = .orange
-            seconds = 4
-        } else if success, self.receivedAsCopy {
-            self.receivedAsCopy = false
-            message = NSLocalizedString("toast_edit_status_saved_copy", comment: "")
-            color = .green
-            seconds = 4
+            showToast(message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, kind: .warning)
+        } else if success, receivedAsCopy {
+            showToast(
+                message: NSLocalizedString("toast_edit_status_saved_copy", comment: ""), seconds: 4, kind: .success)
         } else if success {
-            message = NSLocalizedString("toast_edit_status_saved", comment: "")
-            color = .green
+            showToast(
+                message: NSLocalizedString("toast_edit_status_saved", comment: ""), seconds: 1.5, kind: .success)
         } else {
-            message = NSLocalizedString("toast_error_save_failed", comment: "")
-            color = .red
+            sayNotSaved()
         }
+        if success { receivedAsCopy = false }
 
-        self.showToast(message: message, seconds: seconds, color: color) {
-            completion?(success)
-        }
+        completion?(success)
+    }
+
+    func sayNotSaved() {
+        showToast(message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 3, kind: .failure)
     }
 }
