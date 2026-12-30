@@ -1,11 +1,10 @@
-import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
 // taken from: https://developer.apple.com/documentation/uikit/view_controllers/building_a_document_browser-based_app
 class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDelegate, WKUIDelegate,
-    WKScriptMessageHandler, UIColorPickerViewControllerDelegate, PHPickerViewControllerDelegate
+    WKScriptMessageHandler, EditToolsHost
 {
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
@@ -98,7 +97,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
     }
 
     /// The strip of tools under the bar while a document is edited.
-    let editToolBar = EditToolBar()
+    let tools = EditTools()
+    var editToolBar: EditToolBar { tools.bar }
 
     /// New, move and delete, at the end of the sheet tabs while a workbook is edited.
     let sheetTools = SheetTools()
@@ -148,16 +148,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
 
     /// The hint at What's new while it is up.
     private(set) weak var whatsNewHint: WhatsNewHint?
-
-    /// Whether the selection shows a highlight, or in a sheet a fill, as the
-    /// page last said.
-    private var selectionHasHighlight = false
-
-    /// The text colour of the selection as the page last said, nil where the runs disagree.
-    private var selectionColor: String?
-
-    /// Which tool the system colour picker was opened for.
-    private var colorPickerTool: EditToolBar.Tool?
 
     /// Whether the Pro offer was shown during this edit, so it shows once.
     private var hasOfferedProForThisEdit = false
@@ -214,14 +204,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
     /// The slide on screen while presenting.
     private var presentedSlide: Int?
 
-    /// The signature in use here, which holds for this document even if it is not kept.
-    private var signature: [[Double]]?
-
     public var document: Document? {
         didSet {
             document?.delegate = self
             if document !== oldValue {
-                signature = nil
+                tools.signature = nil
             }
 
             // set before the document opens, so its first render is at the reader's place
@@ -1085,13 +1072,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
 
     /// Under the bar and above the progress line, so it reads as part of the bar.
     private func setUpEditToolBar() {
-        editToolBar.layout = nil
-        editToolBar.advancedEditing = Features.advancedEditing
-        editToolBar.trialDays = Trial.shared.daysLeft
-        editToolBar.onTap = { [weak self] tool in self?.editToolTapped(tool) }
-        editToolBar.onBadgeTap = { [weak self] in self?.proBadgeTapped() }
-        editToolBar.onChoice = { [weak self] tool, choice in self?.editToolChose(tool, choice) }
-        editToolBar.onPalette = { [weak self] tool, source in self?.toolHeld(tool, from: source) }
+        tools.host = self
         editToolBar.onUndo = { [weak self] in
             guard let self else { return }
             self.undoTapped(self.bar.undoButton)
@@ -1134,10 +1115,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         case .readAloud(let block): readAloud.receive(block)
         case .presenting(let slide): slideShowChanged(slide: slide)
         // a signature disarms itself once it is placed
-        case .markerArmed(let marker): showArmedMarker(marker)
+        case .markerArmed(let marker): tools.showArmedMarker(marker)
         case .editRefused(let reason, let inSheet): editRefused(reason: reason, inSheet: inSheet)
-        case .selectionChanged(let selection): show(selection)
-        case .caretMoved: findTable()
+        case .selectionChanged(let selection): tools.show(selection)
+        case .caretMoved: tools.findTable()
         }
     }
 
@@ -1173,55 +1154,27 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
             // the free app computes totals on Save; Pro keeps them live
             let key = Features.advancedEditing ? "edit_cells_stale" : "edit_cells_stale_lite"
             let message = String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), count)
-            showToast(controller: self, message: message, seconds: 3)
+            showToast(message: message, seconds: 3)
         }
         staleCells = count
-    }
-
-    /// Puts what the selection shows on the tools. The bar of a highlight or a fill follows it; the
-    /// text colour's bar keeps the colour a tap applies.
-    private func show(_ selection: PageSelection) {
-        for tool in [
-            EditToolBar.Tool.bold, .italic, .underline, .strikethrough, .raised, .lowered, .bullets, .numbering,
-        ] {
-            editToolBar.setPressed(tool, selection.styles.contains(tool))
-        }
-        // a cell has a fill where text has a highlight, and a strip shows one of the two tools
-        selectionHasHighlight = selection.paint != nil
-        editToolBar.setPressed(.highlight, selectionHasHighlight)
-        editToolBar.setPressed(.fill, selectionHasHighlight)
-        if let paint = selection.paint {
-            setHighlightColor(UIColor(hex: paint))
-        }
-        selectionColor = selection.color
-        editToolBar.setFontSize(selection.size)
-        editToolBar.setAlignment(selection.alignment)
-        editToolBar.setListLevel(selection.listLevel)
-        editToolBar.setList(style: selection.listStyle, restarts: selection.restartsNumbering)
-        editToolBar.setFont(selection.font)
     }
 
     /// Turns the mode on in the page already on screen and shows its tools. A
     /// plain text file takes no formatting, so it gets no strip. A csv states
     /// that its cells take no style, so it gets only the row and column tools.
     private func beginEditSession() {
-        // the count as it is now, before the layout builds the strip
-        editToolBar.trialDays = Trial.shared.daysLeft
+        tools.begin()
         hasOfferedProForThisEdit = false
         hasUnsavedEdits = document?.hasUnwrittenEdits == true
         startAutosave()
         sayWhatIsUnsaved()
         staleCells = 0
-        selectionHasHighlight = false
-        selectionColor = nil
         isEditSessionReady = false
         setHistory(.init())
-        showArmedPen(nil)
-        showArmedMarker(nil)
 
         if document?.isAnnotatable == true {
             showTools(.pdf)
-            showToast(controller: self, message: NSLocalizedString("mark_hint", comment: ""), seconds: 2)
+            showToast("mark_hint", seconds: 2)
             editSessionReady()
 
             return
@@ -1232,8 +1185,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
 
             let abilities = capabilities.abilities
             self.editToolBar.abilities = abilities
-            self.showTools(self.editLayout(for: capabilities))
-            self.findTable()
+            self.showTools(self.tools.layout(for: capabilities))
+            self.tools.findTable()
             // Lite's scope takes no sheet tools, which then offer Pro
             self.sheetTools.isLocked = !self.editToolBar.advancedEditing
             self.takesSheets =
@@ -1277,16 +1230,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
 
     /// A new sheet behind the one shown, or that one moved or gone. Undo takes it back.
     private func editSheet(_ edit: SheetTools.Edit) {
-        guard editToolBar.advancedEditing else {
-            if Features.advancedEditing {
-                showUnlockedEditing()
-            } else {
-                offerPro(.sheet)
-            }
-
-            return
-        }
-        guard let document else { return }
+        guard unlocks(.sheet), let document else { return }
 
         AnalyticsManager.shared.report("edit_sheet_\(edit)")
 
@@ -1297,28 +1241,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         case .right: page.change(.moveSheet(from: sheet, to: sheet + 1))
         case .delete: page.change(.removeSheet(sheet))
         }
-    }
-
-    /// The table's tools come and go with the caret.
-    private func findTable() {
-        guard editToolBar.layout == .text else { return }
-
-        page.findTable { [weak self] isInTable in
-            guard let self, self.editToolBar.layout == .text else { return }
-
-            self.editToolBar.isInTable = isInTable
-        }
-    }
-
-    /// The tools for what the page takes. Markdown keeps bold, but no colour.
-    private func editLayout(for capabilities: DocumentPage.Capabilities) -> EditToolBar.Layout? {
-        let formats = capabilities.abilities.formats
-        if document?.isPlainText == true { return nil }
-        if capabilities.hasSheets { return formats.isEmpty ? .values : .sheet }
-        if document?.isPresentation == true { return .presentation }
-        if document?.isDrawing == true { return .drawing }
-
-        return formats.contains("color") ? .text : .markdown
     }
 
     /// Whether the current page's editing tools are ready.
@@ -1347,206 +1269,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         }
     }
 
-    /// The gate is on the tool, not the mode: what Lite does not sell offers
-    /// Pro, and the highlighter beside it works in every edition.
-    private func editToolTapped(_ tool: EditToolBar.Tool) {
-        if !tool.isFree, !editToolBar.advancedEditing {
-            // bought during this edit: the tools unlock once the page is rendered again
-            if Features.advancedEditing {
-                showUnlockedEditing()
-            } else {
-                offerPro(bar.state.canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
-            }
-
-            return
-        }
-
-        switch tool {
-        case .bold, .italic, .underline, .strikethrough, .raised, .lowered, .bullets, .numbering:
-            page.toggle(tool)
-        case .textColor:
-            // where the colour would show no change, the tap opens the palette: before one is
-            // picked, as the bar starts near black, and on text that has it
-            let hex = editToolBar.color(of: .textColor).hexString
-            if !editToolBar.hasPickedColor(of: .textColor) || hex == selectionColor {
-                editToolBar.openPalette(.textColor)
-            } else {
-                page.format([.color: hex])
-            }
-        case .highlight, .fill:
-            // off where the selection shows one, else on in the current colour
-            page.format([paint(of: tool): selectionHasHighlight ? nil : editToolBar.color(of: tool).hexString])
-        case .markHighlight, .markUnderline, .markStrikeOut, .markSquiggly, .markDraw, .markErase:
-            pressMarker(tool, recolor: false)
-        case .outdent, .indent:
-            page.shiftIndent(out: tool == .outdent)
-        case .restart:
-            page.format([.listStart: editToolBar.restartsNumbering == true ? nil : 1])
-        case .draw, .erase:
-            pressPen(tool)
-        case .picture:
-            // a slide and a drawing take one without a caret
-            if document?.isPresentation == true || document?.isDrawing == true {
-                pickPicture()
-            } else {
-                atTheCaret { [weak self] in self?.pickPicture() }
-            }
-        case .comment:
-            atTheCaret { [weak self] in self?.askForComment() }
-        case .pages, .slideOverview:
-            openOverview()
-        case .sign:
-            pressSignature()
-        default:
-            break
-        }
-    }
-
-    /// The capsule in front of the Pro tools: during the trial the counter, which leads to the pass;
-    /// after it the gate, as a dimmed tool does.
-    private func proBadgeTapped() {
-        if Trial.shared.daysLeft != nil {
-            offerPass(nil)
-
-            return
-        }
-
-        if Features.advancedEditing {
-            showUnlockedEditing()
-        } else {
-            offerPro(bar.state.canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
-        }
-    }
-
-    /// The colour behind the text: a cell has a fill, and text has a highlight.
-    private func paint(of tool: EditToolBar.Tool) -> DocumentPage.Format {
-        tool == .fill ? .fill : .highlight
-    }
-
-    /// The colour the highlight button turns on; the selection's own where it has one. In a sheet
-    /// the fill button takes its place, and this colour.
-    private func setHighlightColor(_ color: UIColor) {
-        editToolBar.setColor(.highlight, color)
-        editToolBar.setColor(.fill, color)
-    }
-
-    /// What a tool holds besides its tap.
-    private func toolHeld(_ tool: EditToolBar.Tool, from source: UIView) {
-        if tool == .sign {
-            drawSignature()
-        } else {
-            showPalette(for: tool, from: source)
-        }
-    }
-
-    /// The palette from the colour tool that was held. The page's own colours join once it has
-    /// listed them.
-    private func showPalette(for tool: EditToolBar.Tool, from source: UIView) {
-        guard presentedViewController == nil else { return }
-
-        let palette = ColorPalette(title: tool.label, noneLabel: tool.noneLabel) { [weak self] choice in
-            self?.editToolChose(tool, choice)
-        }
-        palette.popoverPresentationController?.sourceView = source
-        palette.popoverPresentationController?.sourceRect = source.bounds
-        present(palette, animated: true)
-
-        page.readColors { [weak palette] in palette?.showPageColors($0) }
-    }
-
-    /// A tap on a marker, or a new colour for it (`recolor`).
-    private func pressMarker(_ tool: EditToolBar.Tool, recolor: Bool) {
-        page.pressMarker(tool, color: editToolBar.color(of: tool), recolor: recolor) { [weak self] in
-            self?.showArmedMarker($0)
-        }
-    }
-
-    /// Arms the pen or the eraser of a document, or puts it down where it is armed.
-    private func pressPen(_ tool: EditToolBar.Tool, keepsArmed: Bool = false) {
-        page.pressPen(tool, color: editToolBar.color(of: .draw), keepsArmed: keepsArmed) { [weak self] in
-            self?.showArmedPen($0)
-        }
-    }
-
-    private func showArmedPen(_ armed: String?) {
-        for tool in [EditToolBar.Tool.draw, .erase] {
-            editToolBar.setPressed(tool, tool.pageName == armed)
-        }
-    }
-
-    private func showArmedMarker(_ armed: String?) {
-        for tool in EditToolBar.Layout.marks {
-            editToolBar.setPressed(tool, tool.pageName != nil && tool.pageName == armed)
-        }
-    }
-
-    private func editToolChose(_ tool: EditToolBar.Tool, _ choice: EditToolBar.Choice) {
-        switch (tool, choice) {
-        case (.fontSize, .size(let size)):
-            page.format([.size: "\(size)pt"])
-        case (.textColor, .color(let hex?)):
-            editToolBar.setColor(.textColor, UIColor(hex: hex))
-            page.format([.color: hex])
-        case (.font, .font(let name)):
-            page.format([.font: name])
-        case (.listStyle, .listStyle(let style)):
-            // outside a list of its kind, the style starts one
-            let isBullet = style.format == nil
-            var formats: [DocumentPage.Format: Any?] = [.listLabel: style.label]
-            if !editToolBar.isPressed(isBullet ? .bullets : .numbering) {
-                formats[.list] = isBullet ? "unordered" : "ordered"
-            }
-            page.format(formats)
-        case (.draw, .color(let hex?)):
-            editToolBar.setColor(.draw, UIColor(hex: hex))
-            pressPen(.draw, keepsArmed: true)
-        case (.align, .align(let alignment)):
-            page.format([.align: alignment.rawValue])
-        case (.highlight, .color(let hex)), (.fill, .color(let hex)):
-            // a colour becomes the one the button turns on; none takes it off
-            if let hex {
-                setHighlightColor(UIColor(hex: hex))
-            }
-            page.format([paint(of: tool): hex])
-        case (.markHighlight, .color(let hex)), (.markUnderline, .color(let hex)),
-            (.markStrikeOut, .color(let hex)), (.markSquiggly, .color(let hex)), (.markDraw, .color(let hex)):
-            if let hex {
-                editToolBar.setColor(tool, UIColor(hex: hex))
-            }
-            pressMarker(tool, recolor: true)
-        case (_, .structure(let structure)):
-            if editToolBar.layout == .text { page.changeTable(structure) } else { page.changeSheet(structure) }
-        case (_, .table(.add)):
-            atTheCaret { [weak self] in self?.page.insertTable() }
-        case (_, .table(.delete)):
-            page.removeTable()
-        case (_, .slide(let edit)):
-            editSlide(edit)
-        case (_, .customColor):
-            colorPickerTool = tool
-
-            let picker = UIColorPickerViewController()
-            picker.delegate = self
-            picker.supportsAlpha = false
-            picker.selectedColor = editToolBar.color(of: tool)
-            present(picker, animated: true)
-        default:
-            break
-        }
-    }
-
-    func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController) {
-        guard let tool = colorPickerTool else { return }
-        colorPickerTool = nil
-
-        let hex = viewController.selectedColor.hexString
-        ColorPalette.remember(hex)
-        editToolChose(tool, .color(hex))
-    }
-
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in
     /// a sheet that edit is a typed formula.
-    private func editRefused(reason: String, inSheet: Bool) {
+    func editRefused(reason: String, inSheet: Bool) {
         overviewTarget = nil
 
         if reason == "outOfScope", Features.advancedEditing, renderWhenEditEnds {
@@ -1559,7 +1284,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
             guard !hasOfferedProForThisEdit else { return }
             hasOfferedProForThisEdit = true
 
-            offerPro(inSheet ? .sheet : textFeature)
+            offerPro(inSheet ? .sheet : document?.isPresentation == true ? .slides : .formatting)
 
             return
         }
@@ -1584,29 +1309,25 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
 
         // the cut sheet is said once, as the edit starts, so it stays longer
         let seconds: Double = reason == "sheetCut" ? 3 : 1.5
-        showToast(controller: self, message: NSLocalizedString(key, comment: ""), seconds: seconds)
+        showToast(key, seconds: seconds)
     }
 
-    /// What Pro adds, as the reader runs into it.
-    /// The names that OpenDocument.droid reports the same gate under.
-    enum ProFeature {
-        case formatting
-        case sheet
-        case pdf
-        case slides
+    /// Whether Pro's tools work in the page. Where not, says why: a pass bought during this edit
+    /// unlocks them once the page is rendered again, and without one the gate comes.
+    func unlocks(_ feature: ProFeature) -> Bool {
+        if editToolBar.advancedEditing { return true }
 
-        var message: String {
-            switch self {
-            case .formatting: return NSLocalizedString("pro_feature_formatting", comment: "")
-            case .slides: return NSLocalizedString("pro_feature_slides", comment: "")
-            case .sheet: return NSLocalizedString("pro_feature_sheet", comment: "")
-            case .pdf: return NSLocalizedString("pro_feature_pdf", comment: "")
-            }
+        if Features.advancedEditing {
+            showUnlockedEditing()
+        } else {
+            offerPro(feature)
         }
+
+        return false
     }
 
     /// Says what Pro is for, and offers the yearly pass and the Pro app. The Lite app's one gate.
-    func offerPro(_ feature: ProFeature) {
+    private func offerPro(_ feature: ProFeature) {
         offerPass(PassViewController.Feature(name: "\(feature)", message: feature.message))
     }
 
@@ -1618,230 +1339,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         }
     }
 
-    /// The gate's feature outside sheets and PDFs.
-    private var textFeature: ProFeature {
-        editToolBar.layout == .presentation ? .slides : .formatting
-    }
-
-    // MARK: - slides
-
-    /// Changes the current slide. Add asks for a layout where there is a choice.
-    private func editSlide(_ edit: EditToolBar.SlideEdit) {
-        AnalyticsManager.shared.report("edit_slide_\(edit)")
-
-        switch edit {
-        case .add:
-            page.readSlideLayouts { [weak self] layouts in
-                guard let self, self.isEditingDocument, self.presentedViewController == nil else { return }
-                self.addSlide(layouts: layouts, from: self.editToolBar.anchor(of: .add)) { [weak self] layout in
-                    self?.page.changeSlide(.add, layout: layout)
-                }
-            }
-        case .textBox:
-            // without it the keyboard stays away until the page is tapped
-            webview.becomeFirstResponder()
-            page.changeSlide(edit)
-        case .delete, .earlier, .later:
-            page.changeSlide(edit)
-        }
-    }
-
-    /// Asks for a layout where there is a choice, and hands it to `insert`.
-    func addSlide(layouts: [String], from anchor: UIView, insert: @escaping (Int) -> Void) {
-        guard layouts.count > 1 else {
-            if layouts.isEmpty {
-                editRefused(reason: "unsupportedEdit", inSheet: false)
-            } else {
-                insert(0)
-            }
-
-            return
-        }
-
-        let sheet = UIAlertController(
-            title: NSLocalizedString("slide_layout_title", comment: ""), message: nil, preferredStyle: .actionSheet)
-        for (index, name) in layouts.enumerated() {
-            sheet.addAction(
-                UIAlertAction(title: name, style: .default) { _ in insert(index) })
-        }
-        sheet.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
-        sheet.popoverPresentationController?.sourceView = anchor
-        sheet.popoverPresentationController?.sourceRect = anchor.bounds
-        present(sheet, animated: true)
-    }
-
-    // MARK: - the signature
-
-    /// Arms the signature, which the next tap on the page places; without one yet, asks for it.
-    private func pressSignature() {
-        signature = signature ?? Signature.load()
-        guard let strokes = signature else {
-            drawSignature()
-
-            return
-        }
-
-        page.armSignature(strokes, color: UIColor(hex: Signature.ink)) { [weak self] armed in
-            guard let self else { return }
-
-            self.showArmedMarker(armed)
-            if armed == EditToolBar.Tool.sign.pageName {
-                self.showToast(controller: self, message: NSLocalizedString("sign_hint", comment: ""), seconds: 2)
-            }
-        }
-    }
-
-    private func drawSignature() {
-        guard presentedViewController == nil else { return }
-
-        signature = signature ?? Signature.load()
-        let pad = SignatureViewController(
-            onKeepingChange: { [weak self] in self?.keepSignature() },
-            onDone: { [weak self] strokes in self?.signed(strokes) })
-        present(UINavigationController(rootViewController: pad), animated: true)
-    }
-
-    private func keepSignature() {
-        guard let signature else { return }
-
-        do {
-            try Signature.save(signature)
-        } catch {
-            CrashManager.shared.log(error)
-        }
-    }
-
-    /// Takes the new signature and arms it right away: it was drawn to be placed, kept or not.
-    func signed(_ strokes: [[Double]]) {
-        signature = strokes
-        keepSignature()
-
-        let arm = { [weak self] in
-            self?.page.disarmMarker()
-            self?.pressSignature()
-        }
-        if presentedViewController == nil {
-            arm()
-        } else {
-            dismiss(animated: true, completion: arm)
-        }
-    }
-
-    // MARK: - pictures and comments
-
-    /// Runs `insert` if the text has a caret to put something at. If not, the pen goes down, as it
-    /// takes the caret away, and a message asks for one.
-    private func atTheCaret(_ insert: @escaping () -> Void) {
-        page.findCaret { [weak self] hasCaret in
-            guard let self, self.isEditingDocument else { return }
-
-            guard hasCaret else {
-                self.showArmedPen(nil)
-                self.showToast(
-                    controller: self, message: NSLocalizedString("insert_needs_cursor", comment: ""), seconds: 2)
-
-                return
-            }
-
-            insert()
-        }
-    }
-
-    /// The system's picker, which hands over the one picture and needs no permission.
-    private func pickPicture() {
-        guard presentedViewController == nil else { return }
-
-        page.keepSelection()
-
-        var configuration = PHPickerConfiguration()
-        configuration.filter = .images
-        let picker = PHPickerViewController(configuration: configuration)
-        picker.delegate = self
-        present(picker, animated: true)
-    }
-
-    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-        picker.dismiss(animated: true)
-
-        guard let provider = results.first?.itemProvider else { return }
-
-        provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] data, _ in
-            let picture = data.flatMap(InsertedPicture.init(data:))
-            DispatchQueue.main.async {
-                guard let self, self.isEditingDocument else { return }
-
-                if let picture {
-                    self.insertPicture(picture)
-                } else {
-                    self.showToast(
-                        controller: self, message: NSLocalizedString("picture_failed", comment: ""), seconds: 2)
-                }
-            }
-        }
-    }
-
-    /// At the caret, or in the middle of the current slide.
-    func insertPicture(_ picture: InsertedPicture) {
-        AnalyticsManager.shared.report("edit_insert_picture")
-
-        page.insert(
-            picture, size: picture.size(on: document?.pageSize), onSlide: document?.isPresentation == true)
-    }
-
-    private func askForComment() {
-        guard presentedViewController == nil else { return }
-
-        page.keepSelection()
-
-        let alert = UIAlertController(
-            title: EditToolBar.Tool.comment.label, message: nil, preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = NSLocalizedString("comment_text", comment: "")
-            field.autocapitalizationType = .sentences
-        }
-        alert.addTextField { field in
-            field.placeholder = NSLocalizedString("comment_author", comment: "")
-            field.text = UserDefaults.standard.string(forKey: Self.commentAuthorKey)
-            field.textContentType = .name
-        }
-        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default) {
-                [weak self, weak alert] _ in
-                self?.insertComment(alert?.textFields?[0].text ?? "", author: alert?.textFields?[1].text ?? "")
-            })
-        present(alert, animated: true)
-    }
-
-    /// The name on the last comment, offered for the next.
-    private static let commentAuthorKey = "comment_author"
-
-    func insertComment(_ text: String, author: String) {
-        // the page takes one line
-        let line = { (text: String) in
-            text.components(separatedBy: .newlines).joined(separator: " ")
-                .replacingOccurrences(of: "\t", with: " ").trimmingCharacters(in: .whitespaces)
-        }
-        let text = line(text)
-        let author = line(author)
-        guard !text.isEmpty else { return }
-
-        AnalyticsManager.shared.report("edit_insert_comment")
-        UserDefaults.standard.set(author, forKey: Self.commentAuthorKey)
-
-        page.insertComment(text, author: author)
-    }
-
-    /// A sheet or a csv: the gate names the tools of a sheet.
-    private var isSheetLayout: Bool {
-        editToolBar.layout == .sheet || editToolBar.layout == .values
-    }
-
     /// The pass is active, but the page still has Lite's editing scope.
-    func showUnlockedEditing() {
+    private func showUnlockedEditing() {
         renderWhenEditEnds = true
 
-        showToast(controller: self, message: NSLocalizedString("pass_on_editing", comment: ""), seconds: 2.5)
+        showToast("pass_on_editing", seconds: 2.5)
     }
 
     /// Says thank you, or that a purchase is restored. Takes the ads away, and renders the
@@ -1877,7 +1379,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         PassViewController.close(over: self) { [weak self] in
             guard let self else { return }
 
-            self.showToast(controller: self, message: NSLocalizedString(key, comment: ""), seconds: 2.5)
+            self.showToast(key, seconds: 2.5)
         }
     }
 
@@ -2291,39 +1793,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
             color = .red
         }
 
-        self.showToast(controller: self, message: message, seconds: seconds, color: color) {
+        self.showToast(message: message, seconds: seconds, color: color) {
             completion?(success)
-        }
-    }
-
-    func showToast(
-        controller: UIViewController, message: String, seconds: Double, color: UIColor? = .gray,
-        completion: (() -> Void)? = nil
-    ) {
-        let alert = UIAlertController(
-            title: nil, message: message,
-            preferredStyle: UIDevice.current.userInterfaceIdiom == .pad ? .alert : .actionSheet)
-
-        alert.view.backgroundColor = color
-        alert.view.layer.cornerRadius = 15
-
-        controller.present(alert, animated: true)
-
-        DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + seconds) {
-            // a toast that was never presented never calls a dismiss completion
-            guard alert.presentingViewController != nil else {
-                completion?()
-                return
-            }
-            alert.dismiss(animated: true, completion: completion)
         }
     }
 
     func editDocument() {
         guard document?.isLockedByPassword != true else {
             AnalyticsManager.shared.report("menu_edit_encrypted")
-            showToast(
-                controller: self, message: NSLocalizedString("edit_refused_encrypted", comment: ""), seconds: 2.5)
+            showToast("edit_refused_encrypted", seconds: 2.5)
 
             return
         }
@@ -2692,8 +2170,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         if doc.restored == nil { autosave?.settled() }
         isEditingDocument = false
         updateOverview()
-        showArmedPen(nil)
-        showArmedMarker(nil)
+        tools.disarm()
 
         // what waited for the edit to end
         DispatchQueue.main.async { [weak self] in

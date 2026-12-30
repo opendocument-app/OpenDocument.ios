@@ -97,8 +97,7 @@ extension DocumentViewController {
     private func saveCopy() {
         exportCopy { [weak self] place in
             guard let self, place != nil, self.document?.hasDroppedEdits == true else { return }
-            self.showToast(
-                controller: self, message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, color: .orange)
+            self.showToast(message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, color: .orange)
         }
     }
 
@@ -115,8 +114,7 @@ extension DocumentViewController {
             guard success else {
                 try? FileManager.default.removeItem(at: folder)
                 self.showToast(
-                    controller: self, message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 1.5,
-                    color: .red
+                    message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 1.5, color: .red
                 ) { then(nil) }
 
                 return
