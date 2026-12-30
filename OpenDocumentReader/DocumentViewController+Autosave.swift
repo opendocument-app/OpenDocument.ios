@@ -72,8 +72,35 @@ extension DocumentViewController {
 
     /// The changes are gone on purpose, and with them what was restored.
     func dropChanges() {
-        autosave?.settled()
+        whenEditIsReady = nil
+        if let autosave {
+            autosave.settled()
+        } else if let restored = document?.restored {
+            Checkpoints.shared.remove(restored.id)
+        }
         document?.restored = nil
+        documents?.changed()
+    }
+
+    /// Whether closing would lose something, also while restored changes are still on their way to
+    /// the edit.
+    var holdsUnsavedEdits: Bool {
+        document?.restored != nil || (document?.edit == true && hasUnsavedEdits)
+    }
+
+    /// The document goes, and what was kept of it is offered again.
+    func releaseChanges() {
+        autosave?.end()
+        autosave = nil
+        document?.restored = nil
+    }
+
+    /// Runs `then` once restored changes are in the page, or now where there are none to wait for.
+    func afterRestoring(_ then: @escaping () -> Void) {
+        guard document?.restored != nil, !isEditSessionReady else { return then() }
+
+        whenEditIsReady = then
+        askAgainForThePassword()
     }
 
     // MARK: - changes that cannot be kept
@@ -169,6 +196,7 @@ extension DocumentViewController {
     /// The unsaved changes cannot be read, and the file is shown without them.
     func documentCouldNotRestore(_ doc: Document) {
         editsWhenShown = false
+        whenEditIsReady = nil
         guard FileStamp(of: doc.fileURL) != nil else {
             giveUp(on: doc, with: .notRestored, code: 0)
 
@@ -181,10 +209,12 @@ extension DocumentViewController {
     func documentMoved(_ doc: Document) {
         autosave?.moved(to: doc.fileURL)
         updateDocumentTitle()
+        documents?.changed()
     }
 
     func documentChangedOutside(_ doc: Document) {
-        doc.pageHoldsEdits(stopping: true) { [weak self, weak doc] holds in
+        // with unsaved edits the edit goes on
+        doc.pageHoldsEdits(stopping: !hasUnsavedEdits) { [weak self, weak doc] holds in
             guard let self, let doc, doc === self.document else { return }
 
             if holds || self.hasUnsavedEdits {

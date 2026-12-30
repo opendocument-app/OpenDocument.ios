@@ -56,24 +56,26 @@ extension DocumentViewController {
         overviewConstraints = []
         guard !isPresenting else { return }
 
-        pageLeading?.isActive = overview == nil || !isWideWindow
+        pageLeading?.isActive = overview == nil || !isWidePage
         guard let panel = overview?.view else { return }
 
-        panel.accessibilityViewIsModal = !isWideWindow
+        panel.accessibilityViewIsModal = !isWidePage
         overviewConstraints =
-            isWideWindow
+            isWidePage
             ? [
-                panel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                panel.leadingAnchor.constraint(equalTo: pageArea.leadingAnchor),
                 panel.widthAnchor.constraint(equalToConstant: 300),
                 panel.topAnchor.constraint(equalTo: webview.topAnchor),
                 panel.bottomAnchor.constraint(equalTo: webview.bottomAnchor),
                 webview.leadingAnchor.constraint(equalTo: panel.trailingAnchor),
             ]
             : [
-                panel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                panel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                panel.leadingAnchor.constraint(equalTo: pageArea.leadingAnchor),
+                panel.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor),
                 panel.topAnchor.constraint(
-                    equalTo: bannerSlotHeight.constant > 0 ? bannerSlot.bottomAnchor : view.topAnchor),
+                    equalTo: isWideWindow
+                        ? pageArea.topAnchor
+                        : bannerSlotHeight.constant > 0 ? bannerSlot.bottomAnchor : view.topAnchor),
                 panel.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             ]
         NSLayoutConstraint.activate(overviewConstraints)
@@ -194,7 +196,7 @@ extension DocumentViewController {
     /// A phone goes back to the page.
     private func jump(to index: Int) {
         show(index)
-        if !isWideWindow { closeOverview() }
+        if !isWidePage { closeOverview() }
     }
 
     private func show(_ index: Int) {

@@ -51,9 +51,19 @@ class Document: UIDocument {
     }
     public var password: String? {
         didSet {
-            parse()
+            if parsesWithPassword { parse() }
         }
     }
+    private var parsesWithPassword = true
+
+    /// For a document that opens again. The file is read later, once it is known whether unsaved
+    /// changes take its place.
+    func opens(with password: String) {
+        parsesWithPassword = false
+        self.password = password
+        parsesWithPassword = true
+    }
+
     /// Entering an edit turns it on in the page. Leaving renders the file
     /// again, unless ``endEdit(renderingAgain:)`` says not to.
     public var edit = false {
@@ -168,7 +178,11 @@ class Document: UIDocument {
     /// The unsaved changes of a file that is gone open without it.
     override func open(completionHandler: ((Bool) -> Void)? = nil) {
         guard restored != nil, FileStamp(of: fileURL) == nil else {
-            super.open(completionHandler: completionHandler)
+            super.open { success in
+                // a close that comes earlier has no effect, and the document would never go
+                if success, self.isClosed { super.close() }
+                completionHandler?(success && !self.isClosed)
+            }
 
             return
         }
@@ -179,8 +193,16 @@ class Document: UIDocument {
         }
     }
 
+    private var isClosed = false
+
+    override func close(completionHandler: ((Bool) -> Void)? = nil) {
+        isClosed = true
+        super.close(completionHandler: completionHandler)
+    }
+
     /// Also called when another app changed the file.
     override func load(fromContents contents: Any, ofType typeName: String?) throws {
+        guard !isClosed else { return }
         guard pageURLs != nil, edit || restored != nil else { return parse() }
         guard FileStamp(of: fileURL) != original else { return }
 

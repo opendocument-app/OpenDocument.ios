@@ -9,5 +9,7 @@ final class AdSlot {
 
     func start(in slot: UIView, from viewController: UIViewController) {}
 
+    func move(to slot: UIView, from viewController: UIViewController) {}
+
     func resize() {}
 }
