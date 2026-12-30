@@ -94,7 +94,8 @@ Security blocks plain HTTP.
   `odr.annotation.getAnnotations()`. odrcore writes the file next to the open
   one and then moves it into place. The page stays. Only a PDF, or a sheet with
   formulas to compute, is rendered again.
-- The page talks to the app through one `WKScriptMessageHandler`.
+- The app talks to the page through `DocumentPage`, and all its JavaScript is
+  there. What the page says by itself arrives as a `PageMessage`.
 - Back asks about unsaved edits. An incoming file joins the open documents and
   asks nothing. Each document has a page server of its own.
 

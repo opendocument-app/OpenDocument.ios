@@ -1,6 +1,5 @@
 import AVFoundation
 import UIKit
-import WebKit
 
 /// Speaks what the page's `odr.readAloud` sends, and tells it where the voice is.
 final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
@@ -39,7 +38,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    private weak var webview: WKWebView?
+    private let page: DocumentPage
     private let synthesizer = AVSpeechSynthesizer()
     /// Where the voice is told what to do: finding one can take a minute on a new phone.
     private let speech = DispatchQueue(label: "read-aloud", qos: .userInitiated)
@@ -57,8 +56,8 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    init(webview: WKWebView) {
-        self.webview = webview
+    init(page: DocumentPage) {
+        self.page = page
 
         super.init()
 
@@ -87,7 +86,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         previous.setImage(UIImage(systemName: "backward.end.fill"), for: .normal)
         previous.accessibilityLabel = NSLocalizedString("read_aloud_previous", comment: "")
-        previous.addAction(UIAction { [weak self] _ in self?.skip("previous()") }, for: .touchUpInside)
+        previous.addAction(UIAction { [weak self] _ in self?.skip(to: .previous) }, for: .touchUpInside)
 
         playButton.addAction(
             UIAction { [weak self] _ in
@@ -97,7 +96,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         next.setImage(UIImage(systemName: "forward.end.fill"), for: .normal)
         next.accessibilityLabel = NSLocalizedString("read_aloud_next", comment: "")
-        next.addAction(UIAction { [weak self] _ in self?.skip("next()") }, for: .touchUpInside)
+        next.addAction(UIAction { [weak self] _ in self?.skip(to: .next) }, for: .touchUpInside)
 
         bar.addArrangedSubview(done)
         bar.addArrangedSubview(statusLabel)
@@ -120,7 +119,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         bar.isHidden = false
         status = .initializing
 
-        call("start('selection', { continuous: true })") { [weak self] started in
+        page.readAloud(.start) { [weak self] started in
             if !started {
                 self?.status = .failed
             }
@@ -133,7 +132,7 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         bar.isHidden = true
         isPlaying = false
         silence()
-        call("stop()")
+        page.readAloud(.stop)
 
         // lets other audio go on
         speech.async {
@@ -141,24 +140,24 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    /// The page's `readAloud` message: the next block, or nothing once it has none left.
-    func receive(_ detail: [String: Any]) {
+    /// The next block, or nil once the page has none left.
+    func receive(_ block: PageMessage.Block?) {
         guard !bar.isHidden else { return }
 
         // nothing left: the bar stays, and says so
-        guard let id = detail["id"] as? String, let text = detail["text"] as? String else {
+        guard let block else {
             status = .finished
 
             return
         }
 
-        if detail["flush"] as? Bool == true {
+        if block.interrupts {
             silence()
         }
 
-        let utterance = Utterance(string: text)
-        utterance.id = id
-        utterance.language = detail["lang"] as? String
+        let utterance = Utterance(string: block.text)
+        utterance.id = block.id
+        utterance.language = block.language
 
         if isPlaying {
             speak(utterance)
@@ -199,12 +198,12 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
         speech.async { [synthesizer] in _ = synthesizer.pauseSpeaking(at: .immediate) }
     }
 
-    private func skip(_ script: String) {
+    private func skip(to step: DocumentPage.ReadingStep) {
         guard status.hasSession else { return }
 
         silence()
         status = .reading
-        call(script)
+        page.readAloud(step)
     }
 
     private func silence() {
@@ -217,12 +216,6 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
         if type == AVAudioSession.InterruptionType.began.rawValue {
             DispatchQueue.main.async { self.pause() }
-        }
-    }
-
-    private func call(_ script: String, then finish: ((Bool) -> Void)? = nil) {
-        webview?.evaluateJavaScript("!!(window.odr && odr.readAloud && odr.readAloud.\(script))") { result, _ in
-            finish?(result as? Bool ?? false)
         }
     }
 
@@ -239,13 +232,13 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
             if self.isPlaying, self.status == .initializing {
                 self.status = .reading
             }
-            self.call("progress('\(id)', \(characterRange.lowerBound), \(characterRange.upperBound))")
+            self.page.readAloud(.speaking(block: id, characterRange))
         }
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         guard let id = (utterance as? Utterance)?.id else { return }
 
-        DispatchQueue.main.async { self.call("done('\(id)')") }
+        DispatchQueue.main.async { self.page.readAloud(.spoken(block: id)) }
     }
 }

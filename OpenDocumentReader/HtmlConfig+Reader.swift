@@ -57,7 +57,7 @@ extension HtmlConfig {
         spreadsheetLimitByContent = true
         // the page sends every `odr.on*` callback here as one JSON string, so
         // the app needs no script of its own in the page
-        hostMessageHandler = "webkit.messageHandlers.\(CoreWrapper.pageMessageName).postMessage"
+        hostMessageHandler = "webkit.messageHandlers.\(PageMessage.handlerName).postMessage"
         // a tap opens the cell editor: the page would ask the pointer, and a
         // web view answers it as a mouse
         sheetEditOnClick = true
