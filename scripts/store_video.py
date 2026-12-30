@@ -199,12 +199,33 @@ def walk(simulator: str, out: Path) -> int:
         except subprocess.TimeoutExpired:
             # its simulator is gone, and the recording with it
             return test.returncode or 1
-        return test.returncode
+        if test.returncode:
+            return test.returncode
+        lost = unfilmed(out)
+        if lost:
+            print(f"error: the recording shows nothing of {', '.join(lost)}", file=sys.stderr, flush=True)
+            return 1
+        return 0
     finally:
         # still there when it hangs, and in the way of the next try
         if recorder.poll() is None:
             recorder.kill()
             recorder.wait()
+
+
+def unfilmed(out: Path) -> list[str]:
+    """The beats the recording shows nothing of: a CI simulator now and then stops
+    filming while the walk goes on."""
+    started = float((out / "started.txt").read_text())
+    steps = {step["name"]: step["time"] - started
+             for step in json.loads((out / "steps.json").read_text())["steps"]}
+    lost = []
+    for beat, (first, last) in BEATS.items():
+        begin = steps[first] - BEFORE
+        # every beat changes the screen more than once
+        if len(changing(out / "recording.mov", begin, steps[last] + AFTER - begin)) < 2:
+            lost.append(beat)
+    return lost
 
 
 def wait_until_available(simulator: str, timeout: float = 600) -> None:
@@ -281,6 +302,8 @@ def compose(recording: Path, frames: Path, out: Path) -> int:
         span = steps[last] + AFTER - begin
         # a beat with little going on keeps longer stills, rather than end on one
         changes = changing(recording / "recording.mov", begin, span)
+        if len(changes) < 2:
+            raise SystemExit(f"error: the recording shows nothing of {beat['name']}")
         # the last moment is held at the app's own speed, after the rest
         ending = END_HOLD.get(beat["name"], END_HOLD_DEFAULT)
         skipped = None

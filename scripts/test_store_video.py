@@ -1,3 +1,4 @@
+import json
 import subprocess
 import tempfile
 import unittest
@@ -51,3 +52,28 @@ class PreviewCuts(unittest.TestCase):
 
     def test_an_open_that_spans_a_still_is_cut_once(self):
         self.assertEqual(without([(0, 1), (2, 3)], (0.5, 2.5)), [(0, 0.5), (2.5, 3)])
+
+
+class Unfilmed(unittest.TestCase):
+    def lost(self, filmed_until):
+        """What unfilmed names when the screen's last filmed change is at filmed_until."""
+        names = dict.fromkeys(step for beat in store_video.BEATS.values() for step in beat)
+        steps = [{"name": name, "time": 1000 + 10 * number} for number, name in enumerate(names, start=1)]
+
+        def changing(_, begin, span):
+            return [second - begin for second in range(int(begin) + 1, int(begin + span) + 1)
+                    if second <= filmed_until]
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(store_video, "changing", side_effect=changing):
+            out = Path(folder)
+            (out / "started.txt").write_text("1000\n")
+            (out / "steps.json").write_text(json.dumps({"steps": steps}))
+            return store_video.unfilmed(out)
+
+    def test_a_whole_recording_misses_nothing(self):
+        self.assertEqual(self.lost(filmed_until=1000), [])
+
+    def test_a_recording_that_stopped_early_misses_the_later_beats(self):
+        self.assertEqual(self.lost(filmed_until=0), list(store_video.BEATS))
+        self.assertEqual(self.lost(filmed_until=20), list(store_video.BEATS)[1:])
