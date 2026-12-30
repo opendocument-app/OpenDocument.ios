@@ -92,9 +92,8 @@ Security blocks plain HTTP.
   one and then moves it into place. The page stays. Only a PDF, or a sheet with
   formulas to compute, is rendered again.
 - The page talks to the app through one `WKScriptMessageHandler`.
-- Back and an incoming file both ask about unsaved edits. Wait for the
-  reader to close before translating another document, because the page
-  server replaces the previous document when it connects the next one.
+- Back asks about unsaved edits. An incoming file joins the open documents and
+  asks nothing. The page server serves all of them, each under its own address.
 
 ## Overview
 
@@ -119,6 +118,15 @@ Another app may change the file under an edit, or before a restore. Then
 there. A change that comes while a save is written stays unsaved: the page only
 drops its edits if they are still the ones that were read, and
 `CoreWrapper` otherwise starts again from `OpenedFile`.
+
+## Several open documents
+
+`DocumentsViewController` holds the open documents over the browser, each with a
+reader (`DocumentViewController`) of its own. The one touched last is in front:
+it has the bar, the keys and the banner. Side by side, both readers fill the
+window and each keeps its page in its half. Readers that are not shown may go to
+free memory; `OpenDocument` brings them back, with their edits from a checkpoint.
+The list survives a restart in `open-documents.json`.
 
 ## Search
 
