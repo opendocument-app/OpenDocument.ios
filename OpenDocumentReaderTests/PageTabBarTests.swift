@@ -159,7 +159,7 @@ class DocumentViewControllerPageTabsTests: XCTestCase {
 
     private func makeDocument(pageNames: [String]) -> Document {
         let document = Document(fileURL: documentURL)
-        document.pageNames = pageNames
+        document.show(Translation(pageNames: pageNames))
 
         return document
     }
@@ -214,17 +214,19 @@ class DocumentViewControllerPageTabsTests: XCTestCase {
 
     func testPageIndexMatchesTheDisplayedPageAfterClamping() {
         let document = makeDocument(pageNames: ["Alpha", "Beta"])
-        document.pageURLs = [documentURL, documentURL.appendingPathComponent("beta")]
+        document.show(
+            Translation(
+                pageNames: document.pageNames, pageURLs: [documentURL, documentURL.appendingPathComponent("beta")]))
 
         document.page = 5
 
         XCTAssertEqual(document.page, 1)
-        XCTAssertEqual(document.result, document.pageURLs?.last)
+        XCTAssertEqual(document.result, document.pageURLs.last)
 
         document.page = -1
 
         XCTAssertEqual(document.page, 0)
-        XCTAssertEqual(document.result, document.pageURLs?.first)
+        XCTAssertEqual(document.result, document.pageURLs.first)
     }
 
     /// Pages used to be appended, so a second announcement left the tab bar

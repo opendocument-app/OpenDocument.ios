@@ -70,7 +70,7 @@ final class OpenedFile {
 
     /// The document with every save since and then `operations` applied.
     func document(applying operations: String) throws -> OdrCoreObjC.Document {
-        guard let document = try CoreWrapper.document(of: try decode()) else {
+        guard let document = try decode().anyDocument() else {
             throw CocoaError(.fileReadCorruptFile)
         }
 
@@ -81,7 +81,7 @@ final class OpenedFile {
 
     /// The document with every save since applied, and a session that takes more.
     func editable() throws -> (OdrCoreObjC.Document, HtmlEditSession) {
-        guard let document = try CoreWrapper.document(of: try decode()) else {
+        guard let document = try decode().anyDocument() else {
             throw CocoaError(.fileReadCorruptFile)
         }
 
@@ -100,7 +100,7 @@ final class OpenedFile {
     /// whether all of the last one went in.
     func write(applying payloads: [String], to output: URL) throws -> Bool {
         let file = try decode()
-        if let document = try CoreWrapper.document(of: file) {
+        if let document = try file.anyDocument() {
             let isComplete = try apply(payloads, to: document).isComplete
             if let password {
                 try document.save(to: output.path, password: password)
@@ -131,7 +131,7 @@ final class OpenedFile {
         var isComplete = true
         for payload in payloads {
             // what a save dropped is dropped again
-            isComplete = try CoreWrapper.apply(payload, with: session)
+            isComplete = try session.applyWhatFits(of: payload)
         }
 
         return (session, isComplete)

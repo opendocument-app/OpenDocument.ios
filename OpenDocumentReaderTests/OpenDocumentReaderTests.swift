@@ -33,81 +33,65 @@ class OpenDocumentReaderTests: XCTestCase {
     }
 
     func testTranslatesDocumentIntoPages() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
-
-        XCTAssertFalse(wrapper.pageURLs.isEmpty)
-        XCTAssertEqual(wrapper.pageURLs.count, wrapper.pageNames.count)
+        XCTAssertFalse(wrapper.translation.pageURLs.isEmpty)
+        XCTAssertEqual(wrapper.translation.pageURLs.count, wrapper.translation.pageNames.count)
     }
 
     /// A text document has nothing but its combined view.
     func testTextDocumentIsASinglePage() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        XCTAssertEqual(wrapper.pageNames, ["document"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["document"])
     }
 
     /// The one format that drops the combined view: a workbook is read a sheet
     /// at a time.
     func testSpreadsheetBecomesOnePagePerSheet() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "ods")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["Alpha", "Beta", "Gamma"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["Alpha", "Beta", "Gamma"])
     }
 
     /// The combined view already holds every slide, so listing the slides next
     /// to it would show each of them twice.
     func testPresentationKeepsOnlyTheCombinedPage() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "odp")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["document"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["document"])
     }
 
     /// A csv is a spreadsheet of one sheet, so it gets one page.
     func testCsvIsTranslated() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "csv")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames.count, 1)
+        XCTAssertEqual(wrapper.translation.pageNames.count, 1)
     }
 
     /// odrcore renders these now; they used to be handed to the web view.
     func testPdfIsTranslated() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["document"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["document"])
     }
 
     /// Its text has to reach the page, or there is nothing for search to walk.
     /// The second page loads as the reader comes near, from a script of its own.
     func testPdfPageCarriesItsText() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        let pageURL = try XCTUnwrap(wrapper.pageURLs.first)
+        let pageURL = try XCTUnwrap(wrapper.translation.pageURLs.first)
         let (data, _) = try fetch(pageURL)
         let html = try XCTUnwrap(String(data: data, encoding: .utf8))
         XCTAssertTrue(html.contains("First"), html)
@@ -123,13 +107,11 @@ class OpenDocumentReaderTests: XCTestCase {
     /// `wrongPassword` rather than `unsupportedFileType`, because that is what
     /// `Document.parse` turns into the prompt instead of the error page.
     func testEncryptedPdfAsksForItsPassword() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf", named: "test-encrypted")
 
         for password in [nil, "wrong"] {
             XCTAssertThrowsError(
-                try wrapper.translate(
-                    url.path, into: temporaryDirectory, with: password, editable: false, scope: .document)
+                try CoreWrapper(opening: url.path, password: password, scope: .document)
             ) { error in
                 XCTAssertEqual((error as NSError).code, CoreWrapperError.wrongPassword.rawValue)
             }
@@ -137,76 +119,62 @@ class OpenDocumentReaderTests: XCTestCase {
     }
 
     func testEncryptedPdfOpensWithItsPassword() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf", named: "test-encrypted")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: "secret", editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: "secret", editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["document"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["document"])
 
-        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.translation.pageURLs.first))
         XCTAssertTrue(try XCTUnwrap(String(data: data, encoding: .utf8)).contains("First"))
     }
 
     func testPdfIsNotEditable() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: true, scope: .document)
 
-        XCTAssertFalse(wrapper.isEditable)
+        XCTAssertFalse(wrapper.translation.isEditable)
     }
 
     /// odrcore renders a picture too.
     func testImageIsTranslated() throws {
-        let wrapper = CoreWrapper()
-
         let image = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("test.png")
         try Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]).write(to: image)
 
-        try wrapper.translate(
-            image.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: image.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["image"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["image"])
     }
 
     /// The cells of a csv take edits, but the csv is not plain text, so it
     /// gets the sheet tools.
     func testCsvIsEditableAsASheet() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "csv")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: true, scope: .document)
 
-        XCTAssertTrue(wrapper.isEditable)
-        XCTAssertFalse(wrapper.isPlainText)
+        XCTAssertTrue(wrapper.translation.isEditable)
+        XCTAssertFalse(wrapper.translation.isPlainText)
     }
 
     /// The odt takes edits too.
     func testATextDocumentIsEditable() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
-
-        XCTAssertTrue(wrapper.isEditable)
+        XCTAssertTrue(wrapper.translation.isEditable)
     }
 
     /// Nothing is rendered to disk up front any more, so the pages have to come
     /// back off the loopback server odrcore is serving them on.
     func testPagesAreServedOverLoopback() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "ods")
 
-        try wrapper.translate(
-            url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertFalse(wrapper.pageURLs.isEmpty)
+        XCTAssertFalse(wrapper.translation.pageURLs.isEmpty)
 
-        for pageURL in wrapper.pageURLs {
+        for pageURL in wrapper.translation.pageURLs {
             XCTAssertEqual(pageURL.scheme, "http")
 
             let (data, response) = try fetch(pageURL)
@@ -219,24 +187,18 @@ class OpenDocumentReaderTests: XCTestCase {
     /// The page carries both sheets and picks between them itself, so turning
     /// the device dark needs no second translation.
     func testAPageFollowsTheReadersAppearance() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.translation.pageURLs.first))
         let html = try XCTUnwrap(String(data: data, encoding: .utf8))
 
         XCTAssertTrue(html.contains("(prefers-color-scheme: dark)"), html)
     }
 
     func testAPageFitsItselfToTheView() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.translation.pageURLs.first))
         let html = try XCTUnwrap(String(data: data, encoding: .utf8))
 
         XCTAssertTrue(html.contains("--odr-fit:view"), html)
@@ -244,26 +206,32 @@ class OpenDocumentReaderTests: XCTestCase {
 
     /// The same URL would come back out of the web view's cache holding the
     /// pages the document had before the password or the edit.
-    func testRetranslatingMovesThePagesToNewAddresses() throws {
-        let wrapper = CoreWrapper()
+    func testRenderingAgainMovesThePagesToNewAddresses() throws {
+        let server = PageServer()
+        let first = try CoreWrapper(opening: documentURL.path, password: nil, scope: .document, on: server)
+        let second = try CoreWrapper(opening: documentURL.path, password: nil, scope: .document, on: server)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-        let before = wrapper.pageURLs
+        XCTAssertNotEqual(first.translation.pageURLs, second.translation.pageURLs)
+    }
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+    /// Another document may render, and go, while this one is read.
+    func testOneDocumentLeavesThePagesOfAnotherAlone() throws {
+        let kept = try CoreWrapper(opening: documentURL.path, password: nil, scope: .document)
+        let page = try XCTUnwrap(kept.translation.pageURLs.first)
 
-        XCTAssertNotEqual(before, wrapper.pageURLs)
+        try autoreleasepool {
+            let other = try CoreWrapper(opening: documentURL.path, password: nil, scope: .document)
+            XCTAssertFalse(kept.serves(try XCTUnwrap(other.translation.pageURLs.first)))
+        }
+
+        let (_, response) = try fetch(page)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
     }
 
     func testTheWebViewLoadsAServedPage() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        let url = try XCTUnwrap(wrapper.pageURLs.first)
+        let url = try XCTUnwrap(wrapper.translation.pageURLs.first)
         let recorder = NavigationRecorder(finished: expectation(description: "loaded \(url)"))
         let webview = WKWebView()
         webview.navigationDelegate = recorder
@@ -277,13 +245,10 @@ class OpenDocumentReaderTests: XCTestCase {
     /// A failing page is treated as the document failing to render, so a link
     /// in the document that answers 404 must not take the document down too.
     func testOnlyTheServersOwnURLsCountAsPages() throws {
-        let wrapper = CoreWrapper()
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        let page = try XCTUnwrap(wrapper.pageURLs.first)
-        XCTAssertTrue(CoreWrapper.isServedURL(page))
+        let page = try XCTUnwrap(wrapper.translation.pageURLs.first)
+        XCTAssertTrue(wrapper.serves(page))
 
         let port = try XCTUnwrap(page.port)
 
@@ -295,7 +260,7 @@ class OpenDocumentReaderTests: XCTestCase {
             "http://localhost:\(port)/file/odr1/document.html",
             "http://127.0.0.1:4294967296/file/odr1/document.html",
         ] {
-            XCTAssertFalse(CoreWrapper.isServedURL(try XCTUnwrap(URL(string: other))), other)
+            XCTAssertFalse(wrapper.serves(try XCTUnwrap(URL(string: other))), other)
         }
     }
 
@@ -320,7 +285,7 @@ class OpenDocumentReaderTests: XCTestCase {
 
     /// The first run of the page, by the address an edit names it with.
     private func firstRunId(of wrapper: CoreWrapper) throws -> Int {
-        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.translation.pageURLs.first))
         let html = String(decoding: data, as: UTF8.self)
 
         let match = try XCTUnwrap(html.range(of: #"<x-s[^>]*data-odr-id="\d+""#, options: .regularExpression))
@@ -334,10 +299,7 @@ class OpenDocumentReaderTests: XCTestCase {
     }
 
     func testSaveWritesEditedDocument() throws {
-        let wrapper = CoreWrapper()
-
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
         let editedURL = URL(fileURLWithPath: temporaryDirectory)
             .appendingPathComponent("test-edited.odt")
@@ -350,27 +312,20 @@ class OpenDocumentReaderTests: XCTestCase {
 
     /// Where every real save lands: on the document odrcore still has open.
     func testSaveOverTheOpenDocumentLeavesItReadable() throws {
-        let wrapper = CoreWrapper()
-
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
         try wrapper.save(insertText(try firstRunId(of: wrapper), "Saved over itself."), into: documentURL.path)
 
         // the whole document has to survive, not only the part the edit rewrote
-        let reopened = CoreWrapper()
-        try reopened.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let reopened = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
-        XCTAssertFalse(reopened.pageURLs.isEmpty)
-        XCTAssertTrue(reopened.isEditable)
+        XCTAssertFalse(reopened.translation.pageURLs.isEmpty)
+        XCTAssertTrue(reopened.translation.isEditable)
     }
 
     /// A refused style is left out alone, and what follows any other refused edit goes with it.
     func testARefusedEditDoesNotBlockTheOthers() throws {
-        let wrapper = CoreWrapper()
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
         let id = try firstRunId(of: wrapper)
         let insert = { (run: Int, text: String) in
             #"{"op": "insertText", "id": \#(run), "offset": 0, "text": "\#(text)"}"#
@@ -385,19 +340,16 @@ class OpenDocumentReaderTests: XCTestCase {
         XCTAssertTrue(wrapper.hasDroppedEdits)
         XCTAssertFalse(wrapper.hasUnwrittenEdits)
 
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-        XCTAssertFalse(wrapper.hasDroppedEdits)
-        let html = try String(contentsOf: try XCTUnwrap(wrapper.pageURLs.first), encoding: .utf8)
+        let reopened = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
+        XCTAssertFalse(reopened.hasDroppedEdits)
+        let html = try String(contentsOf: try XCTUnwrap(reopened.translation.pageURLs.first), encoding: .utf8)
         XCTAssertTrue(html.contains("Kept"))
         XCTAssertFalse(html.contains("LaterKept"))
     }
 
     /// The page hands an edit over once, so the next save has to write it.
     func testAFailedWriteKeepsTheEditForTheNextSave() throws {
-        let wrapper = CoreWrapper()
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
         let locked = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("locked-\(UUID().uuidString)")
         try FileManager.default.createDirectory(
@@ -414,19 +366,14 @@ class OpenDocumentReaderTests: XCTestCase {
         try wrapper.save(#"{"version": 3, "ops": []}"#, into: documentURL.path)
         XCTAssertFalse(wrapper.hasUnwrittenEdits)
 
-        let reopened = CoreWrapper()
-        try reopened.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-        let html = try String(contentsOf: try XCTUnwrap(reopened.pageURLs.first), encoding: .utf8)
+        let reopened = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
+        let html = try String(contentsOf: try XCTUnwrap(reopened.translation.pageURLs.first), encoding: .utf8)
         XCTAssertEqual(html.components(separatedBy: "Kept for later").count, 2)
     }
 
     /// Nothing typed is a save of the file as it is.
     func testSaveWithNoOperationsWritesTheDocument() throws {
-        let wrapper = CoreWrapper()
-
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
 
         let editedURL = URL(fileURLWithPath: temporaryDirectory)
             .appendingPathComponent("test-unedited.odt")
@@ -437,96 +384,86 @@ class OpenDocumentReaderTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: editedURL.path))
     }
 
-    /// Saving used to dereference an empty std::optional when nothing had
-    /// been translated yet.
-    func testSaveWithoutTranslateFails() {
-        let wrapper = CoreWrapper()
+    /// A page of a file that takes no edits has nothing to save.
+    func testSavingAFileThatTakesNoEditsFails() throws {
+        let zip = try copyFixture(ofType: "zip")
+        let wrapper = try CoreWrapper(opening: zip.path, password: nil, scope: .document)
 
-        let editedURL = URL(fileURLWithPath: temporaryDirectory)
-            .appendingPathComponent("never-translated.odt")
-
-        XCTAssertThrowsError(try wrapper.save("{}", into: editedURL.path)) { error in
-            XCTAssertEqual((error as NSError).domain, CoreWrapperErrorDomain)
+        XCTAssertThrowsError(try wrapper.save("{}", into: zip.path)) { error in
+            XCTAssertEqual(error as? CoreWrapperError, .unknown)
         }
     }
 
     /// A pdf is not edited but marked, and says so; a text document does not.
     func testAPdfTakesMarks() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf")
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
-        try wrapper.translate(url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        XCTAssertTrue(wrapper.isAnnotatable)
-        XCTAssertFalse(wrapper.isEditable)
+        XCTAssertTrue(wrapper.translation.isAnnotatable)
+        XCTAssertFalse(wrapper.translation.isEditable)
         XCTAssertEqual(wrapper.editPayloadScript, "odr.annotation.getAnnotations()")
 
-        let text = CoreWrapper()
-        try text.translate(documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let text = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertFalse(text.isAnnotatable)
+        XCTAssertFalse(text.translation.isAnnotatable)
         XCTAssertEqual(text.editPayloadScript, "odr.editing.getOperations()")
     }
 
     /// The marks go in as an update behind the file, so the file is still there.
     func testSavingMarksWritesThePdf() throws {
-        let wrapper = CoreWrapper()
         let url = try copyFixture(ofType: "pdf")
 
-        try wrapper.translate(url.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: url.path, password: nil, editable: false, scope: .document)
 
         let markedURL = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("test-marked.pdf")
         try? FileManager.default.removeItem(at: markedURL)
 
         try wrapper.save(#"{"version": 1, "annotations": []}"#, into: markedURL.path)
 
-        let reopened = CoreWrapper()
-        try reopened.translate(
-            markedURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let reopened = try CoreWrapper(opening: markedURL.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertFalse(reopened.pageURLs.isEmpty)
+        XCTAssertFalse(reopened.translation.pageURLs.isEmpty)
     }
 
     /// odrcore recognising nothing at all is the message, not a page.
     func testUnsupportedFileTypeReportsTypedError() throws {
-        let wrapper = CoreWrapper()
-
         let notADocument = URL(fileURLWithPath: temporaryDirectory)
             .appendingPathComponent("not-a-document.odt")
         // every byte value: text in no encoding, so odrcore has nothing to read
         try Data((0..<2).flatMap { _ in (0...255).map(UInt8.init) }).write(to: notADocument)
 
         XCTAssertThrowsError(
-            try wrapper.translate(
-                notADocument.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+            try CoreWrapper(opening: notADocument.path, password: nil, scope: .document)
         ) { error in
-            let error = error as NSError
-            XCTAssertEqual(error.domain, CoreWrapperErrorDomain)
-            XCTAssertEqual(error.code, CoreWrapperError.unsupportedFileType.rawValue)
+            XCTAssertEqual(error as? CoreWrapperError, .unsupportedFileType)
+        }
+    }
+
+    /// A file that is gone is not one odrcore took and could not show.
+    func testAMissingFileReportsTypedError() {
+        XCTAssertThrowsError(
+            try CoreWrapper(opening: documentURL.path + ".gone.odt", password: nil, scope: .document)
+        ) { error in
+            XCTAssertEqual(error as? CoreWrapperError, .unsupportedFileType)
         }
     }
 
     /// The other side of it: real text has a charset, and must still open.
     func testTextFileIsTranslated() throws {
-        let wrapper = CoreWrapper()
-
         let notes = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("notes.txt")
         try "Alpha\nBeta\n".write(to: notes, atomically: true, encoding: .utf8)
 
-        try wrapper.translate(
-            notes.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: notes.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["text"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["text"])
     }
 
     func testSavingATextFileWritesTheText() throws {
-        let wrapper = CoreWrapper()
-
         let notes = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("notes-edited.txt")
         try "Alpha\nBeta\n".write(to: notes, atomically: true, encoding: .utf8)
 
-        try wrapper.translate(notes.path, into: temporaryDirectory, with: nil, editable: true, scope: .document)
-        XCTAssertTrue(wrapper.isPlainText)
+        let wrapper = try CoreWrapper(opening: notes.path, password: nil, editable: true, scope: .document)
+        XCTAssertTrue(wrapper.translation.isPlainText)
 
         try wrapper.save(
             #"{"version": 3, "ops": [{"op": "setContent", "from": "Alpha\nBeta\n", "text": "Gamma"}]}"#,
@@ -538,17 +475,14 @@ class OpenDocumentReaderTests: XCTestCase {
     /// A text file comes back as `text`; a markdown one as a document, with the
     /// hashes and stars turned into a heading and a bold run.
     func testMarkdownIsReadAsProse() throws {
-        let wrapper = CoreWrapper()
-
         let notes = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("notes.md")
         try "# Heading\n\nSome **bold** prose.\n".write(to: notes, atomically: true, encoding: .utf8)
 
-        try wrapper.translate(
-            notes.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: notes.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertEqual(wrapper.pageNames, ["document"])
+        XCTAssertEqual(wrapper.translation.pageNames, ["document"])
 
-        let (data, _) = try fetch(try XCTUnwrap(wrapper.pageURLs.first))
+        let (data, _) = try fetch(try XCTUnwrap(wrapper.translation.pageURLs.first))
         let html = try XCTUnwrap(String(data: data, encoding: .utf8))
 
         XCTAssertTrue(html.contains("font-size:2em"), "the heading is not one")
@@ -559,25 +493,20 @@ class OpenDocumentReaderTests: XCTestCase {
 
     /// A `.csv` is odrcore's decision from the text; the name must not take it.
     func testCsvIsStillOdrcoresDecision() throws {
-        let wrapper = CoreWrapper()
-
         let rows = URL(fileURLWithPath: temporaryDirectory).appendingPathComponent("rows.csv")
         try "a,b\n1,2\n".write(to: rows, atomically: true, encoding: .utf8)
 
-        try wrapper.translate(
-            rows.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: rows.path, password: nil, editable: false, scope: .document)
 
-        XCTAssertFalse(wrapper.pageNames.isEmpty)
+        XCTAssertFalse(wrapper.translation.pageNames.isEmpty)
     }
 
     func testTranslatePerformance() throws {
-        let wrapper = CoreWrapper()
         let path = documentURL.path
-        let directory = temporaryDirectory
 
         measure {
             do {
-                try wrapper.translate(path, into: directory, with: nil, editable: true, scope: .document)
+                _ = try CoreWrapper(opening: path, password: nil, scope: .document)
             } catch {
                 XCTFail("translate threw \(error)")
             }

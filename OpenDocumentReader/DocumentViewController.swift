@@ -375,7 +375,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     ) -> WKWebView? {
         guard let url = navigationAction.request.url else { return nil }
 
-        if CoreWrapper.isServedURL(url) {
+        if document?.serves(url) == true {
             webView.load(navigationAction.request)
         } else if UIApplication.shared.canOpenURL(url) {
             UIApplication.shared.open(url)
@@ -420,7 +420,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         guard let response = navigationResponse.response as? HTTPURLResponse,
             response.statusCode >= 400,
-            let url = response.url, CoreWrapper.isServedURL(url)
+            let url = response.url, doc.serves(url)
         else {
             decisionHandler(.allow)
 
@@ -445,7 +445,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     private func pageFailed(_ error: Error) {
-        guard let doc = document, let url = webview.url, CoreWrapper.isServedURL(url) else { return }
+        guard let doc = document, let url = webview.url, doc.serves(url) else { return }
         guard !isOurOwnDoing(error) else { return }
 
         CrashManager.shared.log(error)
@@ -1330,7 +1330,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// before it, the page shows edits that were dropped, or a sheet can hold old results.
     private func askWhetherToRender(_ rendersAfterSave: Bool, then: @escaping (Bool) -> Void) {
         let rendersAfterSave = rendersAfterSave || document?.hasDroppedEdits == true
-        guard !rendersAfterSave, let document, document.sheetsShareOnePage, document.pageNames?.count ?? 0 > 1 else {
+        guard !rendersAfterSave, let document, document.sheetsShareOnePage, document.pageNames.count > 1 else {
             then(rendersAfterSave)
             return
         }
@@ -1443,7 +1443,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             guard let document, document.sheetsShareOnePage, let page = detail["page"] as? Int else { break }
             if page != document.page {
                 readAloud.stop()
-                document.sheetsChanged(document.pageNames ?? [], page: page)
+                document.sheetsChanged(document.pageNames, page: page)
             }
 
         case "annotationChange":
@@ -3421,13 +3421,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     func documentLoadingError(_ doc: Document, error: Error) {
         let code = (error as NSError).code
-        let isFromCore = (error as NSError).domain == CoreWrapperErrorDomain
-
         let outcome: FailedToOpen
-        switch (isFromCore, code) {
-        case (true, CoreWrapperError.unsupportedFileType.rawValue):
+        switch error {
+        case CoreWrapperError.unsupportedFileType:
             outcome = .unsupported
-        case (true, CoreWrapperError.undecryptable.rawValue):
+        case CoreWrapperError.undecryptable:
             // no password opens one of these, so asking for one would only ask again
             outcome = .locked
         default:
@@ -3538,7 +3536,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     func documentPagesChanged(_ doc: Document) {
         waitsForThePassword = false
         documents?.changed()
-        let pageNames = doc.pageNames ?? []
+        let pageNames = doc.pageNames
 
         pageTabBar.titles = pageNames
         pageTabBar.selectedIndex = pageNames.isEmpty ? nil : doc.page

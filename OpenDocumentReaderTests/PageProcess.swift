@@ -3,18 +3,15 @@ import XCTest
 
 extension XCTestCase {
 
-    /// Ends the web process of `webview`, as the system does when memory is short. Under load WebKit
-    /// sometimes leaves it running, so this asks until it is gone.
+    /// Ends the web process of `webview`, as the system does when memory is short. It sends the signal
+    /// itself: what WebKit offers can fail under load, and then reports the process gone all the same.
     func endPageProcess(of webview: WKWebView, file: StaticString = #filePath, line: UInt = #line) {
-        let process = { webview.value(forKey: "_webProcessIdentifier") as? Int32 }
+        let process = { webview.value(forKey: "_webProcessIdentifier") as? pid_t ?? 0 }
         let ending = process()
+        guard ending > 0 else { return XCTFail("the page has no process", file: file, line: line) }
 
-        for _ in 0..<10 {
-            webview.perform(NSSelectorFromString("_killWebContentProcess"))
-            let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in process() != ending }, object: nil)
-            if XCTWaiter.wait(for: [gone], timeout: 5) == .completed { return }
-        }
-
-        XCTFail("the page's process does not end", file: file, line: line)
+        kill(ending, SIGKILL)
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in process() != ending }, object: nil)
+        wait(for: [gone], timeout: 60)
     }
 }

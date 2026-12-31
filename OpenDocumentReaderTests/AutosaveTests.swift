@@ -1246,10 +1246,9 @@ class AutosaveTests: XCTestCase {
 
     /// The text of a file, as odrcore reads it.
     private func text(of file: URL) throws -> String {
-        let wrapper = CoreWrapper()
-        try wrapper.translate(file.path, into: NSTemporaryDirectory(), with: nil, editable: false, scope: .document)
+        let wrapper = try CoreWrapper(opening: file.path, password: nil, editable: false, scope: .document)
 
-        return try String(contentsOf: try XCTUnwrap(wrapper.pageURLs.first), encoding: .utf8)
+        return try String(contentsOf: try XCTUnwrap(wrapper.translation.pageURLs.first), encoding: .utf8)
     }
 
     private func waitForACheckpoint(

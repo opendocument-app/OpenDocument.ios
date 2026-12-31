@@ -283,8 +283,7 @@ class EditWorkflowTests: XCTestCase {
     func testSwitchingSheetsWithEditsKeepsThePageUntilConfirmed() throws {
         try openSheetForEditing()
         let url = try XCTUnwrap(document.result)
-        document.sheetsShareOnePage = false
-        document.pageURLs = document.pageNames?.map { _ in url }
+        document.show(Translation(pageNames: document.pageNames, pageURLs: document.pageNames.map { _ in url }))
         _ = evaluate("odr.onEditChange({ dirty: true, canUndo: true, canRedo: false })")
         waitUntil { self.controller.saveButton.isEnabled }
         let firstPage = document.result
@@ -304,29 +303,27 @@ class EditWorkflowTests: XCTestCase {
     /// New, moved and deleted at the tabs, which follow the page; an undo too.
     func testTheSheetToolsAddMoveAndDeleteASheet() throws {
         try openSheetForEditing()
-        let names = try XCTUnwrap(document.pageNames)
+        let names = document.pageNames
         XCTAssertFalse(controller.sheetTools.isHidden)
         XCTAssertFalse(controller.sheetTools.offered.contains(.left))
 
         controller.sheetTools.onEdit?(.add)
-        waitUntil { self.document.pageNames?.count == names.count + 1 && self.document.page == 1 }
+        waitUntil { self.document.pageNames.count == names.count + 1 && self.document.page == 1 }
         XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
-        let added = try XCTUnwrap(document.pageNames?[1])
+        let added = document.pageNames[1]
         XCTAssertFalse(names.contains(added))
 
         controller.sheetTools.onEdit?(.left)
-        waitUntil { self.document.pageNames?.first == added && self.document.page == 0 }
+        waitUntil { self.document.pageNames.first == added && self.document.page == 0 }
         save()
 
         controller.sheetTools.onEdit?(.delete)
         waitUntil { self.document.pageNames == names }
         controller.undoTapped(controller.undoButton)
-        waitUntil { self.document.pageNames?.first == added }
+        waitUntil { self.document.pageNames.first == added }
 
-        let saved = CoreWrapper()
-        try saved.translate(
-            documentURL.path, into: NSTemporaryDirectory(), with: nil, editable: false, scope: .document)
-        XCTAssertEqual(saved.pageNames, [added] + names)
+        let saved = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
+        XCTAssertEqual(saved.translation.pageNames, [added] + names)
     }
 
     /// The view of the whole workbook has that name too.
@@ -2796,13 +2793,8 @@ class EditWorkflowTests: XCTestCase {
 
     /// The file as it now stands on disk, translated afresh.
     private func reopenedText() throws -> String {
-        let wrapper = CoreWrapper()
-        let temporaryDirectory = NSTemporaryDirectory()
-
-        try wrapper.translate(
-            documentURL.path, into: temporaryDirectory, with: nil, editable: false, scope: .document)
-
-        let url = try XCTUnwrap(wrapper.pageURLs.first)
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
+        let url = try XCTUnwrap(wrapper.translation.pageURLs.first)
 
         var html = ""
         let fetched = expectation(description: "fetched")
