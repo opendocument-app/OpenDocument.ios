@@ -77,6 +77,21 @@ class EditToolsTests: TextReaderTestCase {
         waitUntil { self.controller.bar.saveButton.isEnabled }
     }
 
+    /// WebKit answers with an old offset now and then while the page scrolls.
+    func testASlideIsAddedWhileThePageStillScrolls() throws {
+        documentURL = try copyFixture(ofType: "odp")
+        try present(documentURL)
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForTools()
+
+        let count = "document.querySelectorAll('.odr-pages > [data-odr-page]').length"
+        let slides = try XCTUnwrap(evaluate(count) as? Int)
+        _ = evaluate("Object.defineProperty(visualViewport, 'offsetTop', { get: () => -5000 }); 0")
+        controller.page.changeSlide(.add)
+        XCTAssertEqual(evaluate(count) as? Int, slides + 1)
+    }
+
     /// A style the caret sits in is shown pressed, the way the page reports it.
     func testTheSelectionStyleReachesTheButtons() throws {
         openDocument()

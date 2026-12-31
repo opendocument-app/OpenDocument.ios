@@ -5,13 +5,21 @@ extension DocumentPage {
 
     // MARK: - the slide being edited
 
+    /// The part of the window that shows, from `top` on and `height` high: less than all of it when
+    /// zoomed in or under the keyboard. While the page scrolls WebKit can answer with an old offset,
+    /// which may even lie outside the window.
+    private static let visiblePart = """
+        var v = window.visualViewport;
+        var height = v ? v.height : innerHeight;
+        var top = v ? Math.min(Math.max(v.offsetTop, 0), Math.max(document.documentElement.clientHeight - height, 0)) : 0;
+        """
+
     /// The slide a slide tool acts on, as its index `i` among `all`: the one holding the selection
     /// while it is on screen, else the one across the middle of the screen. The page's own default is
     /// the one at the top, which would delete a slide that is all but scrolled away.
     static let currentSlide = """
         var all = Array.prototype.slice.call(document.querySelectorAll('.odr-pages > [data-odr-page]'));
-        var v = window.visualViewport;
-        var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;
+        \(visiblePart)
         function shown(e) { var r = e.getBoundingClientRect(); return r.bottom > top && r.top < top + height; }
         var s = getSelection(), p = null;
         if (s && s.rangeCount) {
@@ -83,7 +91,8 @@ extension DocumentPage {
 
     /// Runs `change`, and then shows `page`.
     func change(_ change: PagesChange, showing page: Int? = nil) {
-        run("\(change.script); \(page.map { "odr.setPage(\($0));" } ?? "")")
+        run("\(change.script)")
+        if let page { show(page: page) }
     }
 
     // MARK: - as the overview lists them
@@ -108,8 +117,7 @@ extension DocumentPage {
         // of that shows, it is the page that shows the most
         let current = """
             var all = document.getElementsByClassName('odr-page'), i = odr.getPage();
-            var v = window.visualViewport;
-            var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;
+            \(Self.visiblePart)
             function shown(e) {
                 var r = e.getBoundingClientRect();
                 return Math.max(0, Math.min(r.bottom, top + height) - Math.max(r.top, top));
