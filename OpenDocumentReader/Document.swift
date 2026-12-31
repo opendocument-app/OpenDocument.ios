@@ -376,7 +376,8 @@ class Document: UIDocument {
     /// The marks of a pdf that are in the file, which its page keeps until it is rendered again.
     private var savedMarks: String?
 
-    /// Runs `write`, now or after the one that runs, until it calls what it is given.
+    /// Runs `write`, now or after the one that runs, until it calls what it is given. It answers
+    /// before that: the next one takes edits again, and would count as unsaved in the answer.
     private func whenNoneIsWritten(_ write: @escaping (_ done: @escaping () -> Void) -> Void) {
         guard !isWriting else { return waitingWrites.append { self.whenNoneIsWritten(write) } }
 
@@ -395,8 +396,8 @@ class Document: UIDocument {
         whenNoneIsWritten { done in
             self.takeEdits { taken in
                 guard let taken else {
-                    done()
                     completionHandler?(false)
+                    done()
 
                     return
                 }
@@ -410,8 +411,8 @@ class Document: UIDocument {
                         if self.core === taken.core, self.isAnnotatable { self.savedMarks = taken.payload }
                     }
                     self.saving = nil
-                    done()
                     completionHandler?(success)
+                    done()
                 }
             }
         }
@@ -441,8 +442,8 @@ class Document: UIDocument {
                         CrashManager.shared.log(error)
                     }
                 }
-                done()
                 completion(isWritten)
+                done()
             }
         }
     }
