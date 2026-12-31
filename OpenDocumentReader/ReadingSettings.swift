@@ -47,6 +47,19 @@ enum ReadingSettings {
         set { UserDefaults.standard.set(newValue, forKey: textScaleKey) }
     }
 
+    /// All that a rendering depends on, to tell whether it is still what the reader wants.
+    struct Values: Equatable {
+        let pageBorders, keepsDocumentsLight, pdfPageByPage, textPageByPage: Bool
+        let textScale: Double
+
+        static var current: Values {
+            Values(
+                pageBorders: ReadingSettings.pageBorders, keepsDocumentsLight: ReadingSettings.keepsDocumentsLight,
+                pdfPageByPage: ReadingSettings.pdfPageByPage, textPageByPage: ReadingSettings.textPageByPage,
+                textScale: ReadingSettings.textScale)
+        }
+    }
+
     /// Notes the phone's text size now and whenever it changes. Once, at launch. A default, which
     /// documents can read on the thread they load on.
     static func followPhoneTextSize() {

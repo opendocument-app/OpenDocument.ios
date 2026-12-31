@@ -160,8 +160,9 @@ class Document: UIDocument {
         }
 
         DispatchQueue.main.async {
+            // open once it is known whether the changes can be read, as with a file
+            self.whenRendered.append { completionHandler?(!self.isClosed) }
             self.render()
-            completionHandler?(true)
         }
     }
 
@@ -175,20 +176,26 @@ class Document: UIDocument {
     /// Reads the file off the main thread, as UIDocument asks for it: to open it, and when another
     /// app changed it. The document is open once its pages are there.
     override func read(from url: URL) throws {
-        guard let rendering = DispatchQueue.main.sync(execute: { renderingOfTheFile() }) else { return }
+        let rendered = DispatchSemaphore(value: 0)
+        let isRendering = DispatchQueue.main.sync {
+            guard takesTheFile() else { return false }
 
-        let rendered = Self.queue.sync { rendering.run() }
-        DispatchQueue.main.sync { finish(rendering, with: rendered) }
+            whenRendered.append { rendered.signal() }
+            render()
+
+            return true
+        }
+        if isRendering { rendered.wait() }
     }
 
     /// With edits in the page, a file that another app changed is not rendered over them.
-    private func renderingOfTheFile() -> Rendering? {
-        guard !isClosed else { return nil }
-        guard !self.pageURLs.isEmpty, edit || restored != nil else { return startRendering() }
+    private func takesTheFile() -> Bool {
+        guard !isClosed else { return false }
+        guard !self.pageURLs.isEmpty, edit || restored != nil else { return true }
 
         if FileStamp(of: fileURL) != original { notify { $0.documentChangedOutside(self) } }
 
-        return nil
+        return false
     }
 
     /// The edits stay, and the file is another one from now on.
@@ -227,6 +234,7 @@ class Document: UIDocument {
         let file: URL
         let password: String?
         let scope: HtmlEditingScope
+        let settings: ReadingSettings.Values
         let server: PageServer
 
         func run() -> Result<CoreWrapper, Error> {
@@ -236,8 +244,11 @@ class Document: UIDocument {
 
     /// Counts the renderings, because a later one takes the place of one that still runs.
     private var renderings = 0
+    /// What waits for the last rendering, whether it succeeds or not.
+    private var whenRendered: [() -> Void] = []
 
-    /// Renders the file again in the background.
+    /// Renders the file again in the background. Only from the main thread, so that the renderings
+    /// run in the order of their numbers: each one takes the pages of the one before off the server.
     private func render() {
         let rendering = startRendering()
         Self.queue.async { [weak self] in
@@ -264,13 +275,28 @@ class Document: UIDocument {
 
         return Rendering(
             number: renderings, file: restored.flatMap(Checkpoints.shared.latest(of:)) ?? fileURL, password: password,
-            scope: Features.advancedEditing ? .document : .paragraph, server: server)
+            scope: Self.scope, settings: .current, server: server)
     }
 
-    private func finish(_ rendering: Rendering, with rendered: Result<CoreWrapper, Error>) {
-        guard rendering.number == renderings, !isClosed else { return }
+    private static var scope: HtmlEditingScope { Features.advancedEditing ? .document : .paragraph }
 
+    private func finish(_ rendering: Rendering, with rendered: Result<CoreWrapper, Error>) {
+        guard rendering.number == renderings else { return }
+
+        if !isClosed { take(rendered, of: rendering) }
+        // it may have started another one
+        guard rendering.number == renderings else { return }
+
+        let waiting = whenRendered
+        whenRendered = []
+        waiting.forEach { $0() }
+    }
+
+    private func take(_ rendered: Result<CoreWrapper, Error>, of rendering: Rendering) {
         switch rendered {
+        case .success where rendering.settings != .current || rendering.scope != Self.scope:
+            // changed meanwhile, when there was no page to change
+            render()
         case .success(let core):
             // a damaged one may still open, as plain text
             if let restored, restored.kind != core.translation.kind { return openWithoutChanges() }
