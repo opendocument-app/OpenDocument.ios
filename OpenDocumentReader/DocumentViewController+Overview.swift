@@ -25,6 +25,9 @@ extension DocumentViewController {
         overview.onPick = { [weak self] index in self?.show(index) }
         overview.onEdit = { [weak self] edit, index in self?.edit(edit, at: index) }
         overview.onMove = { [weak self] from, to in self?.move(from: from, to: to) }
+        overview.onLocked = { [weak self, weak overview] in
+            if let overview { _ = self?.unlocked(overview.kind) }
+        }
         overview.onUndo = { [weak self] in self.map { $0.undoTapped($0.bar.undoButton) } }
         overview.onRedo = { [weak self] in self.map { $0.redoTapped($0.bar.redoButton) } }
         self.overview = overview
