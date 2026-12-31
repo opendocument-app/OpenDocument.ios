@@ -126,7 +126,7 @@ extension DocumentViewController {
         let unlocked = PassUnlocked(notification)
         unlocked.report()
 
-        // a toast cannot go over the sheet
+        // the offer is taken
         PassViewController.close(over: self) { [weak self] in
             self?.showToast(message: unlocked.message(whileEditing: editing), seconds: 2.5)
         }

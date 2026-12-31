@@ -563,10 +563,9 @@ class EditWorkflowTests: XCTestCase {
 
         type("=SUM(", intoColumn: 0, row: 0)
 
-        waitUntil { self.controller.presentedViewController is UIAlertController }
-        XCTAssertEqual(
-            (controller.presentedViewController as? UIAlertController)?.message,
-            NSLocalizedString("edit_refused_formula_invalid", comment: ""))
+        waitUntil {
+            Toast.current?.message == NSLocalizedString("edit_refused_formula_invalid", comment: "")
+        }
     }
 
     /// The fill button paints the pinned cell, and the edit goes into the log.
@@ -1435,13 +1434,9 @@ class EditWorkflowTests: XCTestCase {
         _ = evaluate("getSelection().removeAllRanges()")
 
         controller.editToolBar.onTap?(.comment)
-        waitUntil {
-            (self.controller.presentedViewController as? UIAlertController)?.message
-                == NSLocalizedString("insert_needs_cursor", comment: "")
-        }
+        waitUntil { Toast.current?.message == NSLocalizedString("insert_needs_cursor", comment: "") }
         XCTAssertFalse(controller.editToolBar.isPressed(.draw))
         XCTAssertNil(evaluate("odr.editing.getTool()") as? String)
-        waitUntil { self.controller.presentedViewController == nil }
     }
 
     func testAPictureGoesOntoTheSlide() throws {
@@ -1996,11 +1991,11 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "odr.getPage() === 1")
     }
 
-    /// The message of a refused edit, until it goes.
+    /// The message of a refused edit, which stops nothing.
     private func waitForTheToast(_ key: String) {
         let message = NSLocalizedString(key, comment: "")
-        waitUntil { (self.controller.presentedViewController as? UIAlertController)?.message == message }
-        waitUntil { self.controller.presentedViewController == nil }
+        waitUntil { Toast.current?.message == message }
+        XCTAssertNil(controller.presentedViewController)
     }
 
     func testTheOnlyPageOfAPdfCannotBeDeleted() throws {
