@@ -1412,9 +1412,9 @@ class EditWorkflowTests: XCTestCase {
         let run = "document.querySelectorAll('\(Self.shownRun)')[2]"
         let word = try XCTUnwrap(evaluate("\(run).textContent.slice(0, 5)") as? String)
         _ = evaluate("getSelection().setBaseAndExtent(\(run).firstChild, 0, \(run).firstChild, 5)")
-        controller.insertComment("Please check\nthis", author: "Ada")
+        controller.tools.insertComment("Please check\nthis", author: "Ada")
         waitForPage(where: "document.querySelectorAll('.odr-pagination-body x-annotation').length === 1")
-        controller.insertPicture(picture)
+        controller.tools.insertPicture(picture)
         waitForPage(where: "document.querySelectorAll('.odr-pagination-body img').length === 1")
 
         save()
@@ -1453,7 +1453,7 @@ class EditWorkflowTests: XCTestCase {
         let pictures = "document.querySelectorAll('.odr-pages > [data-odr-page] img').length"
         let before = try XCTUnwrap(evaluate(pictures) as? Int)
 
-        controller.insertPicture(
+        controller.tools.insertPicture(
             try XCTUnwrap(InsertedPicture(data: Self.picture(width: 300, height: 100).pngData() ?? Data())))
 
         waitForPage(where: "\(pictures) === \(before + 1)")
@@ -1543,7 +1543,7 @@ class EditWorkflowTests: XCTestCase {
         pad.move(to: CGPoint(x: 90, y: 10))
         XCTAssertEqual(drawing.navigationItem.rightBarButtonItems?.first?.isEnabled, true)
 
-        controller.signed(pad.strokes)
+        controller.tools.signed(pad.strokes)
         waitUntil { self.controller.editToolBar.isPressed(.sign) }
         XCTAssertEqual(Signature.load(), pad.strokes)
 
@@ -1649,7 +1649,7 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { self.controller.presentedViewController == nil }
 
         let strokes = [[10.0, 40, 90, 10]]
-        controller.signed(strokes)
+        controller.tools.signed(strokes)
         waitUntil { self.controller.editToolBar.isPressed(.sign) }
         XCTAssertNil(Signature.load())
 
@@ -1678,7 +1678,7 @@ class EditWorkflowTests: XCTestCase {
         try FileManager.default.createDirectory(
             at: Signature.file.appendingPathComponent("full"), withIntermediateDirectories: true)
 
-        controller.signed([[10.0, 40, 90, 10]])
+        controller.tools.signed([[10.0, 40, 90, 10]])
         waitUntil { self.controller.editToolBar.isPressed(.sign) }
         // the hint where to tap may be up, but no empty pad
         XCTAssertFalse(controller.presentedViewController is UINavigationController)

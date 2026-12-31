@@ -219,7 +219,7 @@ extension DocumentViewController {
         page.readSlideLayouts { [weak self] layouts in
             guard let self, let overview = self.overview else { return }
 
-            self.addSlide(layouts: layouts, from: overview.anchor(of: .add)) { [weak self] layout in
+            self.tools.addSlide(layouts: layouts, from: overview.anchor(of: .add)) { [weak self] layout in
                 self?.change(.addSlide(at: index, layout: layout), showing: index)
             }
         }
@@ -227,18 +227,10 @@ extension DocumentViewController {
 
     /// Whether the change is there to use; locked, it offers Pro instead.
     private func unlocked(_ kind: OverviewViewController.Kind) -> Bool {
-        guard !editToolBar.advancedEditing else { return true }
-
-        if Features.advancedEditing {
-            showUnlockedEditing()
-        } else {
-            switch kind {
-            case .pages: offerPro(.pdf)
-            case .slides: offerPro(.slides)
-            case .sheets: offerPro(.sheet)
-            }
+        switch kind {
+        case .pages: return unlocks(.pdf)
+        case .slides: return unlocks(.slides)
+        case .sheets: return unlocks(.sheet)
         }
-
-        return false
     }
 }
