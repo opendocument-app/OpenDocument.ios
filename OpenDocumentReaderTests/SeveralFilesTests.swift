@@ -1050,6 +1050,8 @@ class SeveralFilesTests: XCTestCase {
     // MARK: - helpers
 
     private func edit(_ reader: DocumentViewController, _ text: String) {
+        // not there until a file read again is on screen
+        waitUntil { reader.canEdit }
         reader.toggleEdit(reader.editButton)
         waitUntil { reader.isEditSessionReady }
         waitForPage(

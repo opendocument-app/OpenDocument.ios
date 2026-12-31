@@ -10,6 +10,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
     /// The navigation that is putting a document on screen, as opposed to the
     /// "loading" or the error page.
     var documentNavigation: WKNavigation?
+    /// The message shown until then.
+    var messageNavigation: WKNavigation?
     public var transitionController: UIDocumentBrowserTransitionController? {
         didSet {
             if let controller = transitionController {

@@ -166,6 +166,22 @@ class ReadingTests: TextReaderTestCase {
                 as? Bool, true)
     }
 
+    /// The message shown meanwhile can finish after the page has begun to load.
+    func testNoEditIsOfferedBeforeThePageReadAgainIsThere() throws {
+        openDocument()
+        waitUntil { self.controller.canEdit }
+
+        document.reload()
+        let limit = Date() + Self.patience
+        while controller.documentNavigation == nil, Date() < limit { RunLoop.main.run(until: Date() + 0.001) }
+        XCTAssertTrue(controller.webview.isLoading)
+        controller.webView(controller.webview, didFinish: controller.messageNavigation)
+        XCTAssertFalse(controller.canEdit)
+
+        waitUntil { self.controller.canEdit }
+        XCTAssertEqual(evaluate("typeof odr") as? String, "object")
+    }
+
     /// The cover is there for the last render, however long the ones before it took.
     func testAnotherRenderKeepsTheCoverUpForLonger() throws {
         openDocument()
