@@ -739,6 +739,25 @@ class EditWorkflowTests: XCTestCase {
                 as? Bool, true)
     }
 
+    /// The cover is there for the last render, however long the ones before it took.
+    func testAnotherRenderKeepsTheCoverUpForLonger() throws {
+        openDocument()
+        waitUntil { !self.controller.cover.isUp }
+        defer { RenderCover.limit = 10 }
+        RenderCover.limit = 2
+
+        // no render ends while the main thread sleeps
+        document.reload()
+        Thread.sleep(forTimeInterval: 1.5)
+        document.reload()
+        Thread.sleep(forTimeInterval: 1)
+        RunLoop.main.run(until: Date() + 0.02)
+
+        XCTAssertTrue(controller.cover.isUp)
+        XCTAssertEqual(controller.cover.alpha, 1)
+        waitUntil { !self.controller.cover.isUp }
+    }
+
     /// Page borders on or off, the document comes back where the reader was, not at its top.
     func testTogglingPageBordersKeepsThePlace() throws {
         documentURL = try copyFixture(named: "test-long", ofType: "odt")

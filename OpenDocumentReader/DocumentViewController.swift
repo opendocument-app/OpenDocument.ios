@@ -598,7 +598,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
         bannerSlot.trailingAnchor.constraint(equalTo: view.trailingAnchor).isActive = true
         bannerSlot.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
         // no height here: that is bannerSlotHeight from the storyboard, which
-        // hideBannerSlot zeroes, and a second one would fight it
+        // BannerArea zeroes, and a second one would fight it
 
         barStack.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor, constant: Self.toolBarMargin).isActive = true
         toolBar.heightAnchor.constraint(equalToConstant: Self.toolBarHeight).isActive = true
@@ -2412,6 +2412,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDe
             cover.show(color)
         } else if hasRenderedDocument, documentNavigation != nil {
             cover.showPage(over: webview.underPageBackgroundColor)
+        } else {
+            cover.staysUp()
         }
         // one already up waits for this render, not the one before
         isNewRenderPainted = false

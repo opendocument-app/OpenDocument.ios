@@ -4,6 +4,9 @@ import UIKit
 /// one where the web view changes shape. A new render is blank until its pages are laid out.
 final class RenderCover: UIView {
 
+    /// A render that never finishes must not freeze the page.
+    static var limit: TimeInterval = 10
+
     private let page: UIView
     /// Counts the covers, so that what ends an earlier one leaves a later one up.
     private var generation = 0
@@ -63,11 +66,13 @@ final class RenderCover: UIView {
         staysUp()
     }
 
-    /// A render that never finishes must not freeze the page.
-    private func staysUp() {
+    /// Starts the limit again for another render. One that is fading out goes on.
+    func staysUp() {
+        guard isUp, alpha == 1 else { return }
+
         generation += 1
         let generation = generation
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.limit) { [weak self] in
             if self?.generation == generation { self?.fade() }
         }
     }
