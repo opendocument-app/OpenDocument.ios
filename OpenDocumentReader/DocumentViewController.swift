@@ -587,6 +587,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         startAds()
 
         // a document that rendered while the reader came up
+        askAgainForThePassword()
         trialScreenMayBeDue()
     }
 
@@ -2123,9 +2124,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case (false, false): key = "pass_restored"
         }
 
-        // the sheet goes away first, and a toast cannot go over it
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-            guard let self, self.presentedViewController == nil else { return }
+        // a toast cannot go over the sheet
+        PassViewController.close(over: self) { [weak self] in
+            guard let self else { return }
 
             self.showToast(controller: self, message: NSLocalizedString(key, comment: ""), seconds: 2.5)
         }
@@ -3048,15 +3049,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         waitsForThePassword = true
         guard isInFront else { return }
 
-        // the document is opened before this controller is presented, so the
-        // first attempt has nothing to present the prompt on
-        if viewIfLoaded?.window == nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
-                self?.documentEncrypted(doc)
-            }
-
-            return
-        }
+        // the document is opened before the reader is on screen, which then asks
+        guard viewIfLoaded?.window != nil else { return }
 
         let alert = UIAlertController(
             title: NSLocalizedString("toast_error_password_protected", comment: ""), message: "", preferredStyle: .alert

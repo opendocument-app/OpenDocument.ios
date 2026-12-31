@@ -40,6 +40,20 @@ struct DocumentPage {
         call(body, arguments, for: Any.self) { _ in }
     }
 
+    /// A page that hangs never answers. After half a minute the answer is `late`, and what comes then
+    /// is dropped.
+    static func answering<Answer>(late: Answer, _ then: @escaping (Answer) -> Void) -> (Answer) -> Void {
+        var isAnswered = false
+        let answer = { (answer: Answer) in
+            guard !isAnswered else { return }
+            isAnswered = true
+            then(answer)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { answer(late) }
+
+        return answer
+    }
+
     /// `value` as a script writes it, quoted where it has to be. Nil is null.
     static func literal(_ value: Any?) -> String {
         let data = try? JSONSerialization.data(withJSONObject: value ?? NSNull(), options: .fragmentsAllowed)

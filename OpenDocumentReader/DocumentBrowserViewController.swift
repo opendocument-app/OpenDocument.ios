@@ -386,16 +386,11 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             return
         }
 
-        guard presentedViewController == nil || presentedViewController is PassViewController else { return }
+        guard PassViewController.canClose(over: self) else { return }
 
         AnalyticsManager.shared.report(purchased ? "pass_unlocked" : "pass_restored")
 
-        // the sheet goes away first
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-            guard self?.presentedViewController == nil else { return }
-
-            thanks()
-        }
+        PassViewController.close(over: self, then: thanks)
     }
 
     // MARK: - Privacy

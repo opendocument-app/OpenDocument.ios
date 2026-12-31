@@ -542,6 +542,45 @@ class AutosaveTests: XCTestCase {
         XCTAssertTrue(try text(of: url).contains("Later"))
     }
 
+    /// The reader asks after a save whether anything is left, also while the next save waits.
+    func testNothingIsUnsavedAfterTheFirstOfTwoSaves() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        let document = try XCTUnwrap(document)
+        let asked = expectation(description: "asked")
+        let saved = expectation(description: "saved")
+        document.save(to: url, for: .forOverwriting) { success in
+            XCTAssertTrue(success)
+            document.pageHoldsEdits { holds in
+                XCTAssertFalse(holds)
+                XCTAssertFalse(document.hasUnwrittenEdits)
+                asked.fulfill()
+            }
+        }
+        document.save(to: url, for: .forOverwriting) { _ in saved.fulfill() }
+        wait(for: [asked, saved], timeout: Self.patience)
+    }
+
+    func testASaveAnswersBeforeTheNextOneStarts() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        var answers: [Bool] = []
+        let answered = expectation(description: "answered")
+        answered.expectedFulfillmentCount = 2
+        for _ in 0..<2 {
+            document.save(to: url, for: .forOverwriting) { success in
+                answers.append(success)
+                answered.fulfill()
+            }
+        }
+        // the first has asked its page already, and the second finds none
+        document.webview = nil
+        wait(for: [answered], timeout: Self.patience)
+        document.webview = controller.webview
+
+        XCTAssertEqual(answers, [true, false])
+    }
+
     /// Each copy empties the page's list, so two lists can be the same.
     func testChangesBetweenTwoCopiesAreKept() throws {
         try openForEditing("test", "odt")

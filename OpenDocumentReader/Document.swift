@@ -360,99 +360,117 @@ class Document: UIDocument {
 
     // MARK: - saving
 
-    /// What the save that runs wrote, for when the system has put the file in place.
-    private var written: (core: CoreWrapper, edits: Int, marks: String?, file: FileStamp?)?
-    /// Saves that came while another one ran.
-    private var waitingSaves: [() -> Void] = []
-    private var isSaving = false
-    /// One save or copy asks the page at a time.
-    private let writing = NSLock()
+    /// The edits of the page as odrcore has them, on their way into a file. A rendering that comes in
+    /// between does not take them away.
+    private struct Taken {
+        let core: CoreWrapper
+        let payload: String
+    }
+
+    /// What the save that runs writes, and what it wrote for when the system has put the file in
+    /// place.
+    private var saving: (taken: Taken, written: (edits: Int, file: FileStamp?)?)?
+    /// Saves and copies that came while another one ran: one asks the page at a time.
+    private var waitingWrites: [() -> Void] = []
+    private var isWriting = false
     /// The marks of a pdf that are in the file, which its page keeps until it is rendered again.
     private var savedMarks: String?
 
+    /// Runs `write`, now or after the one that runs, until it calls what it is given. It answers
+    /// before that: the next one takes edits again, and would count as unsaved in the answer.
+    private func whenNoneIsWritten(_ write: @escaping (_ done: @escaping () -> Void) -> Void) {
+        guard !isWriting else { return waitingWrites.append { self.whenNoneIsWritten(write) } }
+
+        isWriting = true
+        write {
+            self.isWriting = false
+            if !self.waitingWrites.isEmpty { self.waitingWrites.removeFirst()() }
+        }
+    }
+
+    /// Takes the edits out of the page before the system asks for the file, which it does on a thread
+    /// that must not wait for the page.
     override func save(
         to url: URL, for saveOperation: UIDocument.SaveOperation, completionHandler: ((Bool) -> Void)? = nil
     ) {
-        guard !isSaving else {
-            waitingSaves.append { self.save(to: url, for: saveOperation, completionHandler: completionHandler) }
+        whenNoneIsWritten { done in
+            self.takeEdits { taken in
+                guard let taken else {
+                    completionHandler?(false)
+                    done()
 
-            return
-        }
+                    return
+                }
 
-        isSaving = true
-        written = nil
-        super.save(to: url, for: saveOperation) { success in
-            if success, let written = self.written {
-                // the file may have been rendered again since
-                written.core.wrote(written.edits)
-                self.savedMarks = written.marks
-                self.original = written.file
-                self.restored = nil
+                self.saving = (taken, nil)
+                super.save(to: url, for: saveOperation) { success in
+                    if success, let written = self.saving?.written {
+                        taken.core.wrote(written.edits)
+                        self.original = written.file
+                        self.restored = nil
+                        if self.core === taken.core, self.isAnnotatable { self.savedMarks = taken.payload }
+                    }
+                    self.saving = nil
+                    completionHandler?(success)
+                    done()
+                }
             }
-            self.written = nil
-            self.isSaving = false
-            completionHandler?(success)
-            if !self.waitingSaves.isEmpty { self.waitingSaves.removeFirst()() }
         }
     }
 
     override func writeContents(
         _ contents: Any, to url: URL, for saveOperation: UIDocument.SaveOperation, originalContentsURL: URL?
     ) throws {
-        let written = try writeEdits(to: url)
-        onMainThread { self.written = written }
+        try onMainThread {
+            guard let taken = saving?.taken else { throw DocumentError.getHtml }
+
+            let edits = try taken.core.write(marks: taken.payload, into: url.path)
+            saving?.written = (edits, FileStamp(of: url))
+        }
     }
 
     /// Writes the document with its edits to `url`, and leaves its own file as it is.
     func writeCopy(to url: URL, completion: @escaping (Bool) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            let result = Result { try self.writeEdits(to: url) }
-            if case .failure(let error) = result { CrashManager.shared.log(error) }
-            DispatchQueue.main.async { completion((try? result.get()) != nil) }
-        }
-    }
-
-    private func writeEdits(to url: URL) throws -> (core: CoreWrapper, edits: Int, marks: String?, file: FileStamp?) {
-        writing.lock()
-        defer { writing.unlock() }
-
-        // this runs beside the main thread, which may render the file again meanwhile
-        guard let core = onMainThread({ core }) else { throw DocumentError.getHtml }
-        let isAnnotatable = core.translation.isAnnotatable
-
-        let payload = try collectEdits(isAnnotatable ? .marks : .operations)
-        // the document handle CoreWrapper holds is only valid together with the
-        // web view that produced the edits, so the save stays on the main thread
-        try onMainThread { try core.apply(payload) }
-        let committed = isAnnotatable || commit(payload)
-
-        return try onMainThread {
-            core.pageCommitted(payload, committed)
-            let edits = try core.write(marks: payload, into: url.path)
-
-            return (core, edits, isAnnotatable ? payload : nil, FileStamp(of: url))
-        }
-    }
-
-    /// Tells the page that its edits were taken, unless it took more since `payload`.
-    private func commit(_ payload: String) -> Bool {
-        let semaphore = DispatchSemaphore(value: 0)
-        var committed = false
-
-        DispatchQueue.main.async {
-            guard let page = self.livePage else {
-                _ = semaphore.signal()
-                return
+        whenNoneIsWritten { done in
+            self.takeEdits { taken in
+                var isWritten = false
+                if let taken {
+                    do {
+                        _ = try taken.core.write(marks: taken.payload, into: url.path)
+                        isWritten = true
+                    } catch {
+                        CrashManager.shared.log(error)
+                    }
+                }
+                completion(isWritten)
+                done()
             }
+        }
+    }
+
+    /// Hands the edits of the page to odrcore, and tells the page. Nil where that fails.
+    private func takeEdits(then: @escaping (Taken?) -> Void) {
+        guard let core, let livePage else { return then(nil) }
+
+        livePage.read(pageEdits) { answer in
+            guard let payload = try? answer.get() else { return then(nil) }
+            do {
+                try core.apply(payload)
+            } catch {
+                CrashManager.shared.log(error)
+
+                return then(nil)
+            }
+
+            let taken = Taken(core: core, payload: payload)
+            guard !core.translation.isAnnotatable else { return then(taken) }
 
             // without the first state there is nothing to apply them to a second time
-            page.commit(payload, always: self.openedFile == nil) {
-                committed = $0
-                semaphore.signal()
+            livePage.commit(payload, always: core.openedFile == nil) { committed in
+                core.pageCommitted(payload, committed)
+                then(taken)
             }
         }
-
-        return semaphore.wait(timeout: .now() + 30) == .success && committed
     }
 
     /// Whether the page has edits that the last save did not take. With `stopping`, a page without
@@ -480,31 +498,6 @@ class Document: UIDocument {
     private var livePage: DocumentPage? { webview.map(DocumentPage.init) }
 
     var pageEdits: PageEdits { self.isAnnotatable ? .marks : .operations }
-
-    /// Blocks the calling save thread until the web view has handed back the
-    /// edits the user made.
-    private func collectEdits(_ edits: PageEdits) throws -> String {
-        let semaphore = DispatchSemaphore(value: 0)
-        var result: Result<String, Error> = .failure(DocumentError.getHtml)
-
-        DispatchQueue.main.async {
-            guard let page = self.livePage else {
-                _ = semaphore.signal()
-                return
-            }
-
-            page.read(edits) {
-                result = $0
-                semaphore.signal()
-            }
-        }
-
-        guard semaphore.wait(timeout: .now() + 30) == .success else {
-            throw DocumentError.getHtml
-        }
-
-        return try result.get()
-    }
 }
 
 extension Document {
