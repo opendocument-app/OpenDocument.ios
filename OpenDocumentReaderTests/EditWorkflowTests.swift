@@ -130,7 +130,7 @@ class EditWorkflowTests: XCTestCase {
         try openTheLongPdf()
 
         let loaded = expectation(description: "loaded")
-        controller.preparePrint { loaded.fulfill() }
+        controller.page.preparePrint { loaded.fulfill() }
         wait(for: [loaded], timeout: Self.patience)
 
         XCTAssertEqual(evaluate("document.querySelectorAll('[data-odr-chunk-src]').length") as? Int, 0)
@@ -663,7 +663,7 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onChoice?(.slides, .slide(.delete))
         waitForTheToast("edit_refused_last_slide")
         XCTAssertEqual(evaluate(count) as? Int, 1)
-        controller.insertSlide(layout: 0)
+        controller.page.changeSlide(.add)
         waitForPage(where: "\(count) === 2")
         waitUntil { self.controller.saveButton.isEnabled }
     }
@@ -1789,7 +1789,7 @@ class EditWorkflowTests: XCTestCase {
 
         overview.onEdit?(.later, 0)
         waitUntil { overview.entries.compactMap(\.key) == first.reversed() && overview.current == 1 }
-        controller.insertSlide(layout: 0)
+        controller.page.changeSlide(.add)
         waitUntil { overview.entries.count == 3 }
         let new = try XCTUnwrap(overview.entries.firstIndex { !first.contains($0.key ?? "") })
         overview.onEdit?(.delete, new)
@@ -1813,7 +1813,7 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { overview.pictures?.picture(of: first) != nil }
         let before = overview.pictures?.picture(of: first)?.pngData()
 
-        controller.insertSlide(layout: 0)
+        controller.page.changeSlide(.add)
         waitUntil { overview.entries.count == 3 }
         let new = try XCTUnwrap(overview.entries[1].key)
         waitUntil { overview.pictures?.picture(of: new) != nil }
@@ -2328,7 +2328,7 @@ class EditWorkflowTests: XCTestCase {
         controller.toggleEdit(controller.editButton)
         waitForTools()
         for count in 3...10 {
-            controller.insertSlide(layout: 0)
+            controller.page.changeSlide(.add)
             waitForPage(where: "document.querySelectorAll('.odr-page').length === \(count)")
         }
         save()
@@ -2453,7 +2453,7 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.querySelector('.odr-page-current') !== null")
         XCTAssertFalse(menuTitles().contains(NSLocalizedString("menu_page_borders", comment: "")))
         XCTAssertFalse(ReadingSettings.pdfPageByPage)
-        controller.turnPage(by: 1)
+        controller.page.turn(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 
         let left = try XCTUnwrap(place()?.text)
@@ -2507,7 +2507,7 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: Self.pageSpansTheView)
         waitUntil { !self.controller.isPageCovered }
         XCTAssertFalse(controller.webview.allowsBackForwardNavigationGestures)
-        controller.turnPage(by: 1)
+        controller.page.turn(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 
         controller.togglePageByPage()

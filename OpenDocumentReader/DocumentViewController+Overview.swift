@@ -104,13 +104,7 @@ extension DocumentViewController {
         guard let pictures = overview?.pictures else { return }
         guard overview?.kind == .slides, document?.openedFile != nil else { return pictures.render() }
 
-        webview.evaluateJavaScript("[odr.editing.getOperations(), \(Self.slideNamesScript)]") { answer, _ in
-            guard let answer = answer as? [Any], answer.count == 2,
-                let operations = answer[0] as? String, let names = answer[1] as? [String]
-            else { return }
-
-            pictures.render(applying: operations, keys: names)
-        }
+        page.readEditedSlides { operations, names in pictures.render(applying: operations, keys: names) }
     }
 
     /// Once the edits pause, because each render reads the whole file.
@@ -120,13 +114,6 @@ extension DocumentViewController {
         NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(renderPictures), object: nil)
         perform(#selector(renderPictures), with: nil, afterDelay: 1.5)
     }
-
-    /// The name of each slide in the page, which a move keeps.
-    private static let slideNamesScript = """
-        Array.prototype.map.call(document.querySelectorAll('.odr-pages > [data-odr-page]'), function (e) {
-            return e.getAttribute('data-odr-page');
-        })
-        """
 
     /// Reads the pages as they are now. With `follows`, the page on screen becomes the current one.
     func updateOverview(follows: Bool = false) {
@@ -143,41 +130,23 @@ extension DocumentViewController {
             return
         }
 
-        let kind = overview.kind
-        let script = """
-            (function () {
-                var pages = \(kind == .pages ? "odr.annotation ? odr.annotation.getPages() : []" : Self.slideNamesScript);
-                \(kind == .pages ? Self.currentPageScript : "\(Self.currentSlideScript) if (i < 0) { i = odr.getPage(); }")
-                return [i, odr.getPageCount(), pages];
-            })()
-            """
-        webview.evaluateJavaScript(script) { [weak self, weak overview] answer, _ in
-            guard let self, let overview, overview === self.overview,
-                let answer = answer as? [Any], answer.count == 3
-            else { return }
+        let show = { [weak self, weak overview] (pages: DocumentPage.Pages) in
+            guard let self, let overview, overview === self.overview else { return }
 
             let first = overview.entries.isEmpty
             overview.show(
-                self.entries(of: kind, answer[2] as? [Any] ?? [], count: answer[1] as? Int ?? 0),
-                current: first || follows ? answer[0] as? Int ?? 0 : self.overviewTarget ?? overview.current)
+                self.entries(of: pages),
+                current: first || follows ? pages.current ?? 0 : self.overviewTarget ?? overview.current)
             self.overviewTarget = nil
         }
+        if overview.kind == .pages { page.readPages(show) } else { page.readSlides(show) }
     }
 
-    private func entries(
-        of kind: OverviewViewController.Kind, _ pages: [Any], count: Int
-    ) -> [OverviewViewController.Entry] {
+    private func entries(of pages: DocumentPage.Pages) -> [OverviewViewController.Entry] {
         // a page nobody can change is where the file has it
-        guard !pages.isEmpty else { return (0..<count).map { OverviewViewController.Entry(key: "\($0)") } }
+        guard !pages.listed.isEmpty else { return (0..<pages.count).map { .init(key: "\($0)") } }
 
-        return pages.map { page in
-            guard let page = page as? [String: Any] else {
-                return OverviewViewController.Entry(key: page as? String)
-            }
-
-            return OverviewViewController.Entry(
-                key: (page["page"] as? Int).map(String.init), turn: page["rotate"] as? Int ?? 0)
-        }
+        return pages.listed.map { .init(key: $0.key, turn: $0.turn) }
     }
 
     /// During an edit, and only what the page takes.
@@ -205,7 +174,7 @@ extension DocumentViewController {
             pageSelected(sender: pageTabBar)
         } else {
             overviewJumped = Date()
-            run("odr.setPage(\(index))")
+            page.show(page: index)
         }
     }
 
@@ -218,14 +187,13 @@ extension DocumentViewController {
         switch (overview.kind, edit) {
         case (_, .earlier): move(from: index, to: index - 1)
         case (_, .later): move(from: index, to: index + 1)
-        case (.pages, .turn): change("odr.annotation.rotatePage(\(index))", showing: index)
-        case (.pages, .add): change("odr.annotation.insertPage(\(index + 1))", showing: index + 1)
-        case (.pages, .delete): change("odr.annotation.removePage(\(index))", showing: min(index, last - 1))
+        case (.pages, .turn): change(.turnPage(index), showing: index)
+        case (.pages, .add): change(.addPage(at: index + 1), showing: index + 1)
+        case (.pages, .delete): change(.removePage(index), showing: min(index, last - 1))
         case (.slides, .add): chooseSlide(at: index + 1)
-        case (.slides, .delete):
-            change("odr.editing.removeSlide({ page: \(index) })", showing: min(index, last - 1))
-        case (.sheets, .add): change("odr.editing.insertSheet({ index: \(index + 1) })", showing: nil)
-        case (.sheets, .delete): change("odr.editing.removeSheet({ sheet: \(index) })", showing: nil)
+        case (.slides, .delete): change(.removeSlide(index), showing: min(index, last - 1))
+        case (.sheets, .add): change(.addSheet(at: index + 1), showing: nil)
+        case (.sheets, .delete): change(.removeSheet(index), showing: nil)
         case (_, .turn): break
         }
     }
@@ -234,26 +202,25 @@ extension DocumentViewController {
         guard let overview, unlocked(overview.kind), from != to, overview.entries.indices.contains(to) else { return }
 
         switch overview.kind {
-        case .pages: change("odr.annotation.movePage(\(from), \(to))", showing: to)
-        case .slides: change("odr.editing.moveSlide({ page: \(from), index: \(to) })", showing: to)
-        case .sheets: change("odr.editing.moveSheet({ sheet: \(from), index: \(to) })", showing: nil)
+        case .pages: change(.movePage(from: from, to: to), showing: to)
+        case .slides: change(.moveSlide(from: from, to: to), showing: to)
+        case .sheets: change(.moveSheet(from: from, to: to), showing: nil)
         }
     }
 
     /// Runs one change, which is one step of undo, and shows the page it leaves.
-    private func change(_ script: String, showing index: Int?) {
+    private func change(_ change: DocumentPage.PagesChange, showing index: Int?) {
         overviewTarget = index
         overviewJumped = Date()
-        run("\(script); \(index.map { "odr.setPage(\($0));" } ?? "")")
+        page.change(change, showing: index)
     }
 
     private func chooseSlide(at index: Int) {
-        webview.evaluateJavaScript("odr.editing.slideLayouts()") { [weak self] names, _ in
+        page.readSlideLayouts { [weak self] layouts in
             guard let self, let overview = self.overview else { return }
 
-            self.addSlide(layouts: (names as? [Any] ?? []).map { "\($0)" }, from: overview.anchor(of: .add)) {
-                [weak self] layout in
-                self?.change("odr.editing.insertSlide({ layout: \(layout), index: \(index) })", showing: index)
+            self.addSlide(layouts: layouts, from: overview.anchor(of: .add)) { [weak self] layout in
+                self?.change(.addSlide(at: index, layout: layout), showing: index)
             }
         }
     }

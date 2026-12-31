@@ -256,30 +256,6 @@ final class EditToolBar: UIView {
         case insertRowsAbove, insertRowsBelow, deleteRows
         case insertColumnsLeft, insertColumnsRight, deleteColumns
 
-        /// The call to `odr.editing` that does it to the table the caret is in, in a text document.
-        var textTableScript: String {
-            switch self {
-            case .insertRowsAbove: return "odr.editing.insertTableRow()"
-            case .insertRowsBelow: return "odr.editing.insertTableRow({ after: true })"
-            case .deleteRows: return "odr.editing.removeTableRow()"
-            case .insertColumnsLeft: return "odr.editing.insertTableColumn()"
-            case .insertColumnsRight: return "odr.editing.insertTableColumn({ after: true })"
-            case .deleteColumns: return "odr.editing.removeTableColumn()"
-            }
-        }
-
-        /// The call to `odr.editing` that does it to a sheet.
-        var script: String {
-            switch self {
-            case .insertRowsAbove: return "odr.editing.insertRows('above')"
-            case .insertRowsBelow: return "odr.editing.insertRows('below')"
-            case .deleteRows: return "odr.editing.deleteRows()"
-            case .insertColumnsLeft: return "odr.editing.insertColumns('left')"
-            case .insertColumnsRight: return "odr.editing.insertColumns('right')"
-            case .deleteColumns: return "odr.editing.deleteColumns()"
-            }
-        }
-
         var symbol: String {
             switch self {
             case .insertRowsAbove: return "arrow.up.to.line"
@@ -366,7 +342,8 @@ final class EditToolBar: UIView {
         ]
         static let bullets = ["•", "◦", "▪", "–", "✓"].map { ListStyle(title: $0, format: nil) }
 
-        var script: String { format.map { "{ format: '\($0)' }" } ?? "{ bullet: '\(title)' }" }
+        /// As the page takes it.
+        var label: [String: String] { format.map { ["format": $0] } ?? ["bullet": title] }
 
         init(title: String, format: String?) {
             self.title = title

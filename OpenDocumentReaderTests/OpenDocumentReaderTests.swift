@@ -401,12 +401,10 @@ class OpenDocumentReaderTests: XCTestCase {
 
         XCTAssertTrue(wrapper.translation.isAnnotatable)
         XCTAssertFalse(wrapper.translation.isEditable)
-        XCTAssertEqual(wrapper.editPayloadScript, "odr.annotation.getAnnotations()")
 
         let text = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
 
         XCTAssertFalse(text.translation.isAnnotatable)
-        XCTAssertEqual(text.editPayloadScript, "odr.editing.getOperations()")
     }
 
     /// The marks go in as an update behind the file, so the file is still there.

@@ -420,7 +420,7 @@ class Document: UIDocument {
         guard let core = onMainThread({ core }) else { throw DocumentError.getHtml }
         let isAnnotatable = core.translation.isAnnotatable
 
-        let payload = try collectEdits(with: core.editPayloadScript)
+        let payload = try collectEdits(isAnnotatable ? .marks : .operations)
         // the document handle CoreWrapper holds is only valid together with the
         // web view that produced the edits, so the save stays on the main thread
         try onMainThread { try core.apply(payload) }
@@ -438,22 +438,16 @@ class Document: UIDocument {
     private func commit(_ payload: String) -> Bool {
         let semaphore = DispatchSemaphore(value: 0)
         var committed = false
-        let script = """
-            if (!always && odr.editing.getOperations() !== payload) { return false; }
-            odr.editing.committed();
-            return true;
-            """
 
         DispatchQueue.main.async {
-            guard let webview = self.webview else {
+            guard let page = self.livePage else {
                 _ = semaphore.signal()
                 return
             }
 
             // without the first state there is nothing to apply them to a second time
-            let arguments: [String: Any] = ["payload": payload, "always": self.openedFile == nil]
-            webview.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { result in
-                committed = (try? result.get()) as? Bool == true
+            page.commit(payload, always: self.openedFile == nil) {
+                committed = $0
                 semaphore.signal()
             }
         }
@@ -464,22 +458,9 @@ class Document: UIDocument {
     /// Whether the page has edits that the last save did not take. With `stopping`, a page without
     /// any takes none until it is rendered again.
     func pageHoldsEdits(stopping: Bool = false, then: @escaping (Bool) -> Void) {
-        guard let webview, self.isEditable || self.isAnnotatable else { return then(false) }
+        guard let livePage, self.isEditable || self.isAnnotatable else { return then(false) }
 
-        let script = """
-            const payload = \(editPayloadScript);
-            const holds = saved ? payload !== saved
-                : Object.values(JSON.parse(payload)).some(value => Array.isArray(value) && value.length > 0);
-            if (stopping && !holds) {
-                if (odr.annotation) { odr.annotation.setTool(null); }
-                if (odr.editing) { odr.editing.disable(); }
-            }
-            return holds;
-            """
-        let arguments: [String: Any] = ["saved": savedMarks ?? "", "stopping": stopping]
-        webview.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { result in
-            then((try? result.get()) as? Bool == true)
-        }
+        livePage.holds(pageEdits, besides: savedMarks, stopping: stopping, then: then)
     }
 
     /// Whether marks of the page are in the file already, so that one gone is a change too.
@@ -495,40 +476,26 @@ class Document: UIDocument {
         return try DispatchQueue.main.sync(execute: work)
     }
 
-    /// What asks the page for its edits.
-    var editPayloadScript: String { core?.editPayloadScript ?? "null" }
+    /// The page in the web view, which has the edits.
+    private var livePage: DocumentPage? { webview.map(DocumentPage.init) }
+
+    var pageEdits: PageEdits { self.isAnnotatable ? .marks : .operations }
 
     /// Blocks the calling save thread until the web view has handed back the
     /// edits the user made.
-    private func collectEdits(with script: String) throws -> String {
+    private func collectEdits(_ edits: PageEdits) throws -> String {
         let semaphore = DispatchSemaphore(value: 0)
         var result: Result<String, Error> = .failure(DocumentError.getHtml)
 
         DispatchQueue.main.async {
-            guard let webview = self.webview else {
-                result = .failure(DocumentError.getHtml)
-                semaphore.signal()
-
+            guard let page = self.livePage else {
+                _ = semaphore.signal()
                 return
             }
 
-            webview.evaluateJavaScript(script) { value, error in
-                defer { semaphore.signal() }
-
-                if let error {
-                    CrashManager.shared.log(error)
-                    result = .failure(error)
-
-                    return
-                }
-
-                guard let diff = value as? String else {
-                    result = .failure(DocumentError.getHtml)
-
-                    return
-                }
-
-                result = .success(diff)
+            page.read(edits) {
+                result = $0
+                semaphore.signal()
             }
         }
 

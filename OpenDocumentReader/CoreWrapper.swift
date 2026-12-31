@@ -16,9 +16,6 @@ enum CoreWrapperError: Int, Error {
 /// file again makes a new one.
 final class CoreWrapper {
 
-    /// The name the web view's message handler is added under.
-    static let pageMessageName = "odr"
-
     let translation: Translation
     /// What the file was before any save, for a file that takes edits.
     let openedFile: OpenedFile?
@@ -202,12 +199,6 @@ final class CoreWrapper {
     func serves(_ url: URL) -> Bool { server.serves(url) }
 
     // MARK: - edits
-
-    /// The script the page hands its edits back through: the editor's log for
-    /// a document or a text file, the marks for a pdf.
-    var editPayloadScript: String {
-        translation.isAnnotatable ? "odr.annotation.getAnnotations()" : "odr.editing.getOperations()"
-    }
 
     /// Takes `payload` - the page's operations - into the open document. A pdf takes its marks only
     /// as it is written.

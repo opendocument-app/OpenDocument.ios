@@ -4,23 +4,9 @@ import WebKit
 /// Checkpoints of the open document, and what they kept from a session that ended early.
 extension DocumentViewController {
 
-    /// Whether something is typed with an input method, or a finger or pencil is down.
-    private static let watchScript = """
-        if (!window.odrAppBusy) {
-            const busy = window.odrAppBusy = { composing: false, down: false };
-            const on = (names, what, value) => names.forEach(name =>
-                window.addEventListener(name, event => { busy[what] = value(event); }, { capture: true, passive: true }));
-            on(['compositionstart'], 'composing', () => true);
-            on(['compositionend'], 'composing', () => false);
-            on(['pointerdown'], 'down', () => true);
-            on(['pointerup', 'pointercancel'], 'down', () => false);
-            on(['touchend', 'touchcancel'], 'down', event => event.touches.length > 0);
-        }
-        """
-
     /// An edit began: from now on its changes are kept.
     func startAutosave() {
-        run(Self.watchScript)
+        page.watchForPauses()
         guard autosave == nil, let document else { return }
 
         let autosave = Autosave(of: document.fileURL, kind: document.kind, continuing: document.restored)
@@ -35,14 +21,11 @@ extension DocumentViewController {
                 return then(.busy)
             }
 
-            let script =
-                "!\(insisting) && window.odrAppBusy && (odrAppBusy.composing || odrAppBusy.down)"
-                + " ? null : \(document.editPayloadScript)"
-            self.webview.evaluateJavaScript(script) { payload, error in
-                if let payload = payload as? String {
-                    then(.changes(payload))
-                } else {
-                    then(error == nil ? .busy : .failed)
+            self.page.readInAPause(document.pageEdits, insisting: insisting) { answer in
+                switch answer {
+                case .success(let payload?): then(.changes(payload))
+                case .success(nil): then(.busy)
+                case .failure: then(.failed)
                 }
             }
         }
