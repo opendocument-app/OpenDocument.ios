@@ -24,7 +24,14 @@ class SeveralFilesTests: XCTestCase {
     override func tearDown() {
         guard browser != nil else { return }
 
+        let autosaves = documents.documents.compactMap { $0.reader?.autosave }
         for document in documents.documents { document.reader?.letGo() }
+        // what is still being written would land in the next test
+        for autosave in autosaves {
+            let idle = expectation(description: "idle")
+            autosave.whenIdle { idle.fulfill() }
+            wait(for: [idle], timeout: Self.patience)
+        }
         if browser.presentedViewController != nil {
             let gone = expectation(description: "gone")
             browser.dismiss(animated: false) { gone.fulfill() }
