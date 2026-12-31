@@ -88,19 +88,14 @@ final class Toast: UIView {
     private func place(in window: UIWindow) {
         frame = window.bounds
         autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // a screen that opens later would cover it
+        layer.zPosition = 1
         window.addSubview(self)
 
         let area = safeAreaLayoutGuide
-        let height: NSLayoutConstraint
-        if #available(iOS 15.0, *) {
-            // its own guide, because that of a window stays empty
-            height = bubble.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor, constant: -24)
-        } else {
-            // without the guide the keyboard would hide it at the bottom
-            height = bubble.centerYAnchor.constraint(equalTo: area.centerYAnchor)
-        }
         NSLayoutConstraint.activate([
-            height,
+            // its own guide, because that of a window stays empty
+            bubble.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor, constant: -24),
             bubble.centerXAnchor.constraint(equalTo: area.centerXAnchor),
             bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 440),
             bubble.leadingAnchor.constraint(greaterThanOrEqualTo: area.leadingAnchor, constant: 16),
