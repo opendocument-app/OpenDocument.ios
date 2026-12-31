@@ -130,7 +130,8 @@ reader (`DocumentViewController`) of its own. The one touched last is in front:
 it has the bar, the keys and the banner. Side by side, both readers fill the
 window and each keeps its page in its half. Readers that are not shown may go to
 free memory; `OpenDocument` brings them back, with their edits from a checkpoint.
-The list survives a restart in `open-documents.json`.
+`OpenDocuments` keeps the list, which survives a restart in
+`open-documents.json`.
 
 ## Search
 

@@ -1,5 +1,4 @@
 import UIKit
-import UniformTypeIdentifiers
 
 /// The open documents, each in a reader of its own, over the document browser. It shows one, or in
 /// a wide window two side by side. The one touched last is in front and has the bar.
@@ -14,28 +13,25 @@ final class DocumentsViewController: UIViewController {
 
     weak var browser: DocumentBrowserViewController?
 
-    /// In the order they were opened, which is the order of the tabs.
-    private(set) var documents: [OpenDocument] = []
-    private(set) var front: OpenDocument?
-    /// On screen from left to right: the front one, and in a wide window maybe a second one.
-    private(set) var shown: [OpenDocument] = []
+    private let open: OpenDocuments
+    var documents: [OpenDocument] { open.all }
+    var front: OpenDocument? { open.front }
+    var shown: [OpenDocument] { open.shown }
 
-    private let store: URL?
-    private let activeLine = UIView()
-    private let divider = UIView()
+    private let panes = PanesView()
+    private let filePicker = FilePicker()
 
-    var isSideBySide: Bool { shown.count == 2 }
+    var isSideBySide: Bool { open.isSideBySide }
     var isWide: Bool { view.bounds.width >= Self.sideBySideWidth }
     var isOnScreen: Bool { viewIfLoaded?.window != nil }
 
     /// Remembers the open documents in `store`, or nowhere without one.
     init(store: URL?) {
-        self.store = store
+        open = OpenDocuments(store: store)
         super.init(nibName: nil, bundle: nil)
 
         modalPresentationStyle = .fullScreen
         modalPresentationCapturesStatusBarAppearance = true
-        load()
         NotificationCenter.default.addObserver(
             self, selector: #selector(unloadHidden), name: UIApplication.didReceiveMemoryWarningNotification,
             object: nil)
@@ -48,21 +44,12 @@ final class DocumentsViewController: UIViewController {
     }
 
     override func loadView() {
-        let panes = PanesView()
         panes.other = { [weak self] point in self?.otherView(at: point) }
         view = panes
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
-        activeLine.backgroundColor = .tintColor
-        divider.backgroundColor = .separator
-        for line in [divider, activeLine] {
-            line.isUserInteractionEnabled = false
-            line.isHidden = true
-            view.addSubview(line)
-        }
 
         let touch = TouchDown { [weak self] point in
             guard let self, self.otherView(at: point) != nil,
@@ -77,14 +64,11 @@ final class DocumentsViewController: UIViewController {
     // MARK: - opening and showing
 
     func document(at url: URL) -> OpenDocument? {
-        let key = ReadingPositions.key(of: url)
-        documents.forEach { $0.findFile() }
-
-        return documents.first { $0.key == key }
+        open.document(at: url)
     }
 
     func add(_ document: OpenDocument) {
-        documents.append(document)
+        open.add(document)
         changed()
     }
 
@@ -96,16 +80,9 @@ final class DocumentsViewController: UIViewController {
         guard let reader = document.reader ?? reload(document) else { return }
 
         let old = front
-        if !shown.contains(where: { $0 === document }) {
-            if let place = shown.firstIndex(where: { $0 === old }) {
-                shown[place] = document
-            } else {
-                shown = [document]
-            }
-        }
-        front = document
+        open.bringToFront(document)
         if let old, old !== document { leave(old) }
-        shown.forEach { $0.lastSeen = Date() }
+        open.sawShown()
 
         if reader.parent !== self {
             addChild(reader)
@@ -125,19 +102,12 @@ final class DocumentsViewController: UIViewController {
         unload(keeping: Self.hiddenReaders)
     }
 
-    /// The one seen last before the one in front.
-    var previous: OpenDocument? {
-        documents.filter { $0 !== front }.max { $0.lastSeen < $1.lastSeen }
-    }
-
     func showPrevious() {
-        if let previous { show(previous) }
+        if let previous = open.previous { show(previous) }
     }
 
     func showNext() {
-        guard let front, let index = documents.firstIndex(where: { $0 === front }), documents.count > 1 else { return }
-
-        show(documents[(index + 1) % documents.count])
+        if let next = open.next { show(next) }
     }
 
     /// Makes the reader of an unloaded document again.
@@ -162,7 +132,7 @@ final class DocumentsViewController: UIViewController {
         guard let reader = document.reader else { return }
 
         document.lastSeen = Date()
-        reader.leftFront(isShown: shown.contains { $0 === document })
+        reader.leftFront(isShown: open.isShown(document))
     }
 
     // MARK: - side by side
@@ -175,18 +145,16 @@ final class DocumentsViewController: UIViewController {
 
         if isSideBySide {
             showOnly(front)
-        } else if offersSideBySide, let other = previous {
+        } else if offersSideBySide, let other = open.previous {
             if other.reader == nil, reload(other) == nil { return }
-            shown = [front, other]
+            open.show(front, beside: other)
             show(other)
         }
         show(front)
     }
 
     private func showOnly(_ document: OpenDocument) {
-        let others = shown.filter { $0 !== document }
-        shown = [document]
-        others.forEach(leave)
+        open.showOnly(document).forEach(leave)
     }
 
     /// There is one voice for all of them.
@@ -211,19 +179,14 @@ final class DocumentsViewController: UIViewController {
 
         for document in documents {
             guard let reader = document.reader, reader.parent === self || document === front else { continue }
-            let isShown = shown.contains { $0 === document }
+            let isShown = open.isShown(document)
             // it may have had a half, and the window may be narrower now
             if !isShown { reader.setPageArea(leading: 0, trailing: 0, top: 0) }
             reader.view.isHidden = !isShown || (frontReader.isPresenting && document !== front)
         }
-        if view.subviews.last(where: { !$0.isHidden && $0 !== activeLine && $0 !== divider }) !== frontReader.view {
-            view.bringSubviewToFront(frontReader.view)
-        }
 
         guard isSideBySide, !frontReader.isPresenting else {
-            activeLine.isHidden = true
-            divider.isHidden = true
-            frontReader.view.layer.mask = nil
+            panes.showOne(frontReader.view)
             frontReader.setPageArea(leading: 0, trailing: 0, top: 0)
 
             return
@@ -238,24 +201,7 @@ final class DocumentsViewController: UIViewController {
                 top: top - reader.barBottom)
             if document !== front { reader.view.layer.mask = nil }
         }
-
-        let isFirst = shown[0] === front
-        let half = CGRect(
-            x: isFirst ? 0 : middle, y: top, width: isFirst ? middle : view.bounds.width - middle,
-            height: view.bounds.height - top)
-        let path = CGMutablePath()
-        path.addRect(CGRect(x: 0, y: 0, width: view.bounds.width, height: top))
-        path.addRect(half)
-        let mask = frontReader.view.layer.mask as? CAShapeLayer ?? CAShapeLayer()
-        if mask.path != path { mask.path = path }
-        frontReader.view.layer.mask = mask
-
-        view.bringSubviewToFront(divider)
-        view.bringSubviewToFront(activeLine)
-        divider.isHidden = false
-        divider.frame = CGRect(x: middle - 0.5, y: top, width: 1, height: view.bounds.height - top)
-        activeLine.isHidden = false
-        activeLine.frame = CGRect(x: half.minX, y: top, width: half.width, height: 3)
+        panes.showHalves(front: frontReader.view, isFirst: shown[0] === front, middle: middle, top: top)
     }
 
     /// The half that is not in front, where `point` is in it.
@@ -313,14 +259,13 @@ final class DocumentsViewController: UIViewController {
     }
 
     private func remove(_ document: OpenDocument) {
-        documents.removeAll { $0 === document }
-        shown.removeAll { $0 === document }
+        let wasInFront = front === document
+        open.remove(document)
         document.forget()
         let reader = document.reader
         document.reader = nil
-        if front === document {
-            front = shown.first
-            if let next = front?.reader ?? (isOnScreen ? previous?.reader : nil) { reader?.handOverBanner(to: next) }
+        if wasInFront, let next = front?.reader ?? (isOnScreen ? open.previous?.reader : nil) {
+            reader?.handOverBanner(to: next)
         }
         reader.map(detach)
         changed()
@@ -347,7 +292,7 @@ final class DocumentsViewController: UIViewController {
             return
         }
 
-        if let next = front ?? previous, isOnScreen {
+        if let next = front ?? open.previous, isOnScreen {
             show(next)
             then()
         } else if isOnScreen, presentingViewController != nil {
@@ -362,7 +307,7 @@ final class DocumentsViewController: UIViewController {
         guard isPhone else { return }
 
         for document in documents
-        where !(isOnScreen && shown.contains { $0 === document })
+        where !(isOnScreen && open.isShown(document))
             && now.timeIntervalSince(document.lastSeen) > Self.lifetime && !document.hasUnsavedEdits
         {
             document.reader?.letGo()
@@ -374,8 +319,8 @@ final class DocumentsViewController: UIViewController {
     @objc private func sawShown() {
         guard isOnScreen else { return }
 
-        shown.forEach { $0.lastSeen = Date() }
-        save()
+        open.sawShown()
+        open.save()
     }
 
     // MARK: - memory
@@ -385,11 +330,7 @@ final class DocumentsViewController: UIViewController {
     }
 
     private func unload(keeping count: Int) {
-        let hidden = documents.filter { document in
-            document.reader != nil && !shown.contains { $0 === document }
-        }.sorted { $0.lastSeen > $1.lastSeen }
-
-        for document in hidden.dropFirst(count) {
+        for document in open.loadedButHidden.dropFirst(count) {
             let reader = document.reader
             document.unload { [weak self] isUnloaded in
                 if isUnloaded { reader.map { self?.detach($0) } }
@@ -403,7 +344,7 @@ final class DocumentsViewController: UIViewController {
     func changed() {
         documents.forEach { $0.followReader() }
         front?.reader?.showOpenDocuments()
-        save()
+        open.save()
     }
 
     func presentList(from source: UIView?) {
@@ -432,87 +373,8 @@ final class DocumentsViewController: UIViewController {
         browser?.present(self, animated: true, completion: then)
     }
 
-    // MARK: - another file
-
-    private var picking: FilePick?
-
     func openAnotherFile() {
-        let pick = FilePick { [weak self] url in
-            self?.picking = nil
-            if let url { self?.browser?.presentDocument(at: url) }
-        }
-        picking = pick
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: Self.types)
-        picker.delegate = pick
-        present(picker, animated: true)
-    }
-
-    /// The types the app says it opens.
-    private static let types: [UTType] = {
-        let declared = Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes") as? [[String: Any]] ?? []
-        let types = declared.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }.compactMap { UTType($0) }
-
-        return types.isEmpty ? [.item] : types
-    }()
-
-    private final class FilePick: NSObject, UIDocumentPickerDelegate {
-        private let picked: (URL?) -> Void
-
-        init(_ picked: @escaping (URL?) -> Void) {
-            self.picked = picked
-        }
-
-        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-            // it goes away first, or it would be in the way of the document
-            DispatchQueue.main.async { self.picked(urls.first) }
-        }
-
-        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-            picked(nil)
-        }
-    }
-
-    // MARK: - over the next start
-
-    private struct Entry: Codable {
-        var path: String
-        var bookmark: Data?
-        var kind: DocumentKind
-        var lastSeen: Date
-    }
-
-    private func save() {
-        guard let store else { return }
-
-        let entries = documents.map { document in
-            Entry(
-                path: document.key, bookmark: document.bookmark, kind: document.kind,
-                lastSeen: document.lastSeen)
-        }
-        try? FileManager.default.createDirectory(
-            at: store.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? JSONEncoder().encode(entries).write(to: store, options: .atomic)
-    }
-
-    private func load() {
-        guard let store, let data = try? Data(contentsOf: store),
-            let entries = try? JSONDecoder().decode([Entry].self, from: data)
-        else { return }
-
-        documents = entries.compactMap { entry in
-            var isStale = false
-            let url =
-                entry.bookmark.flatMap { try? URL(resolvingBookmarkData: $0, bookmarkDataIsStale: &isStale) }
-                ?? ReadingPositions.file(at: entry.path)
-            // from here on a file of another place can be read
-            let document = OpenDocument(url: url, kind: entry.kind, bookmark: entry.bookmark)
-            // a file that is gone is not open any more, unless its changes are still here
-            guard FileManager.default.fileExists(atPath: url.path) || document.hasUnsavedEdits else { return nil }
-
-            document.lastSeen = entry.lastSeen
-
-            return document
-        }
+        filePicker.present(from: self) { [weak self] url in self?.browser?.presentDocument(at: url) }
     }
 
     // MARK: - the window
@@ -553,35 +415,5 @@ final class DocumentsViewController: UIViewController {
 
     @objc private func nextByKey() {
         showNext()
-    }
-}
-
-/// Sends a touch in the other half to the reader under the one in front.
-private final class PanesView: UIView {
-    var other: ((CGPoint) -> UIView?)?
-
-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if let other = other?(point) {
-            return other.hitTest(convert(point, to: other), with: event)
-        }
-
-        return super.hitTest(point, with: event)
-    }
-}
-
-/// Tells where a touch began, and leaves the touch alone.
-private final class TouchDown: UIGestureRecognizer {
-    private let began: (CGPoint) -> Void
-
-    init(_ began: @escaping (CGPoint) -> Void) {
-        self.began = began
-        super.init(target: nil, action: nil)
-        cancelsTouchesInView = false
-        delaysTouchesEnded = false
-    }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        if let touch = touches.first { began(touch.location(in: view)) }
-        state = .failed
     }
 }
