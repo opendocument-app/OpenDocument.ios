@@ -1,19 +1,14 @@
 import PhotosUI
-import StoreKit
 import UIKit
-import UIKit.UIPrinter
 import UniformTypeIdentifiers
 import WebKit
 
 // taken from: https://developer.apple.com/documentation/uikit/view_controllers/building_a_document_browser-based_app
-class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDelegate,
-    SKStoreProductViewControllerDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler,
-    UIColorPickerViewControllerDelegate, UIGestureRecognizerDelegate, PHPickerViewControllerDelegate
+class DocumentViewController: UIViewController, DocumentDelegate, WKNavigationDelegate, WKUIDelegate,
+    WKScriptMessageHandler, UIColorPickerViewControllerDelegate, PHPickerViewControllerDelegate
 {
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
-    /// The slot's height from the storyboard, which ``hideBannerSlot()`` zeroes.
-    private var bannerSlotShownHeight: CGFloat = 0
     /// Whether the document has been put on screen, which the Pro trial's screens wait for.
     private(set) var hasRenderedDocument = false
     /// The navigation that is putting a document on screen, as opposed to the
@@ -54,69 +49,53 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @IBOutlet weak var editButtonSpacer: UIBarButtonItem!
     @IBOutlet weak var searchButtonSpacer: UIBarButtonItem!
 
-    /// The document's name, sitting in the bar's empty middle.
-    let documentTitleLabel = DocumentTitleLabel()
+    private(set) lazy var bar = ReaderBar(
+        toolBar, edit: .init(button: editButton, gap: editButtonSpacer),
+        search: .init(button: searchButton, gap: searchButtonSpacer), reader: self
+    ) { [weak self] in self?.view.setNeedsLayout() }
+    private(set) lazy var search = DocumentSearch(bar: searchBar, page: page, in: view, beside: pageArea)
+    private lazy var banner = BannerArea(slot: bannerSlot, height: bannerSlotHeight, in: view) { [weak self] in
+        AnalyticsManager.shared.report("house_ad_tapped")
 
-    /// The bar as the storyboard has it, taken before anything is removed, since
-    /// that is the only moment every button is there to be read.
-    private lazy var toolBarItems: [UIBarButtonItem] = toolBar.items ?? []
+        self?.offerPass(nil)
+    }
+    private(set) lazy var cover = RenderCover(over: webview)
+    private(set) lazy var pageTurning = PageTurning(
+        page, isOnePageShown: { [weak self] in self?.document?.isSinglePage == true },
+        isEditing: { [weak self] in self?.isEditingDocument == true })
+    private let printer = DocumentPrinter()
 
-    /// Whether the document on screen can be edited and searched. Neither button
-    /// stays in the bar when it cannot be used.
-    var canEdit = false { didSet { updateToolBar() } }
-    /// Whether the document is a pdf that takes marks.
-    private var canMark = false {
-        didSet {
-            updateEditButtonRole()
-            updateToolBar()
+    var canEdit: Bool {
+        get { bar.state.canEdit }
+        set { bar.state.canEdit = newValue }
+    }
+    var canSearch: Bool {
+        get { bar.state.canSearch }
+        set {
+            bar.state.canSearch = newValue
+            if !newValue {
+                search.close()
+                view.endEditing(true)
+            }
         }
     }
     private var isEditingDocument = false {
         didSet {
-            updateEditButtonRole()
-            updateToolBar()
+            bar.state.isEditing = isEditingDocument
             updateHistoryGestures()
 
             if !isEditingDocument {
-                editToolBar.layout = nil
+                showTools(nil)
                 takesSheets = false
             }
         }
     }
 
-    /// Takes the last edit back. Only in the bar while editing.
-    lazy var undoButton: UIBarButtonItem = makeEditButton(
-        symbol: "arrow.uturn.backward", label: "edit_undo", action: #selector(undoTapped(_:)))
-
-    /// Puts it back.
-    lazy var redoButton: UIBarButtonItem = makeEditButton(
-        symbol: "arrow.uturn.forward", label: "edit_redo", action: #selector(redoTapped(_:)))
-
-    /// Saves the edit, and stays in it. Only in the bar while editing.
-    lazy var saveButton: UIBarButtonItem = makeEditButton(
-        symbol: "square.and.arrow.down", label: "action_edit_save", action: #selector(saveTapped(_:)))
-
-    /// The bar holds what is done to the document; the strip what is done to
-    /// the text. All three start off: a fresh page has nothing to write.
-    private func makeEditButton(symbol: String, label: String, action: Selector) -> UIBarButtonItem {
-        let item = UIBarButtonItem(
-            image: UIImage(systemName: symbol), style: .plain, target: self, action: action)
-        item.accessibilityLabel = NSLocalizedString(label, comment: "")
-        item.isEnabled = false
-
-        return item
+    /// The strip of tools for what the page takes; nil hides it.
+    private func showTools(_ layout: EditToolBar.Layout?) {
+        editToolBar.layout = layout
+        bar.state.hasTools = layout != nil
     }
-
-    private func makeSpacer() -> UIBarButtonItem {
-        let item = UIBarButtonItem(barButtonSystemItem: .fixedSpace, target: nil, action: nil)
-        item.width = 10
-
-        return item
-    }
-
-    private lazy var undoButtonSpacer: UIBarButtonItem = makeSpacer()
-    private lazy var redoButtonSpacer: UIBarButtonItem = makeSpacer()
-    private lazy var saveButtonSpacer: UIBarButtonItem = makeSpacer()
 
     /// The strip of tools under the bar while a document is edited.
     let editToolBar = EditToolBar()
@@ -140,9 +119,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     var page: DocumentPage { DocumentPage(webview: webview) }
 
-    /// The tabs of a wide window and the number of a phone - see DocumentViewController+Documents.
-    let documentTabs = DocumentTabs()
-    let documentNumber = DocumentNumber()
     /// Runs once the edit is ready.
     var whenEditIsReady: (() -> Void)?
     /// The password prompt went away without an answer.
@@ -171,7 +147,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     var receivedAsCopy = false
 
     /// The hint at What's new while it is up.
-    private(set) weak var whatsNewHint: UIButton?
+    private(set) weak var whatsNewHint: WhatsNewHint?
 
     /// Whether the selection shows a highlight, or in a sheet a fill, as the
     /// page last said.
@@ -206,28 +182,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     /// Puts the page that loads next back into the mode.
     private var resumesEditAfterLoad = false
-    var canSearch = false {
-        didSet {
-            updateToolBar()
-
-            if !canSearch {
-                hideSearchBar()
-            }
-        }
-    }
-
-    /// Fills the banner slot when no ad does. Sits on top of `bannerSlot` rather than in the
-    /// layout chain, so the slot keeps its height and nothing below it moves.
-    private let houseAdView = HouseAdView()
-
-    private var adSlot: AdSlot?
-
-    /// The place of the selected hit and the number of hits, below the search bar.
-    let searchCountLabel = UILabel()
-    private let searchCountPill = UIView()
-
-    private var searchBarHeightWhenShown: NSLayoutConstraint?
-    private var searchBarHeightWhenHidden: NSLayoutConstraint?
     private lazy var pageTabBarHeight = pageTabBar.heightAnchor.constraint(equalToConstant: 0)
 
     private var isFullscreen = false
@@ -253,9 +207,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         return button
     }()
-    /// Taps on the sides and sideways swipes, which turn a page shown on its own.
-    private var pageTurnGestures: [UIGestureRecognizer] = []
-
     /// Where the next page opens, until it has loaded.
     private var positionToRestore: ReadingPosition?
     /// Whether the page is on its way to that place.
@@ -298,36 +249,21 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         webview.scrollView.delegate = self
         updateHistoryGestures()
 
-        searchBar.delegate = self
-        searchBar.showsCancelButton = true
-        searchBarHeightWhenShown = searchBar.heightAnchor.constraint(equalToConstant: 56)
-        searchBarHeightWhenHidden = searchBar.heightAnchor.constraint(equalToConstant: 0)
-        setUpSearchCount()
-
         setUpEditToolBar()
         barStack.insertArrangedSubview(readAloud.bar, at: 2)
         barStack.insertArrangedSubview(noticeBar, at: 3)
         setUpPageMessages()
-        setUpPageTurning()
-        setUpRenderCover()
         readingBackground = view.backgroundColor
 
-        setVCconstraints()
-        hideSearchBar()
+        placeViews()
+        // made here, as each puts views and gestures of its own on the screen
+        _ = (search, cover, banner, pageTurning)
 
         // the chevron says where it goes; the words are for VoiceOver, which is
         // the one reader a glyph is no shorter for
         barButtonItem.accessibilityLabel = NSLocalizedString("back_to_documents", comment: "")
-        updateEditButtonRole()
-
-        setUpEditButtons()
-        setUpDocumentTitle()
-
-        // nothing is editable or searchable until a page says so
-        updateToolBar()
-
-        bannerSlotShownHeight = bannerSlotHeight.constant
-        setUpHouseAd()
+        setUpOpenDocuments()
+        updateDocumentTitle()
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(passUnlocked(_:)), name: Pass.didUnlock, object: nil)
@@ -349,25 +285,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// The capsule counts the days, or goes with the pass, during an edit too.
     @objc private func trialChanged() {
         editToolBar.trialDays = Trial.shared.daysLeft
-    }
-
-    private func setUpHouseAd() {
-        houseAdView.isHidden = true
-        houseAdView.translatesAutoresizingMaskIntoConstraints = false
-        houseAdView.onTap = { [weak self] in
-            AnalyticsManager.shared.report("house_ad_tapped")
-
-            self?.offerPass(nil)
-        }
-
-        view.addSubview(houseAdView)
-
-        NSLayoutConstraint.activate([
-            houseAdView.leadingAnchor.constraint(equalTo: bannerSlot.leadingAnchor),
-            houseAdView.trailingAnchor.constraint(equalTo: bannerSlot.trailingAnchor),
-            houseAdView.topAnchor.constraint(equalTo: bannerSlot.topAnchor),
-            houseAdView.bottomAnchor.constraint(equalTo: bannerSlot.bottomAnchor),
-        ])
     }
 
     /// Open served links in this web view and external links in their system app.
@@ -522,13 +439,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         // Use the text document for the search screenshot.
         case .text:
             let query = ScreenshotMode.query
-            showSearchBar()
-            searchBar.text = query
-            // the hits are the picture, not a keyboard sitting over them
-            searchBar.resignFirstResponder()
-
-            // Wait for search results before marking the screenshot ready.
-            page.search(query) { [weak self] in
+            // the hits are the picture
+            search.search(query) { [weak self] in
                 guard let self else { return }
 
                 ScreenshotMode.markReady(self.view)
@@ -567,7 +479,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         document?.webview = webview
 
         if !Features.showsAds {
-            hideBannerSlot()
+            removeBanner()
         }
     }
 
@@ -591,36 +503,19 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         trialScreenMayBeDue()
     }
 
-    /// The banner, and the consent form in front of it where no answer is on file. Once per
-    /// reader: this runs again on every reappearance, and after "Support us with ads".
+    /// The banner. This runs again on every reappearance, and after "Support us with ads".
     func startAds() {
         // one banner per screen: it belongs to the reader in front
-        guard Features.showsAds, adSlot == nil, isInFront, viewIfLoaded?.window != nil else { return }
+        guard Features.showsAds, isInFront, viewIfLoaded?.window != nil else { return }
 
-        let slot = AdSlot()
-        slot.onNoAd = { [weak self] in self?.showHouseAd() }
-        slot.onAd = { [weak self] in self?.houseAdView.isHidden = true }
-        adSlot = slot
-
-        bannerSlot.isHidden = false
-        bannerSlotHeight.constant = bannerSlotShownHeight
-
-        slot.start(in: bannerSlot, from: self)
+        banner.start(from: self)
     }
 
-    /// Gives the banner to the reader that comes in front, as it is.
+    /// Gives the banner to the reader that comes in front.
     func handOverBanner(to other: DocumentViewController) {
-        guard let slot = adSlot, other !== self, other.adSlot == nil else { return }
+        guard other !== self else { return }
 
-        adSlot = nil
-        other.adSlot = slot
-        slot.onNoAd = { [weak other] in other?.showHouseAd() }
-        slot.onAd = { [weak other] in other?.houseAdView.isHidden = true }
-        other.bannerSlot.isHidden = false
-        other.bannerSlotHeight.constant = other.bannerSlotShownHeight
-        slot.move(to: other.bannerSlot, from: other)
-        if !houseAdView.isHidden { other.showHouseAd() }
-        houseAdView.isHidden = true
+        banner.handOver(to: other.banner, of: other)
     }
 
     /// Whether a trial screen may go over the document: it has rendered, is not edited, and nothing
@@ -648,41 +543,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         WhatsNew.markHinted()
         AnalyticsManager.shared.report("whats_new_hint")
 
-        var configuration = UIButton.Configuration.filled()
-        configuration.cornerStyle = .capsule
-        configuration.title = NSLocalizedString("whats_new_hint_see", comment: "")
-        configuration.subtitle = NSLocalizedString("whats_new_hint", comment: "")
-        configuration.titleAlignment = .center
-        let hint = UIButton(configuration: configuration)
-        hint.accessibilityIdentifier = "whats-new-hint"
-        hint.addAction(
-            UIAction { [weak self, weak hint] _ in
-                hint?.removeFromSuperview()
-                guard let self, self.presentedViewController == nil, !self.isEditingDocument else { return }
+        let hint = WhatsNewHint { [weak self] in
+            guard let self, self.presentedViewController == nil, !self.isEditingDocument else { return }
 
-                AnalyticsManager.shared.report("whats_new_hint_open")
-                WhatsNewViewController.presentOnRequest(from: self)
-            }, for: .primaryActionTriggered)
-
-        hint.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(hint)
-        NSLayoutConstraint.activate([
-            hint.centerXAnchor.constraint(equalTo: pageArea.centerXAnchor),
-            hint.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
-            hint.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
-        ])
-        hint.titleLabel?.numberOfLines = 0
+            AnalyticsManager.shared.report("whats_new_hint_open")
+            WhatsNewViewController.presentOnRequest(from: self)
+        }
         whatsNewHint = hint
-
-        // VoiceOver reads it out and keeps it until it is used
-        guard !UIAccessibility.isVoiceOverRunning else {
-            UIAccessibility.post(notification: .layoutChanged, argument: hint)
-
-            return
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak hint] in
-            UIView.animate(withDuration: 0.3, animations: { hint?.alpha = 0 }) { _ in hint?.removeFromSuperview() }
-        }
+        hint.show(in: view, at: pageArea)
     }
 
     /// The banner's size follows the orientation; the consent behind it does not.
@@ -695,7 +563,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // afterwards, not alongside: the slot only has its new width once the rotation settled
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            self?.adSlot?.resize()
+            self?.banner.resize()
         }
     }
 
@@ -718,7 +586,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         return 44
     }
 
-    func setVCconstraints() {
+    private func placeViews() {
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         bannerSlot.translatesAutoresizingMaskIntoConstraints = false
         pageTabBar.translatesAutoresizingMaskIntoConstraints = false
@@ -730,7 +598,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         bannerSlot.trailingAnchor.constraint(equalTo: view.trailingAnchor).isActive = true
         bannerSlot.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor).isActive = true
         // no height here: that is bannerSlotHeight from the storyboard, which
-        // hideBannerSlot zeroes, and a second one would fight it
+        // BannerArea zeroes, and a second one would fight it
 
         barStack.topAnchor.constraint(equalTo: bannerSlot.bottomAnchor, constant: Self.toolBarMargin).isActive = true
         toolBar.heightAnchor.constraint(equalToConstant: Self.toolBarHeight).isActive = true
@@ -823,58 +691,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         pageTabBar.fillsWidth = !isWideWindow
     }
 
-    /// The paid app and the pass have no ad and no house ad either, so the slot collapses.
-    private func hideBannerSlot() {
-        // A pass can arrive while a banner is waiting to retry. Release its timer and view.
-        adSlot = nil
-        bannerSlot.subviews.forEach { $0.removeFromSuperview() }
-        houseAdView.isHidden = true
-        bannerSlot.isHidden = true
-        bannerSlotHeight.constant = 0.0
+    /// The paid app and the pass have no ad.
+    private func removeBanner() {
+        banner.remove()
         placeOverview()
     }
 
-    /// Show the local Pro promotion when no ad is available.
-    private func showHouseAd() {
-        houseAdView.rotate()
-
-        houseAdView.isHidden = false
-
-        AnalyticsManager.shared.report("house_ad_shown")
-    }
-
     func openProOnAppStore() {
-        // OpenDocument.droid's name for the same intent
-        AnalyticsManager.shared.report(AnalyticsConstants.eventAddToCart)
-
-        let store = SKStoreProductViewController()
-        store.delegate = self
-
-        // presented over the document rather than sending the user out to the App Store app
-        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: Constants.proAppStoreId]) {
-            loaded, error in
-            if let error {
-                CrashManager.shared.log(error)
-            }
-
-            DispatchQueue.main.async {
-                guard loaded else {
-                    // the end screen was answered with nothing, so it comes back
-                    self.trialScreenMayBeDue()
-
-                    return
-                }
-
-                self.present(store, animated: true)
-            }
-        }
-    }
-
-    func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
         // "Pay once" on the end screen leaves it unanswered, so it comes back
-        viewController.dismiss(animated: true) { [weak self] in
-            self?.trialScreenMayBeDue()
-        }
+        ProAppPage.present(from: self) { [weak self] in self?.trialScreenMayBeDue() }
     }
 
     /// Before the browser opens the next document, which may be this one again.
@@ -973,7 +798,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         AnalyticsManager.shared.report("menu_present")
 
         readAloud.stop()
-        hideSearchBar()
+        search.close()
+        view.endEditing(true)
         closeOverview()
         whatsNewHint?.removeFromSuperview()
         coverPage(with: .black)
@@ -999,7 +825,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         showPresenting(false)
         page.stopPresenting()
-        uncoverPage()
+        cover.fade()
         trialScreenMayBeDue()
     }
 
@@ -1009,7 +835,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         guard isPresenting else { return }
 
         if slide != nil {
-            uncoverPage()
+            cover.fade()
         } else {
             stopPresenting()
         }
@@ -1113,81 +939,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             !isEditingDocument && !isPresenting && document?.isSinglePage != true
     }
 
-    private func setUpPageTurning() {
-        let tap = UITapGestureRecognizer(target: self, action: #selector(pageTapped(_:)))
-        let next = UISwipeGestureRecognizer(target: self, action: #selector(pageSwiped(_:)))
-        next.direction = .left
-        let previous = UISwipeGestureRecognizer(target: self, action: #selector(pageSwiped(_:)))
-        previous.direction = .right
-
-        pageTurnGestures = [tap, next, previous]
-        for gesture in pageTurnGestures {
-            gesture.delegate = self
-            webview.addGestureRecognizer(gesture)
-        }
-    }
-
-    /// A page shown on its own and not zoomed in: a zoomed page pans instead. During an edit a tap
-    /// sets the caret or a mark, and only a swipe turns the page - see ``swipePage(by:)``.
-    private func turnsPages(by gesture: UIGestureRecognizer) -> Bool {
-        let scrollView = webview.scrollView
-        let isFree = !isEditingDocument || gesture is UISwipeGestureRecognizer
-
-        return document?.isSinglePage == true && isFree
-            && scrollView.zoomScale <= scrollView.minimumZoomScale + 0.01
-    }
-
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        !pageTurnGestures.contains(gestureRecognizer) || turnsPages(by: gestureRecognizer)
-    }
-
-    func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
-    ) -> Bool {
-        pageTurnGestures.contains(gestureRecognizer)
-    }
-
-    /// The left third goes back, the right third on; the middle is the page's own.
-    @objc private func pageTapped(_ gesture: UITapGestureRecognizer) {
-        let x = gesture.location(in: webview).x
-        let third = webview.bounds.width / 3
-
-        if x < third {
-            page.turn(by: -1)
-        } else if x > 2 * third {
-            page.turn(by: 1)
-        }
-    }
-
-    /// A swipe to the left brings the next page in from the right.
-    @objc private func pageSwiped(_ gesture: UISwipeGestureRecognizer) {
-        swipePage(by: gesture.direction == .left ? 1 : -1)
-    }
-
-    func swipePage(by offset: Int) {
-        if isEditingDocument {
-            page.turnUnlessInUse(by: offset)
-        } else {
-            page.turn(by: offset)
-        }
-    }
-
-    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
-        page.search("")
-        hideSearchBar()
-    }
-
-    func searchBarResultsListButtonClicked(_ searchBar: UISearchBar) {
-        if let searchText = searchBar.text {
-            page.searchNext(searchText)
-        }
-    }
-
-    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-        page.search(searchText)
-    }
-
     /// Toggle editing, confirming unsaved changes before leaving.
     @IBAction func toggleEdit(_ sender: UIBarButtonItem) {
         if isEditingDocument {
@@ -1281,7 +1032,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// go into the file, formulas are computed, and a pass bought during the
     /// edit unlocks its tools.
     private var rendersAfterSave: Bool {
-        canMark || staleCells > 0 || renderWhenEditEnds
+        bar.state.canMark || staleCells > 0 || renderWhenEditEnds
     }
 
     /// Whether to render again after a save: where `rendersAfterSave` said so
@@ -1343,11 +1094,11 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         editToolBar.onPalette = { [weak self] tool, source in self?.toolHeld(tool, from: source) }
         editToolBar.onUndo = { [weak self] in
             guard let self else { return }
-            self.undoTapped(self.undoButton)
+            self.undoTapped(self.bar.undoButton)
         }
         editToolBar.onRedo = { [weak self] in
             guard let self else { return }
-            self.redoTapped(self.redoButton)
+            self.redoTapped(self.bar.redoButton)
         }
         sheetTools.onEdit = { [weak self] edit in self?.editSheet(edit) }
         sheetTools.isHidden = true
@@ -1356,8 +1107,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     }
 
     private func setHistory(_ history: PageMessage.History) {
-        undoButton.isEnabled = history.canUndo
-        redoButton.isEnabled = history.canRedo
+        bar.undoButton.isEnabled = history.canUndo
+        bar.redoButton.isEnabled = history.canRedo
         editToolBar.setHistory(canUndo: history.canUndo, canRedo: history.canRedo)
     }
 
@@ -1379,7 +1130,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         case .marksChanged(let count, let history): marksChanged(count: count, history)
         case .turned(let page): pageTurned(to: page)
         case .cellsStale(let count): cellsGotStale(count)
-        case .searched(let result): showSearchCount(result)
+        case .searched(let result): search.show(result)
         case .readAloud(let block): readAloud.receive(block)
         case .presenting(let slide): slideShowChanged(slide: slide)
         // a signature disarms itself once it is placed
@@ -1469,8 +1220,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         showArmedMarker(nil)
 
         if document?.isAnnotatable == true {
-            editToolBar.layout = .pdf
-            updateToolBar()
+            showTools(.pdf)
             showToast(controller: self, message: NSLocalizedString("mark_hint", comment: ""), seconds: 2)
             editSessionReady()
 
@@ -1482,14 +1232,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
             let abilities = capabilities.abilities
             self.editToolBar.abilities = abilities
-            self.editToolBar.layout = self.editLayout(for: capabilities)
+            self.showTools(self.editLayout(for: capabilities))
             self.findTable()
             // Lite's scope takes no sheet tools, which then offer Pro
             self.sheetTools.isLocked = !self.editToolBar.advancedEditing
             self.takesSheets =
                 self.document?.sheetsShareOnePage == true
                 && (abilities.gestures.contains("insertSheet") || self.sheetTools.isLocked)
-            self.updateToolBar()
             self.editSessionReady()
         }
     }
@@ -1593,7 +1342,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     /// would lose.
     private(set) var hasUnsavedEdits = false {
         didSet {
-            saveButton.isEnabled = hasUnsavedEdits
+            bar.saveButton.isEnabled = hasUnsavedEdits
             if hasUnsavedEdits != oldValue { documents?.changed() }
         }
     }
@@ -1606,7 +1355,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             if Features.advancedEditing {
                 showUnlockedEditing()
             } else {
-                offerPro(canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
+                offerPro(bar.state.canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
             }
 
             return
@@ -1665,7 +1414,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         if Features.advancedEditing {
             showUnlockedEditing()
         } else {
-            offerPro(canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
+            offerPro(bar.state.canMark ? .pdf : isSheetLayout ? .sheet : textFeature)
         }
     }
 
@@ -2101,7 +1850,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     @objc private func passUnlocked(_ notification: Notification) {
         guard viewIfLoaded?.window != nil else { return }
 
-        hideBannerSlot()
+        removeBanner()
 
         let editing = document?.edit ?? false
         if editing {
@@ -2132,27 +1881,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
     }
 
-    /// What is done to the document goes after the pen: undo, redo, save.
-    private func setUpEditButtons() {
-        guard let pen = toolBarItems.firstIndex(where: { $0 === editButtonSpacer }) else { return }
-
-        toolBarItems.insert(
-            contentsOf: [undoButton, undoButtonSpacer, redoButton, redoButtonSpacer, saveButton, saveButtonSpacer],
-            at: pen + 1)
-    }
-
-    /// On the bar rather than in it: a bar item pushes the buttons aside, and
-    /// the name has to give way to them instead.
-    private func setUpDocumentTitle() {
-        toolBar.addSubview(documentTitleLabel)
-        setUpOpenDocuments()
-
-        updateDocumentTitle()
-    }
-
     /// The name without its extension, as the document browser lists it.
     func updateDocumentTitle() {
-        documentTitleLabel.text = document?.fileURL.deletingPathExtension().lastPathComponent
+        bar.titleLabel.text = document?.fileURL.deletingPathExtension().lastPathComponent
     }
 
     override func viewDidLayoutSubviews() {
@@ -2161,8 +1892,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         let isWide = view.bounds.width >= EditToolBar.wideWidth
         if isWide != isWideWindow {
             isWideWindow = isWide
-            updateEditButtonRole()
-            updateToolBar()
+            bar.state.isWide = isWide
             placeTabs()
             // the tabs of a wide window are the sheets' overview
             if isWide, overview?.kind == .sheets { closeOverview() }
@@ -2170,79 +1900,19 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         }
         measurePage()
 
-        layOutDocumentTitle()
+        bar.layOut(openDocuments: documents?.documents.count ?? 0)
         documents?.view.setNeedsLayout()
-    }
-
-    /// Fit the title between the back button and trailing actions.
-    private func layOutDocumentTitle() {
-        let buttons = (toolBar.items ?? []).filter { $0.image != nil || $0.title != nil }
-        let start = Self.toolBarButtonWidth + Self.toolBarTitleGap
-        // the first is Back; a word takes its letters more than a glyph
-        let taken = buttons.dropFirst().reduce(0) { taken, item in
-            let word = item.image == nil ? item.title ?? "" : ""
-            let letters = (word as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .headline)]
-            )
-
-            return taken + max(Self.toolBarButtonWidth, letters.width + 40)
-        }
-        let end = toolBar.bounds.width - taken - Self.toolBarTitleGap
-
-        let room = CGRect(x: start, y: 0, width: max(0, end - start), height: toolBar.bounds.height)
-        documentTitleLabel.frame = room
-        layOutOpenDocuments(in: room)
-    }
-
-    /// What one button takes of the bar. From iOS 26 a glass capsule with air
-    /// around it, which is wider than the glyph older bars draw.
-    private static var toolBarButtonWidth: CGFloat {
-        if #available(iOS 26.0, *) {
-            return 64
-        }
-
-        return 48
-    }
-
-    /// Kept clear either side of the name, so it never sits against a button.
-    private static let toolBarTitleGap: CGFloat = 16
-
-    /// Show edit actions while editing; hide search and title.
-    private func updateToolBar() {
-        // a phone's bar has no room for the name beside the tools
-        documentTitleLabel.isHidden = isEditingDocument && !isWideWindow
-        // words in a wide window: the pen pressed again to stop is easy to miss
-        saveButton.image = isWideWindow ? nil : UIImage(systemName: "square.and.arrow.down")
-        saveButton.title = isWideWindow ? NSLocalizedString("action_edit_save", comment: "") : nil
-        view.setNeedsLayout()
-
-        // a wide strip has undo and redo at its end; plain text has no strip
-        let historyInStrip = isWideWindow && editToolBar.layout != nil
-
-        toolBar.items = toolBarItems.filter { item in
-            if item === editButton || item === editButtonSpacer {
-                return canEdit
-            }
-            if [undoButton, undoButtonSpacer, redoButton, redoButtonSpacer].contains(item) {
-                return canEdit && isEditingDocument && !historyInStrip
-            }
-            if item === saveButton || item === saveButtonSpacer {
-                return canEdit && isEditingDocument
-            }
-            if item === searchButton || item === searchButtonSpacer {
-                return canSearch && !isEditingDocument
-            }
-
-            return true
-        }
     }
 
     /// Offered for the documents that can be edited, whether or not one is being
     /// edited right now — the button is the way both into an edit and out of it.
     private func updateEditButton() {
         let isTranslatedPage = webview.url.map(isDocumentPage) ?? false
-        canMark = isTranslatedPage && (document?.isAnnotatable ?? false)
-        let editable = (document?.isEditable ?? false) || (document?.isLockedByPassword ?? false)
-        canEdit = isTranslatedPage && (editable || canMark)
+        let isLocked = document?.isLockedByPassword ?? false
+        let canMark = isTranslatedPage && (document?.isAnnotatable ?? false)
+        bar.state.isLocked = isLocked
+        bar.state.canMark = canMark
+        bar.state.canEdit = isTranslatedPage && (document?.isEditable ?? false || isLocked || canMark)
         isEditingDocument = document?.edit ?? false
     }
 
@@ -2254,20 +1924,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         components?.fragment = nil
         return document?.result != nil && components?.url == document?.result
-    }
-
-    /// Use the pencil for editing and PDF markup, with a distinct accessibility label.
-    private func updateEditButtonRole() {
-        let saysDone = isWideWindow && isEditingDocument
-        editButton.image = saysDone ? nil : UIImage(systemName: "pencil")
-        editButton.title = saysDone ? NSLocalizedString("edit_done", comment: "") : nil
-        editButton.accessibilityLabel =
-            saysDone ? nil : NSLocalizedString(canMark ? "mark_pdf" : "menu_edit", comment: "")
-        editButton.isSelected = isEditingDocument && !saysDone
-        // dimmed rather than hidden, so the reader learns why it does not edit
-        let locked = document?.isLockedByPassword == true
-        editButton.tintColor = locked ? .tertiaryLabel : nil
-        editButton.accessibilityValue = locked ? NSLocalizedString("action_unavailable", comment: "") : nil
     }
 
     /// Ask the translated page whether it supports search.
@@ -2287,63 +1943,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         AnalyticsManager.shared.report("menu_search")
         AnalyticsManager.shared.report(AnalyticsConstants.eventSearch)
 
-        showSearchBar()
-    }
-
-    private func showSearchBar() {
-        searchBar.isHidden = false
-        searchBarHeightWhenHidden?.isActive = false
-        searchBarHeightWhenShown?.isActive = true
-        searchBar.becomeFirstResponder()
-    }
-
-    private func setUpSearchCount() {
-        searchCountLabel.font = .monospacedDigitSystemFont(ofSize: UIFont.smallSystemFontSize, weight: .medium)
-        searchCountLabel.textColor = .secondaryLabel
-        searchCountLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        // over the document, because the search field does not show a right view
-        searchCountPill.backgroundColor = .secondarySystemBackground
-        searchCountPill.layer.cornerRadius = 12
-        searchCountPill.isUserInteractionEnabled = false
-        searchCountPill.translatesAutoresizingMaskIntoConstraints = false
-        searchCountPill.addSubview(searchCountLabel)
-        view.addSubview(searchCountPill)
-
-        let atThePage = searchCountPill.trailingAnchor.constraint(equalTo: pageArea.trailingAnchor, constant: -16)
-        atThePage.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            searchCountLabel.leadingAnchor.constraint(equalTo: searchCountPill.leadingAnchor, constant: 10),
-            searchCountLabel.trailingAnchor.constraint(equalTo: searchCountPill.trailingAnchor, constant: -10),
-            searchCountLabel.topAnchor.constraint(equalTo: searchCountPill.topAnchor, constant: 4),
-            searchCountLabel.bottomAnchor.constraint(equalTo: searchCountPill.bottomAnchor, constant: -4),
-            searchCountPill.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 8),
-            searchCountPill.trailingAnchor.constraint(
-                lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-            atThePage,
-        ])
-        showSearchCount()
-    }
-
-    /// Hits that are still being counted show as a "+".
-    private func showSearchCount(_ result: PageMessage.SearchResult = .init()) {
-        if searchBar.isHidden || searchBar.text?.isEmpty ?? true {
-            searchCountLabel.text = nil
-        } else {
-            let total = "\(result.count)\(result.isComplete ? "" : "+")"
-            searchCountLabel.text = result.current.map { "\($0 + 1)/\(total)" } ?? total
-        }
-        searchCountPill.isHidden = searchCountLabel.text == nil
-    }
-
-    private func hideSearchBar() {
-        searchBar.text = ""
-        searchBar.isHidden = true
-        showSearchCount()
-        searchBarHeightWhenHidden?.isActive = true
-        searchBarHeightWhenShown?.isActive = false
-
-        self.view.endEditing(true)
+        search.open()
     }
 
     @IBAction func returnToDocuments(_ sender: Any) {
@@ -2740,42 +2340,15 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
         AnalyticsManager.shared.report("menu_print")
 
         if let document, document.isPrintablePdf, !hasUnsavedEdits {
-            presentPrint()
+            printer.print(document, from: webview, asFile: true)
         } else {
-            page.preparePrint { [weak self] in self?.presentPrint() }
+            page.preparePrint { [weak self] in
+                guard let self else { return }
+
+                self.printer.print(self.document, from: self.webview, asFile: false)
+            }
         }
     }
-
-    private func presentPrint() {
-        let printController = UIPrintInteractionController.shared
-        let printInfo: UIPrintInfo = UIPrintInfo(dictionary: nil)
-
-        printInfo.outputType = UIPrintInfo.OutputType.general
-        printInfo.jobName = "OpenDocument Reader - Document"
-
-        // the controller is shared, so each job states all of them
-        printController.printingItem = nil
-        printController.printFormatter = nil
-
-        // the file has no unsaved marks
-        if let document, document.isPrintablePdf, !hasUnsavedEdits {
-            printController.printingItem = document.fileURL
-        } else {
-            printController.printFormatter = webview.viewPrintFormatter()
-        }
-
-        paperChooser = document?.pageSize.map { PaperChooser(pageSize: $0) }
-        if let paperChooser {
-            printInfo.orientation = paperChooser.orientation
-        }
-        printController.delegate = paperChooser
-        printController.printInfo = printInfo
-
-        printController.present(animated: true, completionHandler: nil)
-    }
-
-    /// Held here: the print controller holds its delegate weakly.
-    private var paperChooser: PaperChooser?
 
     /// Loading and error pages follow system appearance.
     private func loadMessage(_ body: String) {
@@ -2817,7 +2390,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             corePageInReserve = ReadingPosition.url(url, at: page)
 
             canEdit = false
-            canMark = false
+            bar.state.canMark = false
             canSearch = false
             documentNavigation = webview.loadFileURL(doc.fileURL, allowingReadAccessTo: doc.fileURL)
 
@@ -2829,72 +2402,27 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
     // MARK: - the page while it is rendered again
 
-    /// Over the web view while the document is rendered again: the old page, or the colour of the
-    /// next one where the web view changes shape. A new render is blank until its pages are laid out.
-    private let renderCover = UIView()
     /// Whether the new render has painted; the cover also waits for the reader's place.
     private var isNewRenderPainted = false
-    private var coverGeneration = 0
 
-    var isPageCovered: Bool { !renderCover.isHidden }
-    /// The colour over the page, where it is not a picture of it.
-    var pageCoverColor: UIColor? { isPageCovered && renderCover.subviews.isEmpty ? renderCover.backgroundColor : nil }
-
-    private func setUpRenderCover() {
-        renderCover.isHidden = true
-        renderCover.clipsToBounds = true
-        renderCover.translatesAutoresizingMaskIntoConstraints = false
-        webview.superview?.insertSubview(renderCover, aboveSubview: webview)
-        NSLayoutConstraint.activate([
-            renderCover.topAnchor.constraint(equalTo: webview.topAnchor),
-            renderCover.leadingAnchor.constraint(equalTo: webview.leadingAnchor),
-            renderCover.trailingAnchor.constraint(equalTo: webview.trailingAnchor),
-            renderCover.bottomAnchor.constraint(equalTo: webview.bottomAnchor),
-        ])
-    }
-
-    /// Keeps what is on screen until ``uncoverWhenPainted(_:)``. Without `color`, a picture of the
-    /// page; nothing on a first render, which shows its "loading".
+    /// Keeps what is on screen until ``uncoverWhenPainted(_:)``: a document's page, not "loading" or
+    /// a message. Or the colour of the next one, where the web view changes shape.
     private func coverPage(with color: UIColor? = nil) {
-        // one fading out is put back; a colour replaces a picture taken at another shape
-        if renderCover.isHidden || renderCover.alpha < 1 || color != nil {
-            var picture: UIView?
-            if color == nil {
-                // a document's page is on screen, not "loading" or a message
-                guard hasRenderedDocument, documentNavigation != nil, !webview.bounds.isEmpty else { return }
-
-                // drawn into an image: a snapshot view of a web view shows what it paints next
-                let image = UIGraphicsImageRenderer(bounds: webview.bounds).image { _ in
-                    webview.drawHierarchy(in: webview.bounds, afterScreenUpdates: false)
-                }
-                let imageView = UIImageView(image: image)
-                imageView.frame = CGRect(origin: .zero, size: webview.bounds.size)
-                picture = imageView
-            }
-
-            renderCover.layer.removeAllAnimations()
-            renderCover.subviews.forEach { $0.removeFromSuperview() }
-            renderCover.backgroundColor = color ?? webview.underPageBackgroundColor
-            picture.map(renderCover.addSubview)
-            renderCover.alpha = 1
-            renderCover.isHidden = false
+        if let color {
+            cover.show(color)
+        } else if hasRenderedDocument, documentNavigation != nil {
+            cover.showPage(over: webview.underPageBackgroundColor)
+        } else {
+            cover.staysUp()
         }
-
         // one already up waits for this render, not the one before
         isNewRenderPainted = false
-
-        // a render that never finishes must not freeze the page
-        coverGeneration += 1
-        let generation = coverGeneration
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
-            if self?.coverGeneration == generation { self?.uncoverPage() }
-        }
     }
 
     /// Once the page's pages are shown and a frame has been drawn with them. odrcore hides a
     /// paginated document until its first pages fill the view.
     private func uncoverWhenPainted(_ navigation: WKNavigation) {
-        guard isPageCovered else { return }
+        guard cover.isUp else { return }
 
         page.waitUntilPainted { [weak self] in
             guard let self, navigation === self.documentNavigation else { return }
@@ -2908,23 +2436,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
     private func uncoverIfSettled() {
         guard isNewRenderPainted, !isGoingToPlace else { return }
 
-        uncoverPage()
-    }
-
-    private func uncoverPage() {
-        guard isPageCovered else { return }
-
-        coverGeneration += 1
-        let generation = coverGeneration
-        UIView.animate(
-            withDuration: 0.15,
-            animations: { self.renderCover.alpha = 0 },
-            completion: { [weak self] _ in
-                guard let self, self.coverGeneration == generation else { return }
-
-                self.renderCover.isHidden = true
-                self.renderCover.subviews.forEach { $0.removeFromSuperview() }
-            })
+        cover.fade()
     }
 
     // MARK: - where the reader left the document
@@ -3101,7 +2613,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         progressBar.isHidden = true
         documentNavigation = nil
-        uncoverPage()
+        cover.fade()
 
         AnalyticsManager.shared.report(
             "load_error",
@@ -3147,7 +2659,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
 
         // neither is known until the page it produces is loaded
         canEdit = false
-        canMark = false
+        bar.state.canMark = false
         canSearch = false
     }
 
@@ -3228,79 +2740,5 @@ extension DocumentViewController: UIScrollViewDelegate {
 
     func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
         rememberPosition()
-    }
-}
-
-/// What to say about a file that did not open.
-enum FailedToOpen {
-    /// odrcore does not read this format at all.
-    case unsupported
-    /// A locked file that no password opens.
-    case locked
-    /// odrcore took it and it still did not appear.
-    case broken
-    /// Only its unsaved changes were left, and they cannot be read.
-    case notRestored
-
-    var message: String {
-        switch self {
-        case .unsupported: return NSLocalizedString("toast_error_illegal_file_reopen", comment: "")
-        case .locked: return NSLocalizedString("toast_error_password_protected", comment: "")
-        case .broken: return NSLocalizedString("dialog_broken_file", comment: "")
-        case .notRestored: return NSLocalizedString("checkpoint_gone", comment: "")
-        }
-    }
-
-    var title: String? {
-        self == .notRestored ? nil : NSLocalizedString("dialog_broken_file_title", comment: "")
-    }
-
-    /// Only a file odrcore accepted and then could not show is ours to hear about.
-    var offersContact: Bool { self == .broken }
-}
-
-extension UIViewController {
-
-    /// Says why a file did not open, and offers the way to tell us where that helps.
-    func presentFailure(_ outcome: FailedToOpen) {
-        let alert = UIAlertController(
-            title: outcome.title,
-            message: outcome.message,
-            preferredStyle: .alert)
-
-        if outcome.offersContact {
-            alert.addAction(
-                UIAlertAction(
-                    title: NSLocalizedString("action_contact", comment: ""), style: .default,
-                    handler: { [weak self] _ in
-                        Self.contactSupport()
-                        (self as? DocumentBrowserViewController)?.showTrialScreenIfDue()
-                    }))
-        }
-
-        // the trial's screens waited for the message
-        alert.addAction(
-            UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .cancel) { [weak self] _ in
-                (self as? DocumentBrowserViewController)?.showTrialScreenIfDue()
-            })
-
-        present(alert, animated: true)
-
-        if outcome.offersContact {
-            AnalyticsManager.shared.report("contact_offer")
-        }
-    }
-
-    private static func contactSupport() {
-        AnalyticsManager.shared.report("contact_tapped")
-
-        var mail = URLComponents()
-        mail.scheme = "mailto"
-        mail.path = Constants.supportEmail
-        mail.queryItems = [URLQueryItem(name: "subject", value: "OpenDocument Reader")]
-
-        guard let url = mail.url else { return }
-
-        UIApplication.shared.open(url)
     }
 }

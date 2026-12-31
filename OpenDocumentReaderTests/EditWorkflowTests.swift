@@ -90,7 +90,7 @@ class EditWorkflowTests: XCTestCase {
         _ = evaluate("odr.search = query => { window.lastQuery = query; }")
         let query = "quote\" slash\\ newline\nreturn\rtab\t\u{2028}"
 
-        controller.searchBar(controller.searchBar, textDidChange: query)
+        controller.search.searchBar(controller.searchBar, textDidChange: query)
 
         waitForPage(where: "typeof window.lastQuery === 'string'")
         XCTAssertEqual(evaluate("window.lastQuery") as? String, query)
@@ -101,13 +101,13 @@ class EditWorkflowTests: XCTestCase {
         controller.searchButton(controller.searchButton)
         controller.searchBar.text = "simple"
 
-        controller.searchBar(controller.searchBar, textDidChange: "simple")
-        waitUntil { self.controller.searchCountLabel.text?.hasPrefix("1/") == true }
-        let count = try XCTUnwrap(controller.searchCountLabel.text?.dropFirst(2))
+        controller.search.searchBar(controller.searchBar, textDidChange: "simple")
+        waitUntil { self.controller.search.countLabel.text?.hasPrefix("1/") == true }
+        let count = try XCTUnwrap(controller.search.countLabel.text?.dropFirst(2))
         XCTAssertGreaterThan(Int(count) ?? 0, 1)
 
-        controller.searchBarResultsListButtonClicked(controller.searchBar)
-        waitUntil { self.controller.searchCountLabel.text == "2/\(count)" }
+        controller.search.searchBarResultsListButtonClicked(controller.searchBar)
+        waitUntil { self.controller.search.countLabel.text == "2/\(count)" }
     }
 
     func testALongPdfLoadsItsLaterPagesLazily() throws {
@@ -121,9 +121,9 @@ class EditWorkflowTests: XCTestCase {
         controller.searchButton(controller.searchButton)
         controller.searchBar.text = "Last page"
 
-        controller.searchBar(controller.searchBar, textDidChange: "Last page")
+        controller.search.searchBar(controller.searchBar, textDidChange: "Last page")
 
-        waitUntil { self.controller.searchCountLabel.text == "1/1" }
+        waitUntil { self.controller.search.countLabel.text == "1/1" }
     }
 
     func testPrintingLoadsEveryPageFirst() throws {
@@ -221,14 +221,14 @@ class EditWorkflowTests: XCTestCase {
         wait(for: [dismissed], timeout: 10)
 
         XCTAssertTrue(document.edit)
-        XCTAssertTrue(controller.saveButton.isEnabled)
+        XCTAssertTrue(controller.bar.saveButton.isEnabled)
         XCTAssertTrue((evaluate("document.body.textContent") as? String ?? "").contains(Self.editedText))
     }
 
     func testSwitchingSheetsResumesEditing() throws {
         try openSheetForEditing()
         type("Kept", intoColumn: 0, row: 1)
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
 
         controller.pageTabBar.selectedIndex = 1
         controller.pageSelected(sender: controller.pageTabBar)
@@ -239,7 +239,7 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(document.page, 1)
         XCTAssertTrue(document.edit)
         XCTAssertEqual(controller.editToolBar.layout, .sheet)
-        XCTAssertTrue(controller.saveButton.isEnabled)
+        XCTAssertTrue(controller.bar.saveButton.isEnabled)
 
         save()
         XCTAssertTrue(try reopenedText().contains("Kept"))
@@ -267,7 +267,7 @@ class EditWorkflowTests: XCTestCase {
         _ = evaluate(
             "document.querySelector('[data-odr-sheet=\"1\"] td').setAttribute('data-odr-reads', '0,0,0,1,1')")
         type("Kept", intoColumn: 0, row: 1)
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
         controller.pageTabBar.selectedIndex = 1
         controller.pageSelected(sender: controller.pageTabBar)
         waitForPage(where: "odr.getPage() === 1")
@@ -285,7 +285,7 @@ class EditWorkflowTests: XCTestCase {
         let url = try XCTUnwrap(document.result)
         document.show(Translation(pageNames: document.pageNames, pageURLs: document.pageNames.map { _ in url }))
         _ = evaluate("odr.onEditChange({ dirty: true, canUndo: true, canRedo: false })")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
         let firstPage = document.result
 
         controller.pageTabBar.selectedIndex = 1
@@ -294,7 +294,7 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(document.page, 0)
         XCTAssertEqual(document.result, firstPage)
         XCTAssertEqual(controller.pageTabBar.selectedIndex, 0)
-        XCTAssertTrue(controller.saveButton.isEnabled)
+        XCTAssertTrue(controller.bar.saveButton.isEnabled)
         let alert = try XCTUnwrap(controller.presentedViewController as? UIAlertController)
         XCTAssertEqual(alert.actions.count, 3)
         XCTAssertTrue(alert.actions.contains { $0.style == .cancel })
@@ -319,7 +319,7 @@ class EditWorkflowTests: XCTestCase {
 
         controller.sheetTools.onEdit?(.delete)
         waitUntil { self.document.pageNames == names }
-        controller.undoTapped(controller.undoButton)
+        controller.undoTapped(controller.bar.undoButton)
         waitUntil { self.document.pageNames.first == added }
 
         let saved = try CoreWrapper(opening: documentURL.path, password: nil, editable: false, scope: .document)
@@ -348,9 +348,9 @@ class EditWorkflowTests: XCTestCase {
     func testTheBarTakesUndoRedoAndSaveWhileEditing() throws {
         openDocument()
 
-        XCTAssertFalse(barContains(controller.saveButton))
-        XCTAssertFalse(barContains(controller.undoButton))
-        XCTAssertFalse(barContains(controller.redoButton))
+        XCTAssertFalse(barContains(controller.bar.saveButton))
+        XCTAssertFalse(barContains(controller.bar.undoButton))
+        XCTAssertFalse(barContains(controller.bar.redoButton))
 
         controller.toggleEdit(controller.editButton)
         waitForEditablePage()
@@ -359,15 +359,15 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(barContains(controller.editButton))
         XCTAssertEqual(controller.editButton.image, UIImage(systemName: "pencil"))
         XCTAssertTrue(controller.editButton.isSelected)
-        XCTAssertTrue(barContains(controller.undoButton))
-        XCTAssertTrue(barContains(controller.redoButton))
-        XCTAssertTrue(barContains(controller.saveButton))
-        XCTAssertFalse(controller.saveButton.isEnabled)
-        XCTAssertFalse(controller.undoButton.isEnabled)
+        XCTAssertTrue(barContains(controller.bar.undoButton))
+        XCTAssertTrue(barContains(controller.bar.redoButton))
+        XCTAssertTrue(barContains(controller.bar.saveButton))
+        XCTAssertFalse(controller.bar.saveButton.isEnabled)
+        XCTAssertFalse(controller.bar.undoButton.isEnabled)
 
         typeIntoTheFirstRun()
-        waitUntil { self.controller.saveButton.isEnabled }
-        waitUntil { self.controller.undoButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
+        waitUntil { self.controller.bar.undoButton.isEnabled }
     }
 
     /// The magnifier stands down while an edit is on.
@@ -401,8 +401,8 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertFalse(document.edit)
         XCTAssertTrue(controller.webview.allowsBackForwardNavigationGestures)
         XCTAssertFalse(controller.editButton.isSelected)
-        XCTAssertFalse(barContains(controller.saveButton))
-        XCTAssertFalse(barContains(controller.undoButton))
+        XCTAssertFalse(barContains(controller.bar.saveButton))
+        XCTAssertFalse(barContains(controller.bar.undoButton))
         XCTAssertNil(controller.editToolBar.layout)
     }
 
@@ -504,9 +504,9 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertTrue(controller.editToolBar.shows(EditToolBar.Group.text))
         XCTAssertTrue(controller.editToolBar.shows(EditToolBar.Group.table))
         XCTAssertFalse(controller.editToolBar.shows(.highlight))
-        XCTAssertTrue(barContains(controller.undoButton))
-        XCTAssertTrue(barContains(controller.redoButton))
-        XCTAssertTrue(barContains(controller.saveButton))
+        XCTAssertTrue(barContains(controller.bar.undoButton))
+        XCTAssertTrue(barContains(controller.bar.redoButton))
+        XCTAssertTrue(barContains(controller.bar.saveButton))
     }
 
     /// A slide's text boxes are outlined while editing, and an empty one asks
@@ -577,7 +577,7 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onTap?(.fill)
 
         waitForPage(where: "odr.sheet.cellAt(0, 0).style.backgroundColor !== ''")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
     }
 
     /// A row inserted above the pinned cell pushes the rows down, and the
@@ -590,7 +590,7 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onChoice?(.rows, .structure(.insertRowsAbove))
 
         waitForPage(where: "document.querySelectorAll('tr').length === \(rows + 1)")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
     }
 
     func testADrawingTakesATextBoxButNoTableOrComment() {
@@ -665,7 +665,7 @@ class EditWorkflowTests: XCTestCase {
         XCTAssertEqual(evaluate(count) as? Int, 1)
         controller.page.changeSlide(.add)
         waitForPage(where: "\(count) === 2")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
     }
 
     /// A style the caret sits in is shown pressed, the way the page reports it.
@@ -722,21 +722,40 @@ class EditWorkflowTests: XCTestCase {
         openDocument()
         defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
         waitForPage(where: "document.querySelectorAll('.odr-page-outer').length > 0")
-        XCTAssertFalse(controller.isPageCovered)
+        XCTAssertFalse(controller.cover.isUp)
 
         ReadingSettings.pageBorders = false
-        XCTAssertTrue(controller.isPageCovered)
-        waitUntil { !self.controller.isPageCovered }
+        XCTAssertTrue(controller.cover.isUp)
+        waitUntil { !self.controller.cover.isUp }
         XCTAssertEqual(evaluate("!document.querySelector('.odr-page-outer')") as? Bool, true)
 
         ReadingSettings.pageBorders = true
-        XCTAssertTrue(controller.isPageCovered)
-        waitUntil { !self.controller.isPageCovered }
+        XCTAssertTrue(controller.cover.isUp)
+        waitUntil { !self.controller.cover.isUp }
         XCTAssertEqual(
             evaluate(
                 "document.querySelectorAll('.odr-page-outer').length > 0"
                     + " && !document.querySelector('[data-odr-pagination=true]:not(.odr-pagination-shown)')")
                 as? Bool, true)
+    }
+
+    /// The cover is there for the last render, however long the ones before it took.
+    func testAnotherRenderKeepsTheCoverUpForLonger() throws {
+        openDocument()
+        waitUntil { !self.controller.cover.isUp }
+        defer { RenderCover.limit = 10 }
+        RenderCover.limit = 2
+
+        // no render ends while the main thread sleeps
+        document.reload()
+        Thread.sleep(forTimeInterval: 1.5)
+        document.reload()
+        Thread.sleep(forTimeInterval: 1)
+        RunLoop.main.run(until: Date() + 0.02)
+
+        XCTAssertTrue(controller.cover.isUp)
+        XCTAssertEqual(controller.cover.alpha, 1)
+        waitUntil { !self.controller.cover.isUp }
     }
 
     /// Page borders on or off, the document comes back where the reader was, not at its top.
@@ -746,7 +765,7 @@ class EditWorkflowTests: XCTestCase {
         openDocument()
         defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
         waitForPage(where: "document.querySelectorAll('.odr-page-outer').length > 3")
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
 
         for borders in [false, true] {
             waitForTheHeightToSettle()
@@ -756,7 +775,7 @@ class EditWorkflowTests: XCTestCase {
             let left = try XCTUnwrap(place()?.text)
 
             ReadingSettings.pageBorders = borders
-            waitUntil { !self.controller.isPageCovered }
+            waitUntil { !self.controller.cover.isUp }
             waitForTheHeightToSettle()
 
             // the line keeps its height on screen, so one under a page's margin has text above it now
@@ -881,7 +900,7 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onChoice?(.align, .align(.center))
 
         waitForPage(where: "document.querySelector('x-s[data-odr-id]').closest('x-p').style.textAlign === 'center'")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
     }
 
     /// The highlight button turns a highlight on in its colour, and off again.
@@ -1149,8 +1168,8 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertEqual(controller.editToolBar.layout, .pdf)
         XCTAssertTrue(controller.editToolBar.shows(.markHighlight))
-        XCTAssertTrue(barContains(controller.undoButton))
-        XCTAssertTrue(barContains(controller.redoButton))
+        XCTAssertTrue(barContains(controller.bar.undoButton))
+        XCTAssertTrue(barContains(controller.bar.redoButton))
 
         // each marker has a colour of its own
         XCTAssertEqual(controller.editToolBar.color(of: .markHighlight).hexString, "#ffe633")
@@ -1174,10 +1193,10 @@ class EditWorkflowTests: XCTestCase {
                 """) as? Int ?? 0
         XCTAssertGreaterThan(marks, 0)
 
-        waitUntil { self.controller.undoButton.isEnabled }
-        controller.undoTapped(controller.undoButton)
-        waitUntil { self.controller.redoButton.isEnabled }
-        controller.redoTapped(controller.redoButton)
+        waitUntil { self.controller.bar.undoButton.isEnabled }
+        controller.undoTapped(controller.bar.undoButton)
+        waitUntil { self.controller.bar.redoButton.isEnabled }
+        controller.redoTapped(controller.bar.redoButton)
         waitForPage(where: "odr.annotation.list().length === \(marks)")
 
         let saved = expectation(description: "saved")
@@ -1264,8 +1283,8 @@ class EditWorkflowTests: XCTestCase {
                 "odr.editing.getOperations().indexOf('margin') > 0 || odr.editing.getOperations().indexOf('indent') > 0"
         )
         XCTAssertNil(controller.editToolBar.listLevel)
-        controller.undoTapped(controller.undoButton)
-        waitUntil { !self.controller.saveButton.isEnabled }
+        controller.undoTapped(controller.bar.undoButton)
+        waitUntil { !self.controller.bar.saveButton.isEnabled }
     }
 
     /// A line drawn on the text goes into the file, and the eraser takes it whole.
@@ -1376,10 +1395,10 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onTap?(.markDraw)
         waitUntil { self.controller.editToolBar.isPressed(.markDraw) }
         _ = evaluate("odr.annotation.rotatePage(0)")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
 
         saveAndStay()
-        waitUntil { self.controller.isEditSessionReady && !self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.isEditSessionReady && !self.controller.bar.saveButton.isEnabled }
         XCTAssertNil(evaluate("odr.annotation.getTool()") as? String)
         XCTAssertFalse(controller.editToolBar.isPressed(.markDraw))
     }
@@ -1544,7 +1563,7 @@ class EditWorkflowTests: XCTestCase {
             """)
         waitForPage(where: "odr.annotation.list().length === 1")
         // placed once, it is put down again
-        waitUntil { !self.controller.editToolBar.isPressed(.sign) && self.controller.saveButton.isEnabled }
+        waitUntil { !self.controller.editToolBar.isPressed(.sign) && self.controller.bar.saveButton.isEnabled }
 
         waitUntil { self.controller.presentedViewController == nil }
         save()
@@ -1796,7 +1815,7 @@ class EditWorkflowTests: XCTestCase {
         waitUntil { overview.entries.compactMap(\.key) == first.reversed() }
 
         save()
-        XCTAssertFalse(controller.saveButton.isEnabled)
+        XCTAssertFalse(controller.bar.saveButton.isEnabled)
         XCTAssertEqual(overview.entries.compactMap(\.key), first.reversed())
     }
 
@@ -1907,13 +1926,13 @@ class EditWorkflowTests: XCTestCase {
             odr.annotation.mark();
             odr.annotation.setTool(null);
             """)
-        waitUntil { self.controller.saveButton.isEnabled && self.controller.undoButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled && self.controller.bar.undoButton.isEnabled }
         _ = evaluate("odr.annotation.list().forEach(function (mark) { odr.annotation.remove(mark.id); })")
-        waitUntil { !self.controller.saveButton.isEnabled }
-        XCTAssertTrue(controller.undoButton.isEnabled)
+        waitUntil { !self.controller.bar.saveButton.isEnabled }
+        XCTAssertTrue(controller.bar.undoButton.isEnabled)
 
         _ = evaluate("odr.annotation.undo(); odr.annotation.undo()")
-        waitUntil { !self.controller.undoButton.isEnabled && self.controller.redoButton.isEnabled }
+        waitUntil { !self.controller.bar.undoButton.isEnabled && self.controller.bar.redoButton.isEnabled }
     }
 
     /// A last strip of the page before is still the current one to odrcore.
@@ -1936,23 +1955,23 @@ class EditWorkflowTests: XCTestCase {
 
         let gestures = controller.webview.gestureRecognizers ?? []
         let swipe = try XCTUnwrap(
-            gestures.first { $0 is UISwipeGestureRecognizer && $0.delegate === self.controller })
-        XCTAssertTrue(controller.gestureRecognizerShouldBegin(swipe))
-        controller.swipePage(by: 1)
+            gestures.first { $0 is UISwipeGestureRecognizer && $0.delegate === self.controller.pageTurning })
+        XCTAssertTrue(controller.pageTurning.gestureRecognizerShouldBegin(swipe))
+        controller.pageTurning.swipe(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 
         _ = evaluate("odr.annotation.setTool('ink')")
-        controller.swipePage(by: 1)
+        controller.pageTurning.swipe(by: 1)
         XCTAssertEqual(evaluate("odr.getPage()") as? Int, 1)
         _ = evaluate("odr.annotation.setTool(null)")
 
         _ = evaluate("getSelection().selectAllChildren(document.getElementsByClassName('odr-page')[1])")
         XCTAssertEqual(evaluate("getSelection().isCollapsed") as? Bool, false)
-        controller.swipePage(by: 1)
+        controller.pageTurning.swipe(by: 1)
         XCTAssertEqual(evaluate("odr.getPage()") as? Int, 1)
 
         _ = evaluate("getSelection().removeAllRanges()")
-        controller.swipePage(by: -1)
+        controller.pageTurning.swipe(by: -1)
         waitForPage(where: "odr.getPage() === 0")
     }
 
@@ -1968,12 +1987,12 @@ class EditWorkflowTests: XCTestCase {
         controller.editToolBar.onTap?(.draw)
         waitForPage(where: "odr.editing.getTool() === 'pen'")
 
-        controller.swipePage(by: 1)
+        controller.pageTurning.swipe(by: 1)
         XCTAssertEqual(evaluate("odr.getPage()") as? Int, 0)
 
         controller.editToolBar.onTap?(.draw)
         waitForPage(where: "odr.editing.getTool() === null")
-        controller.swipePage(by: 1)
+        controller.pageTurning.swipe(by: 1)
         waitForPage(where: "odr.getPage() === 1")
     }
 
@@ -2040,12 +2059,12 @@ class EditWorkflowTests: XCTestCase {
         input("insertParagraph")
         input("insertText", "First save ")
         saveAndStay()
-        waitUntil { !self.controller.saveButton.isEnabled }
+        waitUntil { !self.controller.bar.saveButton.isEnabled }
 
         input("insertText", "Second save ")
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
         saveAndStay()
-        waitUntil { !self.controller.saveButton.isEnabled }
+        waitUntil { !self.controller.bar.saveButton.isEnabled }
 
         XCTAssertEqual(evaluate("window.samePage") as? Bool, true)
         let text = try reopenedText()
@@ -2054,7 +2073,7 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertTrue(document.edit)
         XCTAssertTrue(controller.editButton.isSelected)
-        XCTAssertTrue(barContains(controller.saveButton))
+        XCTAssertTrue(barContains(controller.bar.saveButton))
         XCTAssertTrue(try reopenedText().contains(Self.editedText))
     }
 
@@ -2063,10 +2082,10 @@ class EditWorkflowTests: XCTestCase {
         _ = evaluate("window.samePage = true")
 
         type("First save", intoColumn: 0, row: 1)
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
         _ = evaluate("odr.editing.insertRows('above')")
         saveAndStay()
-        waitUntil { !self.controller.saveButton.isEnabled }
+        waitUntil { !self.controller.bar.saveButton.isEnabled }
 
         XCTAssertEqual(evaluate("window.samePage") as? Bool, true)
 
@@ -2079,7 +2098,7 @@ class EditWorkflowTests: XCTestCase {
         waitForPage(where: "document.body.textContent.indexOf('First save') >= 0")
 
         type("Second save", intoColumn: 0, row: 0)
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
         saveAndStay()
 
         let text = try reopenedText()
@@ -2106,9 +2125,9 @@ class EditWorkflowTests: XCTestCase {
                 })()
                 """)
             input("insertText", text)
-            waitUntil { self.controller.saveButton.isEnabled }
+            waitUntil { self.controller.bar.saveButton.isEnabled }
             saveAndStay()
-            waitUntil { !self.controller.saveButton.isEnabled }
+            waitUntil { !self.controller.bar.saveButton.isEnabled }
         }
 
         XCTAssertEqual(evaluate("window.samePage") as? Bool, true)
@@ -2144,7 +2163,7 @@ class EditWorkflowTests: XCTestCase {
 
         XCTAssertEqual(evaluate("odr.annotation.getTool() === null") as? Bool, true)
         XCTAssertFalse(controller.editToolBar.isPressed(.markUnderline))
-        waitUntil { self.controller.saveButton.isEnabled }
+        waitUntil { self.controller.bar.saveButton.isEnabled }
     }
 
     /// The way back to reading without saving, and the only one besides leaving
@@ -2301,10 +2320,10 @@ class EditWorkflowTests: XCTestCase {
 
         // black until the first slide is drawn, not the column in the wrong shape
         controller.startPresenting()
-        XCTAssertTrue(controller.isPageCovered)
-        XCTAssertEqual(controller.pageCoverColor, .black)
+        XCTAssertTrue(controller.cover.isUp)
+        XCTAssertEqual(controller.cover.color, .black)
         waitForPage(where: "odr.presentation.state() !== null && odr.presentation.state().slide === 0")
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
         XCTAssertTrue(controller.barStack.isHidden)
         XCTAssertEqual(controller.supportedInterfaceOrientations, .landscape)
         waitForPage(where: Self.slideFitsTheView)
@@ -2315,7 +2334,7 @@ class EditWorkflowTests: XCTestCase {
 
         controller.stopPresenting()
         waitForPage(where: "odr.presentation.state() === null")
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
         XCTAssertFalse(controller.barStack.isHidden)
         XCTAssertNotEqual(controller.view.backgroundColor, .black)
     }
@@ -2408,17 +2427,17 @@ class EditWorkflowTests: XCTestCase {
         defer { UserDefaults.standard.removeObject(forKey: "page_borders") }
 
         ReadingSettings.pageBorders.toggle()
-        XCTAssertTrue(controller.isPageCovered)
-        XCTAssertNil(controller.pageCoverColor)
+        XCTAssertTrue(controller.cover.isUp)
+        XCTAssertNil(controller.cover.color)
 
         controller.startPresenting()
-        XCTAssertEqual(controller.pageCoverColor, .black)
+        XCTAssertEqual(controller.cover.color, .black)
         waitForPage(where: "odr.presentation.state() !== null")
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
         XCTAssertTrue(controller.isPresenting)
 
         controller.stopPresenting()
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
     }
 
     func testASlideShowGoesOnAfterThePagesProcessDied() throws {
@@ -2435,7 +2454,7 @@ class EditWorkflowTests: XCTestCase {
         endPageProcess(of: controller.webview)
         waitForPage(where: "window.odr && odr.presentation.state() !== null && odr.presentation.state().slide === 1")
         XCTAssertTrue(controller.isPresenting)
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
 
         controller.stopPresenting()
         XCTAssertFalse(controller.barStack.isHidden)
@@ -2461,7 +2480,7 @@ class EditWorkflowTests: XCTestCase {
 
         controller.togglePageByPage()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') !== 'single'")
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
         // not the page's number: where the pages break moves a little as the fonts load
         XCTAssertEqual(try XCTUnwrap(place()?.text), left, accuracy: 1000)
         XCTAssertGreaterThan(scrolledDown(), 200)
@@ -2505,7 +2524,7 @@ class EditWorkflowTests: XCTestCase {
         controller.togglePageByPage()
         waitForPage(where: "document.body.getAttribute('data-odr-page-layout') === 'single'")
         waitForPage(where: Self.pageSpansTheView)
-        waitUntil { !self.controller.isPageCovered }
+        waitUntil { !self.controller.cover.isUp }
         XCTAssertFalse(controller.webview.allowsBackForwardNavigationGestures)
         controller.page.turn(by: 1)
         waitForPage(where: "odr.getPage() === 1")

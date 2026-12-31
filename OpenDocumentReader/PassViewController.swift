@@ -1,12 +1,9 @@
-import StoreKit
 import UIKit
 
 /// Offers the yearly pass, with the Pro app beside it for a single payment. Lite only. From the
 /// gate, `featureMessage` says what the user just tried; nil from every other way in. The Pro
 /// trial's start and end screens are built the same way.
-final class PassViewController: UIViewController, UIAdaptivePresentationControllerDelegate,
-    SKStoreProductViewControllerDelegate
-{
+final class PassViewController: UIViewController, UIAdaptivePresentationControllerDelegate {
 
     /// What the user just tried, from the gate. Also the name analytics reports it under.
     struct Feature {
@@ -402,7 +399,8 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
 
         // the end screen stays under the Pro app's page: it is not answered by a look at it
         if case .trialEnd = mode {
-            showProApp()
+            // up at once, so nothing else can be tapped while it loads
+            ProAppPage.present(from: self, atOnce: true)
 
             return
         }
@@ -411,33 +409,6 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         dismiss(animated: true) {
             onGetPro?()
         }
-    }
-
-    /// The Pro app's page over the end screen, up at once so nothing else can be tapped while it
-    /// loads. If it does not load, it goes and the end screen is there.
-    private func showProApp() {
-        AnalyticsManager.shared.report(AnalyticsConstants.eventAddToCart)
-
-        let store = SKStoreProductViewController()
-        store.delegate = self
-        present(store, animated: true)
-
-        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: Constants.proAppStoreId]) {
-            loaded, error in
-            if let error {
-                CrashManager.shared.log(error)
-            }
-
-            guard !loaded else { return }
-
-            DispatchQueue.main.async {
-                store.dismiss(animated: true)
-            }
-        }
-    }
-
-    func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-        viewController.dismiss(animated: true)
     }
 
     @objc private func notNowTapped() {

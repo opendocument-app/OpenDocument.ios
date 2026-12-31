@@ -78,9 +78,9 @@ class SeveralFilesTests: XCTestCase {
         open(try file("one", "odt"))
 
         front.view.layoutIfNeeded()
-        XCTAssertTrue(front.documentNumber.isHidden)
-        XCTAssertTrue(front.documentTabs.isHidden)
-        XCTAssertFalse(front.documentTitleLabel.isHidden)
+        XCTAssertTrue(front.bar.number.isHidden)
+        XCTAssertTrue(front.bar.tabs.isHidden)
+        XCTAssertFalse(front.bar.titleLabel.isHidden)
     }
 
     func testAnotherFileJoinsAndNothingIsAsked() throws {
@@ -95,8 +95,8 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertNil(documents.presentedViewController)
         XCTAssertEqual(documents.documents.count, 2)
         front.view.layoutIfNeeded()
-        XCTAssertFalse(front.documentNumber.isHidden)
-        XCTAssertEqual(front.documentNumber.number, 2)
+        XCTAssertFalse(front.bar.number.isHidden)
+        XCTAssertEqual(front.bar.number.number, 2)
         XCTAssertTrue(reader.view.isHidden)
 
         // the first one is as it was left
@@ -460,7 +460,7 @@ class SeveralFilesTests: XCTestCase {
         documents.show(hidden)
         XCTAssertFalse(front.isEditSessionReady)
         XCTAssertTrue(hidden.hasUnsavedEdits)
-        XCTAssertEqual(front.documentTabs.tabs.map(\.isUnsaved), [true, false])
+        XCTAssertEqual(front.bar.tabs.tabs.map(\.isUnsaved), [true, false])
 
         documents.close(hidden)
         XCTAssertEqual(question()?.title, NSLocalizedString("alert_unsaved_changes", comment: ""))
@@ -771,17 +771,17 @@ class SeveralFilesTests: XCTestCase {
         open(try file("two", "pdf"))
         front.view.layoutIfNeeded()
 
-        XCTAssertFalse(front.documentTabs.isHidden)
-        XCTAssertTrue(front.documentTitleLabel.isHidden)
-        XCTAssertTrue(front.documentNumber.isHidden)
+        XCTAssertFalse(front.bar.tabs.isHidden)
+        XCTAssertTrue(front.bar.titleLabel.isHidden)
+        XCTAssertTrue(front.bar.number.isHidden)
         XCTAssertEqual(
-            front.documentTabs.tabs,
+            front.bar.tabs.tabs,
             [
                 .init(name: "several-one.odt", kind: .text, isUnsaved: true),
                 .init(name: "several-two.pdf", kind: .pdf, isUnsaved: false),
             ])
 
-        front.documentTabs.onSelect?(0)
+        front.bar.tabs.onSelect?(0)
         XCTAssertEqual(documents.front?.url, first)
     }
 

@@ -1,9 +1,6 @@
-import StoreKit
 import UIKit
 
-class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocumentBrowserViewControllerDelegate,
-    SKStoreProductViewControllerDelegate
-{
+class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocumentBrowserViewControllerDelegate {
 
     /// The open documents, also while none of them is on screen.
     lazy var documents: DocumentsViewController = {
@@ -227,34 +224,8 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
 
     /// The Pro app's page, over the browser.
     private func openProOnAppStore() {
-        AnalyticsManager.shared.report(AnalyticsConstants.eventAddToCart)
-
-        let store = SKStoreProductViewController()
-        store.delegate = self
-        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: Constants.proAppStoreId]) {
-            loaded, error in
-            if let error {
-                CrashManager.shared.log(error)
-            }
-
-            DispatchQueue.main.async {
-                guard loaded else {
-                    // the end screen was answered with nothing, so it comes back
-                    self.showTrialScreenIfDue()
-
-                    return
-                }
-
-                self.present(store, animated: true)
-            }
-        }
-    }
-
-    func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
         // "Pay once" on the end screen leaves it unanswered, so it comes back
-        viewController.dismiss(animated: true) { [weak self] in
-            self?.showTrialScreenIfDue()
-        }
+        ProAppPage.present(from: self) { [weak self] in self?.showTrialScreenIfDue() }
     }
 
     // MARK: - Pro trial

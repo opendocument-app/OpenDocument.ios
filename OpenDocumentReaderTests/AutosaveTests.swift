@@ -65,7 +65,7 @@ class AutosaveTests: XCTestCase {
         waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
         waitForPage(where: Self.showsTheMarker)
         XCTAssertEqual(try Data(contentsOf: url), before, "the restore wrote the file")
-        XCTAssertTrue(controller.saveButton.isEnabled)
+        XCTAssertTrue(controller.bar.saveButton.isEnabled)
 
         save()
         waitUntil { Checkpoints.shared.all().isEmpty }
@@ -387,7 +387,7 @@ class AutosaveTests: XCTestCase {
         // the page's own report of the undo
         pause(1)
         XCTAssertTrue(controller.hasUnsavedEdits)
-        XCTAssertTrue(controller.saveButton.isEnabled)
+        XCTAssertTrue(controller.bar.saveButton.isEnabled)
 
         save()
         XCTAssertFalse(try text(of: url).contains(Self.marker))
@@ -728,7 +728,7 @@ class AutosaveTests: XCTestCase {
         typeText()
         waitForACheckpoint()
 
-        controller.undoTapped(controller.undoButton)
+        controller.undoTapped(controller.bar.undoButton)
 
         waitUntil { Checkpoints.shared.all().isEmpty }
     }
