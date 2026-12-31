@@ -475,11 +475,3 @@ final class PassViewController: UIViewController, UIAdaptivePresentationControll
         present(alert, animated: true)
     }
 }
-
-extension UIFont {
-    fileprivate var bold: UIFont {
-        guard let descriptor = fontDescriptor.withSymbolicTraits(.traitBold) else { return self }
-
-        return UIFont(descriptor: descriptor, size: 0)
-    }
-}

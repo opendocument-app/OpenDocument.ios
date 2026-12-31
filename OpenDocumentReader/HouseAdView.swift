@@ -94,7 +94,7 @@ final class HouseAdView: UIView {
         iconView.clipsToBounds = true
         iconView.setContentHuggingPriority(.required, for: .horizontal)
 
-        headlineLabel.font = .preferredFont(forTextStyle: .footnote).bold()
+        headlineLabel.font = .preferredFont(forTextStyle: .footnote).bold
         headlineLabel.adjustsFontForContentSizeCategory = true
         // truncate rather than wrap: a long translation must shorten, not break the fixed height
         headlineLabel.lineBreakMode = .byTruncatingTail
@@ -104,7 +104,7 @@ final class HouseAdView: UIView {
         sublineLabel.textColor = .secondaryLabel
         sublineLabel.lineBreakMode = .byTruncatingTail
 
-        callToActionLabel.font = .preferredFont(forTextStyle: .caption1).bold()
+        callToActionLabel.font = .preferredFont(forTextStyle: .caption1).bold
         callToActionLabel.adjustsFontForContentSizeCategory = true
         callToActionLabel.textColor = .systemBackground
         callToActionLabel.backgroundColor = .tintColor
@@ -174,7 +174,7 @@ final class HouseAdView: UIView {
         headlineLabel.text = width < 360 ? creative.shortHeadline : creative.headline
 
         headlineLabel.font =
-            isTall ? .preferredFont(forTextStyle: .headline) : .preferredFont(forTextStyle: .footnote).bold()
+            isTall ? .preferredFont(forTextStyle: .headline) : .preferredFont(forTextStyle: .footnote).bold
         sublineLabel.font =
             isTall ? .preferredFont(forTextStyle: .footnote) : .preferredFont(forTextStyle: .caption2)
 
@@ -206,14 +206,5 @@ private final class PaddedLabel: UILabel {
         return CGSize(
             width: size.width + insets.left + insets.right,
             height: size.height + insets.top + insets.bottom)
-    }
-}
-
-extension UIFont {
-
-    fileprivate func bold() -> UIFont {
-        guard let descriptor = fontDescriptor.withSymbolicTraits(.traitBold) else { return self }
-
-        return UIFont(descriptor: descriptor, size: 0)
     }
 }
