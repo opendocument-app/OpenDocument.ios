@@ -67,13 +67,13 @@ final class WhatsNewViewController: UIViewController {
     ]
 
     private let onRequest: Bool
-    private var page = 0
+    private(set) var page = 0
 
     private let art = UIStackView()
-    private let titleLabel = UILabel()
+    let titleLabel = UILabel()
     private let bodyLabel = UILabel()
     private let dots = UIPageControl()
-    private let nextButton = UIButton(configuration: .filled())
+    let nextButton = UIButton(configuration: .filled())
 
     /// The pages by themselves after an update; `onRequest` shows them in a navigation controller,
     /// pushed or presented, with a way back.
@@ -238,10 +238,5 @@ final class WhatsNewViewController: UIViewController {
         pages.navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .close, primaryAction: UIAction { [weak pages] _ in pages?.dismiss(animated: true) })
         host.present(UINavigationController(rootViewController: pages), animated: true)
-    }
-
-    /// For the tests: the page shown, and what its button says.
-    var pageState: (index: Int, title: String?, button: String?) {
-        (page, titleLabel.text, nextButton.configuration?.title)
     }
 }

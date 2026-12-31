@@ -15,7 +15,6 @@ class AutosaveTests: XCTestCase {
     private static let secret = "ReadableWithThePasswordOnly"
     /// The password of `test-password.odt`.
     private static let password = "passwort"
-    private static let patience: TimeInterval = 240
 
     override func setUp() {
         Autosave.pause = 0.3
@@ -1301,33 +1300,11 @@ class AutosaveTests: XCTestCase {
         }
     }
 
-    private func pause(_ seconds: TimeInterval) {
-        _ = XCTWaiter.wait(for: [expectation(description: "a turn of the run loop")], timeout: seconds)
-    }
-
-    private func waitUntil(file: StaticString = #filePath, line: UInt = #line, _ condition: () -> Bool) {
-        let deadline = Date().addingTimeInterval(Self.patience)
-        while Date() < deadline {
-            if condition() { return }
-            pause(0.1)
-        }
-
-        XCTFail("timed out", file: file, line: line)
-    }
-
     private func waitForPage(where condition: String, file: StaticString = #filePath, line: UInt = #line) {
-        waitUntil(file: file, line: line) { self.evaluate(condition) as? Bool == true }
+        waitForPage(in: controller.webview, where: condition, file: file, line: line)
     }
 
     private func evaluate(_ script: String) -> Any? {
-        let done = expectation(description: "evaluated")
-        var result: Any?
-        controller.webview.evaluateJavaScript(script) { value, _ in
-            result = value
-            done.fulfill()
-        }
-        wait(for: [done], timeout: Self.patience)
-
-        return result
+        evaluate(script, in: controller.webview)
     }
 }

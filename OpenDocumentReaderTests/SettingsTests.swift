@@ -81,3 +81,15 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(pad.strokes, [[100, 225, 300, 125]])
     }
 }
+
+extension UITableViewController {
+
+    /// The rows' titles, by section.
+    fileprivate var rowTitles: [[String]] {
+        (0..<numberOfSections(in: tableView)).map { section in
+            (0..<tableView(tableView, numberOfRowsInSection: section)).map {
+                tableView(tableView, cellForRowAt: IndexPath(row: $0, section: section)).textLabel?.text ?? ""
+            }
+        }
+    }
+}

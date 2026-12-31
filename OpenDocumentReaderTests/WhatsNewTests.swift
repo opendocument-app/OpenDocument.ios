@@ -58,14 +58,14 @@ final class WhatsNewTests: XCTestCase {
         let pages = WhatsNewViewController(onRequest: true)
         pages.loadViewIfNeeded()
 
-        XCTAssertEqual(pages.pageState.index, 0)
-        XCTAssertEqual(pages.pageState.button, NSLocalizedString("whats_new_next", comment: ""))
+        XCTAssertEqual(pages.page, 0)
+        XCTAssertEqual(pages.nextButton.configuration?.title, NSLocalizedString("whats_new_next", comment: ""))
 
         pages.nextTapped()
         pages.nextTapped()
 
-        XCTAssertEqual(pages.pageState.index, 2)
-        XCTAssertEqual(pages.pageState.title, NSLocalizedString("menu_read_aloud", comment: ""))
-        XCTAssertEqual(pages.pageState.button, NSLocalizedString("whats_new_done", comment: ""))
+        XCTAssertEqual(pages.page, 2)
+        XCTAssertEqual(pages.titleLabel.text, NSLocalizedString("menu_read_aloud", comment: ""))
+        XCTAssertEqual(pages.nextButton.configuration?.title, NSLocalizedString("whats_new_done", comment: ""))
     }
 }
