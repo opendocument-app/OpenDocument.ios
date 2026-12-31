@@ -621,6 +621,8 @@ class SeveralFilesTests: XCTestCase {
             $0.reader?.letGo()
             $0.forget()
         }
+        // the changes are let go in the background
+        waitUntil { Checkpoints.shared.left().count == 1 }
         try FileManager.default.removeItem(at: url)
 
         let next = DocumentsViewController(store: store)
