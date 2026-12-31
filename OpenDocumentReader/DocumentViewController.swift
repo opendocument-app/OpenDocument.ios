@@ -3029,6 +3029,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, UISearchBarDel
             return
         }
 
+        // still on its way to the screen
+        guard document?.result != nil else { return }
+
         AnalyticsManager.shared.report("menu_edit")
 
         document?.edit = true

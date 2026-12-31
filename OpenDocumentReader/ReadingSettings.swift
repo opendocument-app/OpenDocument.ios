@@ -43,16 +43,30 @@ enum ReadingSettings {
     /// The size text documents open at. The open page is scaled as it is, without a new render.
     /// Until the reader picks one, the phone's text size, as the step nearest to it.
     static var textScale: Double {
-        get { UserDefaults.standard.object(forKey: textScaleKey) as? Double ?? phoneTextScale }
+        get { UserDefaults.standard.object(forKey: textScaleKey) as? Double ?? 1 }
         set { UserDefaults.standard.set(newValue, forKey: textScaleKey) }
     }
 
-    /// The phone's text size as a step, noted on the main thread: documents load on another.
-    private static var phoneTextScale = 1.0
+    /// All that a rendering depends on, to tell whether it is still what the reader wants.
+    struct Values: Equatable {
+        let pageBorders, keepsDocumentsLight, pdfPageByPage, textPageByPage: Bool
+        let textScale: Double
 
-    /// Notes the phone's text size now and whenever it changes. Once, at launch.
+        static var current: Values {
+            Values(
+                pageBorders: ReadingSettings.pageBorders, keepsDocumentsLight: ReadingSettings.keepsDocumentsLight,
+                pdfPageByPage: ReadingSettings.pdfPageByPage, textPageByPage: ReadingSettings.textPageByPage,
+                textScale: ReadingSettings.textScale)
+        }
+    }
+
+    /// Notes the phone's text size now and whenever it changes. Once, at launch. A default, which
+    /// documents can read on the thread they load on.
     static func followPhoneTextSize() {
-        let note = { phoneTextScale = textScale(for: UIApplication.shared.preferredContentSizeCategory) }
+        let note = {
+            let scale = textScale(for: UIApplication.shared.preferredContentSizeCategory)
+            UserDefaults.standard.register(defaults: [textScaleKey: scale])
+        }
         note()
         NotificationCenter.default.addObserver(
             forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
