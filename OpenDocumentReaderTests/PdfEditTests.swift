@@ -120,12 +120,12 @@ class PdfEditTests: TextReaderTestCase {
         try openTheLongPdf()
         controller.toggleEdit(controller.editButton)
         waitForTools()
-        waitUntil { self.controller.presentedViewController == nil }
 
         let gestures = controller.webview.gestureRecognizers ?? []
         let swipe = try XCTUnwrap(
             gestures.first { $0 is UISwipeGestureRecognizer && $0.delegate === self.controller.pageTurning })
-        XCTAssertTrue(controller.pageTurning.gestureRecognizerShouldBegin(swipe))
+        // a page just opened may still be on its way to the size that fits
+        waitUntil { self.controller.pageTurning.gestureRecognizerShouldBegin(swipe) }
         controller.pageTurning.swipe(by: 1)
         waitForPage(where: "odr.getPage() === 1")
 

@@ -63,8 +63,9 @@ struct DocumentPage {
 
     // MARK: - where the reader is
 
+    /// Holds on to the page until it stands still: a new width would take it back to where it was.
     func show(page: Int) {
-        run("odr.setPage(\(page))")
+        go(to: .init(page: page)) {}
     }
 
     /// Past either end the page stays.

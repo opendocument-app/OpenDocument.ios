@@ -104,6 +104,19 @@ class OverviewTests: TextReaderTestCase {
         XCTAssertEqual(controller.webview.frame.minX, 0, accuracy: 0.5)
     }
 
+    /// The overview opens beside the page, which gets narrower while it goes there.
+    func testAJumpSticksWhileThePageChangesItsWidth() throws {
+        try openTheLongPdf()
+        window.frame.size.width = 1194
+        window.layoutIfNeeded()
+        controller.openOverview()
+        window.layoutIfNeeded()
+
+        controller.overview?.onJump?(3)
+        pause(2)
+        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 3)
+    }
+
     func testTheOverviewMovesAddsAndDeletesSlides() throws {
         documentURL = try copyFixture(ofType: "odp")
         try present(documentURL)

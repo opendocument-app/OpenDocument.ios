@@ -107,6 +107,9 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        // by now the web view may name the page it loads next, which cannot be edited yet
+        if let messageNavigation, navigation === messageNavigation { return }
+
         updateEditButton()
         updateSearchButton()
 
@@ -223,7 +226,7 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
 
     /// Loading and error pages follow system appearance.
     func loadMessage(_ body: String) {
-        webview.loadHTMLString(
+        messageNavigation = webview.loadHTMLString(
             "<html><head><meta name=\"color-scheme\" content=\"light dark\"></head><body>\(body)</body></html>",
             baseURL: nil)
     }

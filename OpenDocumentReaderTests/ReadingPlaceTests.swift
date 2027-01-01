@@ -19,7 +19,7 @@ class ReadingPlaceTests: TextReaderTestCase {
 
     func testUnlockingProKeepsThePageInView() throws {
         try openTheLongPdf()
-        _ = evaluate("odr.setPage(2)")
+        controller.page.show(page: 2)
         waitUntil { self.place()?.page == 2 }
         let oldPage = document.result
 
