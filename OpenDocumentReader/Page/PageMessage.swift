@@ -9,18 +9,18 @@ enum PageMessage {
     case marksChanged(count: Int, History)
     /// Another page or sheet is on screen.
     case turned(to: Int?)
-    /// How many formula cells hold an old result.
-    case cellsStale(count: Int)
+    /// How many formula cells of a sheet hold an old result.
+    case cellsStale(sheet: Int, count: Int)
     case searched(SearchResult)
     case readAloud(Block?)
     /// The slide on screen, nil once the show has ended.
     case presenting(slide: Int?)
     /// The marker that is armed, by the page's own name.
     case markerArmed(String?)
+    /// The pen or the eraser of a document that is armed, by the page's own name.
+    case penArmed(String?)
     case editRefused(reason: String, inSheet: Bool)
     case selectionChanged(PageSelection)
-    /// See ``DocumentPage/startEditing(then:)``.
-    case caretMoved
 
     struct History {
         var canUndo = false
@@ -67,7 +67,9 @@ enum PageMessage {
         case "editChange": self = .editsChanged(hasEdits: isOn("dirty"), history)
         case "annotationChange": self = .marksChanged(count: detail["count"] as? Int ?? 0, history)
         case "pageChange": self = .turned(to: detail["page"] as? Int)
-        case "cellsStale": self = .cellsStale(count: (detail["cells"] as? [Any])?.count ?? 0)
+        case "cellsStale":
+            self = .cellsStale(
+                sheet: detail["sheet"] as? Int ?? 0, count: (detail["cells"] as? [Any])?.count ?? 0)
         case "searchChange":
             self = .searched(
                 SearchResult(
@@ -84,10 +86,10 @@ enum PageMessage {
                 Block(id: id, text: text, language: detail["lang"] as? String, interrupts: isOn("flush")))
         case "presentationChange": self = .presenting(slide: isOn("running") ? detail["slide"] as? Int ?? 0 : nil)
         case "annotationToolChange": self = .markerArmed(detail["tool"] as? String)
+        case "drawingToolChange": self = .penArmed(detail["tool"] as? String)
         case "editRefused": self = .editRefused(reason: reason, inSheet: detail["sheet"] != nil)
         case "annotationRefused": self = .editRefused(reason: reason, inSheet: false)
         case "selectionChange": self = .selectionChanged(PageSelection(detail))
-        case "caretChange": self = .caretMoved
         default: return nil
         }
     }
@@ -110,6 +112,8 @@ struct PageSelection {
     var listStyle: EditToolBar.ListStyle?
     /// Whether the item starts its numbers itself; nil where it cannot.
     var restartsNumbering: Bool?
+    /// Whether it starts in a table of a text, whose rows and columns can change.
+    var isInTable = false
 
     init(_ detail: [String: Any]) {
         for (key, tool) in [
@@ -139,6 +143,7 @@ struct PageSelection {
         listStyle = (detail["listLabel"] as? [String: Any]).flatMap(EditToolBar.ListStyle.init)
         // a key without a number counts on; no key has no numbers to start
         restartsNumbering = detail.keys.contains("listStart") ? detail["listStart"] is Int : nil
+        isInTable = detail["table"] as? Bool ?? false
     }
 }
 

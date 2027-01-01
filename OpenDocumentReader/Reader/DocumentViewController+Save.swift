@@ -9,44 +9,31 @@ extension DocumentViewController {
     }
 
     func saveAndStay(completion: ((Bool) -> Void)? = nil) {
-        // asked before the save, which resets the page's count of old formulas
-        let rendersAgain = rendersAfterSave
-        saveContent { success in
-            guard success else {
-                completion?(false)
-                return
-            }
-
-            self.askWhetherToRender(rendersAgain) { rendersAgain in
-                if rendersAgain {
-                    // what came since the save stays in the page as it is
-                    self.document?.pageHoldsEdits(stopping: true) { holds in
-                        if !holds { self.renderAgainInTheEdit() }
-                    }
+        saveThePage { success, rendersAgain in
+            if success, rendersAgain {
+                // what came since the save stays in the page as it is
+                self.document?.pageHoldsEdits(stopping: true) { holds in
+                    if !holds { self.renderAgainInTheEdit() }
                 }
+            }
 
-                completion?(true)
+            completion?(success)
+        }
+    }
+
+    /// Saves, and answers whether the page differs from the file since: a pdf's marks go into the
+    /// file, formulas are computed, a pass bought during the edit unlocks its tools, and the page
+    /// shows edits that were dropped.
+    func saveThePage(completion: @escaping (_ success: Bool, _ rendersAgain: Bool) -> Void) {
+        let save = {
+            // asked before the save, which resets the page's count of old formulas
+            let rendersAgain =
+                self.bar.state.canMark || self.staleCells.values.contains { $0 > 0 } || self.renderWhenEditEnds
+            self.saveContent { success in
+                completion(success, rendersAgain || self.document?.hasDroppedEdits == true)
             }
         }
-    }
-
-    /// Whether the page differs from the file once it is saved: a pdf's marks
-    /// go into the file, formulas are computed, and a pass bought during the
-    /// edit unlocks its tools.
-    var rendersAfterSave: Bool {
-        bar.state.canMark || staleCells > 0 || renderWhenEditEnds
-    }
-
-    /// Whether to render again after a save: where `rendersAfterSave` said so
-    /// before it, the page shows edits that were dropped, or a sheet can hold old results.
-    func askWhetherToRender(_ rendersAfterSave: Bool, then: @escaping (Bool) -> Void) {
-        let rendersAfterSave = rendersAfterSave || document?.hasDroppedEdits == true
-        guard !rendersAfterSave, let document, document.sheetsShareOnePage, document.pageNames.count > 1 else {
-            then(rendersAfterSave)
-            return
-        }
-
-        page.readsAcrossSheets(then)
+        if document?.kind == .sheet { page.closeOpenCell(then: save) } else { save() }
     }
 
     func saveContent(completion: ((Bool) -> Void)?) {

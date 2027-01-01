@@ -219,13 +219,12 @@ struct EditToolRow {
         return all.map { Section(group: $0.group, items: $0.items.filter(isTaken)) }.filter { !$0.items.isEmpty }
     }
 
-    /// Whether the page has a use for the item. Lite's scope refuses what Pro adds, and the strip
-    /// shows that dimmed.
+    /// Whether the page has a use for the item, in Lite with Pro's tools, which the strip dims.
     func isTaken(_ item: Item) -> Bool {
         guard let abilities, layout != .pdf else { return true }
 
         let format = { (key: String) in abilities.formats.contains(key) }
-        let gesture = { (name: String) in !advancedEditing || abilities.gestures.contains(name) }
+        let gesture = { (name: String) in abilities.gestures.contains(name) }
         switch item {
         case .tool(let tool):
             switch tool {

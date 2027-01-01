@@ -76,19 +76,12 @@ struct DocumentPage {
     /// During an edit a drag may also be the handle of a selection or the stroke of an armed pen
     /// or marker, and the page stays for both.
     func turnUnlessInUse(by offset: Int) {
-        run(
-            """
-            (function () {
-                var e = odr.editing, a = odr.annotation;
-                if (!getSelection().isCollapsed || (e && e.getTool()) || (a && a.getTool())) { return; }
-                odr.setPage(odr.getPage() + \(offset));
-            })()
-            """)
+        run("if (odr.getActivity().swipeable) { odr.setPage(odr.getPage() + \(offset)) }")
     }
 
-    /// Shows another sheet. The blur takes a cell still open: its editor would stay over that sheet.
+    /// Shows another sheet.
     func show(sheet: Int) {
-        run("if (document.activeElement) { document.activeElement.blur() } odr.setPage(\(sheet))")
+        run("odr.setPage(\(sheet))")
     }
 
     /// The same for a page that just loaded, and may be there already.
@@ -174,15 +167,15 @@ struct DocumentPage {
         call("if (window.odr && odr.preparePrint) { await odr.preparePrint(); }", for: Any.self) { _ in then() }
     }
 
-    /// Calls `then` two frames after no paginated root is hidden, or after two seconds. odrcore hides
-    /// a paginated document until its first pages fill the view.
+    /// Calls `then` two frames after the text shows, or after two seconds. odrcore hides a paginated
+    /// document until its first pages fill the view.
     func waitUntilPainted(then: @escaping () -> Void) {
         let script = """
             await new Promise(function (done) {
                 var deadline = performance.now() + 2000;
                 (function check() {
-                    var hidden = document.querySelector('[data-odr-pagination=true]:not(.odr-pagination-shown)');
-                    if (hidden && performance.now() < deadline) {
+                    var pages = window.odr && odr.pagination;
+                    if (pages && !pages.getState().shown && performance.now() < deadline) {
                         requestAnimationFrame(check);
                     } else {
                         requestAnimationFrame(function () { requestAnimationFrame(done); });
@@ -200,10 +193,8 @@ struct DocumentPage {
                 var start = performance.now(), quietSince = start;
                 (function check() {
                     var now = performance.now();
-                    var root = document.querySelector('[data-odr-pagination=true]');
-                    var busy = !innerHeight || (root && (root.hasAttribute('aria-busy')
-                        || !root.classList.contains('odr-pagination-shown')));
-                    if (busy) { quietSince = now; }
+                    var state = window.odr && odr.pagination && odr.pagination.getState();
+                    if (!innerHeight || (state && (state.busy || !state.shown))) { quietSince = now; }
                     if (now - quietSince > 500 || now - start > 10000) { done(); } else { setTimeout(check, 50); }
                 })();
             });

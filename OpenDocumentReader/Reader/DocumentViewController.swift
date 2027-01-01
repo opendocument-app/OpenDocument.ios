@@ -182,9 +182,9 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
     /// decided while translating, so leaving the edit renders the page again.
     var renderWhenEditEnds = false
 
-    /// How many formula cells the edits so far left out of date; said each
-    /// time the number grows.
-    var staleCells = 0
+    /// How many formula cells of each sheet the edits so far left out of date; said each time a
+    /// number grows.
+    var staleCells: [Int: Int] = [:]
 
     /// Puts the page that loads next back into the mode.
     var resumesEditAfterLoad = false
@@ -531,7 +531,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
 
         resumesEditAfterLoad = doc.edit
         isEditSessionReady = false
-        if reloading || doc.servesOldPages {
+        if reloading {
             doc.reload(page: index)
         } else {
             doc.page = index

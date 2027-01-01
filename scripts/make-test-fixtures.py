@@ -90,6 +90,28 @@ def formula_sheet() -> str:
     )
 
 
+def formula_sheets() -> str:
+    """Two numbers in A1 and A2 of a sheet, and their sum in A1 of another."""
+
+    def table(name: str, cells: list[str]) -> str:
+        rows = "\n".join(f"    <table:table-row>{cell}</table:table-row>" for cell in cells)
+        return f"""   <table:table table:name="{name}">
+    <table:table-column/>
+{rows}
+   </table:table>"""
+
+    def number(value: int, formula: str = "") -> str:
+        stated = f' table:formula="{formula}"' if formula else ""
+        return (
+            f'<table:table-cell{stated} office:value-type="float" office:value="{value}">'
+            f"<text:p>{value}</text:p></table:table-cell>"
+        )
+
+    numbers = table("Numbers", [number(2), number(3)])
+    total = table("Total", [number(5, "of:=[$Numbers.A1]+[$Numbers.A2]")])
+    return content(f"  <office:spreadsheet>\n{numbers}\n{total}\n  </office:spreadsheet>")
+
+
 def presentation(slides: list[str]) -> str:
     pages = "\n".join(
         f"""   <draw:page draw:name="{slide}" draw:master-page-name="Default">
@@ -196,6 +218,11 @@ def main() -> None:
         tests / "test-formula.ods",
         "application/vnd.oasis.opendocument.spreadsheet",
         formula_sheet(),
+    )
+    write(
+        tests / "test-formula-sheets.ods",
+        "application/vnd.oasis.opendocument.spreadsheet",
+        formula_sheets(),
     )
     write(
         tests / "test.odp",

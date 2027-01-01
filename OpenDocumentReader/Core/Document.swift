@@ -124,8 +124,6 @@ class Document: UIDocument {
     var hasUnwrittenEdits: Bool { core?.hasUnwrittenEdits == true || restored != nil }
     /// See `CoreWrapper.hasDroppedEdits`.
     var hasDroppedEdits: Bool { core?.hasDroppedEdits == true }
-    /// See `CoreWrapper.servesOldPages`.
-    var servesOldPages: Bool { core?.servesOldPages == true }
 
     /// The unsaved changes the document opens with. It then reads from them, and still saves to its
     /// own file.
@@ -370,6 +368,8 @@ class Document: UIDocument {
     /// What the save that runs writes, and what it wrote for when the system has put the file in
     /// place.
     private var saving: (taken: Taken, written: (edits: Int, file: FileStamp?)?)?
+    /// Whether the page is giving up its edits, which are in no file yet.
+    private(set) var isTakingEdits = false
     /// Saves and copies that came while another one ran: one asks the page at a time.
     private var waitingWrites: [() -> Void] = []
     private var isWriting = false
@@ -448,27 +448,26 @@ class Document: UIDocument {
         }
     }
 
-    /// Hands the edits of the page to odrcore, and tells the page. Nil where that fails.
+    /// Hands the edits of the page to odrcore. Nil where that fails.
     private func takeEdits(then: @escaping (Taken?) -> Void) {
         guard let core, let livePage else { return then(nil) }
+        guard !core.translation.isAnnotatable else {
+            return livePage.readMarks { marks in then(marks.map { Taken(core: core, payload: $0) }) }
+        }
 
-        livePage.read(pageEdits) { answer in
-            guard let payload = try? answer.get() else { return then(nil) }
+        isTakingEdits = true
+        let answer = DocumentPage.answering(late: nil, then)
+        livePage.takeOperations { payload in
+            self.isTakingEdits = false
+            guard let payload else { return answer(nil) }
+
+            // also where it comes too late for this save: the page has them no more
             do {
                 try core.apply(payload)
+                answer(Taken(core: core, payload: payload))
             } catch {
                 CrashManager.shared.log(error)
-
-                return then(nil)
-            }
-
-            let taken = Taken(core: core, payload: payload)
-            guard !core.translation.isAnnotatable else { return then(taken) }
-
-            // without the first state there is nothing to apply them to a second time
-            livePage.commit(payload, always: core.openedFile == nil) { committed in
-                core.pageCommitted(payload, committed)
-                then(taken)
+                answer(nil)
             }
         }
     }

@@ -106,7 +106,7 @@ Security blocks plain HTTP.
 - The magnifier is hidden during an edit.
 - A PDF tool is armed by the page (`odr.annotation.press`). Leaving markup
   or replacing a signature clears the current tool.
-- A save reads `odr.editing.getOperations()` or
+- A save takes the edits with `odr.editing.takeOperations()`, or reads
   `odr.annotation.getAnnotations()`. odrcore writes the file next to the open
   one and then moves it into place. The page stays. Only a PDF, or a sheet with
   formulas to compute, is rendered again.
@@ -135,9 +135,9 @@ document reads from, while Save still goes to its own file.
 
 Another app may change the file under an edit, or before a restore. Then
 `Document.needsNewPlace` is set, Save asks for a place, and the document goes on
-there. A change that comes while a save is written stays unsaved: the page only
-drops its edits if they are still the ones that were read, and
-`CoreWrapper` otherwise starts again from `OpenedFile`.
+there. A save takes the edits out of the page in one call, so a change that
+comes while it is written stays unsaved. Until the file has them, they are only
+in `CoreWrapper`, and a save that fails leaves them there for the next one.
 
 ## Several open documents
 

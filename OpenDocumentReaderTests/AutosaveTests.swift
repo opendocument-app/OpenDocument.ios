@@ -362,8 +362,8 @@ class AutosaveTests: XCTestCase {
         XCTAssertFalse(controller.hasUnsavedEdits)
     }
 
-    /// The page can still undo what such a save wrote, and then the file has more than the page.
-    func testAnUndoAfterTypingDuringASaveIsAChange() throws {
+    /// An undo takes back what came after the save, and not what the save wrote.
+    func testAnUndoAfterTypingDuringASaveGoesBackToTheFile() throws {
         try openForEditing("test", "odt")
         typeText()
         _ = evaluate(
@@ -380,16 +380,34 @@ class AutosaveTests: XCTestCase {
             """)
         save()
         waitForPage(where: Self.shows("DuringTheSave"))
-        XCTAssertTrue(try text(of: url).contains(Self.marker))
+        waitUntil { self.controller.hasUnsavedEdits }
 
         waitForPage(where: "odr.editing.undo(), JSON.parse(odr.editing.getOperations()).ops.length === 0")
-        // the page's own report of the undo
+        waitUntil { !self.controller.hasUnsavedEdits }
+        XCTAssertFalse(evaluate("odr.editing.undo()") as? Bool ?? true)
+        XCTAssertTrue(try text(of: url).contains(Self.marker))
+    }
+
+    /// The page is without its edits before the file has them, and a checkpoint stays until then.
+    func testASaveThatFailsKeepsTheChangesUnsaved() throws {
+        try openForEditing("test", "odt")
+        typeText()
+        waitForACheckpoint()
+        let locked = FileManager.default.temporaryDirectory.appendingPathComponent("gone/\(UUID().uuidString).odt")
+
+        let failed = expectation(description: "failed")
+        document.writeCopy(to: locked) { success in
+            XCTAssertFalse(success)
+            failed.fulfill()
+        }
+        wait(for: [failed], timeout: Self.patience)
+        waitForPage(where: "JSON.parse(odr.editing.getOperations()).ops.length === 0")
         pause(1)
         XCTAssertTrue(controller.hasUnsavedEdits)
-        XCTAssertTrue(controller.bar.saveButton.isEnabled)
+        XCTAssertFalse(Checkpoints.shared.all().isEmpty)
 
         save()
-        XCTAssertFalse(try text(of: url).contains(Self.marker))
+        XCTAssertTrue(try text(of: url).contains(Self.marker))
         XCTAssertFalse(controller.hasUnsavedEdits)
     }
 
@@ -703,12 +721,12 @@ class AutosaveTests: XCTestCase {
 
     func testNothingIsKeptWhileTextIsComposed() throws {
         try openForEditing("test", "odt")
-        _ = evaluate("window.dispatchEvent(new Event('compositionstart'))")
+        _ = evaluate("document.body.dispatchEvent(new Event('compositionstart', { bubbles: true }))")
         typeText()
         pause(2)
         XCTAssertTrue(Checkpoints.shared.all().isEmpty)
 
-        _ = evaluate("window.dispatchEvent(new Event('compositionend'))")
+        _ = evaluate("document.body.dispatchEvent(new Event('compositionend', { bubbles: true }))")
         waitForACheckpoint()
     }
 
@@ -716,7 +734,7 @@ class AutosaveTests: XCTestCase {
     func testAnOpenCompositionHoldsACheckpointUpOnlySoLong() throws {
         Autosave.limit = 1
         try openForEditing("test", "odt")
-        _ = evaluate("window.dispatchEvent(new Event('compositionstart'))")
+        _ = evaluate("document.body.dispatchEvent(new Event('compositionstart', { bubbles: true }))")
         typeText()
 
         waitForACheckpoint(with: Self.marker)
