@@ -328,6 +328,17 @@ class OpenDocumentReaderTests: XCTestCase {
         XCTAssertFalse(html.contains("LaterKept"))
     }
 
+    /// The page has them no more, so a save without them must not pass for a good one.
+    func testEditsThatCouldNotBeTakenAreNotForgotten() throws {
+        let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)
+        let edit = insertText(try firstRunId(of: wrapper), "Later")
+
+        XCTAssertThrowsError(try wrapper.apply("broken"))
+        XCTAssertThrowsError(try wrapper.save(edit, into: documentURL.path))
+        XCTAssertTrue(wrapper.hasUnwrittenEdits)
+        XCTAssertEqual(wrapper.openedFile?.saves, ["broken", edit])
+    }
+
     /// The page hands an edit over once, so the next save has to write it.
     func testAFailedWriteKeepsTheEditForTheNextSave() throws {
         let wrapper = try CoreWrapper(opening: documentURL.path, password: nil, editable: true, scope: .document)

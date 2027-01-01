@@ -186,6 +186,10 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
     /// number grows.
     var staleCells: [Int: Int] = [:]
 
+    /// Whether the page may show old results of formulas. Only a new render takes that back: the
+    /// counts go to zero as soon as a save or a copy takes the edits.
+    var hasOldResults = false
+
     /// Puts the page that loads next back into the mode.
     var resumesEditAfterLoad = false
     private lazy var pageTabBarHeight = pageTabBar.heightAnchor.constraint(equalToConstant: 0)

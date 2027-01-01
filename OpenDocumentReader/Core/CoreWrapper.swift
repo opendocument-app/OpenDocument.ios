@@ -22,7 +22,7 @@ final class CoreWrapper {
     /// The copy that is read, also of a file that takes no edits.
     private let source: OpenedFile?
     private let server: PageServer
-    private let content: Content
+    private var content: Content
 
     /// What a save writes.
     private enum Content {
@@ -37,6 +37,8 @@ final class CoreWrapper {
     /// How many times it took edits, and how many of those are in the file.
     private var appliedEdits = 0
     private var writtenEdits = 0
+    /// Whether taking edits failed, which leaves `content` without them or with a part.
+    private var mustStartOver = false
     /// Whether odrcore refused edits that the page still shows, which are in no save.
     private(set) var hasDroppedEdits = false
 
@@ -192,23 +194,45 @@ final class CoreWrapper {
     // MARK: - edits
 
     /// Takes `payload` - the page's operations, which the page does not have any more - into the open
-    /// document. A pdf takes its marks only as it is written.
+    /// document. A pdf takes its marks only as it is written. After a failure the next call takes
+    /// these edits again.
     func apply(_ payload: String) throws {
         guard translation.isEditable else { return }
 
         appliedEdits += 1
+        openedFile?.remember(payload)
         do {
-            switch content {
-            case .document(let document, _):
-                if try !document.applyWhatFits(of: payload) { hasDroppedEdits = true }
-            case .text(let text): try text.edit(operations: payload)
-            case .pdf, .readOnly: break
-            }
+            if mustStartOver { try startOver() } else { try take(payload) }
         } catch {
-            hasDroppedEdits = true
+            // without the opened file there is nothing to start over from
+            if openedFile == nil { hasDroppedEdits = true } else { mustStartOver = true }
             throw error
         }
-        openedFile?.remember(payload)
+    }
+
+    private func take(_ payload: String) throws {
+        switch content {
+        case .document(let document, _):
+            if try !document.applyWhatFits(of: payload) { hasDroppedEdits = true }
+        case .text(let text): try text.edit(operations: payload)
+        case .pdf, .readOnly: break
+        }
+    }
+
+    /// The document as it was opened, with all edits since.
+    private func startOver() throws {
+        guard let openedFile else { return }
+
+        let file = try openedFile.decode()
+        switch content {
+        case .document(_, let password):
+            guard let document = try file.findDocument() else { throw CoreWrapperError.unknown }
+            content = .document(document, password: password)
+        case .text: content = .text(try file.asTextFile())
+        case .pdf, .readOnly: return
+        }
+        for payload in openedFile.saves { try take(payload) }
+        mustStartOver = false
     }
 
     // MARK: - saving

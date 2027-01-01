@@ -1189,9 +1189,10 @@ class AutosaveTests: XCTestCase {
     /// Lets go of the reader without a close, as a killed app does.
     private func stopTheApp() {
         let idle = expectation(description: "idle")
+        controller.autosave?.end()
+        // the checkpoint is let go of only then
         controller.autosave?.whenIdle { idle.fulfill() }
         wait(for: [idle], timeout: Self.patience)
-        controller.autosave?.end()
         controller.autosave = nil
         leave()
     }

@@ -70,6 +70,7 @@ extension DocumentViewController: WKScriptMessageHandler {
             showToast(message: message, seconds: 3)
         }
         staleCells[sheet] = count
+        if count > 0 { hasOldResults = true }
     }
 
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in

@@ -10,15 +10,26 @@ extension DocumentViewController {
 
     func saveAndStay(completion: ((Bool) -> Void)? = nil) {
         saveThePage { success, rendersAgain in
-            if success, rendersAgain {
-                // what came since the save stays in the page as it is
-                self.document?.pageHoldsEdits(stopping: true) { holds in
-                    if !holds { self.renderAgainInTheEdit() }
-                }
-            }
+            if success, rendersAgain { self.renderAgainUnlessInUse() }
 
             completion?(success)
         }
+    }
+
+    /// What came since the save stays in the page as it is, also a formula half typed.
+    private func renderAgainUnlessInUse() {
+        let render: () -> Void = {
+            self.document?.pageHoldsEdits(stopping: true) { holds in
+                if !holds { self.renderAgainInTheEdit() }
+            }
+        }
+        guard document?.kind == .sheet else {
+            render()
+
+            return
+        }
+
+        page.isTypingFormula { isTyping in if !isTyping { render() } }
     }
 
     /// Saves, and answers whether the page differs from the file since: a pdf's marks go into the
@@ -26,14 +37,18 @@ extension DocumentViewController {
     /// shows edits that were dropped.
     func saveThePage(completion: @escaping (_ success: Bool, _ rendersAgain: Bool) -> Void) {
         let save = {
-            // asked before the save, which resets the page's count of old formulas
-            let rendersAgain =
-                self.bar.state.canMark || self.staleCells.values.contains { $0 > 0 } || self.renderWhenEditEnds
+            let rendersAgain = self.bar.state.canMark || self.hasOldResults || self.renderWhenEditEnds
             self.saveContent { success in
                 completion(success, rendersAgain || self.document?.hasDroppedEdits == true)
             }
         }
-        if document?.kind == .sheet { page.closeOpenCell(then: save) } else { save() }
+        guard document?.kind == .sheet else { return save() }
+
+        page.closeOpenCell { isTypingFormula in
+            // the save takes a formula that is complete, and the page does not say what it changes
+            if isTypingFormula { self.hasOldResults = true }
+            save()
+        }
     }
 
     func saveContent(completion: ((Bool) -> Void)?) {

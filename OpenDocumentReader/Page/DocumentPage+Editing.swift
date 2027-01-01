@@ -180,10 +180,22 @@ extension DocumentPage {
         }
     }
 
-    /// Ends the typing in a cell, so that the page knows what its value changes.
-    func closeOpenCell(then: @escaping () -> Void) {
-        let answer = Self.answering(late: ()) { then() }
-        ask("if (document.activeElement) { document.activeElement.blur() }", for: Any.self) { _ in answer(()) }
+    private static let typesFormula = "(document.activeElement?.value ?? '').startsWith('=')"
+
+    /// Ends the typing in a cell, so that the page knows what its value changes. A formula stays open,
+    /// as the page drops one that is not complete; answers whether there is one.
+    func closeOpenCell(then: @escaping (_ isTypingFormula: Bool) -> Void) {
+        let script = """
+            (function (isFormula) {
+                if (!isFormula && document.activeElement) { document.activeElement.blur(); }
+                return isFormula;
+            })(\(Self.typesFormula))
+            """
+        ask(script, then: Self.answering(late: nil) { then($0 ?? false) })
+    }
+
+    func isTypingFormula(_ then: @escaping (Bool) -> Void) {
+        ask(Self.typesFormula) { then($0 ?? false) }
     }
 
     // MARK: - marks and the pen

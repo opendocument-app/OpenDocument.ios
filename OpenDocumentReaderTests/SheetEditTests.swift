@@ -67,6 +67,44 @@ class SheetEditTests: TextReaderTestCase {
         waitForPage(where: "\(Self.total) === '11'")
     }
 
+    /// The page counts no old results any more once a copy took the edits.
+    func testASaveAfterACopyShowsTheNewResults() throws {
+        try openTheFormulaSheetForEditing("test-formula-sheets")
+        type("9", intoColumn: 0, row: 1)
+        waitUntil { self.controller.staleCells[1] == 1 }
+
+        let copied = expectation(description: "copied")
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).ods")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        document.writeCopy(to: copy) { success in
+            XCTAssertTrue(success)
+            copied.fulfill()
+        }
+        wait(for: [copied], timeout: Self.patience)
+        waitUntil { self.controller.staleCells[1] == 0 }
+
+        saveAndStay()
+        waitForPage(where: "\(Self.total) === '11'")
+    }
+
+    func testASaveLeavesAHalfTypedFormulaOpen() throws {
+        try openTheFormulaSheetForEditing("test-formula-sheets")
+        type("9", intoColumn: 0, row: 1)
+        waitUntil { self.controller.staleCells[1] == 1 }
+        openTheEditor(column: 0, row: 0)
+        waitForPage(where: "document.querySelector('.odr-sheet-editor') !== null")
+        _ = evaluate("document.querySelector('.odr-sheet-editor').value = '=SUM(A2'")
+
+        let saved = expectation(description: "saved")
+        controller.saveAndStay { success in
+            XCTAssertTrue(success)
+            saved.fulfill()
+        }
+        wait(for: [saved], timeout: Self.patience)
+        pause(1)
+        XCTAssertEqual(evaluate("document.querySelector('.odr-sheet-editor')?.value") as? String, "=SUM(A2")
+    }
+
     /// A workbook too large for one page has a page per sheet, and leaving one asks.
     func testSwitchingSheetsWithEditsKeepsThePageUntilConfirmed() throws {
         try openSheetForEditing()
