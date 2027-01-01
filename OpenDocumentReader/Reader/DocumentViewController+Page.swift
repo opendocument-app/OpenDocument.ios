@@ -21,20 +21,22 @@ extension DocumentViewController: WKScriptMessageHandler {
         case .editsChanged(let hasEdits, let history): editsChanged(hasEdits: hasEdits, history)
         case .marksChanged(let count, let history): marksChanged(count: count, history)
         case .turned(let page): pageTurned(to: page)
-        case .cellsStale(let count): cellsGotStale(count)
+        case .cellsStale(let sheet, let count): cellsGotStale(count, in: sheet)
         case .searched(let result): search.show(result)
         case .readAloud(let block): readAloud.receive(block)
         case .presenting(let slide): slideShowChanged(slide: slide)
         // a signature disarms itself once it is placed
         case .markerArmed(let marker): tools.showArmedMarker(marker)
+        case .penArmed(let pen): tools.showArmedPen(pen)
         case .editRefused(let reason, let inSheet): editRefused(reason: reason, inSheet: inSheet)
         case .selectionChanged(let selection): tools.show(selection)
-        case .caretMoved: tools.findTable()
         }
     }
 
     func editsChanged(hasEdits: Bool, _ history: PageMessage.History) {
-        hasUnsavedEdits = hasEdits || document?.hasUnwrittenEdits == true
+        // the page is without them as soon as a save takes them
+        let areOnTheirWay = hasUnsavedEdits && document?.isTakingEdits == true
+        hasUnsavedEdits = hasEdits || document?.hasUnwrittenEdits == true || areOnTheirWay
         setHistory(history)
         autosave?.changed(isDirty: hasUnsavedEdits)
         // an undo can bring a sheet back, or take one
@@ -60,14 +62,15 @@ extension DocumentViewController: WKScriptMessageHandler {
         document.sheetsChanged(document.pageNames, page: page)
     }
 
-    func cellsGotStale(_ count: Int) {
-        if count > staleCells {
+    func cellsGotStale(_ count: Int, in sheet: Int) {
+        if count > staleCells[sheet, default: 0] {
             // the free app computes totals on Save; Pro keeps them live
             let key = Features.advancedEditing ? "edit_cells_stale" : "edit_cells_stale_lite"
             let message = String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), count)
             showToast(message: message, seconds: 3)
         }
-        staleCells = count
+        staleCells[sheet] = count
+        if count > 0 { hasOldResults = true }
     }
 
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in

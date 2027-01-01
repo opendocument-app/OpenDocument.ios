@@ -111,14 +111,12 @@ extension EditTools {
 
     // MARK: - pictures and comments
 
-    /// Runs `insert` if the text has a caret to put something at. If not, the pen goes down, as it
-    /// takes the caret away, and a message asks for one.
+    /// Runs `insert` if the text has or had a caret to put something at, else a message asks for one.
     func atTheCaret(_ insert: @escaping () -> Void) {
         page?.findCaret { [weak self] hasCaret in
             guard let self, self.isEditing else { return }
 
             guard hasCaret else {
-                self.showArmedPen(nil)
                 self.host?.showToast("insert_needs_cursor", seconds: 2)
 
                 return
@@ -131,8 +129,6 @@ extension EditTools {
     /// The system's picker, which hands over the one picture and needs no permission.
     func pickPicture() {
         guard host?.presentedViewController == nil else { return }
-
-        page?.keepSelection()
 
         var configuration = PHPickerConfiguration()
         configuration.filter = .images
@@ -151,8 +147,6 @@ extension EditTools {
 
     func askForComment() {
         guard host?.presentedViewController == nil else { return }
-
-        page?.keepSelection()
 
         let alert = UIAlertController(
             title: EditToolBar.Tool.comment.label, message: nil, preferredStyle: .alert)
@@ -178,13 +172,8 @@ extension EditTools {
     private static let commentAuthorKey = "comment_author"
 
     func insertComment(_ text: String, author: String) {
-        // the page takes one line
-        let line = { (text: String) in
-            text.components(separatedBy: .newlines).joined(separator: " ")
-                .replacingOccurrences(of: "\t", with: " ").trimmingCharacters(in: .whitespaces)
-        }
-        let text = line(text)
-        let author = line(author)
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let author = author.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
 
         AnalyticsManager.shared.report("edit_insert_comment")

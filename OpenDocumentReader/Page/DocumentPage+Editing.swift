@@ -28,24 +28,16 @@ extension DocumentPage {
         var abilities = EditToolBar.Abilities(gestures: [], formats: [])
     }
 
-    /// Turns the mode on. The page tells of the selection's style only, so the caret is followed here
-    /// and comes as ``PageMessage/caretMoved``.
+    /// Turns the mode on. The page tells of the selection as it moves, and is asked here to tell of
+    /// the one there is.
     func startEditing(then: @escaping (Capabilities) -> Void) {
         let script = """
             odr.editing.enable();
-            if (!window.appFollowsCaret) {
-                window.appFollowsCaret = true;
-                var appCaretTimer = 0;
-                document.addEventListener('selectionchange', function () {
-                    clearTimeout(appCaretTimer);
-                    appCaretTimer = setTimeout(function () {
-                        webkit.messageHandlers.\(PageMessage.handlerName).postMessage(
-                            JSON.stringify({ type: 'caretChange' }));
-                    }, 100);
-                });
-            }
+            document.dispatchEvent(new Event('selectionchange'));
             (function (page) {
-                return { sheets: page.sheets, formats: page.editing.formats, gestures: page.editing.gestures };
+                return {
+                    sheets: page.sheets, formats: page.editing.formats, gestures: page.editing.documentGestures
+                };
             })(odr.getCapabilities())
             """
         ask(script, for: [String: Any].self) { answer in
@@ -62,7 +54,7 @@ extension DocumentPage {
         run(
             """
             if (window.odr) {
-                if (odr.editing) { odr.editing.setTool(null); odr.editing.disable(); }
+                if (odr.editing) { odr.editing.disable(); }
                 if (odr.annotation) { odr.annotation.setTool(null); }
             }
             """)
@@ -78,25 +70,14 @@ extension DocumentPage {
 
     // MARK: - what a save takes
 
-    func read(_ edits: PageEdits, then: @escaping (Result<String, Error>) -> Void) {
-        let answer = Self.answering(late: .failure(DocumentError.getHtml), then)
-        webview.evaluateJavaScript(edits.script) { value, error in
-            if let error { CrashManager.shared.log(error) }
-
-            answer((value as? String).map(Result.success) ?? .failure(error ?? DocumentError.getHtml))
-        }
+    func readMarks(then: @escaping (String?) -> Void) {
+        ask(PageEdits.marks.script, then: Self.answering(late: nil, then))
     }
 
-    /// Tells the page that `payload` was taken, and answers whether it has nothing beyond it. With
-    /// `always` it is told in any case.
-    func commit(_ payload: String, always: Bool, then: @escaping (Bool) -> Void) {
-        let script = """
-            if (!always && odr.editing.getOperations() !== payload) { return false; }
-            odr.editing.committed();
-            return true;
-            """
-        let answer = Self.answering(late: false, then)
-        call(script, ["payload": payload, "always": always]) { answer($0 ?? false) }
+    /// Takes the edits out of the page, which has them no more and starts its undo over. However late
+    /// the answer comes, they are only in it. Nil where the page failed.
+    func takeOperations(then: @escaping (String?) -> Void) {
+        ask("odr.editing.takeOperations()", then: then)
     }
 
     /// Whether the page has edits other than `saved`. With `stopping`, a page without any takes none
@@ -115,31 +96,17 @@ extension DocumentPage {
         call(script, ["saved": saved ?? "", "stopping": stopping]) { then($0 ?? false) }
     }
 
-    /// Notes from now on whether something is typed with an input method, or a finger or pencil is
-    /// down.
-    func watchForPauses() {
-        run(
-            """
-            if (!window.odrAppBusy) {
-                const busy = window.odrAppBusy = { composing: false, down: false };
-                const on = (names, what, value) => names.forEach(name =>
-                    window.addEventListener(
-                        name, event => { busy[what] = value(event); }, { capture: true, passive: true }));
-                on(['compositionstart'], 'composing', () => true);
-                on(['compositionend'], 'composing', () => false);
-                on(['pointerdown'], 'down', () => true);
-                on(['pointerup', 'pointercancel'], 'down', () => false);
-                on(['touchend', 'touchcancel'], 'down', event => event.touches.length > 0);
-            }
-            """)
-    }
-
-    /// The edits in a pause, or in any case with `insisting`; nil while something goes on.
+    /// The edits in a pause, or in any case with `insisting`; nil while something is typed with an
+    /// input method, or a finger or pencil is down.
     func readInAPause(
         _ edits: PageEdits, insisting: Bool, then: @escaping (Result<String?, Error>) -> Void
     ) {
-        let isBusy = "\(!insisting) && window.odrAppBusy && (odrAppBusy.composing || odrAppBusy.down)"
-        webview.evaluateJavaScript("\(isBusy) ? null : \(edits.script)") { payload, error in
+        let script = """
+            (function (activity) {
+                return \(!insisting) && (activity.composing || activity.pressed) ? null : \(edits.script);
+            })(odr.getActivity())
+            """
+        webview.evaluateJavaScript(script) { payload, error in
             if let payload = payload as? String {
                 then(.success(payload))
             } else {
@@ -184,18 +151,6 @@ extension DocumentPage {
 
     // MARK: - tables and sheets
 
-    /// Whether the caret is in a table of a text, which the page does not report.
-    func findTable(_ then: @escaping (Bool) -> Void) {
-        let script = """
-            (function () {
-                var s = getSelection(), n = s && s.rangeCount ? s.getRangeAt(0).startContainer : null;
-                var e = n && (n.nodeType === 1 ? n : n.parentElement);
-                return !!(e && e.closest('table'));
-            })()
-            """
-        ask(script) { then($0 ?? false) }
-    }
-
     func insertTable() {
         run("odr.editing.insertTable({ rows: 3, columns: 3 })")
     }
@@ -204,20 +159,8 @@ extension DocumentPage {
         run("odr.editing.removeTable()")
     }
 
-    /// Changes rows or columns of the table of a text that the caret is in.
+    /// Changes the selected rows or columns of a sheet, or those at the caret in a table of a text.
     func changeTable(_ change: EditToolBar.Structure) {
-        switch change {
-        case .insertRowsAbove: run("odr.editing.insertTableRow()")
-        case .insertRowsBelow: run("odr.editing.insertTableRow({ after: true })")
-        case .deleteRows: run("odr.editing.removeTableRow()")
-        case .insertColumnsLeft: run("odr.editing.insertTableColumn()")
-        case .insertColumnsRight: run("odr.editing.insertTableColumn({ after: true })")
-        case .deleteColumns: run("odr.editing.removeTableColumn()")
-        }
-    }
-
-    /// Changes the selected rows or columns of a sheet.
-    func changeSheet(_ change: EditToolBar.Structure) {
         switch change {
         case .insertRowsAbove: run("odr.editing.insertRows('above')")
         case .insertRowsBelow: run("odr.editing.insertRows('below')")
@@ -237,18 +180,22 @@ extension DocumentPage {
         }
     }
 
-    /// Whether a formula reads another sheet. The page computes only the sheet
-    /// that is edited, so such a formula keeps its old result there.
-    func readsAcrossSheets(_ then: @escaping (Bool) -> Void) {
+    private static let typesFormula = "(document.activeElement?.value ?? '').startsWith('=')"
+
+    /// Ends the typing in a cell, so that the page knows what its value changes. A formula stays open,
+    /// as the page drops one that is not complete; answers whether there is one.
+    func closeOpenCell(then: @escaping (_ isTypingFormula: Bool) -> Void) {
         let script = """
-            Array.from(document.querySelectorAll('[data-odr-reads]')).some(function (cell) {
-                var sheet = cell.closest('[data-odr-sheet]');
-                return cell.getAttribute('data-odr-reads').split(' ').some(function (box) {
-                    return box !== '' && sheet !== null && box.split(',')[0] !== sheet.getAttribute('data-odr-sheet');
-                });
-            })
+            (function (isFormula) {
+                if (!isFormula && document.activeElement) { document.activeElement.blur(); }
+                return isFormula;
+            })(\(Self.typesFormula))
             """
-        ask(script) { then($0 ?? false) }
+        ask(script, then: Self.answering(late: nil) { then($0 ?? false) })
+    }
+
+    func isTypingFormula(_ then: @escaping (Bool) -> Void) {
+        ask(Self.typesFormula) { then($0 ?? false) }
     }
 
     // MARK: - marks and the pen
@@ -279,11 +226,10 @@ extension DocumentPage {
         call(script, ["strokes": strokes, "color": color.deviceRGB], then: then)
     }
 
-    /// Arms the pen or the eraser of a document, or puts it down where it is armed. The caret goes
-    /// with the keyboard, which would stand over the page that is drawn on.
-    func pressPen(
-        _ tool: EditToolBar.Tool, color: UIColor, keepsArmed: Bool, then: @escaping (_ armed: String?) -> Void
-    ) {
+    /// Arms the pen or the eraser of a document, or puts it down where it is armed; see
+    /// ``PageMessage/penArmed(_:)``. The caret goes with the keyboard, which would stand over the page
+    /// that is drawn on.
+    func pressPen(_ tool: EditToolBar.Tool, color: UIColor, keepsArmed: Bool) {
         guard let name = tool.pageName.map(Self.literal) else { return }
 
         let script = """
@@ -292,43 +238,23 @@ extension DocumentPage {
                 e.setPen({ color: '\(color.hexString)', width: '2pt' });
                 e.setTool(on ? \(name) : null);
                 if (e.getTool() && document.activeElement) { document.activeElement.blur(); }
-                return e.getTool();
             })()
             """
-        ask(script, then: then)
+        run(script)
     }
 
     // MARK: - pictures and comments
 
-    /// Whether the text has a caret to put something at. If not, the pen goes down, as it takes the
-    /// caret away.
+    /// Puts the pen down, and answers whether the text has a caret to put something at, or had one
+    /// before the pen or a sheet over the page took it away.
     func findCaret(_ then: @escaping (Bool) -> Void) {
-        let script = """
-            (function () {
-                if (getSelection().rangeCount) { return true; }
-                if (odr.editing.getTool()) { odr.editing.setTool(null); }
-                return false;
-            })()
-            """
-        ask(script) { then($0 ?? false) }
+        ask("odr.editing.setTool(null); odr.editing.hasCaret()") { then($0 ?? false) }
     }
 
-    /// Keeps where an insert goes: the selection as it is now, which a sheet over the page can take
-    /// away.
-    func keepSelection() {
-        run(
-            """
-            (function () {
-                var s = getSelection();
-                window.odrAppRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
-            })()
-            """)
-    }
-
-    /// At the kept selection, or in the middle of the current slide. A refusal comes as a message.
+    /// At the last caret, or in the middle of the current slide. A refusal comes as a message.
     func insert(_ picture: InsertedPicture, size: CGSize, onSlide: Bool) {
         let slide = onSlide ? "\(Self.currentSlide)\nif (i < 0) return false; picture.page = i;\n" : ""
-        insert(
+        call(
             "\(slide)return odr.editing.insertImage(picture);",
             [
                 "picture": [
@@ -339,18 +265,6 @@ extension DocumentPage {
     }
 
     func insertComment(_ text: String, author: String) {
-        insert("return odr.editing.insertComment({ text: text, author: author });", ["text": text, "author": author])
-    }
-
-    /// Runs `body` with the kept selection, put back if the page lost it.
-    private func insert(_ body: String, _ arguments: [String: Any]) {
-        let restore = """
-            if (window.odrAppRange && !getSelection().rangeCount) {
-                getSelection().addRange(window.odrAppRange);
-            }
-            window.odrAppRange = null;
-
-            """
-        call(restore + body, arguments)
+        call("return odr.editing.insertComment({ text: text, author: author });", ["text": text, "author": author])
     }
 }

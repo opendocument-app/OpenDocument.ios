@@ -6,7 +6,6 @@ extension DocumentViewController {
 
     /// An edit began: from now on its changes are kept.
     func startAutosave() {
-        page.watchForPauses()
         guard autosave == nil, let document else { return }
 
         let autosave = Autosave(of: document.fileURL, kind: document.kind, continuing: document.restored)

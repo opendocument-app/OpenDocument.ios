@@ -27,6 +27,21 @@ final class PageMessageTests: XCTestCase {
         XCTAssertEqual(selection.listStyle?.title, "i, ii, iii")
         XCTAssertEqual(selection.restartsNumbering, false)
         XCTAssertEqual(selection.paint, "#fff59d")
+        XCTAssertFalse(selection.isInTable)
+    }
+
+    func testTheSelectionSaysWhetherItIsInATable() {
+        XCTAssertTrue(PageSelection(["table": true]).isInTable)
+    }
+
+    func testOldResultsAreCountedForTheirSheet() {
+        guard
+            case .cellsStale(let sheet, let count) = PageMessage(
+                type: "cellsStale", detail: ["sheet": 2, "cells": [["column": 0, "row": 1]]])
+        else { return XCTFail("no cells") }
+
+        XCTAssertEqual(sheet, 2)
+        XCTAssertEqual(count, 1)
     }
 
     /// A level without a list, and a start without the key, say nothing.

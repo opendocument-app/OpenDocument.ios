@@ -185,6 +185,7 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
         guard let url = doc.result else {
             // a new render: it takes the editing scope there is now
             renderWhenEditEnds = false
+            hasOldResults = false
             if editToolBar.advancedEditing != Features.advancedEditing {
                 editToolBar.advancedEditing = Features.advancedEditing
             }

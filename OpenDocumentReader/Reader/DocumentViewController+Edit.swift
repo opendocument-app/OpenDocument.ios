@@ -37,7 +37,7 @@ extension DocumentViewController {
         hasUnsavedEdits = document?.hasUnwrittenEdits == true
         startAutosave()
         sayWhatIsUnsaved()
-        staleCells = 0
+        staleCells = [:]
         isEditSessionReady = false
         setHistory(.init())
 
@@ -55,12 +55,11 @@ extension DocumentViewController {
             let abilities = capabilities.abilities
             self.editToolBar.abilities = abilities
             self.showTools(self.tools.layout(for: capabilities))
-            self.tools.findTable()
-            // Lite's scope takes no sheet tools, which then offer Pro
+            self.tools.showTable()
+            // locked, they offer Pro
             self.sheetTools.isLocked = !self.editToolBar.advancedEditing
             self.takesSheets =
-                self.document?.sheetsShareOnePage == true
-                && (abilities.gestures.contains("insertSheet") || self.sheetTools.isLocked)
+                self.document?.sheetsShareOnePage == true && abilities.gestures.contains("insertSheet")
             self.editSessionReady()
         }
     }
@@ -111,19 +110,16 @@ extension DocumentViewController {
             return
         }
 
-        let rendersAgain = rendersAfterSave
         confirmLeavingEdits(
             save: {
-                self.saveContent { success in
+                self.saveThePage { success, rendersAgain in
                     guard success else { return }
-                    self.askWhetherToRender(rendersAgain) { rendersAgain in
-                        // typed while the save ran
-                        guard !self.hasUnsavedEdits else { return self.leaveEdit() }
-                        if rendersAgain {
-                            self.keepPlace { self.document?.endEdit(renderingAgain: true) }
-                        } else {
-                            self.document?.endEdit(renderingAgain: false)
-                        }
+                    // typed while the save ran
+                    guard !self.hasUnsavedEdits else { return self.leaveEdit() }
+                    if rendersAgain {
+                        self.keepPlace { self.document?.endEdit(renderingAgain: true) }
+                    } else {
+                        self.document?.endEdit(renderingAgain: false)
                     }
                 }
             },

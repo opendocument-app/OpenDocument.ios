@@ -9,44 +9,46 @@ extension DocumentViewController {
     }
 
     func saveAndStay(completion: ((Bool) -> Void)? = nil) {
-        // asked before the save, which resets the page's count of old formulas
-        let rendersAgain = rendersAfterSave
-        saveContent { success in
-            guard success else {
-                completion?(false)
-                return
-            }
+        saveThePage { success, rendersAgain in
+            if success, rendersAgain { self.renderAgainUnlessInUse() }
 
-            self.askWhetherToRender(rendersAgain) { rendersAgain in
-                if rendersAgain {
-                    // what came since the save stays in the page as it is
-                    self.document?.pageHoldsEdits(stopping: true) { holds in
-                        if !holds { self.renderAgainInTheEdit() }
-                    }
-                }
-
-                completion?(true)
-            }
+            completion?(success)
         }
     }
 
-    /// Whether the page differs from the file once it is saved: a pdf's marks
-    /// go into the file, formulas are computed, and a pass bought during the
-    /// edit unlocks its tools.
-    var rendersAfterSave: Bool {
-        bar.state.canMark || staleCells > 0 || renderWhenEditEnds
-    }
+    /// What came since the save stays in the page as it is, also a formula half typed.
+    private func renderAgainUnlessInUse() {
+        let render: () -> Void = {
+            self.document?.pageHoldsEdits(stopping: true) { holds in
+                if !holds { self.renderAgainInTheEdit() }
+            }
+        }
+        guard document?.kind == .sheet else {
+            render()
 
-    /// Whether to render again after a save: where `rendersAfterSave` said so
-    /// before it, the page shows edits that were dropped, or a sheet can hold old results.
-    func askWhetherToRender(_ rendersAfterSave: Bool, then: @escaping (Bool) -> Void) {
-        let rendersAfterSave = rendersAfterSave || document?.hasDroppedEdits == true
-        guard !rendersAfterSave, let document, document.sheetsShareOnePage, document.pageNames.count > 1 else {
-            then(rendersAfterSave)
             return
         }
 
-        page.readsAcrossSheets(then)
+        page.isTypingFormula { isTyping in if !isTyping { render() } }
+    }
+
+    /// Saves, and answers whether the page differs from the file since: a pdf's marks go into the
+    /// file, formulas are computed, a pass bought during the edit unlocks its tools, and the page
+    /// shows edits that were dropped.
+    func saveThePage(completion: @escaping (_ success: Bool, _ rendersAgain: Bool) -> Void) {
+        let save = {
+            let rendersAgain = self.bar.state.canMark || self.hasOldResults || self.renderWhenEditEnds
+            self.saveContent { success in
+                completion(success, rendersAgain || self.document?.hasDroppedEdits == true)
+            }
+        }
+        guard document?.kind == .sheet else { return save() }
+
+        page.closeOpenCell { isTypingFormula in
+            // the save takes a formula that is complete, and the page does not say what it changes
+            if isTypingFormula { self.hasOldResults = true }
+            save()
+        }
     }
 
     func saveContent(completion: ((Bool) -> Void)?) {

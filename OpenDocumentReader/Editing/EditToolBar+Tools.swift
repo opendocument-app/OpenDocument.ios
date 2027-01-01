@@ -360,6 +360,7 @@ extension EditToolBar {
 
     /// What the page takes, from `odr.getCapabilities()`.
     struct Abilities: Equatable {
+        /// Also those that Lite's scope refuses.
         var gestures: Set<String>
         var formats: Set<String>
     }

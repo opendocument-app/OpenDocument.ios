@@ -15,8 +15,9 @@ extension DocumentPage {
         """
 
     /// The slide a slide tool acts on, as its index `i` among `all`: the one holding the selection
-    /// while it is on screen, else the one across the middle of the screen. The page's own default is
-    /// the one at the top, which would delete a slide that is all but scrolled away.
+    /// while it is on screen, else the one across the middle of the screen. The page's own default goes
+    /// by the whole window, and could delete a slide that is out of sight when zoomed in or under the
+    /// keyboard.
     static let currentSlide = """
         var all = Array.prototype.slice.call(document.querySelectorAll('.odr-pages > [data-odr-page]'));
         \(visiblePart)
@@ -113,23 +114,8 @@ extension DocumentPage {
     }
 
     func readPages(_ then: @escaping (Pages) -> Void) {
-        // the page's own answer is the one at the top, even a last strip of it; once less than half
-        // of that shows, it is the page that shows the most
-        let current = """
-            var all = document.getElementsByClassName('odr-page'), i = odr.getPage();
-            \(Self.visiblePart)
-            function shown(e) {
-                var r = e.getBoundingClientRect();
-                return Math.max(0, Math.min(r.bottom, top + height) - Math.max(r.top, top));
-            }
-            if (i !== null && all[i]
-                && shown(all[i]) < Math.min(all[i].getBoundingClientRect().height, height) / 2) {
-                for (var n = 0; n < all.length; ++n) {
-                    if (shown(all[n]) > shown(all[i])) { i = n; }
-                }
-            }
-            """
-        readPages(listed: "odr.annotation ? odr.annotation.getPages() : []", current: current, then: then)
+        readPages(
+            listed: "odr.annotation ? odr.annotation.getPages() : []", current: "var i = odr.getPage();", then: then)
     }
 
     func readSlides(_ then: @escaping (Pages) -> Void) {
@@ -160,12 +146,9 @@ extension DocumentPage {
         }
     }
 
-    /// The name of each slide in the page, which a move keeps.
-    private static let slideNames = """
-        Array.prototype.map.call(document.querySelectorAll('.odr-pages > [data-odr-page]'), function (e) {
-            return e.getAttribute('data-odr-page');
-        })
-        """
+    /// The name of each slide in the page, which a move keeps; none where nobody can change them.
+    private static let slideNames =
+        "odr.getPages().filter(page => page.id !== null).map(page => String(page.id))"
 
     /// The edits so far, with the names of the slides they leave.
     func readEditedSlides(_ then: @escaping (_ operations: String, _ names: [String]) -> Void) {

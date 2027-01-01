@@ -24,6 +24,8 @@ final class EditTools: NSObject {
     private var selectionHasHighlight = false
     /// The text colour of the selection as the page last said, nil where the runs disagree.
     private var selectionColor: String?
+    /// Whether the caret is in a table of a text, as the page last said.
+    private var isInTable = false
     /// Which tool the system colour picker was opened for.
     private var colorPickerTool: EditToolBar.Tool?
     /// The signature in use here, which holds for this document even if it is not kept.
@@ -81,15 +83,9 @@ final class EditTools: NSObject {
         return formats.contains("color") ? .text : .markdown
     }
 
-    /// The table's tools come and go with the caret.
-    func findTable() {
-        guard bar.layout == .text else { return }
-
-        page?.findTable { [weak self] isInTable in
-            guard let self, self.bar.layout == .text else { return }
-
-            self.bar.isInTable = isInTable
-        }
+    /// Puts up the table's tools where the caret is in one. The selection may come before the strip.
+    func showTable() {
+        bar.isInTable = isInTable
     }
 
     /// Puts what the selection shows on the tools. The bar of a highlight or a fill follows it; the
@@ -113,6 +109,8 @@ final class EditTools: NSObject {
         bar.setListLevel(selection.listLevel)
         bar.setList(style: selection.listStyle, restarts: selection.restartsNumbering)
         bar.setFont(selection.font)
+        isInTable = selection.isInTable
+        showTable()
     }
 
     // MARK: - taps
@@ -218,9 +216,7 @@ final class EditTools: NSObject {
 
     /// Arms the pen or the eraser of a document, or puts it down where it is armed.
     private func pressPen(_ tool: EditToolBar.Tool, keepsArmed: Bool = false) {
-        page?.pressPen(tool, color: bar.color(of: .draw), keepsArmed: keepsArmed) { [weak self] in
-            self?.showArmedPen($0)
-        }
+        page?.pressPen(tool, color: bar.color(of: .draw), keepsArmed: keepsArmed)
     }
 
     func showArmedPen(_ armed: String?) {
@@ -270,7 +266,7 @@ final class EditTools: NSObject {
             }
             pressMarker(tool, recolor: true)
         case (_, .structure(let structure)):
-            if bar.layout == .text { page?.changeTable(structure) } else { page?.changeSheet(structure) }
+            page?.changeTable(structure)
         case (_, .table(.add)):
             atTheCaret { [weak self] in self?.page?.insertTable() }
         case (_, .table(.delete)):

@@ -184,8 +184,8 @@ final class PagePictures: NSObject, WKNavigationDelegate, WKUIDelegate {
         let load = load
         let script = """
             await document.fonts.ready;
-            const page = document.querySelector('.odr-page').getBoundingClientRect();
-            return [page.left, page.top, page.width, page.height];
+            const page = odr.getPageRect(0);
+            return [page.x, page.y, page.width, page.height];
             """
         webView.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { [weak self] result in
             guard let self, load == self.load else { return }

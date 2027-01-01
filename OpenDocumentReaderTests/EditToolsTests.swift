@@ -412,17 +412,32 @@ class EditToolsTests: TextReaderTestCase {
 
     /// Before the comment is typed, not after.
     func testACommentAsksForTheCaretFirst() {
-        editWithTheCaretInTheText()
-        // a phone's strip has the pen in this group
-        controller.editToolBar.open(.insert)
-        controller.editToolBar.onTap?(.draw)
-        waitUntil { self.controller.editToolBar.isPressed(.draw) }
-        _ = evaluate("getSelection().removeAllRanges()")
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+        waitForTools()
+        armThePen()
 
         controller.editToolBar.onTap?(.comment)
         waitForTheToast("insert_needs_cursor")
-        XCTAssertFalse(controller.editToolBar.isPressed(.draw))
+        waitUntil { !self.controller.editToolBar.isPressed(.draw) }
         XCTAssertNil(evaluate("odr.editing.getTool()") as? String)
+    }
+
+    /// The pen takes the caret away, and a comment goes to where it was.
+    func testACommentGoesToTheCaretFromBeforeThePen() {
+        editWithTheCaretInTheText()
+        armThePen()
+        waitForPage(where: "getSelection().rangeCount === 0")
+
+        controller.editToolBar.onTap?(.comment)
+        XCTAssertNotNil(waitForAlert())
+        XCTAssertNil(evaluate("odr.editing.getTool()") as? String)
+        controller.dismiss(animated: false)
+
+        defer { UserDefaults.standard.removeObject(forKey: "comment_author") }
+        controller.tools.insertComment("Here", author: "")
+        waitForPage(where: "document.querySelectorAll('.odr-pagination-body x-annotation').length === 1")
     }
 
     func testAPictureGoesOntoTheSlide() throws {
@@ -494,6 +509,13 @@ class EditToolsTests: TextReaderTestCase {
     }
 
     // MARK: - helpers
+
+    private func armThePen() {
+        // a phone's strip has the pen in this group
+        controller.editToolBar.open(.insert)
+        controller.editToolBar.onTap?(.draw)
+        waitUntil { self.controller.editToolBar.isPressed(.draw) }
+    }
 
     /// Opens the fixture for editing with the caret in its first paragraph.
     private func editWithTheCaretInTheText() {

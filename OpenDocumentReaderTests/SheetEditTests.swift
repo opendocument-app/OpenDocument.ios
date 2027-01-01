@@ -42,21 +42,67 @@ class SheetEditTests: TextReaderTestCase {
 
     /// A formula of another sheet that reads the edited one shows its new result after a save.
     func testAWorkbookThatReadsAcrossSheetsRendersAgainAfterASave() throws {
-        try openSheetForEditing()
-        _ = evaluate("window.isTheOldPage = true")
-        _ = evaluate(
-            "document.querySelector('[data-odr-sheet=\"1\"] td').setAttribute('data-odr-reads', '0,0,0,1,1')")
-        type("Kept", intoColumn: 0, row: 1)
-        waitUntil { self.controller.bar.saveButton.isEnabled }
+        try openTheFormulaSheetForEditing("test-formula-sheets")
+        type("9", intoColumn: 0, row: 1)
+        waitUntil { self.controller.staleCells[1] == 1 }
         controller.pageTabBar.selectedIndex = 1
         controller.pageSelected(sender: controller.pageTabBar)
         waitForPage(where: "odr.getPage() === 1")
 
         saveAndStay()
-        waitForPage(where: "window.isTheOldPage === undefined && window.odr && odr.getPage && odr.getPage() === 1")
+        waitForPage(where: "window.odr && odr.getPage && odr.getPage() === 1 && \(Self.total) === '11'")
         waitForTools()
         XCTAssertEqual(document.page, 1)
         XCTAssertEqual(controller.pageTabBar.selectedIndex, 1)
+    }
+
+    /// Also from a cell that is still open as the save begins.
+    func testAnOpenCellIsReadAcrossSheetsToo() throws {
+        try openTheFormulaSheetForEditing("test-formula-sheets")
+        openTheEditor(column: 0, row: 1)
+        waitForPage(where: "document.querySelector('.odr-sheet-editor') !== null")
+        _ = evaluate("document.querySelector('.odr-sheet-editor').value = '9'")
+
+        saveAndStay()
+        waitForPage(where: "\(Self.total) === '11'")
+    }
+
+    /// The page counts no old results any more once a copy took the edits.
+    func testASaveAfterACopyShowsTheNewResults() throws {
+        try openTheFormulaSheetForEditing("test-formula-sheets")
+        type("9", intoColumn: 0, row: 1)
+        waitUntil { self.controller.staleCells[1] == 1 }
+
+        let copied = expectation(description: "copied")
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).ods")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        document.writeCopy(to: copy) { success in
+            XCTAssertTrue(success)
+            copied.fulfill()
+        }
+        wait(for: [copied], timeout: Self.patience)
+        waitUntil { self.controller.staleCells[1] == 0 }
+
+        saveAndStay()
+        waitForPage(where: "\(Self.total) === '11'")
+    }
+
+    func testASaveLeavesAHalfTypedFormulaOpen() throws {
+        try openTheFormulaSheetForEditing("test-formula-sheets")
+        type("9", intoColumn: 0, row: 1)
+        waitUntil { self.controller.staleCells[1] == 1 }
+        openTheEditor(column: 0, row: 0)
+        waitForPage(where: "document.querySelector('.odr-sheet-editor') !== null")
+        _ = evaluate("document.querySelector('.odr-sheet-editor').value = '=SUM(A2'")
+
+        let saved = expectation(description: "saved")
+        controller.saveAndStay { success in
+            XCTAssertTrue(success)
+            saved.fulfill()
+        }
+        wait(for: [saved], timeout: Self.patience)
+        pause(1)
+        XCTAssertEqual(evaluate("document.querySelector('.odr-sheet-editor')?.value") as? String, "=SUM(A2")
     }
 
     /// A workbook too large for one page has a page per sheet, and leaving one asks.
@@ -242,8 +288,11 @@ class SheetEditTests: TextReaderTestCase {
 
     // MARK: - helpers
 
-    private func openTheFormulaSheetForEditing() throws {
-        documentURL = try copyFixture(named: "test-formula", ofType: "ods")
+    /// The sum on the second sheet of `test-formula-sheets`.
+    private static let total = "document.querySelector('[data-odr-formula]')?.textContent.trim()"
+
+    private func openTheFormulaSheetForEditing(_ name: String = "test-formula") throws {
+        documentURL = try copyFixture(named: name, ofType: "ods")
         try present(documentURL)
         openDocument(where: "document.querySelectorAll('td').length > 0")
 

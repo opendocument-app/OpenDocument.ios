@@ -26,9 +26,9 @@ final class CoreWrapper {
 
     /// What a save writes.
     private enum Content {
-        /// The session takes the edits. It knows what earlier saves created, so the page can stay
-        /// after a save. The password is what every save encrypts with; nil for a file without one.
-        case document(OdrCoreObjC.Document, HtmlEditSession, password: String?)
+        /// It knows what earlier edits created, so the page can stay after a save. The password is
+        /// what every save encrypts with; nil for a file without one.
+        case document(OdrCoreObjC.Document, password: String?)
         case text(TextFile)
         case pdf(PdfFile)
         case readOnly
@@ -37,16 +37,13 @@ final class CoreWrapper {
     /// How many times it took edits, and how many of those are in the file.
     private var appliedEdits = 0
     private var writtenEdits = 0
-    /// Whether the page still has edits that `content` took already.
-    private var pageRepeatsEdits = false
-    /// Whether the pages come from an older state than `content`.
-    private(set) var servesOldPages = false
+    /// Whether taking edits failed, which leaves `content` without them or with a part.
+    private var mustStartOver = false
     /// Whether odrcore refused edits that the page still shows, which are in no save.
     private(set) var hasDroppedEdits = false
 
-    /// Whether the open document has edits that no save wrote, or the file has some that the page
-    /// can still undo.
-    var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits || pageRepeatsEdits }
+    /// Whether the open document has edits that no save wrote.
+    var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits }
 
     // MARK: - opening
 
@@ -122,20 +119,21 @@ final class CoreWrapper {
     private static func render(
         _ file: DecodedFile, password: String?, editable: Bool, config: HtmlConfig
     ) throws -> Rendered {
-        if let document = try file.anyDocument() {
+        if let document = try file.findDocument() {
             return try render(document, of: file, password: password, editable: editable, config: config)
         }
 
         var translation = Translation()
         var content = Content.readOnly
-        if file.isTextFile, let text = try? file.asTextFile(), text.isSavable {
-            content = .text(text)
+        switch file.editableContent(document: nil) {
+        case .text:
+            content = .text(try file.asTextFile())
             translation.isEditable = true
             translation.isPlainText = true
-        }
-        if file.isPdfFile, file.capabilities.annotate, let pdf = try? file.asPdfFile(), pdf.isAnnotatable {
-            content = .pdf(pdf)
+        case .marks:
+            content = .pdf(try file.asPdfFile())
             translation.isAnnotatable = true
+        default: break
         }
         translation.kind = file.isPdfFile ? .pdf : .other
         translation.isSinglePage = file.isPdfFile && ReadingSettings.pdfPageByPage
@@ -151,17 +149,15 @@ final class CoreWrapper {
         _ document: OdrCoreObjC.Document, of file: DecodedFile, password: String?, editable: Bool, config: HtmlConfig
     ) throws -> Rendered {
         let type = document.documentType
-        // the document's own answer: a format odrcore renders but cannot write back would otherwise
-        // offer Edit and fail at the save. A decrypted file is only ever written with its password,
-        // which must not be empty
-        let isSavable = password.map { document.isSavableEncrypted && !$0.isEmpty } ?? document.isSavable
+        // a decrypted file is only ever written with its password, which must not be empty
+        let isEditable = file.editableContent(document: document) == .document && password?.isEmpty != true
 
         var translation = Translation()
         translation.kind =
             type == .text ? .text : type == .spreadsheet ? .sheet : type == .presentation ? .presentation : .other
         translation.isDrawing = type == .drawing
-        translation.isEditable = document.isEditable && isSavable
-        translation.isLockedByPassword = password != nil && document.isEditable && !isSavable
+        translation.isEditable = isEditable
+        translation.isLockedByPassword = password != nil && document.isEditable && !isEditable
         translation.isSinglePage = type == .text && ReadingSettings.textPageByPage
         translation.sheetsShareOnePage =
             type == .spreadsheet && !file.isCsvFile && translation.isEditable && HtmlConfig.fitsOnePage(document)
@@ -170,12 +166,9 @@ final class CoreWrapper {
         config.layOutPages(onePageAtATime: translation.isSinglePage)
         if translation.sheetsShareOnePage { config.pageLayout = .single }
 
-        let service = try HtmlTranslator.translate(document: document, config: config)
-
         return Rendered(
-            service: service,
-            content: translation.isEditable
-                ? .document(document, try service.editSession(), password: password) : .readOnly,
+            service: try HtmlTranslator.translate(document: document, config: config),
+            content: isEditable ? .document(document, password: password) : .readOnly,
             translation: translation, isWorkbook: type == .spreadsheet)
     }
 
@@ -200,51 +193,46 @@ final class CoreWrapper {
 
     // MARK: - edits
 
-    /// Takes `payload` - the page's operations - into the open document. A pdf takes its marks only
-    /// as it is written.
+    /// Takes `payload` - the page's operations, which the page does not have any more - into the open
+    /// document. A pdf takes its marks only as it is written. After a failure the next call takes
+    /// these edits again.
     func apply(_ payload: String) throws {
         guard translation.isEditable else { return }
 
+        appliedEdits += 1
+        openedFile?.remember(payload)
         do {
-            if pageRepeatsEdits { try decodeAgain() }
-            switch content {
-            case .document(_, let session, _):
-                if try !session.applyWhatFits(of: payload) { hasDroppedEdits = true }
-            case .text(let text): try text.edit(operations: payload)
-            case .pdf, .readOnly: break
-            }
+            if mustStartOver { try startOver() } else { try take(payload) }
         } catch {
-            pageRepeatsEdits = openedFile != nil
+            // without the opened file there is nothing to start over from
+            if openedFile == nil { hasDroppedEdits = true } else { mustStartOver = true }
             throw error
         }
-        appliedEdits += 1
     }
 
-    /// Whether the page dropped the applied `payload` from its edits. Otherwise it went on, and
-    /// hands them over again with the next ones.
-    func pageCommitted(_ payload: String, _ committed: Bool) {
-        guard translation.isEditable else { return }
-
-        if committed {
-            openedFile?.remember(payload)
-        } else {
-            pageRepeatsEdits = true
-        }
-    }
-
-    /// The document as it was opened, with only the edits the page does not have any more.
-    private func decodeAgain() throws {
-        guard let openedFile else { return }
-
+    private func take(_ payload: String) throws {
         switch content {
-        case .document(_, _, let password):
-            let (document, session) = try openedFile.editable()
-            content = .document(document, session, password: password)
-            servesOldPages = true
-        case .text: content = .text(try openedFile.text())
+        case .document(let document, _):
+            if try !document.applyWhatFits(of: payload) { hasDroppedEdits = true }
+        case .text(let text): try text.edit(operations: payload)
         case .pdf, .readOnly: break
         }
-        pageRepeatsEdits = false
+    }
+
+    /// The document as it was opened, with all edits since.
+    private func startOver() throws {
+        guard let openedFile else { return }
+
+        let file = try openedFile.decode()
+        switch content {
+        case .document(_, let password):
+            guard let document = try file.findDocument() else { throw CoreWrapperError.unknown }
+            content = .document(document, password: password)
+        case .text: content = .text(try file.asTextFile())
+        case .pdf, .readOnly: return
+        }
+        for payload in openedFile.saves { try take(payload) }
+        mustStartOver = false
     }
 
     // MARK: - saving
@@ -254,8 +242,8 @@ final class CoreWrapper {
     func write(marks: String, into outputPath: String) throws -> Int {
         try FileReplacement.write(to: URL(fileURLWithPath: outputPath)) { file in
             switch content {
-            case .document(let document, _, let password?): try document.save(to: file.path, password: password)
-            case .document(let document, _, nil): try document.save(to: file.path)
+            case .document(let document, let password?): try document.save(to: file.path, password: password)
+            case .document(let document, nil): try document.save(to: file.path)
             case .text(let text): try text.save(to: file.path)
             case .pdf(let pdf): try pdf.annotate(marks).write(to: file)
             case .readOnly: throw CoreWrapperError.unknown
@@ -272,7 +260,6 @@ final class CoreWrapper {
     /// All of it at once, for a file without a page.
     func save(_ payload: String, into outputPath: String, applied: () -> Void = {}) throws {
         try apply(payload)
-        pageCommitted(payload, true)
         applied()
         wrote(try write(marks: payload, into: outputPath))
     }

@@ -241,12 +241,11 @@ class OverviewTests: TextReaderTestCase {
         waitUntil { !self.controller.bar.undoButton.isEnabled && self.controller.bar.redoButton.isEnabled }
     }
 
-    /// A last strip of the page before is still the current one to odrcore.
+    /// Not at the page before, of which a last strip shows.
     func testTheOverviewStartsAtThePageInView() throws {
         try openTheLongPdf()
         _ = evaluate("scrollBy(0, document.getElementsByClassName('odr-page')[1].getBoundingClientRect().top - 30)")
         aMenuLater()
-        XCTAssertEqual(evaluate("odr.getPage()") as? Int, 0)
 
         XCTAssertEqual(try openOverview().current, 1)
     }

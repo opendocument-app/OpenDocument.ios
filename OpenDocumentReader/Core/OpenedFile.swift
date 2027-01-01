@@ -70,7 +70,7 @@ final class OpenedFile {
 
     /// The document with every save since and then `operations` applied.
     func document(applying operations: String) throws -> OdrCoreObjC.Document {
-        guard let document = try decode().anyDocument() else {
+        guard let document = try decode().findDocument() else {
             throw CocoaError(.fileReadCorruptFile)
         }
 
@@ -79,29 +79,12 @@ final class OpenedFile {
         return document
     }
 
-    /// The document with every save since applied, and a session that takes more.
-    func editable() throws -> (OdrCoreObjC.Document, HtmlEditSession) {
-        guard let document = try decode().anyDocument() else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-
-        return (document, try apply(saves, to: document).session)
-    }
-
-    /// The same of a plain text.
-    func text() throws -> TextFile {
-        let text = try decode().asTextFile()
-        for payload in saves { try text.edit(operations: payload) }
-
-        return text
-    }
-
     /// Writes the file with `payloads` applied, each one the page's operations or its marks. Answers
     /// whether all of the last one went in.
     func write(applying payloads: [String], to output: URL) throws -> Bool {
         let file = try decode()
-        if let document = try file.anyDocument() {
-            let isComplete = try apply(payloads, to: document).isComplete
+        if let document = try file.findDocument() {
+            let isComplete = try apply(payloads, to: document)
             if let password {
                 try document.save(to: output.path, password: password)
             } else {
@@ -121,19 +104,27 @@ final class OpenedFile {
         return true
     }
 
-    private func apply(
-        _ payloads: [String], to document: OdrCoreObjC.Document
-    ) throws -> (session: HtmlEditSession, isComplete: Bool) {
-        let config = HtmlConfig()
-        config.editable = true
-        // a session, because it knows what an earlier payload created
-        let session = try HtmlTranslator.translate(document: document, config: config).editSession()
-        var isComplete = true
-        for payload in payloads {
-            // what a save dropped is dropped again
-            isComplete = try session.applyWhatFits(of: payload)
+    /// Answers whether all of the last one went in: what a save dropped is dropped again.
+    private func apply(_ payloads: [String], to document: OdrCoreObjC.Document) throws -> Bool {
+        try payloads.reduce(true) { _, payload in try document.applyWhatFits(of: payload) }
+    }
+}
+
+extension OdrCoreObjC.Document {
+
+    /// Applies what it can of the page's operations, and answers whether all went in.
+    func applyWhatFits(of payload: String) throws -> Bool {
+        let refused = try editFitting(operations: payload)
+        for edit in refused {
+            CrashManager.shared.log(RefusedEditError(operation: edit.op, reason: edit.message))
         }
 
-        return (session, isComplete)
+        return refused.isEmpty
     }
+}
+
+/// For the log.
+private struct RefusedEditError: Error {
+    let operation: String
+    let reason: String
 }
