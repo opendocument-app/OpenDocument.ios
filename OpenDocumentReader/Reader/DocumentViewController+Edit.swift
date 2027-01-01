@@ -156,6 +156,20 @@ extension DocumentViewController {
         present(alert, animated: true)
     }
 
+    /// The menu's row sits beside harmless ones, and a discard cannot be undone.
+    func confirmDiscardingChanges() {
+        guard hasUnsavedEdits else { return discardChanges() }
+
+        let alert = UIAlertController(
+            title: NSLocalizedString("alert_unsaved_changes", comment: ""), message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel))
+        alert.addAction(
+            UIAlertAction(title: NSLocalizedString("menu_discard_changes", comment: ""), style: .destructive) {
+                [weak self] _ in self?.discardChanges()
+            })
+        present(alert, animated: true)
+    }
+
     /// Reads the document off disk again, which drops the edit, and leaves edit
     /// mode with it — the only way back to reading without saving.
     func discardChanges() {

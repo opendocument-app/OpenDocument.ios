@@ -99,6 +99,24 @@ class EditSessionTests: TextReaderTestCase {
         XCTAssertFalse(try reopenedText().contains(Self.editedText))
     }
 
+    @available(iOS 16.0, *)
+    func testTheMenuAsksBeforeItDiscards() throws {
+        openDocument()
+        controller.toggleEdit(controller.editButton)
+        waitForEditablePage()
+        typeIntoTheFirstRun()
+        waitUntil { self.controller.hasUnsavedEdits }
+
+        let rows = controller.menuSections().compactMap { $0 as? UIMenu }.flatMap(\.children)
+        let discard = rows.first { $0.title == NSLocalizedString("menu_discard_changes", comment: "") }
+        try XCTUnwrap(discard as? UIAction).performWithSender(nil, target: nil)
+
+        waitUntil { self.controller.presentedViewController is UIAlertController }
+        XCTAssertTrue(document.edit)
+        XCTAssertTrue(controller.hasUnsavedEdits)
+        controller.dismiss(animated: false)
+    }
+
     func testEditingEndsTheReading() throws {
         openDocument()
         waitUntil { self.controller.canReadAloud }

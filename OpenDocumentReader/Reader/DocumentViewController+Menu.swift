@@ -103,7 +103,7 @@ extension DocumentViewController {
                         UIAction(
                             title: NSLocalizedString("menu_discard_changes", comment: ""),
                             image: UIImage(systemName: "arrow.uturn.backward"), attributes: .destructive
-                        ) { [weak self] _ in self?.discardChanges() }
+                        ) { [weak self] _ in self?.confirmDiscardingChanges() }
                     ]))
         }
 
