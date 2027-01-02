@@ -70,7 +70,6 @@ final class Checkpoints {
     static let lifetime: TimeInterval = 30 * 24 * 60 * 60
 
     private static let infoName = "checkpoint.json"
-    private static let payloadName = "changes.json"
 
     private let folder: URL
     private let lock = NSLock()
@@ -157,15 +156,6 @@ final class Checkpoints {
         }
 
         return kept
-    }
-
-    /// Changes that could not be applied, beside the last good state.
-    func keep(payload: String, of checkpoint: Checkpoint) throws {
-        let own = try makeFolder(of: checkpoint.id)
-        if read(own) == nil {
-            try writeInfo(checkpoint)
-        }
-        try Data(payload.utf8).write(to: own.appendingPathComponent(Self.payloadName), options: .atomic)
     }
 
     func remove(_ id: UUID) {

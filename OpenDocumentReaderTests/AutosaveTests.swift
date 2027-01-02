@@ -776,7 +776,7 @@ class AutosaveTests: XCTestCase {
         waitUntil { Checkpoints.shared.all().isEmpty }
     }
 
-    /// The last good state stays, the changes are kept as they are, and the reader hears once.
+    /// The last good state stays, and the reader hears once.
     func testChangesThatDoNotApplyAreSaidOnce() throws {
         try openForEditing("test", "odt")
         typeText()
@@ -790,9 +790,6 @@ class AutosaveTests: XCTestCase {
         XCTAssertEqual(
             controller.noticeBar.actions.map(\.title), [NSLocalizedString("save_copy", comment: "")])
         XCTAssertEqual(Checkpoints.shared.all(), [good])
-        let folder = try XCTUnwrap(Checkpoints.shared.url(of: good)).deletingLastPathComponent()
-        XCTAssertEqual(
-            try String(contentsOf: folder.appendingPathComponent("changes.json"), encoding: .utf8), "not a payload")
         XCTAssertNil(controller.presentedViewController)
 
         controller.noticeBar.hide()
