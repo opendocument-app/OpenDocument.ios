@@ -77,4 +77,12 @@ class DeclaredDocumentTypesTests: XCTestCase {
             }
         }
     }
+
+    func testContentTypeTellsNothingOfTheFileName() {
+        let type = { (name: String) in Document(fileURL: URL(fileURLWithPath: "/tmp/" + name)).contentType }
+
+        XCTAssertEqual(type("letter.odt"), "application/vnd.oasis.opendocument.text")
+        XCTAssertEqual(type("letter.PDF"), "application/pdf")
+        XCTAssertEqual(type("Letter to Dr. Smith"), "unknown")
+    }
 }

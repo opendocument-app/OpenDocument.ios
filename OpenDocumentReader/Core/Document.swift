@@ -1,5 +1,6 @@
 import OdrCoreObjC
 import UIKit
+import UniformTypeIdentifiers
 import WebKit
 
 protocol DocumentDelegate: AnyObject {
@@ -502,8 +503,13 @@ class Document: UIDocument {
 
 extension Document {
 
+    /// For analytics. The end of a file name can be anything, so only types the system knows.
+    var contentType: String {
+        UTType(filenameExtension: fileURL.pathExtension.lowercased())?.preferredMIMEType ?? "unknown"
+    }
+
     /// Elided in the middle, because the interesting part of a container path is
-    /// at both ends and analytics only takes so much.
+    /// at both ends.
     var shortenedDocumentUrl: String {
         let url = fileURL.absoluteString
 

@@ -19,6 +19,7 @@ extension DocumentBrowserViewController {
                 (
                     NSLocalizedString("changes_discard", comment: ""),
                     { [weak self] in
+                        AnalyticsManager.shared.report("checkpoint_discard")
                         Checkpoints.shared.discard(kept)
                         self?.offerKeptChanges()
                     }
@@ -49,6 +50,7 @@ extension DocumentBrowserViewController {
     private func restore(_ kept: Checkpoint) {
         guard Checkpoints.shared.left().contains(kept) else { return offerKeptChanges() }
 
+        AnalyticsManager.shared.report("checkpoint_restore")
         presentDocument(at: kept.locateOriginal() ?? ReadingPositions.file(at: kept.path), restoring: kept)
     }
 }

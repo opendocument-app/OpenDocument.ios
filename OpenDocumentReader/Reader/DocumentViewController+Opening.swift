@@ -16,18 +16,11 @@ extension DocumentViewController {
     }
 
     func documentLoadingCompleted(_ doc: Document) {
-        AnalyticsManager.shared.report("load_odf_success")
-
         progressBar.isHidden = true
-
-        let fileType = doc.fileURL.pathExtension.lowercased()
 
         AnalyticsManager.shared.report(
             "load_success",
-            parameters: [
-                AnalyticsConstants.paramItemName: doc.shortenedDocumentUrl,
-                AnalyticsConstants.paramContentType: fileType,
-            ])
+            parameters: [AnalyticsConstants.paramContentType: doc.contentType])
     }
 
     /// The question went away with what came over it.
@@ -98,9 +91,7 @@ extension DocumentViewController {
             "load_error",
             parameters: [
                 "code": code,
-                AnalyticsConstants.paramItemName: doc.shortenedDocumentUrl,
-                // attention: wrong for extensions like ".pages.zip"
-                AnalyticsConstants.paramContentType: doc.fileURL.pathExtension.lowercased(),
+                AnalyticsConstants.paramContentType: doc.contentType,
             ])
 
         close(with: outcome)

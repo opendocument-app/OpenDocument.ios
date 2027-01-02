@@ -4,14 +4,14 @@ import os
 // Event and parameter names shared with OpenDocument.droid.
 enum AnalyticsConstants {
     static let paramContentType = "content_type"
-    static let paramItemName = "item_name"
 
     static let eventViewItem = "view_item"
-    static let eventSearch = "search"
     static let eventAddToCart = "add_to_cart"
 }
 
 /// Logs analytics events locally without uploading them.
+///
+/// Nothing that names a document goes in here: no address, no file name.
 final class AnalyticsManager {
     static let shared = AnalyticsManager()
 

@@ -584,7 +584,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost,
 
     @IBAction func searchButton(_ sender: UIBarButtonItem) {
         AnalyticsManager.shared.report("menu_search")
-        AnalyticsManager.shared.report(AnalyticsConstants.eventSearch)
 
         search.open()
     }
