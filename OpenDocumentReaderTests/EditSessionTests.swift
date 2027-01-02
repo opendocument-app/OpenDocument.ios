@@ -13,7 +13,7 @@ class EditSessionTests: TextReaderTestCase {
         typeIntoTheFirstRun()
 
         let saved = expectation(description: "saved")
-        controller.saveContent { success in
+        controller.session.saveContent { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
@@ -91,7 +91,7 @@ class EditSessionTests: TextReaderTestCase {
         waitForEditablePage()
         typeIntoTheFirstRun()
 
-        controller.discardChanges()
+        controller.session.discardChanges()
         waitForPage(where: "document.querySelectorAll('x-s').length > 0")
 
         XCTAssertFalse(document.edit)
@@ -105,7 +105,7 @@ class EditSessionTests: TextReaderTestCase {
         controller.toggleEdit(controller.editButton)
         waitForEditablePage()
         typeIntoTheFirstRun()
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
 
         let rows = controller.menuSections().compactMap { $0 as? UIMenu }.flatMap(\.children)
         let discard = rows.first { $0.title == NSLocalizedString("menu_discard_changes", comment: "") }
@@ -113,7 +113,7 @@ class EditSessionTests: TextReaderTestCase {
 
         waitUntil { self.controller.presentedViewController is UIAlertController }
         XCTAssertTrue(document.edit)
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
         controller.dismiss(animated: false)
     }
 
@@ -196,7 +196,7 @@ class EditSessionTests: TextReaderTestCase {
 
         XCTAssertFalse(barContains(controller.searchButton))
 
-        controller.discardChanges()
+        controller.session.discardChanges()
         waitForPage(where: "document.querySelectorAll('x-s').length > 0")
 
         waitUntil { self.barContains(self.controller.searchButton) }

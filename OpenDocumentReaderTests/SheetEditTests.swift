@@ -44,7 +44,7 @@ class SheetEditTests: TextReaderTestCase {
     func testAWorkbookThatReadsAcrossSheetsRendersAgainAfterASave() throws {
         try openTheFormulaSheetForEditing("test-formula-sheets")
         type("9", intoColumn: 0, row: 1)
-        waitUntil { self.controller.staleCells[1] == 1 }
+        waitUntil { self.controller.session.staleCells[1] == 1 }
         controller.pageTabBar.selectedIndex = 1
         controller.pageSelected(sender: controller.pageTabBar)
         waitForPage(where: "odr.getPage() === 1")
@@ -71,7 +71,7 @@ class SheetEditTests: TextReaderTestCase {
     func testASaveAfterACopyShowsTheNewResults() throws {
         try openTheFormulaSheetForEditing("test-formula-sheets")
         type("9", intoColumn: 0, row: 1)
-        waitUntil { self.controller.staleCells[1] == 1 }
+        waitUntil { self.controller.session.staleCells[1] == 1 }
 
         let copied = expectation(description: "copied")
         let copy = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).ods")
@@ -81,7 +81,7 @@ class SheetEditTests: TextReaderTestCase {
             copied.fulfill()
         }
         wait(for: [copied], timeout: Self.patience)
-        waitUntil { self.controller.staleCells[1] == 0 }
+        waitUntil { self.controller.session.staleCells[1] == 0 }
 
         saveAndStay()
         waitForPage(where: "\(Self.total) === '11'")
@@ -90,13 +90,13 @@ class SheetEditTests: TextReaderTestCase {
     func testASaveLeavesAHalfTypedFormulaOpen() throws {
         try openTheFormulaSheetForEditing("test-formula-sheets")
         type("9", intoColumn: 0, row: 1)
-        waitUntil { self.controller.staleCells[1] == 1 }
+        waitUntil { self.controller.session.staleCells[1] == 1 }
         openTheEditor(column: 0, row: 0)
         waitForPage(where: "document.querySelector('.odr-sheet-editor') !== null")
         _ = evaluate("document.querySelector('.odr-sheet-editor').value = '=SUM(A2'")
 
         let saved = expectation(description: "saved")
-        controller.saveAndStay { success in
+        controller.session.saveAndStay { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
@@ -273,7 +273,7 @@ class SheetEditTests: TextReaderTestCase {
         for page in [1, 0] {
             controller.pageTabBar.selectedIndex = page
             controller.pageSelected(sender: controller.pageTabBar)
-            waitUntil { self.controller.isEditSessionReady }
+            waitUntil { self.controller.session.isReady }
         }
         waitForPage(where: "document.body.textContent.indexOf('First save') >= 0")
 

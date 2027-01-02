@@ -58,7 +58,7 @@ class PdfEditTests: TextReaderTestCase {
         waitForPage(where: "odr.annotation.list().length === \(marks)")
 
         let saved = expectation(description: "saved")
-        controller.saveContent { success in
+        controller.session.saveContent { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
@@ -80,7 +80,7 @@ class PdfEditTests: TextReaderTestCase {
         waitUntil { self.controller.bar.saveButton.isEnabled }
 
         saveAndStay()
-        waitUntil { self.controller.isEditSessionReady && !self.controller.bar.saveButton.isEnabled }
+        waitUntil { self.controller.session.isReady && !self.controller.bar.saveButton.isEnabled }
         XCTAssertNil(evaluate("odr.annotation.getTool()") as? String)
         XCTAssertFalse(controller.editToolBar.isPressed(.markDraw))
     }

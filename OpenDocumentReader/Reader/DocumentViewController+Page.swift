@@ -18,10 +18,10 @@ extension DocumentViewController: WKScriptMessageHandler {
         case .ready:
             showTheSelectedSheet()
             goToPlace()
-        case .editsChanged(let hasEdits, let history): editsChanged(hasEdits: hasEdits, history)
-        case .marksChanged(let count, let history): marksChanged(count: count, history)
+        case .editsChanged(let hasEdits, let history): session.editsChanged(hasEdits: hasEdits, history)
+        case .marksChanged(let count, let history): session.marksChanged(count: count, history)
         case .turned(let page): pageTurned(to: page)
-        case .cellsStale(let sheet, let count): cellsGotStale(count, in: sheet)
+        case .cellsStale(let sheet, let count): session.cellsGotStale(count, in: sheet)
         case .searched(let result): search.show(result)
         case .readAloud(let block): readAloud.receive(block)
         case .presenting(let slide): slideShowChanged(slide: slide)
@@ -31,25 +31,6 @@ extension DocumentViewController: WKScriptMessageHandler {
         case .editRefused(let reason, let inSheet): editRefused(reason: reason, inSheet: inSheet)
         case .selectionChanged(let selection): tools.show(selection)
         }
-    }
-
-    func editsChanged(hasEdits: Bool, _ history: PageMessage.History) {
-        // the page is without them as soon as a save takes them
-        let areOnTheirWay = hasUnsavedEdits && document?.isTakingEdits == true
-        hasUnsavedEdits = hasEdits || document?.hasUnwrittenEdits == true || areOnTheirWay
-        setHistory(history)
-        autosave?.changed(isDirty: hasUnsavedEdits)
-        // an undo can bring a sheet back, or take one
-        readSheetNames()
-        updateOverview()
-        renderPicturesSoon()
-    }
-
-    func marksChanged(count: Int, _ history: PageMessage.History) {
-        hasUnsavedEdits = count > 0 || document?.hasUnwrittenEdits == true || document?.hasSavedMarks == true
-        autosave?.changed(isDirty: hasUnsavedEdits)
-        setHistory(history)
-        updateOverview()
     }
 
     func pageTurned(to page: Int?) {
@@ -62,31 +43,20 @@ extension DocumentViewController: WKScriptMessageHandler {
         document.sheetsChanged(document.pageNames, page: page)
     }
 
-    func cellsGotStale(_ count: Int, in sheet: Int) {
-        if count > staleCells[sheet, default: 0] {
-            // the free app computes totals on Save; Pro keeps them live
-            let key = Features.advancedEditing ? "edit_cells_stale" : "edit_cells_stale_lite"
-            let message = String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), count)
-            showToast(message: message, seconds: 3)
-        }
-        staleCells[sheet] = count
-        if count > 0 { hasOldResults = true }
-    }
-
     /// The page refused an edit. In Lite, an edit out of scope offers Pro: in
     /// a sheet that edit is a typed formula.
     func editRefused(reason: String, inSheet: Bool) {
         overviewTarget = nil
 
-        if reason == "outOfScope", Features.advancedEditing, renderWhenEditEnds {
+        if reason == "outOfScope", Features.advancedEditing, session.rendersAgainAtTheEnd {
             showUnlockedEditing()
 
             return
         }
 
         if reason == "outOfScope", !Features.advancedEditing {
-            guard !hasOfferedProForThisEdit else { return }
-            hasOfferedProForThisEdit = true
+            guard !session.hasOfferedPro else { return }
+            session.hasOfferedPro = true
 
             offerPro(inSheet ? .sheet : document?.isPresentation == true ? .slides : .formatting)
 

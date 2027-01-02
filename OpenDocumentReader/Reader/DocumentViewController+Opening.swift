@@ -6,7 +6,7 @@ extension DocumentViewController {
     func documentLoadingStarted(_ doc: Document) {
         progressBar.isHidden = false
         progressBar.observedProgress = doc.loadProgress
-        isEditSessionReady = false
+        session.isReady = false
         isEditingDocument = doc.edit
 
         // neither is known until the page it produces is loaded
@@ -140,19 +140,19 @@ extension DocumentViewController {
             return
         }
 
-        guard holdsUnsavedEdits else {
+        guard session.holdsUnsavedEdits else {
             closeCurrentDocument(goesHome: goesHome, then: finish)
 
             return
         }
 
-        confirmLeavingEdits(
+        session.confirmLeavingEdits(
             save: {
-                self.afterRestoring {
-                    self.saveContent { success in
+                self.session.afterRestoring {
+                    self.session.saveContent { success in
                         guard success else { return }
                         // typed while the save ran
-                        guard !self.hasUnsavedEdits else {
+                        guard !self.session.hasUnsavedEdits else {
                             return self.requestClose(goesHome: goesHome, then: finish)
                         }
                         self.closeCurrentDocument(goesHome: goesHome, then: finish)
@@ -160,7 +160,7 @@ extension DocumentViewController {
                 }
             },
             discard: {
-                self.dropChanges()
+                self.session.dropChanges()
                 self.closeCurrentDocument(goesHome: goesHome, then: finish)
             })
     }
@@ -170,9 +170,9 @@ extension DocumentViewController {
     func closeCurrentDocument(goesHome: Bool = true, then finish: (() -> Void)? = nil) {
         rememberPosition()
         // a restored document that never got to its edit keeps its changes, as does one that failed
-        if !hasGivenUp, document?.restored == nil || document?.edit == true { autosave?.settled() }
-        releaseChanges()
-        whenEditIsReady = nil
+        if !hasGivenUp, document?.restored == nil || document?.edit == true { session.autosave?.settled() }
+        session.releaseChanges()
+        session.whenReady = nil
         document?.close()
         document = nil
 

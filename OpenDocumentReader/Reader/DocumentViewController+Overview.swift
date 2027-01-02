@@ -154,7 +154,7 @@ extension DocumentViewController {
 
     /// During an edit, and only what the page takes.
     private var offersOverviewChanges: Bool {
-        guard isEditSessionReady, document?.edit == true, let kind = overview?.kind else { return false }
+        guard session.isReady, document?.edit == true, let kind = overview?.kind else { return false }
 
         switch kind {
         case .pages: return document?.isAnnotatable == true

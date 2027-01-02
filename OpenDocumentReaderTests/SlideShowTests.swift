@@ -46,7 +46,7 @@ class SlideShowTests: TextReaderTestCase {
             waitForTheScrollToRest()
         }
         save()
-        controller.leaveEdit()
+        controller.session.leaveEdit()
         _ = evaluate("odr.setPage(5)")
         waitForPage(where: "odr.getPage() === 5")
         waitForTheScrollToRest()

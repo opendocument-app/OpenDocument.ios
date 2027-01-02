@@ -23,7 +23,7 @@ class EditToolsTests: TextReaderTestCase {
         XCTAssertTrue(controller.editToolBar.shows(EditToolBar.Group.text))
         XCTAssertFalse(controller.editToolBar.shows(.fill))
 
-        controller.discardChanges()
+        controller.session.discardChanges()
         waitForPage(where: "document.querySelectorAll('x-s').length > 0")
 
         XCTAssertNil(controller.editToolBar.layout)
@@ -379,7 +379,7 @@ class EditToolsTests: TextReaderTestCase {
         controller.editToolBar.onTap?(.draw)
         waitUntil { self.controller.editToolBar.isPressed(.draw) }
 
-        controller.leaveEdit()
+        controller.session.leaveEdit()
         waitUntil { !self.document.edit }
 
         controller.toggleEdit(controller.editButton)

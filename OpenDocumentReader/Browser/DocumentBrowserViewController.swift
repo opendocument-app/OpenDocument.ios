@@ -590,7 +590,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
             if let kept, let reader = open.reader, let document = reader.document, !document.edit,
                 document.restored == nil
             {
-                reader.open(kept, in: document)
+                reader.session.open(kept, in: document)
                 document.reload()
             } else {
                 open.reader?.readFileAgain()
@@ -616,10 +616,10 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         documentViewController.transitionController = transitionController
         transitionController.loadingProgress = doc.loadProgress
 
-        documentViewController.editsWhenShown = editing
+        documentViewController.session.startsWhenShown = editing
         documentViewController.openedFromAnotherApp = fromAnotherApp
-        documentViewController.receivedAsCopy = receivedAsCopy
-        if let kept { documentViewController.open(kept, in: doc) }
+        documentViewController.session.receivedAsCopy = receivedAsCopy
+        if let kept { documentViewController.session.open(kept, in: doc) }
         openingReader = documentViewController
 
         AnalyticsManager.shared.report(

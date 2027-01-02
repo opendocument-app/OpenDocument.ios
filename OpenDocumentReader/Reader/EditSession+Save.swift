@@ -1,12 +1,7 @@
 import UIKit
 
 /// Saves, and says how it went.
-extension DocumentViewController {
-
-    /// Saves, and stays in the edit.
-    @objc func saveTapped(_ sender: UIBarButtonItem) {
-        saveAndStay()
-    }
+extension EditSession {
 
     func saveAndStay(completion: ((Bool) -> Void)? = nil) {
         saveThePage { success, rendersAgain in
@@ -29,7 +24,7 @@ extension DocumentViewController {
             return
         }
 
-        page.isTypingFormula { isTyping in if !isTyping { render() } }
+        host?.page.isTypingFormula { isTyping in if !isTyping { render() } }
     }
 
     /// Saves, and answers whether the page differs from the file since: a pdf's marks go into the
@@ -37,14 +32,14 @@ extension DocumentViewController {
     /// shows edits that were dropped.
     func saveThePage(completion: @escaping (_ success: Bool, _ rendersAgain: Bool) -> Void) {
         let save = {
-            let rendersAgain = self.bar.state.canMark || self.hasOldResults || self.renderWhenEditEnds
+            let rendersAgain = self.host?.canMark == true || self.hasOldResults || self.rendersAgainAtTheEnd
             self.saveContent { success in
                 completion(success, rendersAgain || self.document?.hasDroppedEdits == true)
             }
         }
         guard document?.kind == .sheet else { return save() }
 
-        page.closeOpenCell { isTypingFormula in
+        host?.page.closeOpenCell { isTypingFormula in
             // the save takes a formula that is complete, and the page does not say what it changes
             if isTypingFormula { self.hasOldResults = true }
             save()
@@ -98,12 +93,12 @@ extension DocumentViewController {
 
     func saySaved(_ success: Bool, completion: ((Bool) -> Void)?) {
         if success, document?.hasDroppedEdits == true {
-            showToast(message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, kind: .warning)
+            host?.showToast(message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, kind: .warning)
         } else if success, receivedAsCopy {
-            showToast(
+            host?.showToast(
                 message: NSLocalizedString("toast_edit_status_saved_copy", comment: ""), seconds: 4, kind: .success)
         } else if success {
-            showToast(
+            host?.showToast(
                 message: NSLocalizedString("toast_edit_status_saved", comment: ""), seconds: 1.5, kind: .success)
         } else {
             sayNotSaved()
@@ -114,6 +109,73 @@ extension DocumentViewController {
     }
 
     func sayNotSaved() {
-        showToast(message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 3, kind: .failure)
+        host?.showToast(message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 3, kind: .failure)
+    }
+
+    // MARK: - a copy
+
+    func saveCopy() {
+        exportCopy { [weak self] place in
+            guard let self, place != nil, self.document?.hasDroppedEdits == true else { return }
+            self.host?.showToast(message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, kind: .warning)
+        }
+    }
+
+    /// Asks for a place, writes the document there with its edits, and answers where that is.
+    func exportCopy(then: @escaping (URL?) -> Void) {
+        guard let document else { return then(nil) }
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "copy-\(UUID().uuidString)", isDirectory: true)
+        let copy = folder.appendingPathComponent(document.fileURL.lastPathComponent)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        document.writeCopy(to: copy) { [weak self] success in
+            guard let self, let host = self.host else { return }
+            guard success else {
+                try? FileManager.default.removeItem(at: folder)
+                self.sayNotSaved()
+
+                return then(nil)
+            }
+
+            CopyExport.present(copy, from: host) { place in
+                try? FileManager.default.removeItem(at: folder)
+                then(place)
+            }
+        }
+    }
+}
+
+/// The system's sheet that saves a copy, and its answer.
+final class CopyExport: NSObject, UIDocumentPickerDelegate {
+
+    private(set) static var current: CopyExport?
+
+    private let finish: (URL?) -> Void
+
+    private init(_ finish: @escaping (URL?) -> Void) {
+        self.finish = finish
+    }
+
+    static func present(_ file: URL, from host: UIViewController, then: @escaping (_ place: URL?) -> Void) {
+        let export = CopyExport(then)
+        let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+        picker.delegate = export
+        // the picker holds its delegate weakly
+        current = export
+        host.present(picker, animated: true)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        end(urls.first)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        end(nil)
+    }
+
+    private func end(_ place: URL?) {
+        Self.current = nil
+        finish(place)
     }
 }
