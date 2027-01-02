@@ -103,7 +103,7 @@ extension DocumentViewController {
                         UIAction(
                             title: NSLocalizedString("menu_discard_changes", comment: ""),
                             image: UIImage(systemName: "arrow.uturn.backward"), attributes: .destructive
-                        ) { [weak self] _ in self?.confirmDiscardingChanges() }
+                        ) { [weak self] _ in self?.session.confirmDiscardingChanges() }
                     ]))
         }
 
@@ -185,7 +185,7 @@ extension DocumentViewController {
     func printDocument() {
         AnalyticsManager.shared.report("menu_print")
 
-        if let document, document.isPrintablePdf, !hasUnsavedEdits {
+        if let document, document.isPrintablePdf, !session.hasUnsavedEdits {
             printer.print(document, from: webview, asFile: true)
         } else {
             page.preparePrint { [weak self] in

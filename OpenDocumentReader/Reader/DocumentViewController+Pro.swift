@@ -100,7 +100,7 @@ extension DocumentViewController {
 
     /// The pass is active, but the page still has Lite's editing scope.
     func showUnlockedEditing() {
-        renderWhenEditEnds = true
+        session.rendersAgainAtTheEnd = true
 
         showToast("pass_on_editing", seconds: 2.5)
     }
@@ -115,7 +115,7 @@ extension DocumentViewController {
 
         let editing = document?.edit ?? false
         if editing {
-            renderWhenEditEnds = true
+            session.rendersAgainAtTheEnd = true
         } else {
             reloadWhileReading()
         }

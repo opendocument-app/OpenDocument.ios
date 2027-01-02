@@ -114,9 +114,9 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
         updateSearchButton()
 
         if let documentNavigation, navigation === documentNavigation {
-            if resumesEditAfterLoad {
-                resumesEditAfterLoad = false
-                if document?.edit == true { beginEditSession() }
+            if session.resumesAfterLoad {
+                session.resumesAfterLoad = false
+                if document?.edit == true { session.begin() }
             }
 
             hasRenderedDocument = true
@@ -130,13 +130,13 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
 
             if ScreenshotMode.screen != nil { stageScreenshotWhenSettled(navigation) }
 
-            if editsWhenShown {
-                editsWhenShown = false
+            if session.startsWhenShown {
+                session.startsWhenShown = false
                 if canEdit, document?.edit == false {
                     editDocument()
                 }
             } else {
-                offerKeptChanges()
+                session.offerKeptChanges()
             }
 
             // a document opened from another app gets the trial's screens once it is up
@@ -184,8 +184,7 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
     func documentUpdateContent(_ doc: Document) {
         guard let url = doc.result else {
             // a new render: it takes the editing scope there is now
-            renderWhenEditEnds = false
-            hasOldResults = false
+            session.rendersAnew()
             if editToolBar.advancedEditing != Features.advancedEditing {
                 editToolBar.advancedEditing = Features.advancedEditing
             }

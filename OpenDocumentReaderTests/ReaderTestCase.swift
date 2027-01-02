@@ -84,7 +84,7 @@ class ReaderTestCase: XCTestCase {
 
     func save() {
         let saved = expectation(description: "saved")
-        controller.saveContent { success in
+        controller.session.saveContent { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
@@ -215,7 +215,7 @@ class ReaderTestCase: XCTestCase {
 
     /// Waits on the page's answer, not on the strip: a plain text file has none.
     func waitForTools(file: StaticString = #filePath, line: UInt = #line) {
-        waitUntil(file: file, line: line) { self.controller.isEditSessionReady }
+        waitUntil(file: file, line: line) { self.controller.session.isReady }
     }
 
     func waitForEditablePage() {
@@ -224,7 +224,7 @@ class ReaderTestCase: XCTestCase {
 
     func saveAndStay() {
         let saved = expectation(description: "saved")
-        controller.saveAndStay { success in
+        controller.session.saveAndStay { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }

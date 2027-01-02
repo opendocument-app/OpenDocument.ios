@@ -24,7 +24,7 @@ class SeveralFilesTests: XCTestCase {
     override func tearDown() {
         guard browser != nil else { return }
 
-        let autosaves = documents.documents.compactMap { $0.reader?.autosave }
+        let autosaves = documents.documents.compactMap { $0.reader?.session.autosave }
         for document in documents.documents { document.reader?.letGo() }
         // what is still being written would land in the next test
         for autosave in autosaves {
@@ -108,7 +108,7 @@ class SeveralFilesTests: XCTestCase {
         // the first one is as it was left
         documents.showPrevious()
         XCTAssertTrue(front === reader)
-        XCTAssertTrue(front.hasUnsavedEdits)
+        XCTAssertTrue(front.session.hasUnsavedEdits)
         XCTAssertFalse(front.view.isHidden)
         waitForPage(in: reader.webview, where: "document.body.textContent.indexOf('Unsaved') >= 0")
     }
@@ -225,7 +225,7 @@ class SeveralFilesTests: XCTestCase {
         let renamed = try rename(hidden.url)
 
         browser.presentDocument(at: renamed)
-        waitUntil { self.documents.front?.reader?.isEditSessionReady == true }
+        waitUntil { self.documents.front?.reader?.session.isReady == true }
         XCTAssertTrue(documents.front === hidden)
         XCTAssertEqual(documents.documents.map(\.name), ["several-renamed.odt", "several-two.pdf"])
         XCTAssertTrue(shows("Unsaved", in: front))
@@ -269,12 +269,12 @@ class SeveralFilesTests: XCTestCase {
         // and it saves as usual
         edit(front, "Unsaved")
         let saved = expectation(description: "saved")
-        front.saveAndStay { success in
+        front.session.saveAndStay { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
         wait(for: [saved], timeout: Self.patience)
-        XCTAssertFalse(front.hasUnsavedEdits)
+        XCTAssertFalse(front.session.hasUnsavedEdits)
     }
 
     func testAnOpenFileThatChangedUnderEditsKeepsThem() throws {
@@ -286,12 +286,12 @@ class SeveralFilesTests: XCTestCase {
         let changed = try change(first)
 
         browser.presentDocument(at: first)
-        waitUntil { !self.front.noticeBar.isHidden }
+        waitUntil { !self.front.session.noticeBar.isHidden }
         XCTAssertEqual(
-            front.noticeBar.text,
+            front.session.noticeBar.text,
             String(format: NSLocalizedString("original_changed", comment: ""), first.lastPathComponent))
         XCTAssertTrue(shows("Unsaved", in: front))
-        XCTAssertTrue(front.hasUnsavedEdits)
+        XCTAssertTrue(front.session.hasUnsavedEdits)
         XCTAssertTrue(try XCTUnwrap(front.document).needsNewPlace)
         XCTAssertEqual(try Data(contentsOf: first), changed)
     }
@@ -328,9 +328,9 @@ class SeveralFilesTests: XCTestCase {
         waitUntil { self.documents.presentedViewController == nil }
         XCTAssertEqual(documents.documents.count, 2)
 
-        front.dropChanges()
-        front.discardChanges()
-        waitUntil { !self.front.hasUnsavedEdits || self.front.document?.edit == false }
+        front.session.dropChanges()
+        front.session.discardChanges()
+        waitUntil { !self.front.session.hasUnsavedEdits || self.front.document?.edit == false }
         documents.close(try XCTUnwrap(documents.front))
         waitUntil { self.documents.documents.count == 1 }
         XCTAssertEqual(documents.front?.name, "several-one.odt")
@@ -354,7 +354,7 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertTrue(Checkpoints.shared.left().isEmpty, "offered while its document is open")
 
         documents.show(hidden)
-        waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
+        waitUntil { self.front.session.isReady && self.front.session.hasUnsavedEdits }
         waitForPage(in: front.webview, where: "document.body.textContent.indexOf('Unsaved') >= 0")
         XCTAssertEqual(try Data(contentsOf: first), before)
     }
@@ -379,9 +379,9 @@ class SeveralFilesTests: XCTestCase {
         let reader = front
         open(try file("two", "pdf"))
         pause(2)
-        let ask = try XCTUnwrap(reader.autosave?.ask)
+        let ask = try XCTUnwrap(reader.session.autosave?.ask)
         var typed = false
-        reader.autosave?.ask = { leaving, then in
+        reader.session.autosave?.ask = { leaving, then in
             ask(leaving) { answer in
                 guard !typed else { return then(answer) }
                 typed = true
@@ -398,7 +398,7 @@ class SeveralFilesTests: XCTestCase {
             waitUntil { hidden.reader == nil }
         }
         documents.show(hidden)
-        waitUntil { self.front.isEditSessionReady }
+        waitUntil { self.front.session.isReady }
         XCTAssertTrue(shows("Unsaved", in: front))
         XCTAssertTrue(shows("Later", in: front))
     }
@@ -434,7 +434,7 @@ class SeveralFilesTests: XCTestCase {
         Checkpoints.shared.cleanUp(now: Date(timeIntervalSinceNow: 2 * Checkpoints.lifetime))
 
         documents.show(hidden)
-        waitUntil { self.front.isEditSessionReady }
+        waitUntil { self.front.session.isReady }
         XCTAssertTrue(shows("Unsaved", in: front))
     }
 
@@ -464,7 +464,7 @@ class SeveralFilesTests: XCTestCase {
         let hidden = try unloadOneWithEdits()
 
         documents.show(hidden)
-        XCTAssertFalse(front.isEditSessionReady)
+        XCTAssertFalse(front.session.isReady)
         XCTAssertTrue(hidden.hasUnsavedEdits)
         XCTAssertEqual(front.bar.tabs.tabs.map(\.isUnsaved), [true, false])
 
@@ -477,7 +477,7 @@ class SeveralFilesTests: XCTestCase {
         let hidden = try unloadOneWithEdits()
         documents.show(hidden)
         // it renders and does not get to its edit
-        front.editsWhenShown = false
+        front.session.startsWhenShown = false
         waitUntil { hidden.reader?.hasRenderedDocument == true }
 
         documents.show(documents.documents[1])
@@ -488,7 +488,7 @@ class SeveralFilesTests: XCTestCase {
 
         documents.show(hidden)
         pause(5)
-        XCTAssertTrue(front.isEditSessionReady && front.hasUnsavedEdits)
+        XCTAssertTrue(front.session.isReady && front.session.hasUnsavedEdits)
         XCTAssertTrue(shows("Unsaved", in: front))
     }
 
@@ -532,9 +532,9 @@ class SeveralFilesTests: XCTestCase {
         try Data((0..<2).flatMap { _ in (0...255).map(UInt8.init) }).write(to: kept)
 
         documents.show(hidden)
-        waitUntil { hidden.reader?.hasRenderedDocument == true && !self.front.noticeBar.isHidden }
+        waitUntil { hidden.reader?.hasRenderedDocument == true && !self.front.session.noticeBar.isHidden }
 
-        XCTAssertEqual(front.noticeBar.text, NSLocalizedString("checkpoint_gone", comment: ""))
+        XCTAssertEqual(front.session.noticeBar.text, NSLocalizedString("checkpoint_gone", comment: ""))
         XCTAssertEqual(documents.documents.count, 2)
         XCTAssertNil(documents.presentedViewController)
         XCTAssertEqual(Checkpoints.shared.left().count, 1)
@@ -572,7 +572,7 @@ class SeveralFilesTests: XCTestCase {
         let left = try restartWithEdits()
         documents.close(left)
         try answer(NSLocalizedString("cancel", comment: ""))
-        waitUntil { self.front.isEditSessionReady }
+        waitUntil { self.front.session.isReady }
         pause(3)
 
         XCTAssertNil(documents.presentedViewController)
@@ -608,7 +608,7 @@ class SeveralFilesTests: XCTestCase {
         pause(1)
 
         XCTAssertEqual(documents.documents.count, 2)
-        XCTAssertTrue(front.hasUnsavedEdits)
+        XCTAssertTrue(front.session.hasUnsavedEdits)
         XCTAssertEqual(try Data(contentsOf: left.url), changed)
         XCTAssertEqual(Checkpoints.shared.all().count, 1)
     }
@@ -687,7 +687,7 @@ class SeveralFilesTests: XCTestCase {
         open(first)
         let reader = front
         edit(reader, "Unsaved")
-        reader.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        reader.session.autosave?.ask = { _, then in then(.changes("not a payload")) }
         open(try file("two", "pdf"))
         pause(2)
 
@@ -696,7 +696,7 @@ class SeveralFilesTests: XCTestCase {
         pause(3)
 
         XCTAssertTrue(hidden.reader === reader)
-        XCTAssertTrue(reader.hasUnsavedEdits)
+        XCTAssertTrue(reader.session.hasUnsavedEdits)
     }
 
     func testAPasswordIsNotAskedAgainOnTheWayBack() throws {
@@ -726,7 +726,7 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertTrue(hidden.hasUnsavedEdits)
 
         documents.show(hidden)
-        waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
+        waitUntil { self.front.session.isReady && self.front.session.hasUnsavedEdits }
 
         XCTAssertNil(documents.presentedViewController)
         waitForPage(in: front.webview, where: "document.body.textContent.indexOf('Unsaved') >= 0")
@@ -833,7 +833,7 @@ class SeveralFilesTests: XCTestCase {
         XCTAssertTrue(front === first)
         XCTAssertEqual(documents.shown.count, 2)
         first.toggleEdit(first.editButton)
-        waitUntil { first.isEditSessionReady }
+        waitUntil { first.session.isReady }
         pause(0.5)
         XCTAssertEqual(first.webview.frame.minY, second.webview.frame.minY, accuracy: 1)
 
@@ -917,7 +917,7 @@ class SeveralFilesTests: XCTestCase {
         waitUntil { self.isUp(first) }
 
         XCTAssertTrue(front === reader)
-        XCTAssertTrue(front.hasUnsavedEdits)
+        XCTAssertTrue(front.session.hasUnsavedEdits)
         XCTAssertTrue(shows("Unsaved", in: front))
     }
 
@@ -970,11 +970,11 @@ class SeveralFilesTests: XCTestCase {
     func testTypingGoesOnWhenTheFileChangesUnderRestoredEdits() throws {
         let hidden = try unloadOneWithEdits()
         documents.show(hidden)
-        waitUntil { self.front.isEditSessionReady && self.front.hasUnsavedEdits }
+        waitUntil { self.front.session.isReady && self.front.session.hasUnsavedEdits }
         _ = try change(hidden.url)
 
         browser.presentDocument(at: hidden.url)
-        waitUntil { !self.front.noticeBar.isHidden }
+        waitUntil { !self.front.session.noticeBar.isHidden }
         waitForPage(in: front.webview, where: "odr.editing.isEnabled()")
         waitForPage(in: front.webview, where: Self.typing("Later"))
         pause(1)
@@ -991,10 +991,10 @@ class SeveralFilesTests: XCTestCase {
 
         documents.show(hidden)
         var ran = false
-        front.afterRestoring { ran = true }
-        waitUntil { self.front.hasRenderedDocument && !self.front.noticeBar.isHidden }
+        front.session.afterRestoring { ran = true }
+        waitUntil { self.front.hasRenderedDocument && !self.front.session.noticeBar.isHidden }
         front.toggleEdit(front.editButton)
-        waitUntil { self.front.isEditSessionReady }
+        waitUntil { self.front.session.isReady }
         pause(1)
 
         XCTAssertFalse(ran)
@@ -1021,8 +1021,8 @@ class SeveralFilesTests: XCTestCase {
         open(first)
         let reader = front
         edit(reader, "Unsaved")
-        let ask = try XCTUnwrap(reader.autosave?.ask)
-        reader.autosave?.ask = { insisting, then in
+        let ask = try XCTUnwrap(reader.session.autosave?.ask)
+        reader.session.autosave?.ask = { insisting, then in
             ask(insisting) { answer in
                 guard case .changes(let payload) = answer else { return then(answer) }
                 then(.changes(Self.addingARefusedOperation(to: payload)))
@@ -1053,11 +1053,11 @@ class SeveralFilesTests: XCTestCase {
         // not there until a file read again is on screen
         waitUntil { reader.canEdit }
         reader.toggleEdit(reader.editButton)
-        waitUntil { reader.isEditSessionReady }
+        waitUntil { reader.session.isReady }
         waitForPage(
             in: reader.webview,
             where: Self.typing(text))
-        waitUntil { reader.hasUnsavedEdits }
+        waitUntil { reader.session.hasUnsavedEdits }
     }
 
     private static func typing(_ text: String) -> String {

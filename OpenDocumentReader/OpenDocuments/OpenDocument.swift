@@ -42,7 +42,7 @@ final class OpenDocument {
     var name: String { url.lastPathComponent }
 
     var hasUnsavedEdits: Bool {
-        if let reader { return reader.holdsUnsavedEdits }
+        if let reader { return reader.session.holdsUnsavedEdits }
 
         return kept != nil || !Checkpoints.shared.left(of: url).isEmpty
     }
@@ -94,7 +94,7 @@ final class OpenDocument {
         if let password { document.opens(with: password) }
         reader.document = document
         if let kept {
-            reader.open(kept, in: document)
+            reader.session.open(kept, in: document)
             self.kept = nil
         }
         self.reader = reader

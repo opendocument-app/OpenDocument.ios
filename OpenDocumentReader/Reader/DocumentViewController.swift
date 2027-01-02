@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 // taken from: https://developer.apple.com/documentation/uikit/view_controllers/building_a_document_browser-based_app
-class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost {
+class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost, EditSessionHost {
 
     private var browserTransition: DocumentBrowserTransitioningDelegate?
     /// Whether the document has been put on screen, which the Pro trial's screens wait for.
@@ -95,6 +95,13 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
         bar.state.hasTools = layout != nil
     }
 
+    let session = EditSession()
+    var canMark: Bool { bar.state.canMark }
+    var canSave: Bool {
+        get { bar.saveButton.isEnabled }
+        set { bar.saveButton.isEnabled = newValue }
+    }
+
     /// The strip of tools under the bar while a document is edited.
     let tools = EditTools()
     var editToolBar: EditToolBar { tools.bar }
@@ -123,50 +130,19 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
         didSet { updateTabs() }
     }
 
-    /// Whether the current page's editing tools are ready.
-    var isEditSessionReady = false
-
-    /// Whether the page holds edits or marks that only it has, which leaving
-    /// would lose.
-    var hasUnsavedEdits = false {
-        didSet {
-            bar.saveButton.isEnabled = hasUnsavedEdits
-            if hasUnsavedEdits != oldValue { documents?.changed() }
-        }
-    }
-
-    /// Runs once the edit is ready.
-    var whenEditIsReady: (() -> Void)?
     /// The password prompt went away without an answer.
     var waitsForThePassword = false
 
     private(set) lazy var readAloud = ReadAloud(page: page)
 
-    /// Whether the edit starts as soon as the page is up: a document New just made.
-    var editsWhenShown = false
     /// Other documents were on screen as this one opened. Where it does not open, they come back.
     var openedOverOthers = false
-
-    /// Keeps checkpoints while the document is edited - see DocumentViewController+Autosave.
-    var autosave: Autosave?
-    /// What there is to say about unsaved changes, under the bar.
-    let noticeBar = NoticeBar()
-    /// Said once the edit is back after the page's process ended.
-    var restoredNotice: String?
-    /// The document shows its file, because the unsaved changes did not open.
-    var restoreFailed = false
 
     /// Whether another app handed the document over, which gets the hint at What's new.
     var openedFromAnotherApp = false
 
-    /// Whether that app handed over a copy. The first save says that its file stays as it was.
-    var receivedAsCopy = false
-
     /// The hint at What's new while it is up.
     weak var whatsNewHint: WhatsNewHint?
-
-    /// Whether the Pro offer was shown during this edit, so it shows once.
-    var hasOfferedProForThisEdit = false
 
     /// The overview while it is open, and what it needs - see DocumentViewController+Overview.
     var overview: OverviewViewController?
@@ -178,20 +154,6 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
     /// When the overview last moved the page, which then reports a page of its own.
     var overviewJumped = Date.distantPast
 
-    /// The pass came during this edit, and the page still has Lite's editing scope. The scope is
-    /// decided while translating, so leaving the edit renders the page again.
-    var renderWhenEditEnds = false
-
-    /// How many formula cells of each sheet the edits so far left out of date; said each time a
-    /// number grows.
-    var staleCells: [Int: Int] = [:]
-
-    /// Whether the page may show old results of formulas. Only a new render takes that back: the
-    /// counts go to zero as soon as a save or a copy takes the edits.
-    var hasOldResults = false
-
-    /// Puts the page that loads next back into the mode.
-    var resumesEditAfterLoad = false
     private lazy var pageTabBarHeight = pageTabBar.heightAnchor.constraint(equalToConstant: 0)
 
     var isFullscreen = false
@@ -270,7 +232,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
 
         setUpEditToolBar()
         barStack.insertArrangedSubview(readAloud.bar, at: 2)
-        barStack.insertArrangedSubview(noticeBar, at: 3)
+        barStack.insertArrangedSubview(session.noticeBar, at: 3)
         setUpPageMessages()
         readingBackground = view.backgroundColor
 
@@ -508,23 +470,23 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
             return
         }
 
-        guard doc.edit, hasUnsavedEdits else {
+        guard doc.edit, session.hasUnsavedEdits else {
             switchPage(to: index)
             return
         }
 
         sender.selectedIndex = doc.page
         // the edits are only in the page, so leaving it discards them
-        confirmLeavingEdits(
+        session.confirmLeavingEdits(
             save: {
-                self.saveContent { success in
-                    if success, !self.hasUnsavedEdits { self.switchPage(to: index, reloading: true) }
+                self.session.saveContent { success in
+                    if success, !self.session.hasUnsavedEdits { self.switchPage(to: index, reloading: true) }
                 }
             },
             // a failed save left its edits in the open document
             discard: {
                 let reloading = doc.hasUnwrittenEdits
-                self.dropChanges()
+                self.session.dropChanges()
                 self.switchPage(to: index, reloading: reloading)
             })
     }
@@ -533,8 +495,8 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
     func switchPage(to index: Int, reloading: Bool = false) {
         guard let doc = document else { return }
 
-        resumesEditAfterLoad = doc.edit
-        isEditSessionReady = false
+        session.resumesAfterLoad = doc.edit
+        session.isReady = false
         if reloading {
             doc.reload(page: index)
         } else {
@@ -569,6 +531,7 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
     /// Under the bar and above the progress line, so it reads as part of the bar.
     private func setUpEditToolBar() {
         tools.host = self
+        session.host = self
         editToolBar.onUndo = { [weak self] in
             guard let self else { return }
             self.undoTapped(self.bar.undoButton)
@@ -630,14 +593,14 @@ class DocumentViewController: UIViewController, DocumentDelegate, EditToolsHost 
         whatsNewHint?.removeFromSuperview()
         readAloud.stop()
         isEditingDocument = true
-        beginEditSession()
+        session.begin()
     }
 
     func documentEditingEnded(_ doc: Document) {
         page.stopEditing()
         view.endEditing(true)
         // what an open cell held goes with the edit
-        if doc.restored == nil { autosave?.settled() }
+        if doc.restored == nil { session.autosave?.settled() }
         isEditingDocument = false
         updateOverview()
         tools.disarm()

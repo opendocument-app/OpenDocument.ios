@@ -97,7 +97,7 @@ class LockedDocumentTests: ReaderTestCase {
             """)
 
         let saved = expectation(description: "saved")
-        controller.saveAndStay { success in
+        controller.session.saveAndStay { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }

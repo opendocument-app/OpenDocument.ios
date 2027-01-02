@@ -27,12 +27,12 @@ class AutosaveTests: XCTestCase {
         Autosave.limit = 30
         Autosave.retry = 30
         // what is still being written would land in the next test
-        if let autosave = controller?.autosave {
+        if let autosave = controller?.session.autosave {
             let idle = expectation(description: "idle")
             autosave.end()
             autosave.whenIdle { idle.fulfill() }
             wait(for: [idle], timeout: Self.patience)
-            controller.autosave = nil
+            controller.session.autosave = nil
         }
         leave()
         Self.removeCheckpoints()
@@ -55,20 +55,20 @@ class AutosaveTests: XCTestCase {
 
         stopTheApp()
         try open()
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
         XCTAssertEqual(
-            controller.noticeBar.actions.map(\.title),
+            controller.session.noticeBar.actions.map(\.title),
             ["changes_restore", "changes_discard"].map { NSLocalizedString($0, comment: "") })
 
-        controller.noticeBar.tap(0)
-        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+        controller.session.noticeBar.tap(0)
+        waitUntil { self.controller.session.isReady && self.controller.session.hasUnsavedEdits }
         waitForPage(where: Self.showsTheMarker)
         XCTAssertEqual(try Data(contentsOf: url), before, "the restore wrote the file")
         XCTAssertTrue(controller.bar.saveButton.isEnabled)
 
         save()
         waitUntil { Checkpoints.shared.all().isEmpty }
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
         XCTAssertTrue(try text(of: url).contains(Self.marker))
     }
 
@@ -78,9 +78,9 @@ class AutosaveTests: XCTestCase {
         waitForACheckpoint()
         stopTheApp()
         try open()
-        waitUntil { !self.controller.noticeBar.isHidden }
-        controller.noticeBar.tap(0)
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
+        controller.session.noticeBar.tap(0)
+        waitUntil { self.controller.session.isReady }
         waitForPage(where: Self.showsTheMarker)
         let first = Checkpoints.shared.all().first?.file
 
@@ -101,11 +101,11 @@ class AutosaveTests: XCTestCase {
         stopTheApp()
 
         try open()
-        waitUntil { !self.controller.noticeBar.isHidden }
-        controller.noticeBar.tap(1)
+        waitUntil { !self.controller.session.noticeBar.isHidden }
+        controller.session.noticeBar.tap(1)
 
         XCTAssertTrue(Checkpoints.shared.all().isEmpty)
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
     }
 
     func testTheBrowserOffersWhatWasKept() throws {
@@ -135,18 +135,18 @@ class AutosaveTests: XCTestCase {
         try changed.write(to: url)
 
         try open()
-        waitUntil { !self.controller.noticeBar.isHidden }
-        controller.noticeBar.tap(0)
-        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
+        controller.session.noticeBar.tap(0)
+        waitUntil { self.controller.session.isReady && self.controller.session.hasUnsavedEdits }
         waitForPage(where: Self.showsTheMarker)
-        XCTAssertEqual(controller.noticeBar.text, Self.changedOriginal(url))
+        XCTAssertEqual(controller.session.noticeBar.text, Self.changedOriginal(url))
 
         let place = try saveToAnotherPlace()
         XCTAssertEqual(try Data(contentsOf: url), changed)
         XCTAssertTrue(try text(of: place).contains(Self.marker))
         XCTAssertEqual(document.fileURL.lastPathComponent, place.lastPathComponent)
-        XCTAssertFalse(controller.hasUnsavedEdits)
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
         waitUntil { Checkpoints.shared.all().isEmpty }
 
         // it goes on there
@@ -167,14 +167,14 @@ class AutosaveTests: XCTestCase {
         try FileManager.default.removeItem(at: url)
 
         try open(restoring: kept)
-        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.isReady && self.controller.session.hasUnsavedEdits }
         waitForPage(where: Self.showsTheMarker)
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
 
         let place = try saveToAnotherPlace()
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         XCTAssertTrue(try text(of: place).contains(Self.marker))
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
         waitUntil { Checkpoints.shared.all().isEmpty }
     }
 
@@ -183,17 +183,17 @@ class AutosaveTests: XCTestCase {
         typeText()
         waitForACheckpoint()
         _ = try writeAsAnotherApp()
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
 
         var result: Bool?
-        controller.saveContent { result = $0 }
+        controller.session.saveContent { result = $0 }
         waitUntil { self.controller.presentedViewController is UIDocumentPickerViewController }
         let export = try XCTUnwrap(CopyExport.current)
         let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
         export.documentPickerWasCancelled(picker)
 
         XCTAssertEqual(result, false)
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
         controller.dismiss(animated: false)
         waitForACheckpoint(with: Self.marker)
     }
@@ -217,11 +217,11 @@ class AutosaveTests: XCTestCase {
         try damage(Data(contentsOf: file)).write(to: file)
 
         try open(restoring: kept)
-        waitUntil { self.controller.hasRenderedDocument && !self.controller.noticeBar.isHidden }
+        waitUntil { self.controller.hasRenderedDocument && !self.controller.session.noticeBar.isHidden }
 
-        XCTAssertEqual(controller.noticeBar.text, NSLocalizedString("checkpoint_gone", comment: ""))
+        XCTAssertEqual(controller.session.noticeBar.text, NSLocalizedString("checkpoint_gone", comment: ""))
         XCTAssertFalse(document.edit)
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
         XCTAssertNil(document.restored)
         XCTAssertNil(controller.presentedViewController)
     }
@@ -278,12 +278,12 @@ class AutosaveTests: XCTestCase {
         try lock(true)
         XCTAssertFalse(saves())
         pause(1)
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
         XCTAssertNotNil(Checkpoints.shared.all().first?.file)
 
         try lock(false)
         save()
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
         waitUntil { Checkpoints.shared.all().isEmpty }
         XCTAssertTrue(try text(of: url).contains(Self.marker))
     }
@@ -295,7 +295,7 @@ class AutosaveTests: XCTestCase {
 
         endPageProcess(of: controller.webview)
         waitForPage(where: Self.showsTheMarker)
-        waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.isReady && self.controller.session.hasUnsavedEdits }
 
         typeText("AndMore")
         save()
@@ -311,12 +311,12 @@ class AutosaveTests: XCTestCase {
         waitForACheckpoint()
 
         let other = try writeAsAnotherApp()
-        waitUntil { !self.controller.noticeBar.isHidden }
-        XCTAssertEqual(controller.noticeBar.text, Self.changedOriginal(url))
+        waitUntil { !self.controller.session.noticeBar.isHidden }
+        XCTAssertEqual(controller.session.noticeBar.text, Self.changedOriginal(url))
         XCTAssertEqual(evaluate(Self.showsTheMarker) as? Bool, true)
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
 
-        controller.saveContent(completion: nil)
+        controller.session.saveContent(completion: nil)
         waitUntil { self.controller.presentedViewController is UIDocumentPickerViewController }
         XCTAssertEqual(try Data(contentsOf: url), other)
         XCTAssertNotNil(Checkpoints.shared.all().first?.file)
@@ -328,9 +328,9 @@ class AutosaveTests: XCTestCase {
 
         _ = try writeAsAnotherApp()
         waitForPage(where: "window.odr && document.body.textContent.length > \((before ?? 0) + 1000)")
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { self.controller.session.isReady }
         XCTAssertTrue(document.edit)
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
     }
 
     /// The page goes on taking text while the save is written.
@@ -353,13 +353,13 @@ class AutosaveTests: XCTestCase {
         save()
 
         waitForPage(where: Self.shows("DuringTheSave"))
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
         waitForACheckpoint(with: "DuringTheSave")
         save()
         let text = try text(of: url)
         XCTAssertEqual(text.components(separatedBy: Self.marker).count, 2)
         XCTAssertEqual(text.components(separatedBy: "DuringTheSave").count, 2)
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
     }
 
     /// An undo takes back what came after the save, and not what the save wrote.
@@ -380,10 +380,10 @@ class AutosaveTests: XCTestCase {
             """)
         save()
         waitForPage(where: Self.shows("DuringTheSave"))
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
 
         waitForPage(where: "odr.editing.undo(), JSON.parse(odr.editing.getOperations()).ops.length === 0")
-        waitUntil { !self.controller.hasUnsavedEdits }
+        waitUntil { !self.controller.session.hasUnsavedEdits }
         XCTAssertFalse(evaluate("odr.editing.undo()") as? Bool ?? true)
         XCTAssertTrue(try text(of: url).contains(Self.marker))
     }
@@ -403,12 +403,12 @@ class AutosaveTests: XCTestCase {
         wait(for: [failed], timeout: Self.patience)
         waitForPage(where: "JSON.parse(odr.editing.getOperations()).ops.length === 0")
         pause(1)
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
         XCTAssertFalse(Checkpoints.shared.all().isEmpty)
 
         save()
         XCTAssertTrue(try text(of: url).contains(Self.marker))
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
     }
 
     /// The same for the other kinds, and a pdf is not rendered again over the new change.
@@ -424,7 +424,7 @@ class AutosaveTests: XCTestCase {
             try openForEditing("test", pathExtension)
             let before = try XCTUnwrap(evaluate(count) as? Int, pathExtension)
             _ = evaluate(change)
-            waitUntil { self.controller.hasUnsavedEdits }
+            waitUntil { self.controller.session.hasUnsavedEdits }
             _ = evaluate(
                 """
                 (function () {
@@ -439,14 +439,14 @@ class AutosaveTests: XCTestCase {
                 """)
             for wanted in [true, false] {
                 let saved = expectation(description: "saved")
-                controller.saveAndStay { success in
+                controller.session.saveAndStay { success in
                     XCTAssertTrue(success)
                     saved.fulfill()
                 }
                 wait(for: [saved], timeout: Self.patience)
                 pause(2)
-                waitUntil { self.controller.isEditSessionReady }
-                XCTAssertEqual(controller.hasUnsavedEdits, wanted, pathExtension)
+                waitUntil { self.controller.session.isReady }
+                XCTAssertEqual(controller.session.hasUnsavedEdits, wanted, pathExtension)
                 XCTAssertEqual(evaluate(count) as? Int, before + 2, pathExtension)
             }
             leave()
@@ -462,13 +462,13 @@ class AutosaveTests: XCTestCase {
         try Data("One line\n".utf8).write(to: url)
         try open()
         controller.toggleEdit(controller.editButton)
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { self.controller.session.isReady }
         let type = { (text: String) in
             "document.querySelector('[contenteditable]').focus(); document.execCommand('insertText', false, '\(text)');"
         }
         waitForPage(where: "document.querySelector('[contenteditable]') !== null")
         _ = evaluate(type("First"))
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
         _ = evaluate(
             """
             (function () {
@@ -482,14 +482,14 @@ class AutosaveTests: XCTestCase {
             })()
             """)
         save()
-        XCTAssertTrue(controller.hasUnsavedEdits)
+        XCTAssertTrue(controller.session.hasUnsavedEdits)
         XCTAssertFalse(try String(contentsOf: url, encoding: .utf8).contains("Second"))
         save()
 
         let text = try String(contentsOf: url, encoding: .utf8)
         XCTAssertEqual(text.components(separatedBy: "First").count, 2)
         XCTAssertEqual(text.components(separatedBy: "Second").count, 2)
-        XCTAssertFalse(controller.hasUnsavedEdits)
+        XCTAssertFalse(controller.session.hasUnsavedEdits)
     }
 
     /// The page keeps the names its elements had before the save.
@@ -509,7 +509,7 @@ class AutosaveTests: XCTestCase {
             """
         }
         waitForPage(where: input(0, "insertParagraph", ""))
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
         save()
         let before = url.deletingPathExtension().appendingPathExtension("before.odt")
         try? FileManager.default.removeItem(at: before)
@@ -625,12 +625,12 @@ class AutosaveTests: XCTestCase {
     func testDiscardedChangesAreNotKeptLate() throws {
         try openForEditing("test", "odt")
         var answer: ((ReadingPosition?) -> Void)?
-        controller.autosave?.position = { answer = $0 }
+        controller.session.autosave?.position = { answer = $0 }
         typeText()
         waitUntil { answer != nil }
-        let autosave = try XCTUnwrap(controller.autosave)
+        let autosave = try XCTUnwrap(controller.session.autosave)
 
-        controller.discardChanges()
+        controller.session.discardChanges()
         waitUntil { !self.document.edit }
         answer?(nil)
         let idle = expectation(description: "idle")
@@ -651,14 +651,14 @@ class AutosaveTests: XCTestCase {
             try openForEditing(name, pathExtension)
             _ = evaluate("odr.goToCell && document.querySelector('td') && odr.goToCell(0, 0)")
             _ = evaluate(change)
-            waitUntil { self.controller.hasUnsavedEdits }
+            waitUntil { self.controller.session.hasUnsavedEdits }
             waitForACheckpoint()
             stopTheApp()
 
             try open()
-            waitUntil { !self.controller.noticeBar.isHidden }
-            controller.noticeBar.tap(0)
-            waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+            waitUntil { !self.controller.session.noticeBar.isHidden }
+            controller.session.noticeBar.tap(0)
+            waitUntil { self.controller.session.isReady && self.controller.session.hasUnsavedEdits }
             let before = try Data(contentsOf: url)
             save()
             waitUntil { Checkpoints.shared.all().isEmpty }
@@ -672,7 +672,7 @@ class AutosaveTests: XCTestCase {
         try Data("One line\n".utf8).write(to: url)
         try open()
         controller.toggleEdit(controller.editButton)
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { self.controller.session.isReady }
         waitForPage(
             where: """
                 (function () {
@@ -771,7 +771,7 @@ class AutosaveTests: XCTestCase {
         typeText()
         waitForACheckpoint()
 
-        controller.discardChanges()
+        controller.session.discardChanges()
 
         waitUntil { Checkpoints.shared.all().isEmpty }
     }
@@ -783,26 +783,26 @@ class AutosaveTests: XCTestCase {
         waitForACheckpoint()
         let good = try XCTUnwrap(Checkpoints.shared.all().first)
 
-        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        controller.session.autosave?.ask = { _, then in then(.changes("not a payload")) }
         typeText("Lost")
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
 
         XCTAssertEqual(
-            controller.noticeBar.actions.map(\.title), [NSLocalizedString("save_copy", comment: "")])
+            controller.session.noticeBar.actions.map(\.title), [NSLocalizedString("save_copy", comment: "")])
         XCTAssertEqual(Checkpoints.shared.all(), [good])
         XCTAssertNil(controller.presentedViewController)
 
-        controller.noticeBar.hide()
+        controller.session.noticeBar.hide()
         typeText("Again")
         pause(2)
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
     }
 
     /// odrcore takes the text and refuses what follows, which a save would drop too.
     func testACheckpointWithoutAllTheChangesSaysSo() throws {
         try openForEditing("test", "odt")
-        let ask = try XCTUnwrap(controller.autosave?.ask)
-        controller.autosave?.ask = { insisting, then in
+        let ask = try XCTUnwrap(controller.session.autosave?.ask)
+        controller.session.autosave?.ask = { insisting, then in
             ask(insisting) { answer in
                 guard case .changes(let payload) = answer,
                     var content = (try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any],
@@ -817,25 +817,25 @@ class AutosaveTests: XCTestCase {
         }
         typeText()
         waitForACheckpoint(with: Self.marker)
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
         XCTAssertEqual(
-            controller.noticeBar.actions.map(\.title), [NSLocalizedString("save_copy", comment: "")])
+            controller.session.noticeBar.actions.map(\.title), [NSLocalizedString("save_copy", comment: "")])
 
-        controller.autosave?.ask = ask
+        controller.session.autosave?.ask = ask
         typeText("Works")
-        waitUntil { self.controller.noticeBar.isHidden }
+        waitUntil { self.controller.session.noticeBar.isHidden }
     }
 
     func testAFailureIsTriedAgainWithoutANewChange() throws {
         Autosave.retry = 1
         try openForEditing("test", "odt")
-        let ask = try XCTUnwrap(controller.autosave?.ask)
-        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        let ask = try XCTUnwrap(controller.session.autosave?.ask)
+        controller.session.autosave?.ask = { _, then in then(.changes("not a payload")) }
         typeText()
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
         XCTAssertNil(Checkpoints.shared.all().first?.file)
 
-        controller.autosave?.ask = ask
+        controller.session.autosave?.ask = ask
         waitForACheckpoint()
 
         let kept = try XCTUnwrap(Checkpoints.shared.all().first.flatMap(Checkpoints.shared.url(of:)))
@@ -844,45 +844,45 @@ class AutosaveTests: XCTestCase {
 
     func testAPageThatDoesNotAnswerIsSaid() throws {
         try openForEditing("test", "odt")
-        let ask = controller.autosave?.ask
-        controller.autosave?.ask = { _, then in then(.failed) }
+        let ask = controller.session.autosave?.ask
+        controller.session.autosave?.ask = { _, then in then(.failed) }
         typeText()
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
 
         // nothing to say any more once a checkpoint works
         Autosave.retry = 1
-        controller.autosave?.ask = ask
+        controller.session.autosave?.ask = ask
         typeText("Works")
         waitForACheckpoint()
-        waitUntil { self.controller.noticeBar.isHidden }
+        waitUntil { self.controller.session.noticeBar.isHidden }
     }
 
     func testADocumentWithoutItsFirstStateSaysItIsNotKept() throws {
         try openForEditing("test", "odt")
-        controller.autosave?.openedFile = { nil }
+        controller.session.autosave?.openedFile = { nil }
         typeText()
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
 
         save()
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
     }
 
     func testEachRunOfFailuresIsSaidOnce() throws {
         try openForEditing("test", "odt")
-        let ask = try XCTUnwrap(controller.autosave?.ask)
-        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        let ask = try XCTUnwrap(controller.session.autosave?.ask)
+        controller.session.autosave?.ask = { _, then in then(.changes("not a payload")) }
         typeText()
-        waitUntil { !self.controller.noticeBar.isHidden }
-        controller.noticeBar.hide()
+        waitUntil { !self.controller.session.noticeBar.isHidden }
+        controller.session.noticeBar.hide()
 
-        controller.autosave?.ask = ask
+        controller.session.autosave?.ask = ask
         typeText("Works")
         waitForACheckpoint()
-        XCTAssertTrue(controller.noticeBar.isHidden)
+        XCTAssertTrue(controller.session.noticeBar.isHidden)
 
-        controller.autosave?.ask = { _, then in then(.changes("not a payload")) }
+        controller.session.autosave?.ask = { _, then in then(.changes("not a payload")) }
         typeText("Fails")
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
     }
 
     func testACopyOfTheDocumentLeavesTheFileAlone() throws {
@@ -910,9 +910,9 @@ class AutosaveTests: XCTestCase {
         try openForEditing("test-password", "odt", password: Self.password)
         typeText(Self.secret)
         waitForACheckpoint()
-        controller.autosave?.ask = { _, then in then(.changes(Self.secret)) }
+        controller.session.autosave?.ask = { _, then in then(.changes(Self.secret)) }
         typeText(Self.secret)
-        waitUntil { !self.controller.noticeBar.isHidden }
+        waitUntil { !self.controller.session.noticeBar.isHidden }
 
         XCTAssertEqual(try filesWithTheSecret(), [])
 
@@ -921,10 +921,10 @@ class AutosaveTests: XCTestCase {
         waitUntil { self.controller.presentedViewController is UIAlertController }
         controller.dismiss(animated: false)
         document.password = Self.password
-        waitUntil { !self.controller.noticeBar.isHidden }
-        controller.noticeBar.tap(0)
+        waitUntil { !self.controller.session.noticeBar.isHidden }
+        controller.session.noticeBar.tap(0)
         waitForPage(where: Self.shows(Self.secret))
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { self.controller.session.isReady }
         XCTAssertEqual(try filesWithTheSecret(), [])
 
         // its own password opens the checkpoint, and nothing else does
@@ -1083,9 +1083,9 @@ class AutosaveTests: XCTestCase {
         try openTheSlides()
         XCTAssertEqual(slides(), ["First", "Last"], name)
         XCTAssertEqual(evaluate("odr.editing.insertSlide({ layout: 0, index: 1 })") as? Bool, true, name)
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
         save()
-        XCTAssertFalse(controller.hasUnsavedEdits, name)
+        XCTAssertFalse(controller.session.hasUnsavedEdits, name)
 
         typeBefore("Last", "Below")
         typeInANewBox("Box", onSlide: 2)
@@ -1093,12 +1093,12 @@ class AutosaveTests: XCTestCase {
         if restores {
             stopTheApp()
             try open(restoring: XCTUnwrap(Checkpoints.shared.left().first))
-            waitUntil { self.controller.isEditSessionReady && self.controller.hasUnsavedEdits }
+            waitUntil { self.controller.session.isReady && self.controller.session.hasUnsavedEdits }
             XCTAssertEqual(slides(), ["First", "", "BelowLastBox"], name)
         }
         typeBefore("BelowLast", "Again")
         save()
-        XCTAssertFalse(controller.hasUnsavedEdits, name)
+        XCTAssertFalse(controller.session.hasUnsavedEdits, name)
         leave()
 
         try openTheSlides()
@@ -1109,7 +1109,7 @@ class AutosaveTests: XCTestCase {
     private func openTheSlides() throws {
         try open()
         controller.toggleEdit(controller.editButton)
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { self.controller.session.isReady }
     }
 
     private func slides() -> [String] {
@@ -1146,7 +1146,7 @@ class AutosaveTests: XCTestCase {
                     return true;
                 })()
                 """)
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
     }
 
     private func openForEditing(
@@ -1157,7 +1157,7 @@ class AutosaveTests: XCTestCase {
         try FileManager.default.copyItem(at: try fixture(name, pathExtension), to: url)
         try open(password: password)
         controller.toggleEdit(controller.editButton)
-        waitUntil { self.controller.isEditSessionReady }
+        waitUntil { self.controller.session.isReady }
     }
 
     private func open(password: String? = nil, restoring kept: Checkpoint? = nil) throws {
@@ -1168,7 +1168,7 @@ class AutosaveTests: XCTestCase {
         document = Document(fileURL: url)
         if let password { document.password = password }
         controller.document = document
-        if let kept { controller.open(kept, in: document) }
+        if let kept { controller.session.open(kept, in: document) }
 
         window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
@@ -1186,11 +1186,11 @@ class AutosaveTests: XCTestCase {
     /// Lets go of the reader without a close, as a killed app does.
     private func stopTheApp() {
         let idle = expectation(description: "idle")
-        controller.autosave?.end()
+        controller.session.autosave?.end()
         // the checkpoint is let go of only then
-        controller.autosave?.whenIdle { idle.fulfill() }
+        controller.session.autosave?.whenIdle { idle.fulfill() }
         wait(for: [idle], timeout: Self.patience)
-        controller.autosave = nil
+        controller.session.autosave = nil
         leave()
     }
 
@@ -1223,7 +1223,7 @@ class AutosaveTests: XCTestCase {
 
     private func typeText(_ text: String = marker) {
         waitForPage(where: Self.typing(text))
-        waitUntil { self.controller.hasUnsavedEdits }
+        waitUntil { self.controller.session.hasUnsavedEdits }
     }
 
     private func save() {
@@ -1233,7 +1233,7 @@ class AutosaveTests: XCTestCase {
     private func saves() -> Bool {
         let saved = expectation(description: "saved")
         var result = false
-        controller.saveContent { success in
+        controller.session.saveContent { success in
             result = success
             saved.fulfill()
         }
@@ -1245,7 +1245,7 @@ class AutosaveTests: XCTestCase {
     /// Saves, picks a place in the sheet that asks for one, and answers the file there.
     private func saveToAnotherPlace() throws -> URL {
         let saved = expectation(description: "saved")
-        controller.saveContent { success in
+        controller.session.saveContent { success in
             XCTAssertTrue(success)
             saved.fulfill()
         }
