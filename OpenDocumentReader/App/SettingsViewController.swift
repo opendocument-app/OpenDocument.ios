@@ -176,7 +176,7 @@ final class SettingsViewController: UITableViewController {
         case .restore:
             restore()
         case .help:
-            AnalyticsManager.shared.report("menu_help")
+            AnalyticsManager.shared.report("settings_help")
             open("https://opendocument.app")
         case .contact:
             open("mailto:\(Constants.supportEmail)")

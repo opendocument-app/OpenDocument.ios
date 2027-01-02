@@ -205,7 +205,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
     }
 
     @objc private func showSettings() {
-        AnalyticsManager.shared.report("landing_settings")
+        AnalyticsManager.shared.report("settings_opened")
 
         let settings = SettingsViewController()
         settings.onAdPrivacy = { [weak self] host in self?.showAdPrivacyChoices(from: host) }
@@ -622,11 +622,7 @@ class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocument
         if let kept { documentViewController.session.open(kept, in: doc) }
         openingReader = documentViewController
 
-        AnalyticsManager.shared.report(
-            AnalyticsConstants.eventViewItem,
-            parameters: [
-                AnalyticsConstants.paramItemName: doc.shortenedDocumentUrl
-            ])
+        AnalyticsManager.shared.report(AnalyticsConstants.eventViewItem)
 
         doc.open { [weak self] success in
             transitionController.loadingProgress = nil

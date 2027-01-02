@@ -109,6 +109,7 @@ extension EditSession {
                 (
                     NSLocalizedString("changes_discard", comment: ""),
                     { [weak self] in
+                        AnalyticsManager.shared.report("checkpoint_discard")
                         Checkpoints.shared.discard(kept)
                         self?.offerKeptChanges()
                     }
@@ -120,6 +121,7 @@ extension EditSession {
         // the notice may be older than what became of the changes
         guard let document, Checkpoints.shared.left().contains(kept) else { return offerKeptChanges() }
 
+        AnalyticsManager.shared.report("checkpoint_restore")
         open(kept, in: document)
         document.reload()
     }

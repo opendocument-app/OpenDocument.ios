@@ -16,7 +16,7 @@ extension DocumentViewController {
     func openOverview() {
         guard overview == nil, let kind = overviewKind else { return }
 
-        AnalyticsManager.shared.report("overview_open")
+        AnalyticsManager.shared.report("menu_overview")
         webview.endEditing(true)
 
         let overview = OverviewViewController(kind: kind)

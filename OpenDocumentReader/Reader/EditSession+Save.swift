@@ -103,20 +103,32 @@ extension EditSession {
         } else {
             sayNotSaved()
         }
-        if success { receivedAsCopy = false }
+        if success {
+            receivedAsCopy = false
+            report("save_success")
+        }
 
         completion?(success)
     }
 
     func sayNotSaved() {
+        report("save_error")
         host?.showToast(message: NSLocalizedString("toast_error_save_failed", comment: ""), seconds: 3, kind: .failure)
+    }
+
+    private func report(_ event: String) {
+        AnalyticsManager.shared.report(
+            event, parameters: [AnalyticsConstants.paramContentType: document?.contentType ?? "unknown"])
     }
 
     // MARK: - a copy
 
     func saveCopy() {
         exportCopy { [weak self] place in
-            guard let self, place != nil, self.document?.hasDroppedEdits == true else { return }
+            guard let self, place != nil else { return }
+            self.report("save_success")
+
+            guard self.document?.hasDroppedEdits == true else { return }
             self.host?.showToast(message: NSLocalizedString("edits_dropped", comment: ""), seconds: 4, kind: .warning)
         }
     }
