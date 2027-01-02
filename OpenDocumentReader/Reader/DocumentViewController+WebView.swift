@@ -276,7 +276,7 @@ extension DocumentViewController: WKNavigationDelegate, WKUIDelegate {
             return
 
         case .edit, .editLite:
-            // ready once the tools are up, which `beginEditSession` says
+            // ready once the tools are up, which `EditSession.becameReady` says
             editDocument()
 
             return
