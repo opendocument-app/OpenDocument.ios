@@ -286,8 +286,6 @@ final class Autosave {
             }
             if case .failure(let error) = result {
                 CrashManager.shared.log(error)
-                // the changes of a file with a password are not written in the clear
-                if opened.password == nil { try? store.keep(payload: payload, of: next) }
             }
             let took = Date().timeIntervalSince(start)
             let isWhole = isComplete
