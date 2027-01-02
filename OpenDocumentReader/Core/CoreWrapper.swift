@@ -34,13 +34,23 @@ final class CoreWrapper {
         case readOnly
     }
 
-    /// How many times it took edits, and how many of those are in the file.
+    /// How many times the page handed over edits, and how many of those are in the file.
     private var appliedEdits = 0
     private var writtenEdits = 0
+    /// How many of them `content` has. As that, only for `work`.
+    private var takenEdits = 0
     /// Whether taking edits failed, which leaves `content` without them or with a part.
     private var mustStartOver = false
     /// Whether odrcore refused edits that the page still shows, which are in no save.
-    private(set) var hasDroppedEdits = false
+    private(set) var hasDroppedEdits: Bool {
+        get { lock.withLock { dropped } }
+        set { lock.withLock { dropped = newValue } }
+    }
+    private var dropped = false
+    private let lock = NSLock()
+
+    /// Takes the edits and writes them, one after the other: `content` belongs to it.
+    private let work = DispatchQueue(label: "app.opendocument.reader.edits", qos: .userInitiated)
 
     /// Whether the open document has edits that no save wrote.
     var hasUnwrittenEdits: Bool { appliedEdits > writtenEdits }
@@ -197,12 +207,43 @@ final class CoreWrapper {
     /// document. A pdf takes its marks only as it is written. After a failure the next call takes
     /// these edits again.
     func apply(_ payload: String) throws {
+        let edits = receive(payload)
+        try work.sync { try take(edits) }
+    }
+
+    /// As ``apply(_:)``, with the work in the background. The edits count as unwritten at once.
+    /// Called, and answers, on the main thread.
+    func apply(_ payload: String, then: @escaping (Result<Void, Error>) -> Void) {
+        let edits = receive(payload)
+        work.async {
+            let result = Result { try self.take(edits) }
+            DispatchQueue.main.async { then(result) }
+        }
+    }
+
+    /// Edits that wait for `work`.
+    private struct Edits {
+        let payload: String
+        let number: Int
+        /// All until these, to start over from.
+        let all: [String]
+    }
+
+    private func receive(_ payload: String) -> Edits {
+        if translation.isEditable {
+            appliedEdits += 1
+            openedFile?.remember(payload)
+        }
+
+        return Edits(payload: payload, number: appliedEdits, all: openedFile?.saves ?? [])
+    }
+
+    private func take(_ edits: Edits) throws {
         guard translation.isEditable else { return }
 
-        appliedEdits += 1
-        openedFile?.remember(payload)
         do {
-            if mustStartOver { try startOver() } else { try take(payload) }
+            if mustStartOver { try startOver(with: edits.all) } else { try take(edits.payload) }
+            takenEdits = edits.number
         } catch {
             // without the opened file there is nothing to start over from
             if openedFile == nil { hasDroppedEdits = true } else { mustStartOver = true }
@@ -220,7 +261,7 @@ final class CoreWrapper {
     }
 
     /// The document as it was opened, with all edits since.
-    private func startOver() throws {
+    private func startOver(with edits: [String]) throws {
         guard let openedFile else { return }
 
         let file = try openedFile.decode()
@@ -231,7 +272,7 @@ final class CoreWrapper {
         case .text: content = .text(try file.asTextFile())
         case .pdf, .readOnly: return
         }
-        for payload in openedFile.saves { try take(payload) }
+        for payload in edits { try take(payload) }
         mustStartOver = false
     }
 
@@ -240,7 +281,15 @@ final class CoreWrapper {
     /// Writes the file with what was applied; a pdf with `marks`. The edits count as unwritten
     /// until `wrote` gets the answer: the system may still fail to put the file in place.
     func write(marks: String, into outputPath: String) throws -> Int {
-        try FileReplacement.write(to: URL(fileURLWithPath: outputPath)) { file in
+        try work.sync {
+            try writeContent(marks: marks, to: URL(fileURLWithPath: outputPath))
+
+            return takenEdits
+        }
+    }
+
+    private func writeContent(marks: String, to output: URL) throws {
+        try FileReplacement.write(to: output) { file in
             switch content {
             case .document(let document, let password?): try document.save(to: file.path, password: password)
             case .document(let document, nil): try document.save(to: file.path)
@@ -249,8 +298,6 @@ final class CoreWrapper {
             case .readOnly: throw CoreWrapperError.unknown
             }
         }
-
-        return appliedEdits
     }
 
     func wrote(_ edits: Int) {
