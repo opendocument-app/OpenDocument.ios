@@ -421,29 +421,33 @@ class Document: UIDocument {
     override func writeContents(
         _ contents: Any, to url: URL, for saveOperation: UIDocument.SaveOperation, originalContentsURL: URL?
     ) throws {
-        try onMainThread {
-            guard let taken = saving?.taken else { throw DocumentError.getHtml }
+        guard let taken = onMainThread({ saving?.taken }) else { throw DocumentError.getHtml }
 
-            let edits = try taken.core.write(marks: taken.payload, into: url.path)
-            saving?.written = (edits, FileStamp(of: url))
-        }
+        // on the thread that UIDocument writes on, as a large document takes seconds
+        let edits = try taken.core.write(marks: taken.payload, into: url.path)
+        let file = FileStamp(of: url)
+        onMainThread { saving?.written = (edits, file) }
     }
 
     /// Writes the document with its edits to `url`, and leaves its own file as it is.
     func writeCopy(to url: URL, completion: @escaping (Bool) -> Void) {
         whenNoneIsWritten { done in
             self.takeEdits { taken in
-                var isWritten = false
-                if let taken {
-                    do {
-                        _ = try taken.core.write(marks: taken.payload, into: url.path)
-                        isWritten = true
-                    } catch {
-                        CrashManager.shared.log(error)
+                guard let taken else {
+                    completion(false)
+                    done()
+
+                    return
+                }
+
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let result = Result { try taken.core.write(marks: taken.payload, into: url.path) }
+                    DispatchQueue.main.async {
+                        if case .failure(let error) = result { CrashManager.shared.log(error) }
+                        completion((try? result.get()) != nil)
+                        done()
                     }
                 }
-                completion(isWritten)
-                done()
             }
         }
     }
@@ -462,12 +466,9 @@ class Document: UIDocument {
             guard let payload else { return answer(nil) }
 
             // also where it comes too late for this save: the page has them no more
-            do {
-                try core.apply(payload)
-                answer(Taken(core: core, payload: payload))
-            } catch {
-                CrashManager.shared.log(error)
-                answer(nil)
+            core.apply(payload) { result in
+                if case .failure(let error) = result { CrashManager.shared.log(error) }
+                answer((try? result.get()).map { Taken(core: core, payload: payload) })
             }
         }
     }
